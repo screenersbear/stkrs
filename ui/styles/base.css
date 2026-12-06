@@ -31,7 +31,12 @@ svg.dot, svg.mark { display: block; flex: none; overflow: visible; }
 /* A ring button: 44px, a 1.5px ring, a thin line icon inside. */
 .ring-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; color: var(--ink); }
 .ring-btn.small { width: 36px; height: 36px; border-width: 1px; }
-.ring-btn:hover, .ring-btn[aria-expanded="true"], .ring-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ring-btn[aria-expanded="true"], .ring-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+/* Only a real pointer hovers: on a phone a tap would leave the button dark until the next tap somewhere else. */
+@media (hover: hover) { .ring-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); } }
+/* Pin (Starky, 2026-12-06): white while a note is loose, the jot bar's green once it is pinned, never dark. */
+.ring-btn[data-on] { background: var(--white); color: var(--ink); border-color: var(--ink); }
+.ring-btn[data-on="true"] { background: var(--chartreuse); }
 .ring-btn[data-armed="true"] { background: var(--crimson); border-color: var(--crimson); color: var(--paper); }
 .ring-space { width: 44px; flex: none; }
 .text-btn { min-height: 44px; font: 600 14px var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }

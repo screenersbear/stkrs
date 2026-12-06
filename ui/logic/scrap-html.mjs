@@ -107,7 +107,7 @@ export function actionsHtml(scrap, { reading = false, armed = false, growing = f
   const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read')
     : act('grow', 'grow', growing ? 'Sure?' : 'Grow', growing ? ' data-armed="true"' : '');
   const done = scrap.movedOn ? act('back', 'undo', 'Back') : act('moved', 'done', 'Done');
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin')}${grow}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
 }
 
 export function scrapHtml(scrap, view = {}) {
