@@ -1,7 +1,8 @@
 // The exact markup of every screen part, pinned. A change to any of it shows up here as a diff to look at and accept
 // on purpose (npx vitest run -u), so no word, class or icon changes by accident. Made-up scraps only.
 import { describe, expect, it } from 'vitest';
-import { fieldHtml, wallHtml } from '../../ui/logic/wall-html.mjs';
+import { wallHtml } from '../../ui/logic/wall-html.mjs';
+import { ringsHtml, shelfRowsHtml } from '../../ui/logic/rings.mjs';
 import { cardHtml } from '../../ui/logic/card-html.mjs';
 import { routesHtml } from '../../ui/logic/routes-html.mjs';
 import { scrapHtml } from '../../ui/logic/scrap-html.mjs';
@@ -24,10 +25,11 @@ const LIST = [
 ];
 
 describe('pinned markup', () => {
-  it('the dot field, the cards and the wall', () => {
-    expect(fieldHtml(LIST, NOW)).toMatchSnapshot();
-    expect(fieldHtml(LIST, NOW, { small: true })).toMatchSnapshot();
-    expect(LIST.map((s) => cardHtml(s, NOW))).toMatchSnapshot();
+  it('the rings, the shelf list, the cards and the wall', () => {
+    expect(ringsHtml(LIST, { on: 'Video' })).toMatchSnapshot();
+    expect(ringsHtml(LIST, { phone: true })).toMatchSnapshot();
+    expect(shelfRowsHtml(LIST, { on: 'Zines' })).toMatchSnapshot();
+    expect(LIST.map((s, i) => cardHtml(s, NOW, { no: i + 1, query: 'reel' }))).toMatchSnapshot();
     expect(wallHtml(LIST, { now: NOW, shelf: 'Video' })).toMatchSnapshot();
     expect(wallHtml(LIST, { now: NOW, paired: true })).toMatchSnapshot();
     expect(wallHtml(LIST, { now: NOW, paired: false, searching: true })).toMatchSnapshot();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldHtml, groupsOf, keyHtml, shelfListHtml, wallHtml, whenWords, wordCount } from '../../ui/logic/wall-html.mjs';
+import { groupsOf, keyHtml, shelfListHtml, wallHtml, whenWords, wordCount } from '../../ui/logic/wall-html.mjs';
 import { END_X, MAP_W, ROW, endOf, routeMap, routeSvg, routesHtml } from '../../ui/logic/routes-html.mjs';
 import { macSettingsHtml, phoneSettingsHtml, stepHtml } from '../../ui/logic/settings-html.mjs';
 import { BUTTONS, ICONS, messageFor, pressOnBar, wordsFor } from '../../ui/logic/window-words.mjs';
@@ -37,20 +37,6 @@ describe('the wall', () => {
     expect(g[3].scraps).toHaveLength(2);
     expect(groupsOf(undefined)).toEqual([]);
   });
-  it('the field\'s corner: loose, pinned and the day', () => {
-    const f = fieldHtml([mk(1, { pinned: true }), mk(2)], NOW);
-    expect(f).toContain('<b>2 loose</b><span>1 pinned</span><span>Wednesday</span><span>2 December</span>');
-    expect(f).toContain('class="field-dots"');
-    expect(fieldHtml([], NOW)).toContain('<b>Nothing loose</b><span>Wednesday</span>');
-    expect(fieldHtml([mk(1)], NOW)).not.toContain('pinned');
-    expect(fieldHtml([mk(1)], NOW)).toContain('<div class="field">');
-  });
-  it('the phone\'s small field: two rows of 34px dots', () => {
-    const f = fieldHtml([mk(1), mk(2)], NOW, { small: true });
-    expect(f).toContain('<div class="field small">');
-    expect(f).toContain('r="17"');
-    expect(f).toContain('<b>2 loose</b>');
-  });
   it('the key and the shelf list', () => {
     const key = keyHtml();
     expect(key.match(/<span>/g)).toHaveLength(5);
@@ -61,24 +47,14 @@ describe('the wall', () => {
     expect(key.indexOf('points')).toBeLessThan(key.indexOf('a checklist'));
     expect(key).toContain('pinned</span>');
     expect(keyHtml(12)).toContain('width="12"');
-    const list = shelfListHtml([mk(1), mk(2), mk(3, { shelf: 'Writing' })]);
-    expect(list).toContain('<span>Video</span><span class="m">2</span>');
-    expect(list).not.toContain('Apps');
-    const all = shelfListHtml([mk(1), mk(2, { shelf: 'Zines' })], { all: true, words: true, s: 20 });
+    const all = shelfListHtml([mk(1), mk(2, { shelf: 'Zines' })]);
     expect(all).toContain('<span>Apps</span><span class="m">none loose</span>');
     expect(all).toContain('<span>Video</span><span class="m">1 loose</span>');
-    expect(all.indexOf('Zines')).toBeLessThan(all.indexOf('Ideas'));
+    expect(all.indexOf('Ideas')).toBeLessThan(all.indexOf('Zines'));
     expect(all).toContain('width="20"');
-    expect(shelfListHtml([], { all: true })).toContain('<span>Ideas</span><span class="m"></span>');
-    expect(list).not.toContain('shelf-pick');
-  });
-  it('the Mac\'s shelves are buttons that show one shelf\'s cards, the one shown pressed', () => {
-    const picks = shelfListHtml([mk(1), mk(2, { shelf: 'Writing & <more>' })], { pick: true, on: 'Video' });
-    expect(picks).toContain('<li><button type="button" class="shelf-pick" data-filter="Video" aria-pressed="true">');
-    expect(picks).toContain('data-filter="Writing &amp; &lt;more&gt;" aria-pressed="false"');
-    expect(picks.match(/shelf-pick/g)).toHaveLength(2);
-    expect(shelfListHtml([mk(1)], { pick: true })).toContain('aria-pressed="false"');
-    expect(shelfListHtml([], { pick: true })).toBe('<ul class="shelf-list"></ul>');
+    expect(all).toContain('class="ring"');
+    expect(shelfListHtml([], { s: 16 })).toContain('width="16"');
+    expect(shelfListHtml(undefined).match(/<li>/g)).toHaveLength(7);
   });
   it('the cards: pinned first, then loose, newest first, the key at the foot', () => {
     const wall = wallHtml([mk(1), mk(2, { shelf: 'Writing', changed: '2026-12-02T14:00:00.000Z' }), mk(3, { pinned: true }), mk(4, { movedOn: '2026-12-01T00:00:00.000Z' })], { now: NOW });
@@ -93,6 +69,17 @@ describe('the wall', () => {
     expect(wall).not.toContain('paired-note');
     expect(wallHtml([mk(1)], { now: NOW })).not.toContain('Pinned');
     expect(wallHtml([mk(1, { pinned: true })], { now: NOW })).not.toContain('Loose');
+  });
+  it('the halftone at the foot in the colours in use, running numbers and search marks from every scrap', () => {
+    const every = [mk(1, { made: '2026-11-30T10:00:00.000Z', shelf: 'Ideas', text: 'Fog lights' }), mk(2, { text: 'Reel fog' }), mk(3, { shelf: 'Writing', movedOn: '2026-12-01T00:00:00.000Z' })];
+    const wall = wallHtml([every[1]], { now: NOW, searching: true, query: 'fog', every });
+    expect(wall).toContain('<mark>fog</mark>');
+    expect(wall).toContain('No. 002 · 1 Dec');
+    expect(wall).toContain('<div class="halftone" aria-hidden="true" style="background:linear-gradient(to top,#57BDA2,#0A4FD6)"></div>');
+    expect(wall.indexOf('class="key"')).toBeLessThan(wall.indexOf('class="halftone"'));
+    expect(wallHtml([mk(1)], { now: NOW })).toContain('No. 001 · 1 Dec');
+    expect(wallHtml([mk(1)], { now: NOW })).not.toContain('<mark>');
+    expect(wallHtml([], { now: NOW })).not.toContain('halftone');
   });
   it('one shelf only, with a way back to all of them', () => {
     const scraps = [mk(1), mk(2, { shelf: 'Writing' }), mk(3, { shelf: '' })];

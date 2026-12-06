@@ -1,7 +1,8 @@
-// The wall: the dot field (with the shelves under it on the Mac) and the notes as cards, packed into columns the way
-// Keep does it (each card goes in the shortest column). A press on a card opens it; a press on a checklist's dot ticks
-// it right there; a shelf in the left column shows only its cards, and pressing it again shows them all.
-import { fieldHtml, shelfListHtml, wallHtml } from '../logic/wall-html.mjs';
+// The wall: the rings (with the shelves and the halftone under them on the Mac) and the notes as cards, packed into
+// columns the way Keep does it (each card goes in the shortest column). A press on a card opens it; a press on a
+// checklist's dot ticks it right there; a ring or a shelf shows only its cards, and pressing it again shows them all.
+import { wallHtml } from '../logic/wall-html.mjs';
+import { halftoneHtml, ringsHtml, shelfRowsHtml } from '../logic/rings.mjs';
 import { columnsFor, shortestColumn } from '../logic/card-html.mjs';
 import { findIn } from '../logic/search.mjs';
 
@@ -21,21 +22,21 @@ export function packCards(el, phone) {
   }
 }
 
-// ctx: { scraps, shelf, small, onOpen(id), onFilter(shelf) }
+// ctx: { scraps, shelf, small, onFilter(shelf) }. small: the phone's one row of rings, no shelf list.
 export function renderSide(el, ctx) {
-  el.innerHTML = `${fieldHtml(ctx.scraps, Date.now(), { small: ctx.small })}<div class="side-shelves"><h3 class="sh">Shelves</h3>${shelfListHtml(ctx.scraps, { pick: true, on: ctx.shelf })}</div>`;
+  const rings = ringsHtml(ctx.scraps, { phone: ctx.small, on: ctx.shelf });
+  el.innerHTML = ctx.small ? rings
+    : `${rings}<div class="side-shelves"><h3 class="sh">Shelves</h3>${shelfRowsHtml(ctx.scraps, { on: ctx.shelf })}</div>${halftoneHtml(ctx.scraps)}`;
   el.onclick = (event) => {
     const pick = event.target.closest('[data-filter]');
-    if (pick) return ctx.onFilter(pick.dataset.filter === ctx.shelf ? '' : pick.dataset.filter);
-    const dot = event.target.closest('[data-id]');
-    return dot ? ctx.onOpen(dot.dataset.id) : undefined;
+    return pick ? ctx.onFilter(pick.dataset.filter === ctx.shelf ? '' : pick.dataset.filter) : undefined;
   };
 }
 
 // ctx: { scraps, query, shelf, paired, phone, onOpen(id), onTick(id, index), onFilter(shelf), onPair() }
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
-  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf });
+  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps });
   packCards(el, ctx.phone);
   el.onclick = (event) => {
     if (event.target.closest('[data-pair]')) return ctx.onPair();

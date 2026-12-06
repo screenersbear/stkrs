@@ -43,7 +43,8 @@ function render() {
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
   }
-  renderSide($('side'), { scraps: state.scraps, shelf: state.shelf, small: state.mode === 'phone', onOpen: open, onFilter: filter });
+  // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
+  renderSide($('side'), { scraps: state.scraps, shelf: state.shelf, small: state.mode === 'phone' || innerWidth <= 900, onFilter: filter });
   $('sync-line').textContent = state.store.status();
 }
 

@@ -9,12 +9,12 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **The dots.** The colour is the shelf (Clients & calls crimson, Shoots & looks tangerine, Video cobalt, Writing green,
   Apps ink, Lists & errands mango, Ideas teal). The cut is the kind: a line is a full dot, points a ring with a dot in it,
   a checklist a half dot, a page a thick ring. A pinned scrap has one ink hairline through it. The shelf's name is always written beside it too.
-- **The wall.** On top, the dot field: one dot per loose scrap, clustered by shelf, with the count and the day in its
-  corner. Then the jot line ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
+- **The wall.** On top, one ring per shelf, filled from the bottom by that shelf's share of the loose notes (press one to
+  see only that shelf). Then the green jot bar ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
   and the first line is the title, each line after it a thing to tick, Command-Return keeps it; bullets make points),
   then every note as a whole card (Pinned, then Loose), packed into columns like Keep, and the key to the dots. A
-  checklist ticks right on its card. On the Mac: the field and shelves on the left (a shelf shows only its cards), the
-  cards on the right, and a note opens over them.
+  checklist ticks right on its card. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
+  cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green.
 - **A scrap.** Its big dot (press it to change the kind), the words (a checklist's items are dots to tick), "What it became" as a path of rings, and the ring
   buttons: Pin, Grow (Read on a page), Move, Done, Bin (press twice).
 - **Routes.** Each shelf's moved-on dots, a line from each to a ring for what it became, and the latest few.
