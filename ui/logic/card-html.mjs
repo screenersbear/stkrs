@@ -7,6 +7,7 @@ import { escapeHtml as esc } from './markdown.mjs';
 import { itemsOf, pointsOf, titleOf } from './words.mjs';
 import { labelOf } from './became.mjs';
 import { dotColor, dotSvg, KIND_WORDS, lookOfScrap, ringSvg } from './dots.mjs';
+import { marked } from './highlight.mjs';
 
 export const MOST_ITEMS = 12; // a checklist or points show this many, then "and 9 more"
 export const MOST_LINES = 8; // a page or a line shows this many lines of words
@@ -53,26 +54,46 @@ export function footOf(scrap, now = Date.now()) {
 }
 
 // A checklist's items: each a button that ticks it right there (a thin ring to do, a full dot done).
-function checklistOf(scrap) {
+// query: what he searched for, whose matches sit on the chartreuse block (ui/logic/highlight.mjs).
+function checklistOf(scrap, query) {
   const color = dotColor(scrap.shelf);
-  return `<ul class="card-items">${itemsOf(scrap.text).slice(0, MOST_ITEMS).map((i) => `<li><button type="button" class="tick${i.done ? ' done' : ''}" data-tick="${i.index}" data-id="${esc(scrap.id)}" aria-pressed="${i.done}" aria-label="${i.done ? 'Not done' : 'Done'}: ${esc(i.text)}">${i.done ? dotSvg({ color, cut: 'full' }, 10) : ringSvg(10, color, 1.5)}<span>${esc(i.text)}</span></button></li>`).join('')}</ul>`;
+  return `<ul class="card-items">${itemsOf(scrap.text).slice(0, MOST_ITEMS).map((i) => `<li><button type="button" class="tick${i.done ? ' done' : ''}" data-tick="${i.index}" data-id="${esc(scrap.id)}" aria-pressed="${i.done}" aria-label="${i.done ? 'Not done' : 'Done'}: ${esc(i.text)}">${i.done ? dotSvg({ color, cut: 'full' }, 10) : ringSvg(10, color, 1.5)}<span>${marked(i.text, query)}</span></button></li>`).join('')}</ul>`;
 }
 
-const pointsList = (scrap) => `<ul class="card-points">${pointsOf(scrap.text).slice(0, MOST_ITEMS).map((p) => `<li>${esc(p.text)}</li>`).join('')}</ul>`;
+const pointsList = (scrap, query) => `<ul class="card-points">${pointsOf(scrap.text).slice(0, MOST_ITEMS).map((p) => `<li>${marked(p.text, query)}</li>`).join('')}</ul>`;
 
-function bodyOf(scrap) {
+function bodyOf(scrap, query) {
   const { lines } = openingOf(scrap.text);
-  return lines.length ? `<p class="card-body">${lines.map(esc).join('<br>')}</p>` : '';
+  return lines.length ? `<p class="card-body">${lines.map((line) => marked(line, query)).join('<br>')}</p>` : '';
 }
 
-export function contentsOf(scrap) {
-  if (scrap.kind === 'list' && itemsOf(scrap.text).length) return checklistOf(scrap);
-  if (scrap.kind === 'points' && pointsOf(scrap.text).length) return pointsList(scrap);
-  return bodyOf(scrap);
+export function contentsOf(scrap, query = '') {
+  if (scrap.kind === 'list' && itemsOf(scrap.text).length) return checklistOf(scrap, query);
+  if (scrap.kind === 'points' && pointsOf(scrap.text).length) return pointsList(scrap, query);
+  return bodyOf(scrap, query);
 }
+
+// Each note's running number, counted from his first note (moved-on ones count too, so a number never changes).
+export function numbersOf(scraps) {
+  const order = [...(scraps ?? [])].sort((a, b) => a.made.localeCompare(b.made) || a.id.localeCompare(b.id));
+  return new Map(order.map((s, i) => [s.id, i + 1]));
+}
+
+// The Mac's small mono label at a card's bottom right: "No. 004 · 5 Dec" (its number and the day it was made).
+export function labelOfCard(scrap, no) {
+  const t = Date.parse(scrap.made);
+  const day = Number.isNaN(t) ? '' : ` · ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+  return `No. ${String(Math.max(0, Math.floor(Number(no) || 0))).padStart(3, '0')}${day}`;
+}
+
+// The foot: the grey words at the left, the Mac's label at the right. A foot with only the label is hidden on the phone.
+const footHtml = (foot, label) => (foot || label
+  ? `<p class="card-foot${foot ? '' : ' only-no'}"><span>${esc(foot)}</span>${label ? `<span class="card-no">${esc(label)}</span>` : ''}</p>`
+  : '');
 
 // One card. The title is the button that opens the note; a press anywhere else on the card (not a tick) opens it too.
-export function cardHtml(scrap, now = Date.now()) {
+// no: its running number (the Mac shows the label; the phone hides it, where it would wrap). query: search words.
+export function cardHtml(scrap, now = Date.now(), { no = 0, query = '' } = {}) {
   const title = titleOf(scrap.text) || 'Empty scrap';
   const look = lookOfScrap(scrap);
   const foot = footOf(scrap, now);
@@ -80,8 +101,8 @@ export function cardHtml(scrap, now = Date.now()) {
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelf}${scrap.pinned ? ', pinned' : ''}${foot ? `, ${foot}` : ''}`;
   return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}">`
     + `<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span></p>`
-    + `<h3 class="card-title"><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${esc(title)}</button></h3>`
-    + `${contentsOf(scrap)}${foot ? `<p class="card-foot">${esc(foot)}</p>` : ''}</article>`;
+    + `<h3 class="card-title"><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
+    + `${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}</article>`;
 }
 
 // How many columns of cards: 2 on a phone; on the Mac 3, more as the window widens (one per 260px), 2 when narrow.

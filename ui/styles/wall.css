@@ -1,26 +1,40 @@
-/* The wall: the dot field with its corner words, the jot line, then the notes as cards (Pinned, then Loose), and
-   the key at the foot. Touching dots overprint (multiply), like two inks on paper. */
-.field { position: relative; margin: 12px var(--gut) 0; max-width: 350px; }
-.field-dots { display: block; width: 100%; height: auto; overflow: visible; }
-.field-dots .fd { mix-blend-mode: multiply; cursor: pointer; }
-.field-dots .hair { vector-effect: non-scaling-stroke; }
-.field.small { margin-top: 10px; }
-.field.small .field-dots { width: auto; max-width: 100%; }
-.corner { position: absolute; right: 0; bottom: 0; margin: 0; display: flex; flex-direction: column; font-size: 11.5px; line-height: 16px; }
-.corner b { font-weight: 700; }
+/* The wall: the rings (one per shelf, filled by its share of the loose notes), the chartreuse jot bar, then the notes
+   as cards (Pinned, then Loose), the key, and on the phone the halftone at the foot. Chartreuse #E2E600 is the one
+   accent and works like a highlighter: always a block behind ink words, never a line, never words on white. */
+.rings { position: relative; }
+.ring-pick { display: block; padding: 0; border-radius: 50%; }
+.ring-pick svg { display: block; width: 100%; height: auto; }
+.mac-rings { margin: 20px auto 0; }
+.mac-rings .ring-pick { position: absolute; width: 98px; height: 98px; }
+.phone-rings { display: grid; grid-template-columns: repeat(var(--per-row), minmax(0, var(--ring))); justify-content: space-between; row-gap: 14px; margin: 12px var(--gut) 0; }
+.phone-rings .ring-pick { position: relative; width: 100%; }
+/* The shelf shown now, on the phone: a small chartreuse block under its ring. */
+.phone-rings .ring-pick[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 22px; height: 7px; margin-left: -11px; border-radius: 2px; background: var(--chartreuse); }
 
-.jot { display: flex; align-items: center; gap: 12px; margin: 14px var(--gut) 0; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
-.jot textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 40vh; border: 0; background: none; resize: none; padding: 11px 0 0; font: 500 17px/22px var(--sans); }
+/* The halftone: dots 13px apart, strongest at the bottom and fading upward, in the colours of the shelves in use
+   (the gradient comes from ui/logic/rings.mjs). Decoration only, never behind words. */
+.halftone {
+  height: 150px; margin-top: 28px;
+  -webkit-mask-image: radial-gradient(circle, #000 36%, transparent 39%), linear-gradient(to top, #000 5%, transparent 96%);
+  -webkit-mask-size: 13px 13px, 100% 100%; -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(circle, #000 36%, transparent 39%), linear-gradient(to top, #000 5%, transparent 96%);
+  mask-size: 13px 13px, 100% 100%; mask-composite: intersect;
+}
+@media (min-width: 901px) { html.mac:not(.small) .wall .halftone { display: none; } }
+
+/* "What's loose?" as a solid chartreuse bar: ink words, the + as an ink ring inside, the Checklist switch inside. */
+.jot { display: flex; align-items: center; gap: 10px; margin: 14px var(--gut) 0; min-height: 60px; padding: 8px 8px 8px 16px; border-radius: 10px; background: var(--chartreuse); color: var(--ink); }
+.jot textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 40vh; border: 0; background: none; resize: none; padding: 11px 0 0; font: 600 17px/22px var(--sans); }
 .jot textarea:focus { outline: none; }
-.jot textarea::placeholder { color: var(--grey); opacity: 1; }
-.jot .ring-btn { border-width: 1px; }
+.jot textarea::placeholder { color: var(--ink); opacity: 1; }
+.jot .ring-btn { border-width: 1.5px; }
 /* The Checklist switch: a half dot (a checklist's cut) and the word in quiet capitals, underlined while it is on. */
-.jot-list { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; font: 700 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.jot-list { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; font: 700 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
 .jot-list svg { opacity: .55; }
-.jot-list:hover, .jot-list[aria-pressed="true"] { color: var(--ink); }
 .jot-list[aria-pressed="true"] svg { opacity: 1; }
-.jot-list[aria-pressed="true"] span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
-html.mac .jot { margin-top: 14px; }
+.jot-list:hover span, .jot-list[aria-pressed="true"] span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
+html.mac .jot { margin-top: 18px; min-height: 64px; padding: 10px 10px 10px 20px; gap: 14px; }
+html.mac .jot textarea { font-size: 18px; }
 .find { margin: 10px var(--gut) 0; }
 .find input { width: 100%; height: 40px; border: 0; border-bottom: 1px solid var(--grey); background: none; font: 500 15px var(--sans); padding: 0; }
 .find input:focus { outline: none; border-bottom-color: var(--ink); }
@@ -42,10 +56,11 @@ html.mac .jot { margin-top: 14px; }
 .paired-note { margin: 18px var(--gut) 0; font-size: 14px; color: var(--grey); }
 .paired-note .text-btn { color: var(--ink); min-height: 0; }
 
-/* The shelves under the field (the Mac's left column) and in Options. */
+/* The shelves under the rings (the Mac's left column) and in Options. */
 .shelf-list { list-style: none; margin: 0; padding: 0; }
-.shelf-list li { display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 var(--gut); font: 500 15px var(--sans); }
+.shelf-list li { display: flex; align-items: center; gap: 12px; min-height: 31px; padding: 0 var(--gut); font: 500 14.5px var(--sans); }
 .shelf-list .m { margin-left: auto; font-size: 11.5px; color: var(--grey); }
+.fig { font: 500 9.5px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 
 /* The cards: white, a 1px ink edge, 10px corners, packed into columns Keep-style (ui/pages/wall.js). */
 .card-group > .sh { margin: 18px var(--gut) 8px; }
@@ -64,9 +79,19 @@ html.mac .jot { margin-top: 14px; }
 .card-points li { position: relative; padding-left: 14px; margin-top: 5px; font: 400 13px/18px var(--sans); }
 .card-points li::before { content: ""; position: absolute; left: 3px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
 .card-body { margin: 6px 0 0; font: 400 13px/18px var(--sans); display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
-.card-foot { margin: 9px 0 0; font-size: 12px; color: var(--grey); }
+.card-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 9px 0 0; font-size: 12px; color: var(--grey); }
+.card-no { margin-left: auto; white-space: nowrap; font: 500 9.5px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+html.phone .card-no, html.phone .card-foot.only-no { display: none; }
+/* Search matches inside the cards, on the highlighter. */
+.card mark { background: var(--chartreuse); color: var(--ink); border-radius: 2px; padding: 0 1px; }
 html.mac .middle .cards { margin-bottom: 4px; }
 
-/* The Mac's shelves pick which cards show. */
-.shelf-pick { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 40px; padding: 0; text-align: left; font: inherit; color: inherit; }
-.shelf-pick[aria-pressed="true"] span:nth-of-type(1) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; font-weight: 700; }
+/* The Mac's shelves pick which cards show; the one shown sits on a chartreuse block. An empty shelf is in grey. */
+.shelf-pick { display: flex; align-items: center; gap: 12px; width: calc(100% + 16px); min-height: 31px; margin: 0 -8px; padding: 0 8px; border-radius: 5px; text-align: left; font: inherit; color: inherit; }
+.shelf-pick.empty span:first-of-type { color: var(--grey); }
+.shelf-pick .fig { margin-left: auto; }
+.shelf-pick[aria-pressed="true"] { background: var(--chartreuse); }
+.shelf-pick[aria-pressed="true"] span { color: var(--ink); }
+.shelf-pick:hover span:first-of-type { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* On the phone the halftone runs to the foot of the wall. */
+.view.wall:has(> .halftone) { padding-bottom: 0; }

@@ -87,7 +87,7 @@ test('Checklist on the jot line: the first line is the title, the rest become th
   await expect(page.locator('#capture-text')).toHaveValue('Rooftop kit\n○ haze\n○ sandbags');
   await page.locator('#capture-text').press('ControlOrMeta+Enter');
   const row = page.locator('#view-wall .card', { hasText: 'Rooftop kit' });
-  await expect(row.locator('.card-foot')).toHaveText('0 of 2 done');
+  await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
   await expect(row.locator('.tick')).toHaveCount(2);
   await expect(list).toHaveAttribute('aria-pressed', 'false');
   await row.locator('.card-open').click();
@@ -95,24 +95,26 @@ test('Checklist on the jot line: the first line is the title, the rest become th
   expect(problems).toEqual([]);
 });
 
-test('dots: a checklist ticks on the wall and open, a scrap pins and moves, and the field follows', async ({ page, baseURL }) => {
+test('dots: a checklist ticks on the wall and open, a scrap pins and moves, and the rings follow', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  const before = await page.locator('.field-dots .fd').count();
+  const total = async () => Number((await page.locator('.ring-pick').first().getAttribute('aria-label')).match(/of (\d+) loose/)[1]);
+  await expect(page.locator('.ring-pick')).toHaveCount(7);
+  const before = await total();
   await page.locator('#capture-text').fill('Smoke machine list\n- [ ] fluid\n- [ ] fan');
   await page.locator('#capture .capture-go').click();
   const row = page.locator('#view-wall .card', { hasText: 'Smoke machine list' });
-  await expect(row.locator('.card-foot')).toHaveText('0 of 2 done');
-  await expect(page.locator('.field-dots .fd')).toHaveCount(before + 1);
+  await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
+  await expect.poll(total).toBe(before + 1);
   await row.locator('.tick', { hasText: 'fan' }).click();
-  await expect(row.locator('.card-foot')).toHaveText('1 of 2 done');
+  await expect(row.locator('.card-foot > span').first()).toHaveText('1 of 2 done');
   await expect(row.locator('.tick', { hasText: 'fan' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.sheet')).toHaveCount(0);
   await row.locator('.card-open').click();
   const fluid = page.locator('.sheet .checklist li', { has: page.locator('input[value="fluid"]') }).locator('.tick');
   await fluid.click();
   await expect(fluid).toHaveAttribute('aria-pressed', 'true');
-  await expect(row.locator('.card-foot')).toHaveText('2 of 2 done');
+  await expect(row.locator('.card-foot > span').first()).toHaveText('2 of 2 done');
   await page.locator('[data-act="pin"]').click();
   await expect(row.locator('.card-top .hair')).toHaveCount(1);
   await expect(page.locator('.card-group[aria-label="Pinned"] .card', { hasText: 'Smoke machine list' })).toHaveCount(1);
@@ -134,7 +136,7 @@ test('points: bullets make points; the big dot changes the kind, and the words s
   await page.locator('#capture .capture-go').click();
   const card = page.locator('#view-wall .card', { hasText: 'Looks for the zine' });
   await expect(card.locator('.card-points li')).toHaveText(['fog', 'neon', 'wet street']);
-  await expect(card.locator('.card-foot')).toHaveText('3 points');
+  await expect(card.locator('.card-foot > span').first()).toHaveText('3 points');
   await expect(card.locator('.tick')).toHaveCount(0);
   await card.locator('.card-open').click();
   await expect(page.locator('.sheet .about b')).toHaveText('Points');
@@ -145,7 +147,7 @@ test('points: bullets make points; the big dot changes the kind, and the words s
   await page.locator('.kind-picks [data-kind="list"]').click();
   await expect(page.locator('.sheet .about b')).toHaveText('A checklist');
   await expect(page.locator('.sheet .checklist .tick')).toHaveCount(3);
-  await expect(card.locator('.card-foot')).toHaveText('0 of 3 done');
+  await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 3 done');
   await page.locator('.sheet .big-dot').click();
   await page.locator('.kind-picks [data-kind="points"]').click();
   await expect(card.locator('.card-points li')).toHaveText(['fog', 'neon', 'wet street']);
@@ -185,7 +187,7 @@ test('a checklist is typed straight into: a card opens ready, Return adds an ite
   await page.locator('#capture-text').pressSequentially('35mm');
   await page.locator('#capture-text').press('ControlOrMeta+Enter');
   const card = page.locator('#view-wall .card', { hasText: 'Lens bag' });
-  await expect(card.locator('.card-foot')).toHaveText('0 of 1 done');
+  await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 1 done');
   await card.locator('.card-open').click();
   const add = page.locator('.sheet .item-words[data-add]');
   await expect(add).toBeFocused();
@@ -203,7 +205,7 @@ test('a checklist is typed straight into: a card opens ready, Return adds an ite
   await expect(page.locator('.sheet .item-words[data-line]').nth(1)).toBeFocused();
   await page.keyboard.press('Backspace');
   await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(2);
-  await expect(card.locator('.card-foot')).toHaveText('0 of 2 done');
+  await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
   await page.locator('[data-act="close"]').click();
   expect(problems).toEqual([]);
 });
@@ -236,5 +238,29 @@ test('a whole Keep folder comes in: over 6 MB of notes, with pictures and .html 
   await expect(page.locator('#toast')).toContainText('Brought in 400 from Keep', { timeout: 30_000 });
   await page.locator('.sheet [data-act="close"]').first().click();
   await expect(page.locator('#view-wall .card')).toHaveCount(before + 400);
+  expect(problems).toEqual([]);
+});
+
+test('the rings: one per shelf, a ring shows only its shelf and again shows all; the halftone sits below the words', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  await expect(page.locator('#view-wall .card').first()).toBeVisible();
+  const all = await page.locator('#view-wall .card').count();
+  const ring = page.locator('.ring-pick[data-filter="Clients & calls"]');
+  await expect(ring).toHaveAttribute('aria-label', /^Clients and calls, \d+ of \d+ loose$/);
+  await ring.click();
+  await expect(ring).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#view-wall .wall-note')).toContainText('Only Clients & calls.');
+  expect(await page.locator('#view-wall .card').count()).toBeLessThan(all);
+  await page.locator('.ring-pick[data-filter="Clients & calls"]').click();
+  await expect(page.locator('#view-wall .card')).toHaveCount(all);
+  const halftone = page.locator('.halftone:visible');
+  await expect(halftone).toHaveCount(1);
+  await expect(halftone).toHaveAttribute('aria-hidden', 'true');
+  const key = await page.locator('#view-wall .key').boundingBox();
+  const tone = await halftone.boundingBox();
+  if (await page.locator('html.phone').count()) expect(tone.y).toBeGreaterThanOrEqual(key.y + key.height);
+  await expect(page.locator('.tab[aria-current="page"] span')).toHaveCSS('background-color', 'rgb(226, 230, 0)');
+  await expect(page.locator('#capture')).toHaveCSS('background-color', 'rgb(226, 230, 0)');
   expect(problems).toEqual([]);
 });

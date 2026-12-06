@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOST_ITEMS, MOST_LETTERS, MOST_LINES, cardHtml, columnsFor, contentsOf, footOf, openingOf, shortestColumn } from '../../ui/logic/card-html.mjs';
+import { MOST_ITEMS, MOST_LETTERS, MOST_LINES, cardHtml, columnsFor, contentsOf, footOf, labelOfCard, numbersOf, openingOf, shortestColumn } from '../../ui/logic/card-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 
 const NOW = Date.parse('2026-12-02T15:00:00Z');
@@ -105,7 +105,7 @@ describe('cardHtml: one card', () => {
     expect(card).toContain('<span>Video</span></p>');
     expect(card).toContain('<h3 class="card-title"><button type="button" class="card-open" data-open="20261202-140001-aaaa" aria-label="&lt;b&gt;Reel&lt;/b&gt; &amp; more. a line, Video, today">&lt;b&gt;Reel&lt;/b&gt; &amp; more</button></h3>');
     expect(card).toContain('<p class="card-body">second</p>');
-    expect(card.endsWith('<p class="card-foot">today</p></article>')).toBe(true);
+    expect(card.endsWith('<p class="card-foot"><span>today</span></p></article>')).toBe(true);
   });
   it('a pinned checklist says so, and its dot has the hairline', () => {
     const card = cardHtml(mk({ kind: 'list', pinned: true, text: 'Kit\n- [x] tape\n- [ ] gels' }), NOW);
@@ -122,7 +122,36 @@ describe('cardHtml: one card', () => {
     expect(card).not.toContain('card-body');
   });
   it('without a time given it reads the clock', () => {
-    expect(cardHtml(mk({ changed: new Date().toISOString() }))).toContain('<p class="card-foot">today</p>');
+    expect(cardHtml(mk({ changed: new Date().toISOString() }))).toContain('<p class="card-foot"><span>today</span></p>');
+  });
+});
+
+describe('the Mac\'s label and search marks', () => {
+  it('a running number counted from his first note, moved-on ones included, ties by id', () => {
+    const a = mk({ id: '20261202-140003-aaaa', made: '2026-12-03T10:00:00.000Z' });
+    const b = mk({ id: '20261202-140002-aaaa', made: '2026-12-01T10:00:00.000Z', movedOn: '2026-12-02T00:00:00.000Z' });
+    const c = mk({ id: '20261202-140001-aaaa', made: '2026-12-01T10:00:00.000Z' });
+    expect([...numbersOf([a, b, c])]).toEqual([['20261202-140001-aaaa', 1], ['20261202-140002-aaaa', 2], ['20261202-140003-aaaa', 3]]);
+    expect(numbersOf([]).size).toBe(0);
+    expect(numbersOf(undefined).size).toBe(0);
+  });
+  it('the label: three digits and the day it was made', () => {
+    expect(labelOfCard(mk(), 4)).toBe('No. 004 · 1 Dec');
+    expect(labelOfCard(mk({ made: '2026-11-30T23:59:59.000Z' }), 1234)).toBe('No. 1234 · 30 Nov');
+    expect(labelOfCard({ made: 'nope' }, 'x')).toBe('No. 000');
+    expect(labelOfCard({ made: '2026-12-05T10:00:00.000Z' }, -2.5)).toBe('No. 000 · 5 Dec');
+  });
+  it('the label sits at the foot\'s right; a card with only the label is marked so the phone can hide it', () => {
+    expect(cardHtml(mk(), NOW, { no: 4 })).toContain('<p class="card-foot"><span>today</span><span class="card-no">No. 004 · 1 Dec</span></p>');
+    expect(cardHtml(mk({ text: 'Only' }), Date.parse('2026-12-09T10:00:00Z'), { no: 7 })).toContain('<p class="card-foot only-no"><span></span><span class="card-no">No. 007 · 1 Dec</span></p>');
+  });
+  it('the words he searched for sit in a mark in the title, the items, the points and the body', () => {
+    expect(cardHtml(mk({ text: 'Fog test\nmore fog' }), NOW, { query: 'fog' })).toContain('<mark>Fog</mark> test</button>');
+    expect(cardHtml(mk({ text: 'Fog test\nmore fog' }), NOW, { query: 'fog' })).toContain('more <mark>fog</mark>');
+    expect(cardHtml(mk({ kind: 'list', text: 'L\n- [ ] fog lamp' }), NOW, { query: 'lamp' })).toContain('<span>fog <mark>lamp</mark></span>');
+    expect(cardHtml(mk({ kind: 'points', text: 'P\n- neon fog' }), NOW, { query: 'neon' })).toContain('<li><mark>neon</mark> fog</li>');
+    expect(cardHtml(mk({ text: 'Fog' }), NOW)).not.toContain('<mark>');
+    expect(contentsOf(mk({ text: 'T\nfog' }))).toBe('<p class="card-body">fog</p>');
   });
 });
 

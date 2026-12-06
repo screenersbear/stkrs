@@ -8,9 +8,12 @@
 }
 html.phone .win-bar { padding-top: calc(14px + env(safe-area-inset-top)); height: calc(var(--bar) + env(safe-area-inset-top)); }
 .wordmark { margin: 0 6px 0 0; font: 800 14px var(--sans); letter-spacing: .18em; }
-.tabs { display: flex; gap: 12px; }
+.tabs { display: flex; gap: 4px; }
 .tab { min-height: 44px; padding: 0 2px; font: 700 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
-.tab[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
+.tab span { display: inline-block; padding: 5px 9px; border-radius: 5px; }
+/* The open view's word sits on the chartreuse highlighter. */
+.tab[aria-current="page"] { color: var(--ink); }
+.tab[aria-current="page"] span { background: var(--chartreuse); }
 .tab:hover { color: var(--ink); }
 .bar-end { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .sync-line { display: none; font-size: 11.5px; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26vw; }
@@ -42,11 +45,14 @@ html.mac .bar-end .ring-btn { width: 30px; height: 30px; border-width: 1px; }
 html.mac .bar-end .ring-btn svg { width: 18px; height: 18px; }
 html.mac main { overflow: hidden; display: grid; grid-template-columns: 390px minmax(0, 1fr); inset: var(--bar) var(--edge) var(--edge) var(--edge); border-radius: 0 0 11px 11px; }
 html.mac.full main { inset: var(--bar) 0 0 0; border-radius: 0; }
-html.mac .side { overflow: auto; border-right: 1px solid var(--ink); padding-top: 14px; }
+html.mac .side { overflow: auto; border-right: 1px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; }
+html.mac .side > * { flex: none; }
 html.mac .side-shelves { display: block; margin-top: 26px; }
+/* The halftone fills what is left at the foot of the left column: 200px at most, 40px at the least. */
+html.mac .side > .halftone { flex: 0 1 200px; min-height: 40px; margin-top: auto; padding-top: 0; }
 html.mac .side-shelves .sh { margin: 0 var(--gut) 4px; }
 html.mac .middle { overflow: auto; padding-top: 4px; }
-html.mac[data-view="routes"] .side { display: block; }
+html.mac[data-view="routes"] .side { display: flex; }
 html.mac[data-view="routes"] main { grid-template-columns: 390px minmax(0, 1fr); }
 
 /* The small form on the Mac (and a narrow window): the jot line and the rows only. */
@@ -56,7 +62,7 @@ html.small .view.routes { display: none !important; }
 @media (max-width: 900px) {
   html.mac main { grid-template-columns: minmax(0, 1fr); overflow: auto; }
   html.mac .side { overflow: visible; border-right: 0; }
-  html.mac .side-shelves { display: none; }
+  html.mac .side-shelves, html.mac .side > .halftone { display: none; }
   html.mac .middle { overflow: visible; }
 }
 @media (max-width: 560px) {

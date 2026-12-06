@@ -18,7 +18,7 @@ const keepBlock = `<h3 class="sh">Bring in</h3>
   <p class="dim">At takeout.google.com choose only Keep, download it and open the zip, then pick every .json file in its Keep folder. Pinned stays pinned; archived notes arrive already moved on.</p>`;
 
 const keyBlock = `<h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
-const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { all: true, s: 20, words: true })}`;
+const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { s: 20 })}`;
 
 // mac: { scraps, folder, mother, line, pairLink, pairError, qr (svg) }
 export function macSettingsHtml(s) {
