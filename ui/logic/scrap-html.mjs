@@ -3,7 +3,7 @@
 // ring to do, a full dot done), and a row of ring buttons along the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
 import { escapeHtml as esc, pageHtml } from './markdown.mjs';
 import { TOOLS } from './write-tools.mjs';
-import { itemsOf, pointsOf, splitItems, tally, titleOf } from './words.mjs';
+import { itemsOf, pointsOf, shownTitle, splitItems, tally } from './words.mjs';
 import { ALL_SHELVES, placedBy } from './sort.mjs';
 import { BECAME, labelOf } from './became.mjs';
 import { icon } from './icons.mjs';
@@ -22,7 +22,7 @@ export function aboutLines(scrap) {
   const words = scrap.kind === 'page' ? `${wordCount(scrap.text)} words`
     : scrap.kind === 'list' && tally(scrap.text) ? `${tally(scrap.text)} done`
       : scrap.kind === 'points' && points ? `${points} ${points === 1 ? 'point' : 'points'}` : '';
-  return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${scrap.movedOn ? ', moved on' : ''}`, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
+  return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${scrap.movedOn ? ', moved on' : ''}${scrap.archived ? ', archived' : ''}`, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
 }
 
 export function headHtml(scrap) {
@@ -70,7 +70,7 @@ const bodyOf = (text) => {
 
 export function wordsHtml(scrap, view = {}) {
   const { reading = false } = view;
-  const title = `<h2 class="scrap-title">${esc(titleOf(scrap.text) || 'Empty scrap')}</h2>`;
+  const title = `<h2 class="scrap-title">${esc(shownTitle(scrap) || 'Empty scrap')}</h2>`;
   if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(bodyOf(scrap.text)) || '<p>Nothing written under the title yet.</p>'}</div>`;
   if (scrap.kind === 'list') return `${title}${checklistHtml(scrap, view)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
   return scrap.kind === 'page' ? `${toolsHtml()}${box(scrap)}` : box(scrap);
@@ -107,7 +107,9 @@ export function actionsHtml(scrap, { reading = false, armed = false, growing = f
   const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read')
     : act('grow', 'grow', growing ? 'Sure?' : 'Grow', growing ? ' data-armed="true"' : '');
   const done = scrap.movedOn ? act('back', 'undo', 'Back') : act('moved', 'done', 'Done');
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
+  // Archive puts it away, off the wall and kept (Starky, 2026-12-06); an archived note offers Restore instead.
+  const put = scrap.archived ? act('restore', 'undo', 'Restore') : act('archive', 'archive', 'Archive');
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
 }
 
 export function scrapHtml(scrap, view = {}) {

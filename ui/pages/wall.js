@@ -35,11 +35,11 @@ export function renderSide(el, ctx) {
   };
 }
 
-// ctx: { scraps, query, shelf, paired, phone, onOpen(id), onFilter(shelf), onPair(), onMove(ids, id),
+// ctx: { scraps, query, shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onMove(ids, id),
 //   onKey(ids, id, delta) }
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
-  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps });
+  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, archive: ctx.archive });
   packCards(el, ctx.phone);
   wireDrag(el, { onMove: ctx.onMove, onKey: ctx.onKey });
   el.onclick = (event) => {

@@ -14,7 +14,14 @@ export function stepHtml(line, joined) {
 }
 
 const keyBlock = `<button type="button" class="text-btn" data-act="how">How STKRS works</button><h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
-const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { s: 20 })}`;
+const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { s: 20 })}${archiveHtml(scraps)}`;
+
+// The archive: how many notes are put away, and the way to see them (on the wall, until Back to the wall).
+export function archiveHtml(scraps) {
+  const n = scraps?.filter((s) => s.archived).length ?? 0;
+  const words = n ? `${n} ${n === 1 ? 'note' : 'notes'} put away, kept in your files.` : 'Nothing put away yet. Archive takes a note off the wall and keeps it.';
+  return `<h3 class="sh">Archive</h3><p class="dim">${words}</p><button type="button" class="text-btn" data-act="archive">Open the archive</button>`;
+}
 
 // mac: { scraps, folder, mother, line, pairLink, pairError, qr (svg) }
 export function macSettingsHtml(s) {

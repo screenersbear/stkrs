@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font: 15px/1.45 var(--sans); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; overflow: hidden; }
+body { font: 17px/1.45 var(--sans); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
@@ -25,7 +25,7 @@ input, textarea { font: inherit; color: inherit; }
 svg.dot, svg.mark { display: block; flex: none; overflow: visible; }
 
 /* Quiet capitals: shelf names, section names, the words under ring buttons. */
-.sh { margin: 0; font: 700 10px/14px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.sh { margin: 0; font: 700 12px/16px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
 .dim { color: var(--grey); }
 
 /* A ring button: 44px, a 1.5px ring, a thin line icon inside. */
@@ -39,23 +39,23 @@ svg.dot, svg.mark { display: block; flex: none; overflow: visible; }
 .ring-btn[data-on="true"] { background: var(--chartreuse); }
 .ring-btn[data-armed="true"] { background: var(--crimson); border-color: var(--crimson); color: var(--paper); }
 .ring-space { width: 44px; flex: none; }
-.text-btn { min-height: 44px; font: 600 14px var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.text-btn { min-height: 44px; font: 600 16px var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .text-btn.quiet { font-weight: 500; color: var(--grey); margin-left: 14px; }
 
 /* A line you type on: no box, one hairline under it, a small ring to keep it. */
 .line-form { display: flex; align-items: center; gap: 12px; margin: 8px 0 4px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
-.line-form input { flex: 1; min-width: 0; height: 40px; border: 0; background: none; font: 500 15px var(--sans); padding: 0; }
+.line-form input { flex: 1; min-width: 0; height: 40px; border: 0; background: none; font: 500 17px var(--sans); padding: 0; }
 .line-form input:focus { outline: none; }
 .line-form input::placeholder { color: var(--grey); opacity: 1; }
 
 .toast {
   position: fixed; left: 50%; bottom: calc(22px + var(--safe-bottom)); transform: translate(-50%, 12px); width: max-content; max-width: min(520px, 90vw);
-  padding: 10px 18px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 22px; font-size: 14px; opacity: 0; pointer-events: none;
+  padding: 10px 18px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 22px; font-size: 16px; opacity: 0; pointer-events: none;
   transition: opacity 200ms var(--ease), transform 200ms var(--ease); z-index: 40;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.show.acts { pointer-events: auto; display: flex; align-items: center; gap: 14px; }
-.toast-act { min-height: 32px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 16px; font: 700 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.toast-act { min-height: 32px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 16px; font: 700 13.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
 .toast-act:hover { background: var(--ink); color: var(--paper); }
 .toast.bad { border-color: var(--crimson); color: var(--crimson); font-weight: 600; }
 

@@ -8,6 +8,7 @@ import { dotSvg } from './dots.mjs';
 import { cardHtml, numbersOf } from './card-html.mjs';
 import { halftoneHtml, ringFillSvg, ringsOf } from './rings.mjs';
 import { byPlace } from './order.mjs';
+import { onWall } from './scrap-format.mjs';
 
 // "5 min ago", "Yesterday", "Nov 28".
 export function whenWords(iso, now = Date.now()) {
@@ -26,7 +27,7 @@ export const wordCount = (text) => (String(text ?? '').match(/[\p{L}\p{N}][\p{L}
 // The live scraps by shelf: [{ shelf, scraps }], his shelves in their usual order, any shelf he or Mother named next,
 // Ideas last. A pinned scrap stays on its own shelf, at the top of it.
 export function groupsOf(scraps) {
-  const live = (scraps ?? []).filter((s) => !s.movedOn).sort(byNewest);
+  const live = (scraps ?? []).filter(onWall).sort(byNewest);
   const groups = new Map(ALL_SHELVES.filter((s) => s !== 'Ideas').map((s) => [s, []]));
   for (const scrap of live) {
     const shelf = scrap.shelf || 'Ideas';
@@ -55,18 +56,20 @@ const cardsHtml = (name, list, now, more) => `<section class="card-group" aria-l
 
 // The cards under the jot bar, in his order (ui/logic/order.mjs): a card he dragged stays where he put it. paired: false on a phone not paired yet. shelf: show only that shelf's cards.
 // query: the search words, on the highlighter in the cards. every: all his scraps, for the running numbers and the
-// halftone's colours (scraps may be only the ones a search found).
-export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps } = {}) {
-  const live = (scraps ?? []).filter((s) => !s.movedOn && (!shelf || (s.shelf || 'Ideas') === shelf)).sort(byPlace);
+// halftone's colours (scraps may be only the ones a search found). archive: show only the archived notes instead.
+export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps, archive = false } = {}) {
+  const shown = archive ? (s) => !!s.archived : onWall;
+  const live = (scraps ?? []).filter((s) => shown(s) && (!shelf || (s.shelf || 'Ideas') === shelf)).sort(byPlace);
   const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="text-btn" data-pair>Pair it with your Mac</button></p>';
-  const only = shelf ? `<p class="wall-note">Only ${esc(shelf)}. <button type="button" class="text-btn" data-filter="">Show every shelf</button></p>` : '';
+  const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="text-btn" data-filter="">Back to the wall</button></p>'
+    : shelf ? `<p class="wall-note">Only ${esc(shelf)}. <button type="button" class="text-btn" data-filter="">Show every shelf</button></p>` : '';
   if (!live.length) {
-    const empty = searching ? 'Nothing matches that. Try fewer words.' : shelf ? 'Nothing loose on this shelf.' : 'Nothing loose. Type a thought above; it finds its own shelf.';
+    const empty = searching ? 'Nothing matches that. Try fewer words.' : archive ? 'Nothing in the archive yet. Open a note and press Archive to put it here.' : shelf ? 'Nothing loose on this shelf.' : 'Nothing loose. Type a thought above; it finds its own shelf.';
     return `${note}${only}<p class="wall-empty">${empty}</p>`;
   }
   const found = searching ? `<p class="wall-note">${live.length} ${live.length === 1 ? 'scrap matches' : 'scraps match'} what you typed.</p>` : '';
   const pinned = live.filter((s) => s.pinned);
   const loose = live.filter((s) => !s.pinned);
   const more = { query, numbers: numbersOf(every) };
-  return `${note}${only}${found}${pinned.length ? cardsHtml('Pinned', pinned, now, more) : ''}${loose.length ? cardsHtml('Loose', loose, now, more) : ''}${keyHtml()}${halftoneHtml(every)}`;
+  return `${note}${only}${found}${pinned.length ? cardsHtml('Pinned', pinned, now, more) : ''}${loose.length ? cardsHtml(archive ? 'Archived' : 'Loose', loose, now, more) : ''}${keyHtml()}${halftoneHtml(every)}`;
 }

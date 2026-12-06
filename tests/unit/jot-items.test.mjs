@@ -4,16 +4,18 @@ import { addItemAfter, appendItem, dropItem, setItemText } from '../../ui/logic/
 import { jotAsList } from '../../ui/logic/words.mjs';
 
 describe('the jot line with Checklist on', () => {
-  it('turning it on rings every line after the title; off takes the rings away', () => {
-    expect(ringed('Kit\nhaze\nsandbags', true)).toBe('Kit\n○ haze\n○ sandbags');
-    expect(ringed('Kit\n○ haze\n○ sandbags', false)).toBe('Kit\nhaze\nsandbags');
-    expect(ringed('Kit\n○ haze', true)).toBe('Kit\n○ haze');
+  // Starky, 2026-12-06: "the first line of text doesn't have the check circle". Every line is a thing to tick.
+  it('turning it on rings every line, the first too; off takes the rings away', () => {
+    expect(ringed('Kit\nhaze\nsandbags', true)).toBe('○ Kit\n○ haze\n○ sandbags');
+    expect(ringed('○ Kit\n○ haze\n○ sandbags', false)).toBe('Kit\nhaze\nsandbags');
+    expect(ringed('○ Kit\n○ haze', true)).toBe('○ Kit\n○ haze');
   });
-  it('one line, nothing, or bad input', () => {
-    expect(ringed('Kit', true)).toBe('Kit');
-    expect(ringed('', true)).toBe('');
+  it('one line, nothing, or bad input: an empty bar gets its first ring at once', () => {
+    expect(ringed('Kit', true)).toBe('○ Kit');
+    expect(ringed('', true)).toBe('○ ');
+    expect(ringed('', false)).toBe('');
     expect(ringed(null, false)).toBe('');
-    expect(ringed('Kit\n', true)).toBe('Kit\n○ ');
+    expect(ringed('Kit\n', true)).toBe('○ Kit\n○ ');
   });
   it('Return makes a new ringed line where the caret is', () => {
     expect(RING).toBe('○ ');
@@ -31,6 +33,8 @@ describe('the jot line with Checklist on', () => {
   it('the rings never reach the file: they become boxes when kept', () => {
     expect(jotAsList('Kit\n○ haze\n○ sandbags\n○ ')).toBe('Kit\n- [ ] haze\n- [ ] sandbags');
     expect(jotAsList('○ only')).toBe('- [ ] only');
+    expect(jotAsList('○ milk\n○ eggs\n○ ')).toBe('- [ ] milk\n- [ ] eggs');
+    expect(jotAsList('○ ')).toBe('');
     expect(jotAsList('Kit\n○ - [x] done')).toBe('Kit\n- [x] done');
   });
 });

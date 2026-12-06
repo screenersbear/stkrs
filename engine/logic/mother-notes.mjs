@@ -24,11 +24,11 @@ export function lessonsFor(before, after, at) {
 // The status file the hub and Mother can read: counts and the last sync, never words.
 // syncs: false when the notes folder is not a clone of the private repo yet (scraps stay on this Mac).
 export function statusOf({ scraps = [], sync = {}, at, syncs = true }) {
-  const live = scraps.filter((s) => !s.movedOn);
+  const live = scraps.filter((s) => !s.movedOn && !s.archived);
   const error = sync.error ?? '';
   const count = `${live.length} loose ${live.length === 1 ? 'scrap' : 'scraps'}`;
   const line = error ? `${count}. ${error}` : syncs ? `${count}, syncing with your phone` : `${count}, on this Mac only`;
   return { app: APP.id, at, scraps: scraps.length, live: live.length, pinned: live.filter((s) => s.pinned).length,
-    movedOn: scraps.length - live.length, became: scraps.filter((s) => s.became.length).length,
+    movedOn: scraps.filter((s) => s.movedOn).length, archived: scraps.filter((s) => s.archived).length, became: scraps.filter((s) => s.became.length).length,
     lastPull: sync.lastPull ?? null, lastPush: sync.lastPush ?? null, error, line };
 }

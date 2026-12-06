@@ -10,7 +10,7 @@ import { edited } from '../logic/ids.mjs';
 import { toggleItem, titleOf, asChecklist, wordsForKind } from '../logic/words.mjs';
 import { addItemAfter, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
-import { addBecame, bringBack, dropBecame, labelOf, moveOn } from '../logic/became.mjs';
+import { addBecame, archive, bringBack, dropBecame, labelOf, moveOn, unarchive } from '../logic/became.mjs';
 import { applyTool } from '../logic/write-tools.mjs';
 
 // What Grow will do, said before it does it. Nothing is ever dropped: a checklist's items stay, as lines in the page.
@@ -167,6 +167,8 @@ export function openScrap(id, ctx) {
     }
     if (act === 'moved') { await keep(moveOn(scrap, iso()), 'Done. It lives on in Routes.'); return sheet.close(); }
     if (act === 'back') return keep(bringBack(scrap, iso()), 'Back on the wall.');
+    if (act === 'archive') { await keep(archive(scrap, iso()), 'Archived. Find it in Options, under Archive.'); return sheet.close(); }
+    if (act === 'restore') return keep(unarchive(scrap, iso()), scrap.movedOn ? 'Out of the archive, back in Routes.' : 'Back on the wall.');
     if (act === 'bin') {
       if (!view.armed) { view.armed = true; paint(); return toast('Press again to throw it away for good.'); }
       sheet.close();

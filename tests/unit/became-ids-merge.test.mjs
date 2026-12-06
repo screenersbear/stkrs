@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BECAME, addBecame, becameLine, bringBack, dropBecame, isKnown, labelOf, moveOn } from '../../ui/logic/became.mjs';
+import { BECAME, addBecame, archive, becameLine, bringBack, dropBecame, isKnown, labelOf, moveOn, unarchive } from '../../ui/logic/became.mjs';
 import { edited, newId, newScrap } from '../../ui/logic/ids.mjs';
 import { mergeCopies } from '../../ui/logic/merge.mjs';
 import { isId, tidy } from '../../ui/logic/scrap-format.mjs';
@@ -32,6 +32,14 @@ describe('became', () => {
     expect(m).toMatchObject({ movedOn: T, pinned: false, changed: T });
     expect(bringBack(m, T).movedOn).toBe('');
   });
+  it('archives (off the wall, unpinned) and restores, keeping everything else', () => {
+    const a = archive({ ...base, pinned: true, became: ['video'] }, T);
+    expect(a).toMatchObject({ archived: T, pinned: false, changed: T, became: ['video'], text: base.text });
+    const back = unarchive(a, '2026-12-07T09:00:00.000Z');
+    expect(back).toMatchObject({ archived: '', changed: '2026-12-07T09:00:00.000Z', pinned: false, became: ['video'] });
+    expect(unarchive(base, T).archived).toBe('');
+    expect(archive({ ...base, movedOn: T }, T).movedOn).toBe(T);
+  });
   it('says what it became', () => {
     expect(becameLine(base)).toBe('');
     expect(becameLine({ ...base, became: ['video'] })).toBe('Became a video');
@@ -49,6 +57,7 @@ describe('ids', () => {
   it('makes a new scrap, sorted and trimmed', () => {
     const s = newScrap('\n\nreel cut  \n', { date: new Date(T), random: () => 0.5, from: 'phone' });
     expect(s).toMatchObject({ text: 'reel cut', shelf: 'Video', kind: 'note', from: 'phone', made: T, changed: T });
+    expect(s.archived).toBe('');
     expect(newScrap(null, { date: new Date(T) }).text).toBe('');
     expect(newScrap('a\r\nb', { date: new Date(T) }).from).toBe('mac');
   });

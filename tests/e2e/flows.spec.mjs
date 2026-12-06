@@ -75,27 +75,30 @@ test('on the phone, unpaired: scraps stay on the phone and nothing is sent', asy
   expect(calls).toBe(0);
 });
 
-test('Checklist on the jot line: the first line is the title, the rest become things to tick', async ({ page, baseURL }) => {
+test('Checklist on the jot line: every line, the first too, has its ring and becomes a thing to tick', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   const list = page.locator('#capture .jot-list');
   await expect(list).toHaveAttribute('aria-pressed', 'false');
   await list.click();
   await expect(list).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#capture-text')).toHaveAttribute('placeholder', 'A title, then one thing per line');
+  await expect(page.locator('#capture-text')).toHaveAttribute('placeholder', 'One thing per line');
+  await expect(page.locator('#capture-text')).toHaveValue('○ '); // the first line has its ring at once
+  await expect(page.locator('#capture-text')).toBeFocused();
   await page.locator('#capture-text').pressSequentially('Rooftop kit');
   await page.locator('#capture-text').press('Enter');
   await page.locator('#capture-text').pressSequentially('haze');
   await page.locator('#capture-text').press('Enter');
   await page.locator('#capture-text').pressSequentially('sandbags');
-  await expect(page.locator('#capture-text')).toHaveValue('Rooftop kit\n○ haze\n○ sandbags');
+  await expect(page.locator('#capture-text')).toHaveValue('○ Rooftop kit\n○ haze\n○ sandbags');
   await page.locator('#capture-text').press('ControlOrMeta+Enter');
   const row = page.locator('#view-wall .card', { hasText: 'Rooftop kit' });
-  await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
-  await expect(row.locator('.card-items .item')).toHaveCount(2);
+  await expect(row.locator('.card-title')).toHaveText('Checklist');
+  await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 3 done');
+  await expect(row.locator('.card-items .item')).toHaveCount(3);
   await expect(list).toHaveAttribute('aria-pressed', 'false');
   await row.locator('.card-open').click();
-  await expect(page.locator('.sheet .tick')).toHaveCount(2);
+  await expect(page.locator('.sheet .tick')).toHaveCount(3);
   expect(problems).toEqual([]);
 });
 
@@ -193,25 +196,25 @@ test('a checklist is typed straight into: a card opens ready, Return adds an ite
   await page.locator('#capture-text').pressSequentially('35mm');
   await page.locator('#capture-text').press('ControlOrMeta+Enter');
   const card = page.locator('#view-wall .card', { hasText: 'Lens bag' });
-  await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 1 done');
+  await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 2 done'); // Lens bag is a thing to tick too
   await card.locator('.card-open').click();
   const add = page.locator('.sheet .item-words[data-add]');
   await expect(add).toBeFocused();
   await page.keyboard.type('85mm');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(2);
-  await expect(add).toBeFocused();
-  const first = page.locator('.sheet .item-words[data-line]').first();
-  await first.click();
-  await first.press('End');
-  await page.keyboard.type(' prime');
-  await expect(card.locator('.card-items .item').first()).toContainText('35mm prime', { timeout: 5000 });
-  await first.press('Enter');
   await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(3);
-  await expect(page.locator('.sheet .item-words[data-line]').nth(1)).toBeFocused();
+  await expect(add).toBeFocused();
+  const second = page.locator('.sheet .item-words[data-line]').nth(1);
+  await second.click();
+  await second.press('End');
+  await page.keyboard.type(' prime');
+  await expect(card.locator('.card-items .item').nth(1)).toContainText('35mm prime', { timeout: 5000 });
+  await second.press('Enter');
+  await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(4);
+  await expect(page.locator('.sheet .item-words[data-line]').nth(2)).toBeFocused();
   await page.keyboard.press('Backspace');
-  await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(2);
-  await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
+  await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(3);
+  await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 3 done');
   await page.locator('[data-act="close"]').click();
   expect(problems).toEqual([]);
 });
@@ -260,7 +263,7 @@ test('how it works: opens from Options, says what each thing does, and Got it cl
   await page.locator('#settings-btn').click();
   await page.locator('[data-act="how"]').click();
   const how = page.locator('.sheet[aria-label="How it works"]');
-  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'The big dot', 'Tick', 'Move', 'Grow', 'Next phase', 'Rings']);
+  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'The big dot', 'Tick', 'Move', 'Archive', 'Grow', 'Next phase', 'Rings']);
   await expect(page.locator('.sheet[aria-label="Options"]')).toHaveCount(0);
   await how.locator('.text-btn', { hasText: 'Got it' }).click();
   await expect(page.locator('.sheet')).toHaveCount(0);

@@ -1,6 +1,7 @@
 // SORTING WITHOUT FILING (his words: "messy and organized at the same time"). Every scrap lands on a shelf by plain
 // word rules, no AI: the shelf whose words it uses most, with words in its first line counting double. Mother can
 // file it better (sorted_by: mother) and so can he (sorted_by: you); the rules never move a scrap either of them placed.
+import { onWall } from './scrap-format.mjs';
 
 export const SHELVES = Object.freeze([
   { id: 'Clients & calls', words: ['client', 'clients', 'call', 'called', 'booking', 'booked', 'book', 'invoice', 'quote', 'rate', 'rates',
@@ -67,7 +68,7 @@ export const byNewest = (a, b) => Number(b.pinned) - Number(a.pinned) || (b.chan
 // The live scraps (not moved on) on shelves: [{ shelf, scraps }], pinned first as its own shelf, then the known shelves in
 // order, then any shelf Mother or he named, then Ideas. Empty shelves are left out.
 export function shelvesOf(scraps) {
-  const live = (scraps ?? []).filter((s) => !s.movedOn).sort(byNewest);
+  const live = (scraps ?? []).filter(onWall).sort(byNewest);
   const groups = new Map([['Pinned', []], ...SHELVES.map((s) => [s.id, []])]);
   for (const scrap of live) {
     const name = scrap.pinned ? 'Pinned' : scrap.shelf || DEFAULT_SHELF;

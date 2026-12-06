@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { groupsOf, keyHtml, shelfListHtml, wallHtml, whenWords, wordCount } from '../../ui/logic/wall-html.mjs';
 import { END_R, END_X, GAP, MAP_W, ROW, endOf, routeMap, routeSvg, routesHtml } from '../../ui/logic/routes-html.mjs';
-import { macSettingsHtml, phoneSettingsHtml, stepHtml } from '../../ui/logic/settings-html.mjs';
+import { archiveHtml, macSettingsHtml, phoneSettingsHtml, stepHtml } from '../../ui/logic/settings-html.mjs';
 import { BUTTONS, ICONS, messageFor, pressOnBar, wordsFor } from '../../ui/logic/window-words.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 
@@ -93,6 +93,24 @@ describe('the wall', () => {
     expect(wallHtml(scraps, { shelf: 'Apps' })).toContain('Nothing loose on this shelf.');
     expect(wallHtml(scraps, { shelf: 'A & <b>' })).toContain('Only A &amp; &lt;b&gt;.');
     expect(wallHtml(scraps)).not.toContain('Show every shelf');
+  });
+  it('the archive: archived notes are off the wall, and the archive shows only them, with a way back', () => {
+    const at = '2026-12-06T12:00:00.000Z';
+    const scraps = [mk(1), mk(2, { archived: at }), mk(3, { archived: at, shelf: 'Writing' }), mk(4, { archived: at, movedOn: at })];
+    const wall = wallHtml(scraps, { now: NOW });
+    expect(wall.match(/<article/g)).toHaveLength(1);
+    expect(wall).toContain('Reel 1');
+    expect(wall).not.toContain('The archive');
+    const put = wallHtml(scraps, { now: NOW, archive: true });
+    expect(put.match(/<article/g)).toHaveLength(3);
+    expect(put).not.toContain('Reel 1<');
+    expect(put).toContain('<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="text-btn" data-filter="">Back to the wall</button></p>');
+    expect(put).toContain('aria-label="Archived"');
+    expect(put).not.toContain('aria-label="Loose"');
+    expect(wallHtml(scraps, { now: NOW, archive: true, shelf: 'Writing' }).match(/<article/g)).toHaveLength(1);
+    expect(wallHtml([mk(1)], { archive: true })).toContain('Nothing in the archive yet. Open a note and press Archive to put it here.');
+    expect(wallHtml([mk(2, { archived: at })], { searching: true, archive: true })).toContain('1 scrap matches');
+    expect(groupsOf([mk(1), mk(2, { archived: at })]).flatMap((g) => g.scraps)).toHaveLength(1);
   });
   it('the pairing note and the empty states', () => {
     expect(wallHtml([mk(1)], { paired: false })).toContain('data-pair');
@@ -198,6 +216,8 @@ describe('options', () => {
     expect(first).toContain('How to read a dot');
     expect(first).toContain('data-act="how">How STKRS works</button>');
     expect(phoneSettingsHtml({ scraps: [], paired: false })).toContain('data-act="how"');
+    expect(first).toContain('<h3 class="sh">Archive</h3>');
+    expect(phoneSettingsHtml({ scraps: [], paired: false })).toContain('data-act="archive">Open the archive</button>');
     expect(first).not.toContain('keep-files'); // Keep was brought in once and taken out (2026-12-06)
     expect(phoneSettingsHtml({ scraps: [], paired: true })).not.toContain('Google Keep');
     expect(macSettingsHtml({ scraps: [], folder: '/x', pairError: 'Nope <x>' })).toContain('Nope &lt;x&gt;');
@@ -239,5 +259,20 @@ describe('icons and the window bar', () => {
     expect(pressOnBar({ y: 10, clicks: 1, onControl: true })).toBe(null);
     expect(pressOnBar({ y: 60, clicks: 1, onControl: false })).toBe(null);
     expect(pressOnBar({ y: 60, clicks: 1, onControl: false, barHeight: 70 })).toEqual({ drag: true });
+  });
+});
+
+describe('archiveHtml: the archive in Options', () => {
+  const at = '2026-12-06T12:00:00.000Z';
+  it('says how many notes are put away', () => {
+    expect(archiveHtml([{ archived: at }, { archived: at }, { archived: '' }])).toContain('<p class="dim">2 notes put away, kept in your files.</p>');
+    expect(archiveHtml([{ archived: at }])).toContain('1 note put away');
+  });
+  it('none yet says what Archive does', () => {
+    expect(archiveHtml([{ archived: '' }])).toContain('Nothing put away yet. Archive takes a note off the wall and keeps it.');
+    expect(archiveHtml([])).toContain('Nothing put away yet.');
+  });
+  it('always has the way in, even with nothing or bad input', () => {
+    for (const list of [[], undefined, null]) expect(archiveHtml(list)).toBe('<h3 class="sh">Archive</h3><p class="dim">Nothing put away yet. Archive takes a note off the wall and keeps it.</p><button type="button" class="text-btn" data-act="archive">Open the archive</button>');
   });
 });

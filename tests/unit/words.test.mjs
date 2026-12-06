@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asChecklist, itemsOf, jotAsList, kindOf, restOf, splitItems, tally, titleOf, toggleItem } from '../../ui/logic/words.mjs';
+import { asChecklist, itemsOf, jotAsList, kindOf, restOf, splitItems, shownTitle, tally, titleOf, toggleItem } from '../../ui/logic/words.mjs';
 
 describe('titleOf', () => {
   it('takes the first line with words, without marks', () => {
@@ -237,5 +237,25 @@ describe('splitItems: what is left and what is done', () => {
     const { todo, done } = splitItems(text);
     expect(todo).toHaveLength(250);
     expect(done).toHaveLength(250);
+  });
+});
+
+describe('shownTitle: the title a card or a note shows', () => {
+  it('a checklist that starts with a thing to tick is called Checklist', () => {
+    expect(shownTitle({ kind: 'list', text: '- [ ] milk\n- [x] eggs' })).toBe('Checklist');
+    expect(shownTitle({ kind: 'list', text: '\n  - [x] done\n' })).toBe('Checklist');
+    expect(shownTitle({ kind: 'list', text: '   \n\t\n- [ ] after blank lines' })).toBe('Checklist');
+    expect(shownTitle({ kind: 'list', text: '  \nKit\n- [ ] a' })).toBe('Kit');
+  });
+  it('a checklist with a title line, or any other kind, shows its first words', () => {
+    expect(shownTitle({ kind: 'list', text: 'Kit\n- [ ] haze' })).toBe('Kit');
+    expect(shownTitle({ kind: 'points', text: '- red\n- blue' })).toBe('red');
+    expect(shownTitle({ kind: 'note', text: '- [ ] looks like a box' })).toBe('looks like a box');
+  });
+  it('empty, missing or bad input gives nothing', () => {
+    expect(shownTitle({ kind: 'list', text: '' })).toBe('');
+    expect(shownTitle({ kind: 'list' })).toBe('');
+    expect(shownTitle(null)).toBe('');
+    expect(shownTitle(undefined)).toBe('');
   });
 });

@@ -35,6 +35,10 @@ export function dropBecame(scrap, what, now) {
 export const moveOn = (scrap, now) => ({ ...scrap, movedOn: now, pinned: false, changed: now });
 export const bringBack = (scrap, now) => ({ ...scrap, movedOn: '', changed: now });
 
+// Into the archive: off the wall and unpinned, kept in his files. And out again, back on the wall.
+export const archive = (scrap, now) => ({ ...scrap, archived: now, pinned: false, changed: now });
+export const unarchive = (scrap, now) => ({ ...scrap, archived: '', changed: now });
+
 // A line for the scrap's card: "Became a video and a newsletter".
 export function becameLine(scrap) {
   const names = scrap.became.map((w) => labelOf(w).replace(/^(A|An) /, (m) => m.toLowerCase()));

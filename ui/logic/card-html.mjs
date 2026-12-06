@@ -4,7 +4,7 @@
 // open note); points show every bullet; a page shows its opening lines; a line shows its words. Very long notes are cut
 // and the foot says what is left. Pure strings and numbers; ui/pages/wall.js packs the cards into columns.
 import { escapeHtml as esc } from './markdown.mjs';
-import { itemsOf, pointsOf, splitItems, titleOf } from './words.mjs';
+import { itemsOf, pointsOf, shownTitle, splitItems } from './words.mjs';
 import { labelOf } from './became.mjs';
 import { dotColor, dotSvg, KIND_WORDS, lookOfScrap, ringSvg } from './dots.mjs';
 import { marked } from './highlight.mjs';
@@ -98,7 +98,7 @@ const footHtml = (foot, label) => (foot || label
 // One card. The title is the button that opens the note; a press anywhere else on the card opens it too.
 // no: its running number (the Mac shows the label; the phone hides it, where it would wrap). query: search words.
 export function cardHtml(scrap, now = Date.now(), { no = 0, query = '' } = {}) {
-  const title = titleOf(scrap.text) || 'Empty scrap';
+  const title = shownTitle(scrap) || 'Empty scrap';
   const look = lookOfScrap(scrap);
   const foot = footOf(scrap, now);
   const shelf = scrap.shelf || 'Ideas';

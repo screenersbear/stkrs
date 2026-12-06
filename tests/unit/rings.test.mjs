@@ -29,6 +29,10 @@ describe('which rings', () => {
     expect(ringsOf([]).every((r) => r.count === 0 && r.share === 0)).toBe(true);
     expect(ringsOf([mk(1, { shelf: 'Zines' })])[7]).toMatchObject({ shelf: 'Zines', share: 1, color: OWN_SHELF });
   });
+  it('archived notes are not loose either', () => {
+    const rings = ringsOf([mk(1), mk(2, { archived: '2026-12-06T12:00:00.000Z' })]);
+    expect(rings[5]).toMatchObject({ count: 1, share: 1 });
+  });
   it('a ring says its shelf in plain words and how many of the loose notes it holds', () => {
     expect(ringWords({ shelf: 'Lists & errands', count: 3 }, 4)).toBe('Lists and errands, 3 of 4 loose');
     expect(ringWords({ shelf: 'Video', count: 0 }, 0)).toBe('Video, 0 of 0 loose');

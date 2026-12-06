@@ -11,13 +11,15 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   a checklist a half dot, a page a thick ring. A pinned scrap has one ink hairline through it. The shelf's name is always written beside it too.
 - **The wall.** On top, one ring per shelf, filled from the bottom by that shelf's share of the loose notes (press one to
   see only that shelf). Then the green jot bar ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
-  and the first line is the title, each line after it a thing to tick, Command-Return keeps it; bullets make points),
+  and every line, the first too, gets a ring and becomes a thing to tick, Command-Return keeps it; bullets make points),
   then every note as a whole card (Pinned, then Loose), packed into columns like Keep, and the key to the dots. A
   checklist ticks right on its card. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
   cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green.
 - **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
   where it lives now), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
-  buttons: Pin, Grow (Read on a page), Move, Done, Bin (press twice).
+  buttons: Pin, Grow (Read on a page), Move, Done, Archive (Restore when archived), Bin (press twice).
+- **The archive.** Archive takes a note off the wall and keeps its file (`archived:` in its header). Options shows how
+  many are put away and opens the archive on the wall, until Back to the wall.
 - **Routes.** Each shelf's moved-on dots, one line from each shelf to each ring its notes went to, and the latest few.
 - **Sorting.** Plain word rules (`ui/logic/sort.mjs`), no AI. A shelf picked by you or by Mother is never moved again.
 
