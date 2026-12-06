@@ -2,7 +2,7 @@
 // note, standard YAML front matter, checkboxes as "- [ ]", file names he can read. Made-up notes only.
 import { describe, expect, it } from 'vitest';
 import { load } from 'js-yaml';
-import { MOST, fileNameFor, pathFor, pathInUrl, wordsForName } from '../../ui/logic/file-names.mjs';
+import { MOST, fileNameFor, pathFor, pathInUrl, renamesFor, wordsForName } from '../../ui/logic/file-names.mjs';
 import { KINDS, idOfPath, readScrap, tidy, unquoted, writeScrap, yamlValue } from '../../ui/logic/scrap-format.mjs';
 import { wordsForKind } from '../../ui/logic/words.mjs';
 
@@ -105,5 +105,24 @@ describe('a long page', () => {
     const back = readScrap(writeScrap({ id: ID, kind: 'page', text: `# Manifesto\n${page}\n\n- [ ] send it` }));
     expect(back.text).toBe(`# Manifesto\n${page}\n\n- [ ] send it`);
     expect(frontOf(writeScrap(back)).kind).toBe('page');
+  });
+});
+
+describe('renaming the older files once', () => {
+  const s = (id, text) => ({ id, text });
+  it('only files named by their id alone, and only when there are words to name them by', () => {
+    const files = [
+      { name: `${ID}.md`, scrap: s(ID, 'Kit list\n- [ ] tape') },
+      { name: 'Already named 20261205-100003-abcd.md', scrap: s('20261205-100003-abcd', 'Already named') },
+      { name: '20261205-100004-abcd.md', scrap: s('20261205-100004-abcd', '') },
+      { name: 'odd.md', scrap: s('20261205-100005-abcd', 'Odd') },
+    ];
+    expect(renamesFor(files)).toEqual([{ from: `${ID}.md`, to: `Kit list ${ID}.md` }]);
+  });
+  it('a name already taken is left alone; nothing, or bad rows, is nothing to do', () => {
+    expect(renamesFor([{ name: `${ID}.md`, scrap: s(ID, 'Kit') }, { name: `Kit ${ID}.md`, scrap: s(ID, 'Kit') }])).toEqual([]);
+    expect(renamesFor([])).toEqual([]);
+    expect(renamesFor(undefined)).toEqual([]);
+    expect(renamesFor([{ name: 'x.md' }, { name: 'y.md', scrap: {} }])).toEqual([]);
   });
 });

@@ -28,3 +28,18 @@ export const pathFor = (scrap) => `${FOLDER}/${fileNameFor(scrap)}`;
 
 // A file's path as it goes in a GitHub address: each part encoded, the slashes kept.
 export const pathInUrl = (path) => String(path ?? '').split('/').map(encodeURIComponent).join('/');
+
+// The one-time renaming of the older "<id>.md" files (only when he says so): [{ from, to }] for each file still named
+// by its id alone whose note has words to name it by. files: [{ name, scrap }]. A name already taken is left alone.
+export function renamesFor(files) {
+  const taken = new Set((files ?? []).map((f) => f.name));
+  const out = [];
+  for (const { name, scrap } of files ?? []) {
+    if (!scrap?.id || name !== `${scrap.id}.md`) continue;
+    const to = fileNameFor(scrap);
+    if (to === name || taken.has(to)) continue;
+    taken.add(to);
+    out.push({ from: name, to });
+  }
+  return out;
+}
