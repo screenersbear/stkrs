@@ -1,0 +1,30 @@
+// HOW STKRS WORKS (Starky, 2026-12-06: "there should be a popup that shows how the app works"). It opens by itself
+// the first time STKRS opens on a device, and again from Options. Plain words, one short paragraph per thing he can do,
+// each beside the dot or ring it is about. Pure strings; ui/pages/how.js opens it.
+import { escapeHtml as esc } from './markdown.mjs';
+import { icon } from './icons.mjs';
+import { dotSvg, INK, ringSvg } from './dots.mjs';
+
+// Each: what it is, what to do, and the dot drawn beside it (cut: as in ui/logic/dots.mjs, or 'hair' for a plain ring).
+export const HOW = Object.freeze([
+  { name: 'Jot', cut: 'full', words: 'Type anything on the green bar and keep it. STKRS puts it on a shelf by its words. Turn on Checklist first and each line becomes something to tick.' },
+  { name: 'The big dot', cut: 'ring', words: 'Open a note and tap the big dot at its top to change what kind it is: a line, points, a checklist or a page. The words stay.' },
+  { name: 'Tick', cut: 'half', words: 'Tick items right on the card or in the note. Done ones fold away under the list; tap "done" to see them.' },
+  { name: 'Move', cut: 'hair', words: 'Drag a card to where you want it. On the phone, press and hold it first. Pin keeps a note at the top.' },
+  { name: 'Grow', cut: 'ring', words: 'Grow turns any note into a page, with room for long writing and a few plain tools: headings, bullets, checkboxes, bold and italic.' },
+  { name: 'Next phase', cut: 'full', words: 'Pick what the idea turned into, like a shoot or a post, and where it lives now. Done moves it to Routes.' },
+  { name: 'Rings', cut: 'hair', words: 'One ring for each shelf. Tap a ring to see only its notes; tap it again to see them all.' },
+]);
+
+const mark = (cut) => (cut === 'hair' ? ringSvg(20, INK, 1.5) : dotSvg({ color: INK, cut }, 20));
+
+export function howHtml() {
+  const head = `<div class="sheet-head"><button type="button" class="ring-btn" data-act="close" aria-label="Back to the wall">${icon('back')}</button>
+  <span class="sh">How it works</span><span class="ring-space"></span></div>`;
+  const rows = HOW.map((h) => `<li>${mark(h.cut)}<p><b>${esc(h.name)}</b>${esc(h.words)}</p></li>`).join('');
+  return `${head}<div class="sheet-body how"><ul class="how-list">${rows}</ul><button type="button" class="text-btn" data-act="close">Got it</button></div>`;
+}
+
+// Whether it opens by itself: only the first time on this device, and never for an automated browser (the tests),
+// which would find it over the wall.
+export const opensByItself = ({ seen = false, automated = false } = {}) => !seen && !automated;

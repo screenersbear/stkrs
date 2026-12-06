@@ -58,6 +58,9 @@ export async function markClickables(page) {
         const cs = getComputedStyle(el);
         // 1px or smaller: a label kept for screen readers only, which no one can see to click.
         if (r.width <= 1 || r.height <= 1 || cs.visibility === 'hidden' || cs.display === 'none') continue;
+        // Folded inside a closed <details> (or any part the browser is not drawing): no one can see it to click it until
+        // its summary is pressed, and that press is tested on its own (the clicks it reveals come one level deeper).
+        if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true })) continue;
         if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
         // Inside an inert part (a swipe page or panel that isn't showing): nobody can click it until it's shown,
         // and the click that shows it is tested on its own.

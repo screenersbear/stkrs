@@ -22,6 +22,10 @@ test('on the Mac: jot, open, became a video, check off, see the route', async ({
   await card.click();
   await page.locator('[data-became="video"]').click();
   await expect(page.locator('[data-became="video"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#became-note')).toBeFocused(); // picking a phase asks where it lives now
+  await page.locator('#became-note').fill('reel cut, Dec');
+  await page.locator('#became-note').press('Enter');
+  await expect(page.locator('#toast')).toContainText('Kept where it lives now.');
   await page.locator('[data-act="moved"]').click();
   await page.locator('.tab[data-view="routes"]').click();
   await expect(page.locator('#view-routes')).toContainText('Chef portraits at the market');
@@ -109,7 +113,7 @@ test('dots: a checklist ticks on the wall and open, a scrap pins and moves, and 
   await expect.poll(total).toBe(before + 1);
   await row.locator('.tick', { hasText: 'fan' }).click();
   await expect(row.locator('.card-foot > span').first()).toHaveText('1 of 2 done');
-  await expect(row.locator('.tick', { hasText: 'fan' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(row.locator('.tick', { hasText: 'fan' })).toHaveCount(0); // done: it leaves the card
   await expect(page.locator('.sheet')).toHaveCount(0);
   await row.locator('.card-open').click();
   const fluid = page.locator('.sheet .checklist li', { has: page.locator('input[value="fluid"]') }).locator('.tick');
@@ -418,5 +422,48 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   await page.locator('.write-tool[data-tool="italic"]').click();
   await expect(words).toHaveValue('***Grow*** checklist test\n- [ ] tape');
   await expect(words).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+test('ticked items fold away: under the list in a closed "done" group, off the card, and they come back', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  await page.locator('#capture-text').fill('Gaffer kit\n- [ ] tape\n- [ ] clamps\n- [ ] sandbags');
+  await page.locator('#capture .capture-go').click();
+  const card = page.locator('#view-wall .card', { hasText: 'Gaffer kit' });
+  await card.locator('.card-open').click();
+  const sheet = page.locator('.sheet');
+  await sheet.locator('.checklist li', { has: page.locator('input[value="clamps"]') }).locator('.tick').click();
+  const group = sheet.locator('details.ticked');
+  await expect(group.locator('summary')).toHaveText('1 done');
+  await expect(group).not.toHaveAttribute('open', '');
+  await expect(sheet.locator('input[value="clamps"]')).toBeHidden();
+  await expect(sheet.locator('.items > .checklist .item-words[data-line]')).toHaveCount(2);
+  await expect(card.locator('.tick')).toHaveCount(2);
+  await expect(card.locator('.card-foot > span').first()).toHaveText('1 of 3 done');
+  await group.locator('summary').click();
+  await expect(sheet.locator('input[value="clamps"]')).toBeVisible();
+  await sheet.locator('.checklist li', { has: page.locator('input[value="tape"]') }).locator('.tick').click();
+  await expect(group.locator('summary')).toHaveText('2 done');
+  await expect(sheet.locator('details.ticked')).toHaveAttribute('open', ''); // stays open as he left it
+  await sheet.locator('details.ticked li', { has: page.locator('input[value="clamps"]') }).locator('.tick').click();
+  await expect(sheet.locator('.items > .checklist input[value="clamps"]')).toBeVisible();
+  await expect(card.locator('.card-foot > span').first()).toHaveText('1 of 3 done');
+  await page.locator('[data-act="close"]').click();
+  expect(problems).toEqual([]);
+});
+
+test('how it works: opens from Options, says what each thing does, and Got it closes it', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  await expect(page.locator('.sheet')).toHaveCount(0); // the tests' browser never gets it by itself
+  await page.locator('#settings-btn').click();
+  await page.locator('[data-act="how"]').click();
+  const how = page.locator('.sheet[aria-label="How it works"]');
+  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'The big dot', 'Tick', 'Move', 'Grow', 'Next phase', 'Rings']);
+  await expect(page.locator('.sheet[aria-label="Options"]')).toHaveCount(0);
+  await how.locator('.text-btn', { hasText: 'Got it' }).click();
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('stkrs-how-seen'))).toBe('1');
   expect(problems).toEqual([]);
 });

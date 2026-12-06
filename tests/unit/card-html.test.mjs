@@ -39,7 +39,7 @@ describe('footOf: the small grey line', () => {
   it('a checklist: how many are done, and how many more past twelve', () => {
     expect(footOf(mk({ kind: 'list', text: 'Kit\n- [x] tape\n- [ ] gels\n- [ ] c' }), NOW)).toBe('1 of 3 done');
     const long = `Kit\n${Array.from({ length: 21 }, (_, i) => `- [${i < 2 ? 'x' : ' '}] ${i}`).join('\n')}`;
-    expect(footOf(mk({ kind: 'list', text: long }), NOW)).toBe('2 of 21 done, and 9 more');
+    expect(footOf(mk({ kind: 'list', text: long }), NOW)).toBe('2 of 21 done, and 7 more');
     const twelve = `Kit\n${Array.from({ length: 12 }, (_, i) => `- [ ] ${i}`).join('\n')}`;
     expect(footOf(mk({ kind: 'list', text: twelve }), NOW)).toBe('0 of 12 done');
   });
@@ -68,13 +68,23 @@ describe('footOf: the small grey line', () => {
 });
 
 describe('contentsOf: what the card shows', () => {
-  it('a checklist: every item as a dot that ticks right there', () => {
+  it('a checklist: each item left to do as a dot that ticks right there; done ones leave the card', () => {
     const html = contentsOf(mk({ kind: 'list', shelf: 'Clients & calls', text: 'T\n- [ ] ask <tax>\n- [x] usage' }));
     expect(html.startsWith('<ul class="card-items">')).toBe(true);
     expect(html).toContain('<button type="button" class="tick" data-tick="1" data-id="20261202-140001-aaaa" aria-pressed="false" aria-label="Done: ask &lt;tax&gt;">');
-    expect(html).toContain('class="tick done" data-tick="2" data-id="20261202-140001-aaaa" aria-pressed="true" aria-label="Not done: usage"');
+    expect(html).not.toContain('usage');
     expect(html).toContain('stroke="#A1062A" stroke-width="1.5"');
-    expect(html).toContain('r="5" fill="#A1062A"');
+    expect(html.match(/<li>/g)).toHaveLength(1);
+  });
+  it('a checklist with everything done shows no items (the foot says so)', () => {
+    const scrap = mk({ kind: 'list', text: 'T\n- [x] a\n- [x] b' });
+    expect(contentsOf(scrap)).toBe('');
+    expect(footOf(scrap)).toBe('2 of 2 done');
+  });
+  it('the foot\'s "more" counts only the items left to do', () => {
+    const text = `T\n${Array.from({ length: 14 }, (_, i) => `- [ ] ${i}`).join('\n')}\n${Array.from({ length: 5 }, (_, i) => `- [x] d${i}`).join('\n')}`;
+    expect(footOf(mk({ kind: 'list', text }))).toBe('5 of 19 done, and 2 more');
+    expect(footOf(mk({ kind: 'list', text: 'T\n- [x] a\n- [ ] b' }))).toBe('1 of 2 done');
   });
   it('a checklist past twelve items shows twelve', () => {
     const text = `T\n${Array.from({ length: 15 }, (_, i) => `- [ ] ${i}`).join('\n')}`;

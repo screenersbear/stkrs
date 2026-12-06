@@ -42,6 +42,8 @@ describe('one scrap', () => {
     expect(list).toContain('data-tick="1" aria-pressed="false" aria-label="Done: ask &lt;tax&gt;"');
     expect(list).toContain('data-tick="2" aria-pressed="true" aria-label="Not done: usage"');
     expect(list).toContain('<li class="done">');
+    expect(list.indexOf('ask &lt;tax&gt;')).toBeLessThan(list.indexOf('<li class="more">'));
+    expect(list.indexOf('<li class="more">')).toBeLessThan(list.indexOf('value="usage"'));
     expect(list).toContain('stroke="#A1062A" stroke-width="1.5"');
     expect(list).toContain('r="9" fill="#A1062A"');
     expect(checklistHtml(mk(1, { text: 'none' }))).toBe('');
@@ -54,6 +56,24 @@ describe('one scrap', () => {
     expect(list).toContain('<li class="more">');
     expect(list).toContain('<input class="item-words" data-add placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></li></ul>');
     expect(list.match(/<li/g)).toHaveLength(3);
+  });
+  it('done items fold into a closed group under the list, "N done", open only when he left it open', () => {
+    const scrap = mk(1, { kind: 'list', text: 'T\n- [x] a\n- [ ] b\n- [x] c' });
+    const list = checklistHtml(scrap);
+    expect(list.startsWith('<div class="items"><ul class="checklist">')).toBe(true);
+    expect(list).toContain('<details class="ticked"><summary>2 done</summary><ul class="checklist">');
+    expect(list.indexOf('data-line="2"')).toBeLessThan(list.indexOf('<details'));
+    expect(list.indexOf('data-line="1"')).toBeGreaterThan(list.indexOf('<details'));
+    expect(list.indexOf('data-line="3"')).toBeGreaterThan(list.indexOf('data-line="1"'));
+    expect(checklistHtml(scrap, { doneOpen: true })).toContain('<details class="ticked" open><summary>2 done</summary>');
+    expect(wordsHtml(scrap, { doneOpen: true })).toContain('<details class="ticked" open>');
+    expect(wordsHtml(scrap)).toContain('<details class="ticked">');
+  });
+  it('nothing done: no group; all done: only the add row above the group', () => {
+    expect(checklistHtml(mk(1, { kind: 'list', text: 'T\n- [ ] a' }))).not.toContain('ticked');
+    const all = checklistHtml(mk(1, { kind: 'list', text: 'T\n- [x] a' }));
+    expect(all).toContain('<ul class="checklist"><li class="more">');
+    expect(all).toContain('<summary>1 done</summary>');
   });
   it('the words: a box for a line, the items and a box for a list, a page to read or write', () => {
     expect(wordsHtml(mk(1, { text: 'a <b>' }))).toContain('<textarea class="words" id="words"');
@@ -83,6 +103,16 @@ describe('one scrap', () => {
     expect(becameHtml(mk(1))).toContain('<span>This line</span>');
     expect(becameHtml(mk(1, { pinned: true }))).not.toContain('class="hair"');
   });
+  it('the next phase: its heading, and the where-it-lives box only once a phase is picked or a place is written', () => {
+    expect(becameHtml(mk(1))).toContain('<h3 class="sh">Next phase for this idea</h3>');
+    expect(becameHtml(mk(1))).not.toContain('became-note');
+    expect(becameHtml(mk(1, { became: ['shoot'] }))).not.toContain('became-note');
+    const asked = becameHtml(mk(1, { became: ['shoot'] }), { ask: true });
+    expect(asked).toContain('placeholder="Where is it now? A link, a file or a date"');
+    expect(asked).toContain('value=""');
+    expect(becameHtml(mk(1, { becameNote: 'reel.mov' }))).toContain('value="reel.mov"');
+    expect(becameHtml(mk(1), { ask: false })).not.toContain('<form');
+  });
   it('move: the shelves as dots, his own shelf included, and the rules can take it back', () => {
     const own = moveHtml(mk(1, { shelf: 'Zines', sortedBy: 'you' }));
     expect(own).toContain('data-shelf="Zines" aria-pressed="true"');
@@ -110,7 +140,12 @@ describe('one scrap', () => {
   });
   it('the whole sheet', () => {
     const s = scrapHtml(mk(1));
-    expect(s).toContain('Kept as stkrs/scraps/20261202-140001-aaaa.md');
+    expect(s).not.toContain('Kept as');
+    expect(s).not.toContain('stkrs/scraps/');
+    expect(s.indexOf('Next phase for this idea')).toBeLessThan(s.indexOf('<textarea'));
+    expect(s.indexOf('scrap-top')).toBeLessThan(s.indexOf('Next phase for this idea'));
+    expect(scrapHtml(mk(1, { became: ['post'] }), { askWhere: true })).toContain('id="became-note"');
+    expect(s).not.toContain('id="became-note"');
     expect(s).not.toContain('move-panel');
     expect(scrapHtml(mk(1), { open: 'move' })).toContain('move-panel');
     expect(s).not.toContain('kind-panel');

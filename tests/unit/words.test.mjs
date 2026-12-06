@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asChecklist, itemsOf, jotAsList, kindOf, restOf, tally, titleOf, toggleItem } from '../../ui/logic/words.mjs';
+import { asChecklist, itemsOf, jotAsList, kindOf, restOf, splitItems, tally, titleOf, toggleItem } from '../../ui/logic/words.mjs';
 
 describe('titleOf', () => {
   it('takes the first line with words, without marks', () => {
@@ -211,5 +211,31 @@ describe('points and changing kind', () => {
     expect(wordsForKind('long words', 'page')).toBe('long words');
     expect(wordsForKind(null, 'note')).toBe('');
     expect(wordsForKind('x', 'poster')).toBe('x');
+  });
+});
+
+describe('splitItems: what is left and what is done', () => {
+  it('keeps each group in the order he wrote it', () => {
+    const { todo, done } = splitItems('Shop\n- [x] milk\n- [ ] eggs\n- [X] bread\n- [ ] tea');
+    expect(todo.map((i) => i.text)).toEqual(['eggs', 'tea']);
+    expect(done.map((i) => i.text)).toEqual(['milk', 'bread']);
+    expect(done.map((i) => i.index)).toEqual([1, 3]);
+  });
+  it('all done, none done, one item', () => {
+    expect(splitItems('- [x] a\n- [x] b').todo).toEqual([]);
+    expect(splitItems('- [ ] a\n- [ ] b').done).toEqual([]);
+    expect(splitItems('- [x] only')).toEqual({ todo: [], done: [{ index: 0, done: true, text: 'only' }] });
+  });
+  it('no items, empty or bad input: two empty groups', () => {
+    expect(splitItems('just words\n- a bullet')).toEqual({ todo: [], done: [] });
+    expect(splitItems('')).toEqual({ todo: [], done: [] });
+    expect(splitItems(null)).toEqual({ todo: [], done: [] });
+    expect(splitItems(undefined)).toEqual({ todo: [], done: [] });
+  });
+  it('a long list splits whole', () => {
+    const text = Array.from({ length: 500 }, (_, i) => `- [${i % 2 ? 'x' : ' '}] ${i}`).join('\n');
+    const { todo, done } = splitItems(text);
+    expect(todo).toHaveLength(250);
+    expect(done).toHaveLength(250);
   });
 });

@@ -6,6 +6,7 @@ import { macSettingsHtml, phoneSettingsHtml } from '../logic/settings-html.mjs';
 import { readPair, looksLikeKey, DATA_REPO } from '../logic/pair.mjs';
 import { forgetConfig, saveConfig } from '../data/phone-store.js';
 import { isKeepFile } from '../logic/keep-import.mjs';
+import { openHow } from './how.js';
 
 async function qrSvg(link) {
   const { default: qrcode } = await import('../vendor/qrcode.js');
@@ -60,6 +61,7 @@ export async function openSettings(ctx) {
     const act = hit?.dataset.act;
     if (!act) return;
     if (act === 'close') return sheet.close();
+    if (act === 'how') { sheet.close(true); return openHow(); }
     if (act === 'new-key') { await ctx.store.open('new-key'); return toast('GitHub is opening in your browser.'); }
     if (act === 'folder') { await ctx.store.open('folder'); return toast('Opening the notes folder.'); }
     if (act === 'copy-link') {

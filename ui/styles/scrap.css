@@ -1,4 +1,4 @@
-/* One scrap, open: the whole screen on a phone, a panel over the wall from the right on the Mac. The big dot with small words beside it, the title, the words, "What it became" as a hairline path of
+/* One scrap, open: the whole screen on a phone, a panel over the wall from the right on the Mac. The big dot with small words beside it, "Next phase for this idea" as a hairline path of
    rings, and the ring buttons along the bottom. */
 .sheet-back { position: fixed; inset: 0; background: rgba(49, 61, 69, .28); z-index: 20; opacity: 0; transition: opacity 180ms var(--ease); }
 .sheet-back.show { opacity: 1; }
@@ -45,6 +45,10 @@ html.mac .scrap-title { margin-top: 34px; font-size: 22px; line-height: 27px; }
 .item-words:focus { outline: none; border-bottom-color: var(--ink); }
 .item-words::placeholder { color: var(--grey); opacity: 1; }
 .checklist .done .item-words { color: var(--grey); text-decoration: line-through; }
+/* Ticked items, folded under the list: "3 done" in quiet grey, a press opens them. */
+.ticked { margin: 4px 0 0; }
+.ticked summary { min-height: 44px; display: flex; align-items: center; padding: 0 var(--gut); cursor: pointer; font-size: 13px; color: var(--grey); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.ticked summary::-webkit-details-marker { display: none; }
 .edit { margin: 10px var(--gut) 0; }
 .edit summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--grey); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .edit summary::-webkit-details-marker { display: none; }
@@ -65,7 +69,6 @@ html.mac .scrap-title { margin-top: 34px; font-size: 22px; line-height: 27px; }
 .shelf-picks { list-style: none; margin: 0; padding: 0; }
 .pick { width: 100%; display: flex; gap: 14px; align-items: center; min-height: 40px; font: 500 15px var(--sans); text-align: left; }
 .pick[aria-pressed="true"] { font-weight: 700; }
-.kept { margin: 26px var(--gut) 0; font-size: 11px; color: var(--grey); overflow-wrap: anywhere; }
 
 .acts { flex: none; display: flex; justify-content: space-between; padding: 12px var(--gut) 20px; background: var(--paper); }
 .act { display: flex; flex-direction: column; align-items: center; gap: 6px; }

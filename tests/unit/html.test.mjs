@@ -179,6 +179,8 @@ describe('options', () => {
     expect(first).toContain('<span>Video</span><span class="m">1 loose</span>');
     expect(first).toContain('Your phone sends scraps to your private notes');
     expect(first).toContain('How to read a dot');
+    expect(first).toContain('data-act="how">How STKRS works</button>');
+    expect(phoneSettingsHtml({ scraps: [], paired: false })).toContain('data-act="how"');
     expect(first).toContain('id="keep-files"');
     expect(macSettingsHtml({ scraps: [], folder: '/x', pairError: 'Nope <x>' })).toContain('Nope &lt;x&gt;');
     const code = macSettingsHtml({ scraps: [], folder: '/a<b', mother: true, line: 'Syncing.', pairLink: 'https://l', qr: '<svg id="q"></svg>' });

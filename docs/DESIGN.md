@@ -25,6 +25,9 @@ behind the cards, a big dot cropped at each card's corner.
   "4 points", "to a shoot", "412 words", "today". Every card has words for VoiceOver ("Kit. a checklist, Video, pinned,
   1 of 2 done").
 - Nothing prints over anything: rings touch but never overlap.
+- **Ticked items fold away** (Starky, 2026-12-06): a card shows only what is left to do (its foot still says "2 of 5
+  done"). In an open checklist the ticked items sit under the list in a closed group, "2 done" in quiet grey; a press opens
+  it, and it stays open while the note is open. The file keeps every line where he wrote it.
 
 ## The rings (`ui/logic/rings.mjs`)
 

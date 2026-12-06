@@ -46,8 +46,8 @@ export function openScrap(id, ctx) {
       sheet.el.querySelector('.scrap-top').outerHTML = topHtml(scrap, { open: view.open === 'kind' });
       sheet.setWide(scrap.kind === 'page');
     }
-    const list = sheet.el.querySelector('.checklist');
-    if (list && from !== 'item') list.outerHTML = checklistHtml(scrap) || '<span></span>';
+    const list = sheet.el.querySelector('.items');
+    if (list && from !== 'item') list.outerHTML = checklistHtml(scrap, view) || '<span></span>';
     try { await ctx.save(scrap); } catch (error) { toast(error.message, true); }
   }
 
@@ -108,6 +108,8 @@ export function openScrap(id, ctx) {
     if (form.dataset.own === 'note') return keep({ ...scrap, becameNote: value, changed: iso() }, value ? 'Kept where it lives now.' : 'Cleared.');
   });
 
+  // The folded done items stay open or closed as he left them while the sheet is drawn again.
+  sheet.el.addEventListener('toggle', (event) => { if (event.target.matches?.('.ticked')) view.doneOpen = event.target.open; }, true);
   // The writing tools keep the cursor in the words (and the keyboard up on a phone).
   sheet.el.addEventListener('mousedown', (event) => { if (event.target.closest('.write-tool')) event.preventDefault(); });
   sheet.el.addEventListener('click', async (event) => {
@@ -138,7 +140,11 @@ export function openScrap(id, ctx) {
     if (hit.dataset.became) {
       const what = hit.dataset.became;
       const had = scrap.became.includes(what);
-      return keep(had ? dropBecame(scrap, what, iso()) : addBecame(scrap, what, iso()), had ? `Took off ${labelOf(what).toLowerCase()}.` : `Noted: it became ${labelOf(what).toLowerCase()}.`);
+      // Picking a phase opens the box for where it lives now, cursor in it (he can leave it empty).
+      view.askWhere = !had;
+      await keep(had ? dropBecame(scrap, what, iso()) : addBecame(scrap, what, iso()), had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
+      if (!had) sheet.el.querySelector('#became-note')?.focus();
+      return undefined;
     }
     if (act === 'close') return sheet.close();
     if (act === 'pin') return keep({ ...scrap, pinned: !scrap.pinned, changed: iso() }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top of its shelf.');
