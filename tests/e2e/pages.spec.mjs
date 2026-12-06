@@ -7,6 +7,7 @@ import { watch } from './_helpers.mjs';
 
 const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
+const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
 
 const longPage = () => `# Manifesto\n${Array.from({ length: 230 }, (_, i) => `${i % 25 === 0 ? `## Part ${i / 25 + 1}\n` : ''}Line ${i}: photographs should feel like *moments* from **stories** already unfolding.`).join('\n')}\n\n- [ ] send it`;
 
