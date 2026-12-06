@@ -17,3 +17,4 @@ test('the foot of the wall: the halftone runs into the home-bar space and a swip
   });
   expect(gap).toBe(0);
   expect((await page.locator('#view-wall .halftone').boundingBox()).height).toBeGreaterThanOrEqual(150 + 34);
+});
