@@ -37,6 +37,17 @@ export function pairFromAddress(loc = location, hist = history) {
   return true;
 }
 
+// A file's bytes on the phone, kept as plain bytes and a type rather than as a Blob: Safari's storage can turn a Blob
+// down ("Error preparing Blob/File data"), but always takes an ArrayBuffer.
+async function keepBytes(name, blob) {
+  await setMeta(`file:${name}`, { type: blob.type || 'application/octet-stream', bytes: await blob.arrayBuffer() });
+}
+async function bytesOf(name) {
+  const kept = await getMeta(`file:${name}`, null);
+  if (!kept) return null;
+  return kept instanceof Blob ? kept : new Blob([kept.bytes], { type: kept.type });
+}
+
 export function makePhoneStore() {
   let onChange = () => {};
   let busy = false;
@@ -59,7 +70,7 @@ export function makePhoneStore() {
     const queue = await getMeta('filesToSend', []);
     const left = [];
     for (const name of queue) {
-      const blob = await getMeta(`file:${name}`, null);
+      const blob = await bytesOf(name);
       if (!blob) continue;
       try { await writeBase64(cfg, pathOfFile(name), await blobToBase64(blob), undefined, 'A file from the phone'); } catch (ex) { left.push(name); if (ex instanceof SyncError) throw ex; }
     }
@@ -164,7 +175,7 @@ export function makePhoneStore() {
     },
     // A photo or file: kept on the phone at once (shown from here), sent to the private repo with the next sync.
     async putFile(name, blob) {
-      await setMeta(`file:${name}`, blob);
+      await keepBytes(name, blob);
       await setMeta('filesToSend', [...new Set([...(await getMeta('filesToSend', [])), name])]);
       waiting += 1; quiet = 0; later(250);
       return name;
@@ -172,11 +183,11 @@ export function makePhoneStore() {
     // Where to show it from: the phone's own copy, or, for one from the Mac, fetched once from the repo and kept.
     async fileUrl(name) {
       if (urls.has(name)) return urls.get(name);
-      let blob = await getMeta(`file:${name}`, null);
+      let blob = await bytesOf(name);
       const cfg = readConfig();
       if (!blob && cfg) {
         try { blob = await readRaw(cfg, pathOfFile(name)); } catch { blob = null; }
-        if (blob) await setMeta(`file:${name}`, blob);
+        if (blob) await keepBytes(name, blob);
       }
       if (!blob) return '';
       urls.set(name, URL.createObjectURL(blob));
