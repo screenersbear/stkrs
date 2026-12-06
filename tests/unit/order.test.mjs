@@ -19,6 +19,9 @@ describe('a card\'s place', () => {
     const list = [at(1), at(2, { pinned: true }), at(3), at(4, { place: T(0) }), { ...at(5), id: 'a', made: at(3).made }];
     expect(list.sort(byPlace).map((s) => s.id)).toEqual(['id-2', 'a', 'id-3', 'id-1', 'id-4']);
     expect([at(1, { id: 'b' }), at(1, { id: 'a' }), at(1, { id: 'a' })].sort(byPlace).map((s) => s.id)).toEqual(['a', 'a', 'b']);
+    expect(byPlace(at(1, { id: 'a' }), at(1, { id: 'a' }))).toBe(0);
+    expect(byPlace(at(1, { id: 'b' }), at(1, { id: 'a' }))).toBe(1);
+    expect(byPlace(at(1, { id: 'a' }), at(1, { id: 'b' }))).toBe(-1);
   });
 });
 
@@ -55,6 +58,10 @@ describe('the new place after a move', () => {
   it('neighbours that share a place: the whole group spaced out from the top, only the ones that change', () => {
     const list = [at(5), at(1, { place: T(5) }), at(2, { place: T(5) })];
     expect(placesAfterMove(list, 'id-1')).toEqual([{ id: 'id-1', place: T(5) - STEP }, { id: 'id-2', place: T(5) - 2 * STEP }]);
+  });
+  it('two cards swap: the moved one goes a step past the other', () => {
+    expect(placesAfterMove([at(1), at(5)], 'id-1')).toEqual([{ id: 'id-1', place: T(5) + STEP }]);
+    expect(placesAfterMove([at(5), at(1)], 'id-5')).toEqual([{ id: 'id-5', place: T(1) + STEP }]);
   });
   it('nothing to move: one card, an unknown id, no list', () => {
     expect(placesAfterMove([at(1)], 'id-1')).toEqual([]);

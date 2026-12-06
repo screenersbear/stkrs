@@ -100,7 +100,8 @@ async function move(ids, id) {
 
 // An arrow key on a focused card moves it one place, and the focus stays on it.
 async function moveByKey(ids, id, delta) {
-  await move(shifted(ids, id, delta), id);
+  const order = shifted(ids, id, delta);
+  if (order.join('\n') !== ids.join('\n')) await move(order, id);
   document.querySelector(`#view-wall .card[data-id="${CSS.escape(id)}"] .card-open`)?.focus();
 }
 
