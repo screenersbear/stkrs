@@ -156,7 +156,7 @@ describe('the Mac\'s shelf list', () => {
 describe('the halftone', () => {
   it('the colours of the shelves in use, the last in his order at the bottom', () => {
     expect(halftoneOf([mk(1), mk(2, { shelf: 'Ideas' })])).toBe('linear-gradient(to top,#57BDA2,#F6CF3A)');
-    expect(halftoneOf([mk(1, { shelf: 'Video' }), mk(2, { shelf: 'Clients & calls' }), mk(3, { shelf: 'Writing' })])).toBe('linear-gradient(to top,#13803F,#0A4FD6,#A1062A)');
+    expect(halftoneOf([mk(1, { shelf: 'Video' }), mk(2, { shelf: 'Clients & calls' }), mk(3, { shelf: 'Writing' })])).toBe('linear-gradient(to top,#13803F,#6B3FD9,#A1062A)');
   });
   it('one shelf is one colour; two shelves sharing a colour show it once', () => {
     expect(halftoneOf([mk(1)])).toBe('linear-gradient(to top,#F6CF3A,#F6CF3A)');
