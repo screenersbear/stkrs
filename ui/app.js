@@ -12,8 +12,7 @@ import { renderRoutes } from './pages/routes.js';
 import { openScrap } from './pages/scrap.js';
 import { openSettings } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
-import { newId, newScrap } from './logic/ids.mjs';
-import { batchesOf, fromKeepFiles } from './logic/keep-import.mjs';
+import { newScrap } from './logic/ids.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { placesAfterMove, shifted } from './logic/order.mjs';
@@ -118,31 +117,7 @@ async function keep(text, { list = false } = {}) {
   }
 }
 
-async function importKeep(files) {
-  const { scraps, skipped } = fromKeepFiles(files, (date) => newId(date));
-  if (!scraps.length) return toast(skipped ? 'None of those were Keep notes. Choose the .json files from the Keep folder.' : 'Nothing chosen.', true);
-  // In batches, so a whole Takeout folder (a thousand notes and more) fits; he sees how far it has got.
-  let added = 0;
-  let already = 0;
-  const batches = batchesOf(scraps);
-  try {
-    let sent = 0;
-    for (const batch of batches) {
-      sent += batch.length;
-      if (batches.length > 1) toast(`Bringing in from Keep: ${sent} of ${scraps.length}...`);
-      const got = await state.store.importMany(batch);
-      added += got.added ?? 0;
-      already += got.skipped ?? 0;
-    }
-  } catch (error) {
-    await reload();
-    return toast(`Stopped after ${added} of ${scraps.length}: ${error.message}. Choose them again to bring in the rest.`, true);
-  }
-  await reload();
-  toast(`Brought in ${added} from Keep${already ? ` (${already} already here)` : ''}. Each one is sorted.`);
-}
-
-function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, importKeep, refresh: reload }); }
+function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload }); }
 
 async function start() {
   const picked = await pickStore();

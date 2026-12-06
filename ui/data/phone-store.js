@@ -8,6 +8,8 @@ import { idOfPath, pathOf, readScrap, tidy, writeScrap } from '../logic/scrap-fo
 import { pathFor } from '../logic/file-names.mjs';
 import { mergeCopies } from '../logic/merge.mjs';
 import { newId } from '../logic/ids.mjs';
+
+const AT_ONCE = 8; // notes fetched from GitHub together on a pull
 import { nextLookMs, planPull, syncLine } from '../logic/sync-plan.mjs';
 import { readPair, renamedRepo, validRepo, looksLikeKey } from '../logic/pair.mjs';
 
@@ -85,10 +87,19 @@ export function makePhoneStore() {
     const known = await getMeta('shas', {});
     const plan = planPull(got.tree, known, await dirty());
     await setMeta('paths', plan.paths);
-    for (const { id, sha } of plan.fetch) {
-      const scrap = readScrap(await readBlob(cfg, sha), id);
-      if (scrap) await putScrap(scrap);
-      known[id] = sha;
+    // A few at a time, and the wall shows each batch as it lands: a fresh phone pulls a thousand notes in well under a
+    // minute, and one closed halfway carries on from where it stopped.
+    let shown = Date.now();
+    for (let at = 0; at < plan.fetch.length; at += AT_ONCE) {
+      const batch = plan.fetch.slice(at, at + AT_ONCE);
+      const texts = await Promise.all(batch.map(({ sha }) => readBlob(cfg, sha)));
+      for (const [i, { id, sha }] of batch.entries()) {
+        const scrap = readScrap(texts[i], id);
+        if (scrap) await putScrap(scrap);
+        known[id] = sha;
+      }
+      await setMeta('shas', known);
+      if (Date.now() - shown > 1500) { shown = Date.now(); onChange(); } // not after every batch: the wall is big
     }
     for (const id of plan.gone) { await dropScrap(id); delete known[id]; }
     await setMeta('shas', known);
@@ -131,12 +142,6 @@ export function makePhoneStore() {
       const d = await dirty(); d.delete(id); await setMeta('dirty', [...d]);
       later(250);
       return true;
-    },
-    async importMany(scraps) {
-      let added = 0;
-      for (const s of scraps) { if (!(await getScrap(s.id))) { await putScrap(tidy(s)); await mark(s.id); added += 1; } }
-      later(250);
-      return { ok: true, added, skipped: scraps.length - added };
     },
     status: () => (readConfig() ? syncLine({ waiting, online: navigator.onLine, error, lastAt }) : 'Only on this phone. Pair it with your Mac to sync.'),
     lookNow: () => syncNow(),

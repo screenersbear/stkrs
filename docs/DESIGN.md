@@ -106,7 +106,7 @@ behind the cards, a big dot cropped at each card's corner.
 4. **Routes.** Per shelf, its moved-on dots in a row; one 1px line from the end of the row to each ring on the right its
    notes went to (one per note was a tangle at 600+, Starky 2026-12-06), the count in the ring and the name over it. "12 moved on since 1 November", then the latest few.
 5. **Options.** Shelves with their ring and count; "In step with your Mac" as two dots joined by a line (a dashed line
-   and an empty ring while they are not); Google Keep; the key to the dots.
+   and an empty ring while they are not); the key to the dots. (Bringing in Google Keep was taken out once his notes were in, 2026-12-06.)
 6. **Mac window.** His windowed frame (taste.md): the app's own bar with four small rings at the top left (close, hide,
    compact with his arrow-into-box glyph, full screen), a 1px ink edge all round, two columns: the rings, the shelves and the halftone,
    then the wall of cards. Pressing a ring or a shelf shows only its cards (the shelf's row on a chartreuse block, "Only

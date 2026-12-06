@@ -18,7 +18,6 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a) } = 
     async list() { const got = await call('GET', './api/scraps'); version = got.version ?? version; return got.scraps ?? []; },
     async save(scrap) { const got = await call('POST', './api/save', { scrap }); version = got.version ?? version; if (!got.ok) throw new Error(got.error); return got.scrap; },
     async remove(id) { const got = await call('POST', './api/remove', { id }); version = got.version ?? version; return got.ok; },
-    async importMany(scraps) { return call('POST', './api/import', { scraps }); },
     async open(what) { return call('POST', './api/open', { what }); },
     async pair(keyText) { return call('POST', './api/pair', { key: keyText }); },
     async lookNow() { return call('POST', './api/look', {}); },

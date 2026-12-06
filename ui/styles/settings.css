@@ -8,11 +8,6 @@
 .step-row { display: flex; align-items: center; gap: 14px; min-height: 46px; font: 500 15px var(--sans); }
 .step-row .join { width: 22px; height: 1px; background: var(--ink); margin: 0 -14px; flex: none; }
 .step-row .join.off { background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px); }
-.opt-row { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 var(--gut); font: 500 15px var(--sans); }
-.opt-row .m { margin-left: auto; font-size: 11.5px; color: var(--grey); }
-.file-btn { position: relative; cursor: pointer; }
-.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
-.file-btn:hover span:not(.m) { text-decoration: underline; text-underline-offset: 3px; }
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 4px var(--gut) 0; }
 .steps li { counter-increment: step; position: relative; padding: 0 0 14px 34px; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 700; }

@@ -188,12 +188,6 @@ describe('the engine\'s answers (demo parts)', () => {
     expect((await r['POST /api/save']({ scrap: { id: 'bad' } })).code).toBe(400);
     expect((await r['POST /api/remove']({ id: s.id })).ok).toBe(true);
   });
-  it('imports once only', async () => {
-    const list = [scrap('a', 6), scrap('b', 7), { nope: 1 }];
-    expect(await r['POST /api/import']({ scraps: list })).toMatchObject({ added: 2, skipped: 1 });
-    expect(await r['POST /api/import']({ scraps: list })).toMatchObject({ added: 0, skipped: 3 });
-    expect(await r['POST /api/import']({})).toMatchObject({ added: 0 });
-  });
   it('opens with the stand-in and checks keys', async () => {
     expect(await r['POST /api/open']({ what: 'new-key' })).toEqual({ ok: true });
     expect(demo.opened).toContain('new-key');

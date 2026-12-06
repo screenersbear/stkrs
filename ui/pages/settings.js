@@ -1,11 +1,10 @@
 // Options: the shelves, pairing the phone, the notes folder, bringing in Keep, Mother, the key to the dots.
-// ctx: { store, mode, scraps() -> the scraps now, importKeep(files), refresh() }
+// ctx: { store, mode, scraps() -> the scraps now, refresh() }
 import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { macSettingsHtml, phoneSettingsHtml } from '../logic/settings-html.mjs';
 import { readPair, looksLikeKey, DATA_REPO } from '../logic/pair.mjs';
 import { forgetConfig, saveConfig } from '../data/phone-store.js';
-import { isKeepFile } from '../logic/keep-import.mjs';
 import { openHow } from './how.js';
 
 async function qrSvg(link) {
@@ -22,20 +21,9 @@ export async function openSettings(ctx) {
   const state = { folder: hello.folder ?? '', mother: !!hello.mother, line: ctx.store.status(), pairLink: '', pairError: '', qr: '' };
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const html = () => (mac ? macSettingsHtml({ ...state, scraps: ctx.scraps() }) : phoneSettingsHtml({ scraps: ctx.scraps(), paired: ctx.store.paired(), line: ctx.store.status(), standalone }));
-  // Closing Options shows the wall as it is now (notes brought in from Keep while it was open included).
+  // Closing Options shows the wall as it is now.
   const sheet = openSheet({ html: html(), label: 'Options', onClose: () => ctx.refresh?.() });
   const paint = () => { sheet.el.innerHTML = html(); };
-
-  sheet.el.addEventListener('change', async (event) => {
-    if (event.target.id !== 'keep-files') return;
-    const chosen = [...event.target.files];
-    const notes = chosen.filter((f) => isKeepFile(f.name));
-    event.target.value = '';
-    if (chosen.length && !notes.length) return toast('None of those were Keep notes. Choose the .json files from the Keep folder.', true);
-    toast(`Reading ${notes.length} Keep ${notes.length === 1 ? 'note' : 'notes'}...`);
-    const files = await Promise.all(notes.map(async (f) => ({ name: f.name, text: await f.text() })));
-    await ctx.importKeep(files);
-  });
 
   sheet.el.addEventListener('submit', async (event) => {
     event.preventDefault();
