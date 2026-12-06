@@ -15,6 +15,7 @@ import { newId, newScrap } from './logic/ids.mjs';
 import { batchesOf, fromKeepFiles } from './logic/keep-import.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList, toggleItem } from './logic/words.mjs';
+import { placesAfterMove, shifted } from './logic/order.mjs';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
@@ -39,7 +40,7 @@ function render() {
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
   if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: state.scraps, query: state.query, shelf: state.shelf, phone: state.mode === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onTick: tick, onFilter: filter, onPair: settings });
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onTick: tick, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey });
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
   }
@@ -84,6 +85,23 @@ const openToType = (id) => open(id, { typeNow: state.mode !== 'phone' });
 function tick(id, index) {
   const scrap = ctx.get(id);
   if (scrap) ctx.save({ ...scrap, text: toggleItem(scrap.text, index), changed: new Date().toISOString() }).catch((error) => toast(error.message, true));
+}
+
+// A card dragged to a new place: only the cards whose place changes are saved (usually just the one moved), and the
+// change syncs like any other. ids: its group's cards in their new order, as shown (with a shelf filter, only those).
+async function move(ids, id) {
+  const now = new Date().toISOString();
+  try {
+    for (const { id: at, place } of placesAfterMove(ids.map((x) => ctx.get(x)).filter(Boolean), id)) await ctx.save({ ...ctx.get(at), place, changed: now });
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+// An arrow key on a focused card moves it one place, and the focus stays on it.
+async function moveByKey(ids, id, delta) {
+  await move(shifted(ids, id, delta), id);
+  document.querySelector(`#view-wall .card[data-id="${CSS.escape(id)}"] .card-open`)?.focus();
 }
 
 // Only one shelf's cards (a shelf pressed in the left column), or every shelf ('').

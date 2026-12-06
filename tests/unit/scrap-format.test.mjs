@@ -27,7 +27,7 @@ describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
     expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', became: [], becameNote: '', from: 'mac', sticker: '', color: '', edge: '', text: '' });
+      pinned: false, movedOn: '', became: [], becameNote: '', from: 'mac', place: null, sticker: '', color: '', edge: '', text: '' });
   });
   it('carries the old sticker lines through untouched, as one short line each', () => {
     expect(tidy({ id: ID, sticker: 'oval', color: 'lime', edge: 'both' })).toMatchObject({ sticker: 'oval', color: 'lime', edge: 'both' });
@@ -36,7 +36,7 @@ describe('tidy', () => {
   });
   it('sticker picks go through the file and back', () => {
     const text = writeScrap({ id: ID, text: 'x', sticker: 'cloud', color: 'pink', edge: 'dark' });
-    expect(text).toContain('\nfrom: mac\nsticker: cloud\ncolor: pink\nedge: dark\n---\n');
+    expect(text).toContain('\nfrom: mac\nplace:\nsticker: cloud\ncolor: pink\nedge: dark\n---\n');
     expect(readScrap(text)).toMatchObject({ sticker: 'cloud', color: 'pink', edge: 'dark' });
     expect(writeScrap({ id: ID, text: 'x' })).toContain('\nsticker:\ncolor:\nedge:\n---');
   });
@@ -110,5 +110,27 @@ describe('write and read', () => {
   it('uses the file name when the header has no id', () => {
     expect(readScrap('---\nkind: list\n---\nx', ID).id).toBe(ID);
     expect(readScrap('---\nkind: list\n---\nx')).toBe(null);
+  });
+});
+
+describe('where he dragged it', () => {
+  const ID = '20261202-140812-x7k2';
+  it('a number goes through the file and back', () => {
+    const text = writeScrap({ id: ID, place: 1764932400000.5, text: 'Hi' });
+    expect(text).toContain('\nplace: 1764932400000.5\n');
+    expect(readScrap(text).place).toBe(1764932400000.5);
+    expect(readScrap(writeScrap({ id: ID, place: 0, text: 'x' })).place).toBe(0);
+    expect(readScrap(writeScrap({ id: ID, place: -12, text: 'x' })).place).toBe(-12);
+  });
+  it('never moved, or nonsense, is empty', () => {
+    expect(writeScrap({ id: ID, text: 'x' })).toContain('\nplace:\n');
+    expect(readScrap(writeScrap({ id: ID, text: 'x' })).place).toBe(null);
+    expect(tidy({ id: ID, place: 'soon' }).place).toBe(null);
+    expect(tidy({ id: ID, place: '' }).place).toBe(null);
+    expect(tidy({ id: ID, place: Infinity }).place).toBe(null);
+    expect(tidy({ id: ID, place: '42' }).place).toBe(42);
+  });
+  it('an old file with no place line still reads', () => {
+    expect(readScrap(`---\nid: ${ID}\nkind: note\n---\nOld words`).place).toBe(null);
   });
 });

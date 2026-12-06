@@ -82,6 +82,12 @@ behind the cards, a big dot cropped at each card's corner.
    label at its bottom right, "No. 004 · 5 Dec": its running number (counted from his first note, moved-on ones too) and
    the day it was made; not on the phone, where it would wrap. An empty wall is seven empty rings, the jot bar and one
    short line of words.
+   **Moving cards** (`ui/pages/drag.js`, `ui/logic/order.mjs`): drag a card and the others slide out of its way (0.2s,
+   calm, no bounce, none with reduced motion) while it floats on a hard-edged chartreuse block. Mouse: it lifts after a
+   few pixels. Phone: press and hold a quarter second, so a swipe still scrolls. Keyboard: the arrow keys on a focused
+   card. Pinned cards move among the pinned, loose among the loose; with a shelf shown, only those cards. The order is
+   kept in each note's own `place:` line (only the moved card's changes, so it syncs as one change); a card never moved
+   sits by the moment it was made, so new notes land at the top and editing one never makes it jump.
 2. **Open scrap.** It opens over the wall (the whole screen on a phone, a 440px panel from the right on the Mac). A 96px
    dot (76px on the Mac) with small words beside it (kind, progress, where it came from, the date). Pressing the dot
    shows the four kinds, each with its dot and name, the one it is now in bold; picking one changes it (points to a
