@@ -128,6 +128,8 @@ async function start() {
   state.store = picked.store;
   state.mode = picked.mode;
   root.classList.add(state.mode === 'phone' ? 'phone' : 'mac');
+  // The rings go in with the class, before the notes arrive, so nothing under them jumps once they do.
+  renderSide($('side'), { scraps: [], shelf: '', small: state.mode === 'phone' || innerWidth <= 900, onFilter: () => {} });
   $('search-btn').innerHTML = icon('search');
   $('settings-btn').innerHTML = icon('options');
   const capture = wireCapture({ form: $('capture'), onKeep: keep, returnKeeps: state.mode !== 'phone' });

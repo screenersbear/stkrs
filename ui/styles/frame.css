@@ -63,7 +63,7 @@ html.small .tabs, html.small .sync-line, html.small .wordmark, html.small .side 
 html.small main { grid-template-columns: minmax(0, 1fr) !important; }
 html.small .view.routes { display: none !important; }
 @media (max-width: 900px) {
-  html.mac main { grid-template-columns: minmax(0, 1fr); overflow: auto; }
+  html.mac main { grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; } /* the rings row never stretches while the cards load */
   html.mac .side { overflow: visible; border-right: 0; }
   html.mac .side-shelves, html.mac .side > .halftone { display: none; }
   html.mac .middle { overflow: visible; }
