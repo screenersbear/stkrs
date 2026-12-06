@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- STKRS: three overlapping dots on plain paper (no ink edge), the middle one cut like a checklist.
-       Drawn the same in mac/Glyph.swift. -->
-  <rect width="64" height="64" rx="14" fill="#FAFAF7"/>
+  <!-- STKRS: three overlapping dots on the jot bar's green (Starky's pick, icon D, 2026-12-06), the middle one cut like a
+       checklist: paper, ink and violet, printed over each other like inks. Drawn the same in mac/Glyph.swift. -->
+  <rect width="64" height="64" rx="14" fill="#E2E600"/>
   <g style="isolation:isolate">
-    <circle style="mix-blend-mode:multiply" cx="21" cy="27" r="13" fill="#FF8A3D"/>
-    <circle style="mix-blend-mode:multiply" cx="34" cy="38" r="11.4" fill="none" stroke="#A1062A" stroke-width="3.1"/>
-    <path style="mix-blend-mode:multiply" d="M34 25A13 13 0 0 0 34 51Z" fill="#A1062A"/>
-    <circle style="mix-blend-mode:multiply" cx="44" cy="25" r="13" fill="#14BFA0"/>
+    <circle style="mix-blend-mode:multiply" cx="21" cy="27" r="13" fill="#FAFAF7"/>
+    <circle style="mix-blend-mode:multiply" cx="34" cy="38" r="11.4" fill="none" stroke="#313D45" stroke-width="3.1"/>
+    <path style="mix-blend-mode:multiply" d="M34 25A13 13 0 0 0 34 51Z" fill="#313D45"/>
+    <circle style="mix-blend-mode:multiply" cx="44" cy="25" r="13" fill="#6B3FD9"/>
   </g>
 </svg>
