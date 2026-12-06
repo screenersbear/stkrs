@@ -40,16 +40,6 @@ export function makeApp({ store, sync = null, mother, opener, checkKey, demo = f
       noteStatus();
       return { ok: had, version: store.version() };
     },
-    'POST /api/import': ({ scraps }) => {
-      const list = Array.isArray(scraps) ? scraps : [];
-      let added = 0;
-      for (const raw of list) {
-        if (tidy(raw) && !store.get(raw.id)) { store.save(raw); added += 1; }
-      }
-      sync?.poke();
-      noteStatus();
-      return { ok: true, added, skipped: list.length - added, version: store.version() };
-    },
     'POST /api/open': async ({ what }) => ({ ok: await opener(what) }),
     'POST /api/pair': async ({ key }) => {
       if (!looksLikeKey(key)) return { ok: false, error: 'That does not look like a GitHub key. It starts with github_pat_.' };

@@ -229,24 +229,6 @@ test('a line opens with the cursor at the end of its words', async ({ page, base
   expect(problems).toEqual([]);
 });
 
-test('a whole Keep folder comes in: over 6 MB of notes, with pictures and .html copies beside them', async ({ page, baseURL }) => {
-  const problems = watch(page, new URL(baseURL).origin);
-  await page.goto('/');
-  const before = await page.locator('#view-wall .card').count();
-  const words = 'a long note about the light on the river at dawn '.repeat(400);
-  const note = (i) => ({ name: `Note ${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
-    title: `Keep note ${i}`, textContent: words, createdTimestampUsec: 1700000000000000 + i * 1000000, userEditedTimestampUsec: 1700000000000000 + i * 1000000 })) });
-  const files = [...Array.from({ length: 400 }, (_, i) => note(i)),
-    { name: 'Note 1.html', mimeType: 'text/html', buffer: Buffer.from('<p>copy</p>') },
-    { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(2048) }];
-  await page.locator('#settings-btn').click();
-  await page.locator('#keep-files').setInputFiles(files);
-  await expect(page.locator('#toast')).toContainText('Brought in 400 from Keep', { timeout: 30_000 });
-  await page.locator('.sheet [data-act="close"]').first().click();
-  await expect(page.locator('#view-wall .card')).toHaveCount(before + 400);
-  expect(problems).toEqual([]);
-});
-
 test('the rings: one per shelf, a ring shows only its shelf and again shows all; the halftone sits below the words', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
@@ -304,5 +286,61 @@ test('Pin: white while loose, the jot bar\'s green once pinned, never dark after
   await expect(pin).toHaveAttribute('data-on', 'false');
   await page.mouse.move(0, 0);
   await expect(pin).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  expect(problems).toEqual([]);
+});
+
+test('the empty jot bar: a thick block that blinks, gone while there are words, back once kept', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  const block = page.locator('#capture .block');
+  const box = page.locator('#capture-text');
+  await expect(box).not.toHaveAttribute('placeholder', /loose/);
+  await expect(block).toBeVisible();
+  await expect(block).toHaveCSS('animation-name', 'blink');
+  const size = await block.boundingBox();
+  expect(size.width).toBeGreaterThanOrEqual(10);
+  expect(size.height).toBeGreaterThanOrEqual(20);
+  await box.fill('Haze test at the pier');
+  await expect(block).toBeHidden();
+  await page.locator('#capture .capture-go').click();
+  await expect(page.locator('#view-wall .card', { hasText: 'Haze test at the pier' })).toBeVisible();
+  await expect(box).toHaveValue('');
+  await expect(block).toBeVisible();
+  await page.locator('#capture .jot-list').click(); // the Checklist hint takes its place
+  await expect(block).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#capture .jot-list').click();
+  await expect(block).toHaveCSS('animation-name', 'none');
+  expect(problems).toEqual([]);
+});
+
+test('a fresh phone install pulls every note down from the Mac, readable names and all, and shows them as they come', async ({ page, baseURL }) => {
+  test.setTimeout(60_000);
+  const problems = watch(page, new URL(baseURL).origin);
+  const N = 1123;
+  const id = (i) => `20261101-${String(100000 + i).slice(-6)}-mac${String.fromCharCode(97 + (i % 26))}`;
+  const file = (i) => `---\nid: ${id(i)}\nmade: 2026-11-01T10:00:00.000Z\nchanged: 2026-11-01T10:00:00.000Z\nkind: note\nshelf: Ideas\nsorted_by: app\nfrom: mac\n---\nMac note number ${i}`;
+  const tree = Array.from({ length: N }, (_, i) => ({ path: `stkrs/scraps/${i % 2 ? 'mac note ' : ''}${id(i)}.md`, sha: `b${i}`, type: 'blob' }));
+  let inFlight = 0;
+  let most = 0;
+  await page.route('https://api.github.com/**', async (route) => {
+    const url = route.request().url();
+    if (url.includes('/git/trees/main')) return route.fulfill({ status: 200, contentType: 'application/json', headers: { etag: '"t1"' }, body: JSON.stringify({ tree }) });
+    const m = /\/git\/blobs\/b(\d+)/.exec(url);
+    if (m) {
+      inFlight += 1; most = Math.max(most, inFlight);
+      await new Promise((r) => setTimeout(r, 20)); // a little like the network
+      inFlight -= 1;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: b64(file(Number(m[1]))) }) });
+    }
+    return route.fulfill({ status: 404, body: '{}' });
+  });
+  const link = pairLink({ key: KEY, repo: REPO, site: `${baseURL}/?phone` });
+  await page.goto(link.replace(`${baseURL}`, ''));
+  await expect(page.locator('#view-wall .card').first()).toBeVisible({ timeout: 10_000 }); // the first ones show before the last arrive
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('#view-wall .card').length), { timeout: 40_000 }).toBeGreaterThanOrEqual(Math.min(N, 300));
+  await expect(page.locator('.side, .phone-rings').first()).toBeVisible();
+  await expect.poll(() => page.locator('#view-wall').evaluate(() => document.body.innerText.includes('Mac note number 1122')), { timeout: 40_000 }).toBe(true);
+  expect(most).toBeGreaterThan(1); // several at a time, not one by one
   expect(problems).toEqual([]);
 });

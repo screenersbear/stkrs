@@ -198,7 +198,8 @@ describe('options', () => {
     expect(first).toContain('How to read a dot');
     expect(first).toContain('data-act="how">How STKRS works</button>');
     expect(phoneSettingsHtml({ scraps: [], paired: false })).toContain('data-act="how"');
-    expect(first).toContain('id="keep-files"');
+    expect(first).not.toContain('keep-files'); // Keep was brought in once and taken out (2026-12-06)
+    expect(phoneSettingsHtml({ scraps: [], paired: true })).not.toContain('Google Keep');
     expect(macSettingsHtml({ scraps: [], folder: '/x', pairError: 'Nope <x>' })).toContain('Nope &lt;x&gt;');
     const code = macSettingsHtml({ scraps: [], folder: '/a<b', mother: true, line: 'Syncing.', pairLink: 'https://l', qr: '<svg id="q"></svg>' });
     expect(code).toContain('<svg id="q">');

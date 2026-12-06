@@ -1,5 +1,5 @@
 // OPTIONS' HTML (Dots), for the Mac and for the phone: the shelves with their dots and counts, being in step with
-// the other device (two dots joined by a line), bringing in Google Keep, and the key to the dots. Pure strings.
+// the other device (two dots joined by a line), and the key to the dots. Pure strings.
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { dotSvg, INK, ringSvg } from './dots.mjs';
@@ -12,10 +12,6 @@ const head = `<div class="sheet-head"><button type="button" class="ring-btn" dat
 export function stepHtml(line, joined) {
   return `<p class="step-row">${dotSvg({ color: INK, cut: 'full' }, 20)}<span class="join${joined ? '' : ' off'}"></span>${joined ? dotSvg({ color: INK, cut: 'full' }, 20) : ringSvg(20)}<span>${esc(line)}</span></p>`;
 }
-
-const keepBlock = `<h3 class="sh">Bring in</h3>
-  <label class="opt-row file-btn">${ringSvg(20)}<span>Google Keep notes</span><span class="m">pick the .json files</span><input type="file" id="keep-files" accept=".json,application/json" multiple></label>
-  <p class="dim">At takeout.google.com choose only Keep, download it and open the zip, then pick every .json file in its Keep folder. Pinned stays pinned; archived notes arrive already moved on.</p>`;
 
 const keyBlock = `<button type="button" class="text-btn" data-act="how">How STKRS works</button><h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
 const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { s: 20 })}`;
@@ -35,7 +31,6 @@ export function macSettingsHtml(s) {
     <h3 class="sh">Your phone</h3>${stepHtml(s.line || 'Your phone sends scraps to your private notes; this Mac picks them up by itself.', !!s.line)}<ol class="steps">${pair}</ol>
     <h3 class="sh">Your notes</h3><p class="dim">Every scrap is one plain markdown file, here and in your private sync repository rounds-data, in its stkrs folder. Mother, Claude or any app can read them.</p>
       <p><code>${esc(s.folder)}</code></p><button type="button" class="text-btn" data-act="folder">Show the folder in Finder</button>
-    ${keepBlock}
     <h3 class="sh">Mother</h3>${stepHtml(s.mother ? 'Connected: she reads your scraps and hears what each one became.' : 'Mother is not on this Mac yet.', !!s.mother)}
     ${keyBlock}</div>`;
 }
@@ -47,5 +42,5 @@ export function phoneSettingsHtml(s) {
     : `${stepHtml('Not paired yet: scraps stay on this phone.', false)}<p class="dim">Open STKRS on your Mac, go to Options, and scan the code it shows with this phone's camera. Or paste the link from your Mac here.</p>
        <form class="line-form" data-own="link"><label class="visually-hidden" for="pair-link">Pairing link</label><input id="pair-link" placeholder="Paste the link from your Mac" autocomplete="off" spellcheck="false"><button type="submit" class="ring-btn small" aria-label="Pair">${icon('done', 18)}</button></form>`;
   const home = s.standalone ? '' : '<h3 class="sh">On your home screen</h3><p class="dim">In Safari tap Share, then Add to Home Screen. STKRS then opens like an app, straight to the jot line.</p>';
-  return `${head}<div class="sheet-body options">${shelves(s.scraps)}<h3 class="sh">This phone</h3>${pairing}${home}${keepBlock}${keyBlock}</div>`;
+  return `${head}<div class="sheet-body options">${shelves(s.scraps)}<h3 class="sh">This phone</h3>${pairing}${home}${keyBlock}</div>`;
 }

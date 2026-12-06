@@ -27,6 +27,14 @@
 .jot textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 40vh; border: 0; background: none; resize: none; padding: 11px 0 0; font: 600 17px/22px var(--sans); }
 .jot textarea:focus { outline: none; }
 .jot textarea::placeholder { color: var(--ink); opacity: 1; }
+/* The empty bar: a thick ink block at the start of the line, blinking like an old terminal; still when motion is
+   reduced. The real caret hides while the block stands in for it. */
+.jot-box { position: relative; flex: 1; min-width: 0; display: flex; }
+.jot .block { display: none; position: absolute; left: 0; top: 12px; width: 11px; height: 21px; background: var(--ink); pointer-events: none; animation: blink 1.06s steps(1, end) infinite; }
+.jot.empty .block { display: block; }
+.jot.empty textarea { caret-color: transparent; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .jot .block { animation: none; } }
 .jot .ring-btn { border-width: 1.5px; }
 /* The Checklist switch: a half dot (a checklist's cut) and the word in quiet capitals, underlined while it is on. */
 .jot-list { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; font: 700 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
