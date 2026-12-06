@@ -284,6 +284,9 @@ test('drag with the mouse: a card moves, the others make room, and the order is 
   await first.scrollIntoViewIfNeeded();
   const to = await first.boundingBox();
   await page.mouse.move(to.x + 20, to.y + 12, { steps: 8 });
+  // Let the others finish sliding, then a last small move where it is, as a hand would, before letting go.
+  await page.waitForTimeout(300);
+  await page.mouse.move(to.x + 22, to.y + 14);
   await page.mouse.up();
   await expect(page.locator('.card-ghost')).toHaveCount(0);
   await expect(page.locator('.sheet')).toHaveCount(0);
