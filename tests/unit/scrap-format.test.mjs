@@ -27,7 +27,7 @@ describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
     expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: 'mac', place: null, sticker: '', color: '', edge: '', text: '' });
+      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: 'mac', place: null, grewFrom: '', sticker: '', color: '', edge: '', text: '' });
   });
   it('carries the old sticker lines through untouched, as one short line each', () => {
     expect(tidy({ id: ID, sticker: 'oval', color: 'lime', edge: 'both' })).toMatchObject({ sticker: 'oval', color: 'lime', edge: 'both' });
@@ -36,7 +36,7 @@ describe('tidy', () => {
   });
   it('sticker picks go through the file and back', () => {
     const text = writeScrap({ id: ID, text: 'x', sticker: 'cloud', color: 'pink', edge: 'dark' });
-    expect(text).toContain('\nfrom: mac\nplace:\nsticker: cloud\ncolor: pink\nedge: dark\n---\n');
+    expect(text).toContain('\nfrom: mac\nplace:\ngrew_from:\nsticker: cloud\ncolor: pink\nedge: dark\n---\n');
     expect(readScrap(text)).toMatchObject({ sticker: 'cloud', color: 'pink', edge: 'dark' });
     expect(writeScrap({ id: ID, text: 'x' })).toContain('\nsticker:\ncolor:\nedge:\n---');
   });
@@ -147,5 +147,24 @@ describe('where he dragged it', () => {
   });
   it('an old file with no place line still reads', () => {
     expect(readScrap(`---\nid: ${ID}\nkind: note\n---\nOld words`).place).toBe(null);
+  });
+});
+
+describe('grew_from: the note a page grew from', () => {
+  const NOTE = '20261202-140000-n0te';
+  it('goes through the file and back', () => {
+    const text = writeScrap({ id: ID, kind: 'page', text: 'x', grewFrom: NOTE });
+    expect(text).toContain(`\nplace:\ngrew_from: ${NOTE}\n`);
+    expect(readScrap(text).grewFrom).toBe(NOTE);
+  });
+  it('is empty when never set, and stays empty through the file', () => {
+    expect(tidy({ id: ID }).grewFrom).toBe('');
+    expect(readScrap(writeScrap({ id: ID, text: 'x' })).grewFrom).toBe('');
+  });
+  it('drops anything that is not an id, and never points at itself', () => {
+    expect(tidy({ id: ID, grewFrom: 'nonsense' }).grewFrom).toBe('');
+    expect(tidy({ id: ID, grewFrom: 42 }).grewFrom).toBe('');
+    expect(tidy({ id: ID, grewFrom: ID }).grewFrom).toBe('');
+    expect(readScrap(`---\nid: ${ID}\ngrew_from: ../evil\n---\nx`).grewFrom).toBe('');
   });
 });

@@ -72,8 +72,8 @@ html.mac .jot textarea { font-size: calc(18px + var(--plus)); }
 
 /* The cards: white, a 1px ink edge, 10px corners, packed into columns Keep-style (ui/pages/wall.js). */
 .card-group > .sh { margin: 18px var(--gut) 8px; }
-.cards { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; margin: 0 var(--gut); align-items: start; }
-.card-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cards { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--route-gap); margin: 0 var(--gut); align-items: start; }
+.card-col { display: flex; flex-direction: column; gap: var(--route-gap); min-width: 0; }
 .card { background: var(--white); border: 1px solid var(--ink); border-radius: 10px; padding: 12px 12px 13px; cursor: pointer; overflow-wrap: anywhere; }
 .card-top { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; font: 700 calc(12.5px + var(--plus)) var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
 .card-top .dot { overflow: visible; flex: none; }
@@ -98,7 +98,7 @@ html.mac .card-title[data-size] { --t: calc((19px + var(--plus)) * 1.15); }
 .card-points li::before { content: ""; position: absolute; left: 3px; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
 .card-body { margin: 6px 0 0; font: 400 calc(17px + var(--plus))/calc(23px + var(--plus)) var(--sans); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin: 9px 0 0; font-size: calc(14px + var(--plus)); color: var(--grey); }
-.card-foot > span:first-child { white-space: nowrap; }
+.card-foot > span:first-child { min-width: 0; } /* "Page · grew from a note" wraps on a narrow card rather than running off it */
 .card-no { margin-left: auto; white-space: nowrap; font: 500 calc(11.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
 html.phone .card-no, html.phone .card-foot.only-no { display: none; }
 /* Search matches inside the cards, on the highlighter. */
@@ -120,3 +120,14 @@ html.mac .middle .cards { margin-bottom: 4px; }
 .card-held { visibility: hidden; }
 .card-ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; box-shadow: 6px 6px 0 var(--chartreuse); }
 html.dragging, html.dragging * { cursor: grabbing !important; }
+
+/* Routes on the wall (ui/logic/wall-routes.mjs): a dotted ink line from a note to the page that grew from it, through
+   the gaps only, with a 7px ink dot where it meets each card. The gaps are wide enough for it: 22px on the phone,
+   30px on the Mac. Not tappable; hidden while a card is being dragged and drawn again where it lands. */
+:root { --route-gap: 22px; }
+html.mac { --route-gap: 30px; }
+.view.wall { position: relative; }
+.wall-routes { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.wall-routes .route-lines path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; stroke-linejoin: round; }
+.wall-routes .route-ends circle { fill: var(--ink); }
+html.dragging .wall-routes { display: none; }

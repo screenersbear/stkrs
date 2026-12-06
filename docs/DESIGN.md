@@ -82,8 +82,8 @@ behind the cards, a big dot cropped at each card's corner.
    capitals, underlined while on: the first line becomes the title, each line after it a ring to tick; bullets typed
    without it make points). While Checklist is on, every line after the title shows a ring as he types ("○ milk"); the rings
    become boxes when it is kept. Then **whole notes as cards** (Starky, 2026-12-02), "Pinned" first, then "Loose", under small
-   grey capital headings, never shelf headings. A card: white `#FFFFFF`, a 1px ink edge, 10px corners, 12px padding, 10px
-   gaps, no shadow, tint or tilt. Top to bottom: a 14px dot (with its hairline if pinned) and the shelf name in small grey
+   grey capital headings, never shelf headings. A card: white `#FFFFFF`, a 1px ink edge, 10px corners, 12px padding, 22px
+   gaps on the phone and 30px on the Mac (room for the routes), no shadow, tint or tilt. Top to bottom: a 14px dot (with its hairline if pinned) and the shelf name in small grey
    capitals, the title 14.5px 600, the contents, a small grey foot. A checklist shows every item and its dots tick right
    on the wall; points show every bullet; a page shows its opening lines; a line shows its words. Past 12 items or 8
    lines a card is cut and the foot says "and 9 more". Cards pack Keep-style into the shortest column (`ui/pages/wall.js`):
@@ -96,6 +96,14 @@ behind the cards, a big dot cropped at each card's corner.
    1.9 times today's card title; up to 34, 1.5 times; up to 60, 1.2 times; longer, the normal title. The big sizes are
    700, line height 1.12, tracked -0.01em, and about 15% bigger again on the Mac. A big title never breaks a word or runs
    past three lines: it steps down a size until it fits its card (`ui/pages/fit-type.js`).
+   **Routes on the wall** (Starky, 2026-12-06, `ui/logic/wall-routes.mjs`): Grow keeps the note and makes a new page
+   beside it with the note's words (`ui/logic/grow.mjs`; the page's `grew_from:` names the note; Undo throws the page
+   away). While both cards are on the wall a dotted ink line joins them: #313D45, 1.5px, round dots (dash 1, gap 5),
+   with a 7px solid ink dot where it meets each card's side, level with the shelf dot. It runs only through the gaps
+   between cards, with square corners, never over a card; when there is no way through, nothing is drawn. Drawn again,
+   without animation, after a drag, a filter, a search or a change of width; hidden while a card is being dragged; never
+   pressable. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
+   round cards, ovals, cards overlapping, a wide pinned card, tilted cards.
    **Moving cards** (`ui/pages/drag.js`, `ui/logic/order.mjs`): drag a card and the others slide out of its way (0.2s,
    calm, no bounce, none with reduced motion) while it floats on a hard-edged chartreuse block. Mouse: it lifts after a
    few pixels. Phone: press and hold a quarter second, so a swipe still scrolls. Keyboard: the arrow keys on a focused
@@ -109,7 +117,7 @@ behind the cards, a big dot cropped at each card's corner.
    The title 26px 600, a checklist's items as fields to type straight into (Return adds an item under it, Backspace in
    an empty one takes it away, "Edit it all as text" for the rest), each with its dot (a thin ring to do, a full dot done and struck through), "What it
    became" as a hairline path (this scrap's dot, then a ring per answer from `ui/logic/became.mjs`, the chosen ones full
-   with a bold name), then the ring buttons: Pin, Grow, Move, Done, Bin.
+   with a bold name), then the ring buttons: Pin, Grow (a new page beside it), Move, Done, Bin.
 3. **Page.** The same, with the thick ring; body 16px on 25px lines; Grow reads Read (and Write while reading). While writing, the
    plain writing tools sit over the words as quiet capitals (Heading, Bullet, Checkbox, Bold, Italic; they only type
    markdown, `ui/logic/write-tools.mjs`), and the words grow with the page so the whole sheet scrolls as one, comfortable

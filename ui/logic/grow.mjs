@@ -1,0 +1,27 @@
+// GROW KEEPS THE NOTE (Starky, 2026-12-06: "New page beside the note"). Grow no longer turns a note into a page: it
+// makes a new page with the note's words, on the same shelf, and the note stays as it was. The page remembers the
+// note it grew from (`grew_from:` in its header) so the wall can draw a dotted route between the two, and it lands
+// right after the note in his order, so the two sit side by side. Undo throws the new page away. Pure functions;
+// ui/pages/scrap.js does the pressing.
+import { newId } from './ids.mjs';
+import { byPlace, placeOf, STEP } from './order.mjs';
+import { onWall } from './scrap-format.mjs';
+
+// Where the new page goes: just after the note among the loose cards (halfway to the next one, or a step below the
+// last). A pinned note's page goes to the top of the loose cards, the nearest place to it a loose card can have.
+export function placeBeside(scraps, note) {
+  const loose = (scraps ?? []).filter((s) => onWall(s) && !s.pinned && s.id !== note.id).sort(byPlace);
+  if (note.pinned) return loose.length ? placeOf(loose[0]) + STEP : placeOf(note);
+  const below = loose.find((s) => byPlace(note, s) < 0);
+  return below ? (placeOf(note) + placeOf(below)) / 2 : placeOf(note) - STEP;
+}
+
+// The new page for a note. date: a Date (the page's made time). random: for its id, as in ui/logic/ids.mjs.
+export function grownPage(note, scraps, { date, random = Math.random } = {}) {
+  const at = date.toISOString();
+  return {
+    id: newId(date, random), made: at, changed: at, kind: 'page', shelf: note.shelf, sortedBy: note.sortedBy,
+    pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: note.from, text: note.text,
+    place: placeBeside(scraps, note), grewFrom: note.id,
+  };
+}
