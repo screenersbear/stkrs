@@ -7,20 +7,25 @@
   padding: 14px var(--gut) 0; background: var(--paper); user-select: none; -webkit-user-select: none; z-index: 5;
 }
 html.phone .win-bar { padding-top: calc(14px + env(safe-area-inset-top)); height: calc(var(--bar) + env(safe-area-inset-top)); }
-.wordmark { margin: 0 6px 0 0; font: 800 calc(14px + var(--plus)) var(--sans); letter-spacing: .18em; }
+.wordmark { margin: 0 6px 0 0; font: 800 calc(14px + min(var(--plus), 2px)) var(--sans); letter-spacing: .18em; }
 .tabs { display: flex; gap: 4px; }
-.tab { min-height: 44px; padding: 0 2px; font: 700 calc(11.5px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.tab { min-height: 44px; padding: 0 2px; font: 700 calc(11.5px + min(var(--plus), 2px)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
 .tab span { display: inline-block; padding: 5px 9px; border-radius: 5px; }
 /* The open view's word sits on the chartreuse highlighter. */
 .tab[aria-current="page"] { color: var(--ink); }
 .tab[aria-current="page"] span { background: var(--chartreuse); }
 .tab:hover { color: var(--ink); }
-.bar-end { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.bar-end { margin-left: auto; flex: none; display: flex; align-items: center; gap: 12px; }
+/* The top bar always fits the phone: its words grow at most 2px with Text size, and on a small phone the wordmark
+   steps aside so Search and Options stay on screen (Starky, 2026-12-06). */
+html.phone .win-bar { gap: 8px; }
+html.phone .bar-end { gap: 8px; }
+@media (max-width: 370px) { html.phone .wordmark { display: none; } }
 .sync-line { display: none; font-size: calc(11.5px + var(--plus)); color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26vw; }
 .win-buttons { display: none; gap: 7px; }
 
 /* No rubber-band bounce: a swipe past the end never pulls the top or the foot away to show bare page behind. */
-main { position: fixed; inset: var(--bar) 0 0 0; overflow: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; padding-bottom: var(--safe-bottom); }
+main { position: fixed; inset: var(--bar) 0 0 0; overflow: auto; overflow-x: hidden; overscroll-behavior-x: none; overscroll-behavior: none; -webkit-overflow-scrolling: touch; padding-bottom: var(--safe-bottom); }
 /* When the wall ends in the halftone, the dots carry on into the home-bar space instead of stopping above it. */
 main:has(#view-wall:not([hidden]) > .halftone) { padding-bottom: 0; }
 html.phone main { top: calc(var(--bar) + env(safe-area-inset-top)); }

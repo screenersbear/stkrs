@@ -12,14 +12,14 @@
   --sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
   /* The phone's home-bar space. Whatever sits at the foot of a screen runs on into it, so it is never left blank. */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  /* Text size: added to every font size. The Mac reads at the standard size, the phone 4px bigger (Starky,
+  /* Text size: added to every font size. The Mac reads at the standard size, the phone 2px bigger (Starky,
      2026-12-06); the Text size slider in Options sets it per device (ui/logic/text-size.mjs). */
   --plus: 0px;
   color-scheme: light;
 }
-html.phone { --plus: 4px; }
+html.phone { --plus: 2px; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; overflow-x: hidden; overscroll-behavior-x: none; } /* never a sideways scroll */
 body { font: calc(15px + var(--plus))/1.45 var(--sans); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 input, textarea { font: inherit; color: inherit; }

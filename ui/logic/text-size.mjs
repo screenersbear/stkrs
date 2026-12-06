@@ -3,8 +3,8 @@
 
 export const SMALLEST = -2;
 export const BIGGEST = 10;
-// The Mac reads at the standard size; the phone 4px bigger.
-export const defaultSize = (mode) => (mode === 'phone' ? 4 : 0);
+// The Mac reads at the standard size; the phone 2px bigger (4 was too big, Starky 2026-12-06).
+export const defaultSize = (mode) => (mode === 'phone' ? 2 : 0);
 
 // The size kept on this device, or its default when none is kept or it is not a whole number in range.
 export function sizeOf(kept, mode) {
