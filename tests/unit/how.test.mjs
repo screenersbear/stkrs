@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOW, howHtml, opensByItself } from '../../ui/logic/how-html.mjs';
+import { dotSvg, INK, ringSvg } from '../../ui/logic/dots.mjs';
+import { icon } from '../../ui/logic/icons.mjs';
 
 describe('how it works', () => {
   it('names each thing he can do, in plain words', () => {
@@ -14,7 +16,24 @@ describe('how it works', () => {
     expect(html).toContain('<b>The big dot</b>Open a note and tap the big dot');
     expect(html).toContain('stroke-width="1.5"');
     expect(html).toContain('data-act="close">Got it</button>');
-    expect(html).toContain('aria-label="Back to the wall"');
+    expect(html).toContain(`aria-label="Back to the wall">${icon('back')}</button>`);
+  });
+  it('each thing has its own dot: the kind it is about, a plain ring for moving and the rings', () => {
+    expect(HOW.map((h) => h.cut)).toEqual(['full', 'ring', 'half', 'hair', 'ring', 'full', 'hair']);
+    const html = howHtml();
+    for (const h of HOW) {
+      const svg = h.cut === 'hair' ? ringSvg(20, INK, 1.5) : dotSvg({ color: INK, cut: h.cut }, 20);
+      expect(html).toContain(`<li>${svg}<p><b>${h.name}</b>`);
+    }
+    expect(html).toContain('</li><li>');
+    expect(html.startsWith('<div class="sheet-head"><button type="button" class="ring-btn" data-act="close"')).toBe(true);
+    expect(html).toContain('<div class="sheet-body how"><ul class="how-list"><li>');
+  });
+  it('the words for each, in full', () => {
+    expect(HOW.map((h) => h.words.split(' ').slice(0, 4).join(' '))).toEqual([
+      'Type anything on the', 'Open a note and', 'Tick items right on', 'Drag a card to', 'Grow turns any note', 'Pick what the idea', 'One ring for each',
+    ]);
+    expect(HOW.every((h) => /[.]$/.test(h.words))).toBe(true);
   });
   it('escapes its words', () => {
     expect(howHtml()).toContain('tap &quot;done&quot; to see them');

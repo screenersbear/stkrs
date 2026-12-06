@@ -193,3 +193,13 @@ describe('columns', () => {
     expect(shortestColumn(undefined)).toBe(0);
   });
 });
+
+describe('only a checklist counts done items, only points count points', () => {
+  it('a line or a page with boxes or bullets in it says nothing of them', () => {
+    expect(footOf(mk({ kind: 'note', text: 'T\n- [ ] a\n- [x] b', changed: 'nope' }))).toBe('');
+    expect(footOf(mk({ kind: 'note', text: 'T\n- a\n- b', changed: 'nope' }))).toBe('');
+  });
+  it('the items on a card follow one another', () => {
+    expect(contentsOf(mk({ kind: 'list', text: 'T\n- [ ] a\n- [ ] b' }))).toContain('</button></li><li><button type="button" class="tick" data-tick="2"');
+  });
+});

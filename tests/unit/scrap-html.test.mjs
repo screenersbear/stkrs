@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { aboutLines, actionsHtml, becameHtml, checklistHtml, headHtml, kindsHtml, moveHtml, scrapHtml, topHtml, wordsHtml } from '../../ui/logic/scrap-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
+import { dotColor, dotSvg } from '../../ui/logic/dots.mjs';
+import { icon } from '../../ui/logic/icons.mjs';
 
 const mk = (n, extra = {}) => tidy({ id: `20261202-1400${String(n).padStart(2, '0')}-aaaa`, made: '2026-12-01T10:00:00.000Z', changed: '2026-12-02T14:59:30.000Z', shelf: 'Video', text: `Reel ${n}\nmore words`, ...extra });
 
@@ -157,3 +159,19 @@ describe('one scrap', () => {
   });
 });
 
+
+describe('the folded done items and the next phase, exactly', () => {
+  it('each row sits right after the last, done ones as full dots in the shelf colour', () => {
+    const list = checklistHtml(mk(1, { kind: 'list', text: 'T\n- [ ] a\n- [ ] b\n- [x] c\n- [x] d' }));
+    expect(list).toContain('</li><li class=""><button type="button" class="tick" data-tick="2"');
+    expect(list).toContain('</li><li class="done"><button type="button" class="tick" data-tick="4"');
+    expect(list).toContain(`aria-label="Not done: c">${dotSvg({ color: dotColor('Video'), cut: 'full' }, 18)}</button>`);
+    expect(list).toContain('</ul></details></div>');
+    expect(list).toContain('<li class="more">');
+  });
+  it('a picked phase is a full dot; the where box keeps with the done ring', () => {
+    const html = becameHtml(mk(1, { became: ['shoot'] }), { ask: true });
+    expect(html).toContain(`data-became="shoot" aria-pressed="true"><span class="pad">${dotSvg({ color: dotColor('Video'), cut: 'full' }, 20)}</span>`);
+    expect(html).toContain(`aria-label="Keep where it lives">${icon('done', 18)}</button></form>`);
+  });
+});
