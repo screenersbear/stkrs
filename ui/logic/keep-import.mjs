@@ -75,4 +75,4 @@ export function batchesOf(scraps, { most = 150, bytes = 1_500_000 } = {}) {
 }
 
 // Only Takeout's .json files are worth reading (the pictures and .html copies are most of the folder's size).
-export const isKeepFile = (name) => /\.json$/i.test(String(name ?? ''));
+export const isKeepFile = (name) => /\.json$/i.test(String(name));

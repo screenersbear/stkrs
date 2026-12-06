@@ -109,6 +109,7 @@ describe('a whole Takeout folder at once', () => {
     expect(batchesOf([])).toEqual([]);
     expect(batchesOf(undefined)).toEqual([]);
     expect(batchesOf([null, {}]).map((x) => x.length)).toEqual([2]);
+    expect(batchesOf([{}, { text: null }], { bytes: 800 }).map((x) => x.length)).toEqual([2]); // no words weigh nothing
   });
   it('only the .json files are read', () => {
     expect(isKeepFile('Shot list.json')).toBe(true);
@@ -116,6 +117,7 @@ describe('a whole Takeout folder at once', () => {
     expect(isKeepFile('Shot list.html')).toBe(false);
     expect(isKeepFile('photo.jpg')).toBe(false);
     expect(isKeepFile('json')).toBe(false);
+    expect(isKeepFile('Note.json.html')).toBe(false);
     expect(isKeepFile(undefined)).toBe(false);
   });
 });
