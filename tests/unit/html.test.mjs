@@ -159,11 +159,15 @@ describe('routes', () => {
     const lots = Array.from({ length: 657 }, (_, i) => moved((i % 19) + 1, { shelf: shelves[i % 7] }));
     const svg = routeSvg(routeMap(lots));
     expect(svg.match(/<line /g)).toHaveLength(7);
+    expect(svg).toContain('"/><line x1=');
+    expect(svg).toContain('fill="#A1062A"/></g><g class="fd"');
+    expect(svg).toContain('+83</text><text class="shelf-name" x="0" y="90">');
     expect(svg).toContain('>657</text>');
   });
   it('a shelf that went two ways: two lines from the same point', () => {
     const svg = routeSvg(routeMap([moved(1, { shelf: 'Video', became: ['post'] }), moved(2, { shelf: 'Video' })]));
     expect(svg.match(new RegExp(`<line x1="${31 + 11 + GAP}" y1="40"`, 'g'))).toHaveLength(2);
+    expect(svg).toContain('</text><circle class="end"');
   });
   it('the sum and the latest, newest first', () => {
     const html = routesHtml([moved(1, { text: 'Old one', became: ['video'] }), moved(5, { text: 'New <one>' }), mk(3)]);
