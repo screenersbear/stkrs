@@ -13,7 +13,7 @@ export const PAPER = '#FAFAF7';
 export const SHELF_DOTS = Object.freeze({
   'Clients & calls': '#A1062A',
   'Shoots & looks': '#FF8A3D',
-  Video: '#0A4FD6',
+  Video: '#6B3FD9', // violet, the icon's (Starky, 2026-12-06; was cobalt #0A4FD6)
   Writing: '#13803F',
   Apps: INK,
   'Lists & errands': '#F6CF3A',

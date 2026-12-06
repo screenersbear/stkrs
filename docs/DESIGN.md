@@ -15,7 +15,7 @@ behind the cards, a big dot cropped at each card's corner.
 ## The idea: every scrap is a dot
 
 - **Colour is the shelf** (`ui/logic/dots.mjs`): Clients & calls crimson `#A1062A`, Shoots & looks tangerine `#FF8A3D`,
-  Video cobalt `#0A4FD6`, Writing print green `#13803F`, Apps ink `#313D45`, Lists & errands mango `#F6CF3A`, Ideas teal
+  Video violet `#6B3FD9` (cobalt until 2026-12-06, to match icon D), Writing print green `#13803F`, Apps ink `#313D45`, Lists & errands mango `#F6CF3A`, Ideas teal
   `#57BDA2` (the softer two from the rings mockup, 2026-12-05). A shelf he or Mother named is slate `#6B7780`.
 - **The cut is the kind**: a line is a full dot; points a thin ring (12% of the size) with a small full dot in the middle
   (42% of the radius); a checklist a thin ring with its left half filled; a page a thick ring (28%). The stored words are

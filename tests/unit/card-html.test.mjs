@@ -114,7 +114,7 @@ describe('cardHtml: one card', () => {
   it('its dot and shelf, the title as the button that opens it, the contents, the foot', () => {
     const card = cardHtml(mk({ text: '<b>Reel</b> & more\nsecond' }), NOW);
     expect(card.startsWith('<article class="card" data-id="20261202-140001-aaaa" data-shelf="Video"><p class="card-top">')).toBe(true);
-    expect(card).toContain('fill="#0A4FD6"');
+    expect(card).toContain('fill="#6B3FD9"');
     expect(card).toContain('<span>Video</span></p>');
     expect(card).toContain('<h3 class="card-title"><button type="button" class="card-open" data-open="20261202-140001-aaaa" aria-label="&lt;b&gt;Reel&lt;/b&gt; &amp; more. a line, Video, today">&lt;b&gt;Reel&lt;/b&gt; &amp; more</button></h3>');
     expect(card).toContain('<p class="card-body">second</p>');

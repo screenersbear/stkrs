@@ -78,7 +78,7 @@ describe('the wall', () => {
     const wall = wallHtml([every[1]], { now: NOW, searching: true, query: 'fog', every });
     expect(wall).toContain('<mark>fog</mark>');
     expect(wall).toContain('No. 002 · 1 Dec');
-    expect(wall).toContain('<div class="halftone" aria-hidden="true" style="background:linear-gradient(to top,#57BDA2,#0A4FD6)"></div>');
+    expect(wall).toContain('<div class="halftone" aria-hidden="true" style="background:linear-gradient(to top,#57BDA2,#6B3FD9)"></div>');
     expect(wall.indexOf('class="key"')).toBeLessThan(wall.indexOf('class="halftone"'));
     expect(wallHtml([mk(1)], { now: NOW })).toContain('No. 001 · 1 Dec');
     expect(wallHtml([mk(1)], { now: NOW })).not.toContain('<mark>');

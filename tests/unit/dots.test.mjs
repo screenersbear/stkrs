@@ -8,9 +8,9 @@ const scrap = (n, shelf, extra = {}) => ({ id: `20261202-1400${String(n).padStar
 
 describe('colours and cuts', () => {
   it('each shelf has its colour from the handoff', () => {
-    expect(SHELF_DOTS).toEqual({ 'Clients & calls': '#A1062A', 'Shoots & looks': '#FF8A3D', Video: '#0A4FD6', Writing: '#13803F',
+    expect(SHELF_DOTS).toEqual({ 'Clients & calls': '#A1062A', 'Shoots & looks': '#FF8A3D', Video: '#6B3FD9', Writing: '#13803F',
       Apps: '#313D45', 'Lists & errands': '#F6CF3A', Ideas: '#57BDA2' });
-    expect(dotColor('Video')).toBe('#0A4FD6');
+    expect(dotColor('Video')).toBe('#6B3FD9');
     expect(dotColor('Zines')).toBe(OWN_SHELF);
     expect(dotColor('')).toBe('#57BDA2');
     expect(dotColor(undefined)).toBe('#57BDA2');
@@ -58,7 +58,7 @@ describe('drawing one dot', () => {
 
 describe('a scrap\'s look', () => {
   it('colour from the shelf, cut from the kind, pinned carried over', () => {
-    expect(lookOfScrap(scrap(1, 'Video', { pinned: true, kind: 'list' }))).toEqual({ color: '#0A4FD6', cut: 'half', pinned: true });
+    expect(lookOfScrap(scrap(1, 'Video', { pinned: true, kind: 'list' }))).toEqual({ color: '#6B3FD9', cut: 'half', pinned: true });
     expect(lookOfScrap(scrap(2, ''))).toEqual({ color: '#57BDA2', cut: 'full', pinned: false });
     expect(lookOfScrap({ shelf: 'Zines', kind: 'nope' })).toEqual({ color: OWN_SHELF, cut: 'full', pinned: false });
   });
