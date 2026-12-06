@@ -2,14 +2,14 @@
 // inks (multiply), the middle one cut like a list (a thin ring with its left half filled).
 //   Menu bar: a template picture (it follows the menu bar's light or dark text): a full dot and a list's half dot side
 //   by side. A small dot appears above them when sync has trouble, so the state never rests on colour.
-//   App icon: the three dots on near-white paper, no edge.
+//   App icon: the three dots (paper, ink, violet) on the jot bar's green (icon D, Starky 2026-12-06).
 import AppKit
 
 enum Glyph {
     static let paper = NSColor(srgbRed: 0.980, green: 0.980, blue: 0.969, alpha: 1)
-    static let tangerine = NSColor(srgbRed: 1.0, green: 0.541, blue: 0.239, alpha: 1)
-    static let crimson = NSColor(srgbRed: 0.631, green: 0.024, blue: 0.165, alpha: 1)
-    static let teal = NSColor(srgbRed: 0.078, green: 0.749, blue: 0.627, alpha: 1)
+    static let chartreuse = NSColor(srgbRed: 0.886, green: 0.902, blue: 0.0, alpha: 1)   // #E2E600, the jot bar
+    static let ink = NSColor(srgbRed: 0.192, green: 0.239, blue: 0.271, alpha: 1)        // #313D45
+    static let violet = NSColor(srgbRed: 0.420, green: 0.247, blue: 0.851, alpha: 1)     // #6B3FD9
 
     // A circle of radius r around (x, y), in a box whose units run 0 to 64 with y going down (as in the SVG).
     static func circle(_ box: NSRect, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat) -> NSBezierPath {
@@ -56,14 +56,17 @@ enum Glyph {
         NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
             let tile = rect.insetBy(dx: side * 0.09, dy: side * 0.09)
             let u = tile.width / 64
-            // Plain paper, no ink edge (Starky, 2026-12-02): just the three dots.
+            // The jot bar's green, no edge; the dots print over each other (not over the green), as the SVG's isolated group.
             let ground = NSBezierPath(roundedRect: tile, xRadius: 14 * u, yRadius: 14 * u)
-            paper.setFill(); ground.fill()
-            NSGraphicsContext.current?.cgContext.setBlendMode(.multiply)
-            tangerine.setFill(); circle(tile, 21, 27, 13).fill()
-            crimson.setFill(); crimson.setStroke(); halfDot(tile, 34, 38, 13, width: 3.1)
-            teal.setFill(); circle(tile, 44, 25, 13).fill()
-            NSGraphicsContext.current?.cgContext.setBlendMode(.normal)
+            chartreuse.setFill(); ground.fill()
+            let cg = NSGraphicsContext.current?.cgContext
+            cg?.beginTransparencyLayer(auxiliaryInfo: nil)
+            cg?.setBlendMode(.multiply)
+            paper.setFill(); circle(tile, 21, 27, 13).fill()
+            ink.setFill(); ink.setStroke(); halfDot(tile, 34, 38, 13, width: 3.1)
+            violet.setFill(); circle(tile, 44, 25, 13).fill()
+            cg?.setBlendMode(.normal)
+            cg?.endTransparencyLayer()
             return true
         }
     }
