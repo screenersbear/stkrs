@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let framed = FramedWeb(frame: .zero, configuration: config)
         framed.onResized = { [weak self] resized, before in self?.resized(resized, from: before) }
         framed.navigationDelegate = self
+        framed.uiDelegate = self // the file picker (mac/FilePicker.swift)
         web = framed
         web.setValue(false, forKey: "drawsBackground")
         WindowForm.round(web, full: false)
