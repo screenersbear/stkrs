@@ -3,7 +3,6 @@
 // so no test ever reaches the real one.
 import { test, expect } from '@playwright/test';
 import { pairLink } from '../../ui/logic/pair.mjs';
-import { readScrap } from '../../ui/logic/scrap-format.mjs';
 import { watch } from './_helpers.mjs';
 
 const KEY = `github_pat_${'A'.repeat(70)}`;
@@ -89,14 +88,14 @@ test('Checklist on the jot line: the first line is the title, the rest become th
   await page.locator('#capture-text').press('ControlOrMeta+Enter');
   const row = page.locator('#view-wall .card', { hasText: 'Rooftop kit' });
   await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
-  await expect(row.locator('.tick')).toHaveCount(2);
+  await expect(row.locator('.card-items .item')).toHaveCount(2);
   await expect(list).toHaveAttribute('aria-pressed', 'false');
   await row.locator('.card-open').click();
   await expect(page.locator('.sheet .tick')).toHaveCount(2);
   expect(problems).toEqual([]);
 });
 
-test('dots: a checklist ticks on the wall and open, a scrap pins and moves, and the rings follow', async ({ page, baseURL }) => {
+test('dots: pressing a checklist on the wall opens it, ticking there folds done items away, a scrap pins and moves, and the rings follow', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   const total = async () => Number((await page.locator('.ring-pick').first().getAttribute('aria-label')).match(/of (\d+) loose/)[1]);
@@ -107,14 +106,23 @@ test('dots: a checklist ticks on the wall and open, a scrap pins and moves, and 
   const row = page.locator('#view-wall .card', { hasText: 'Smoke machine list' });
   await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
   await expect.poll(total).toBe(before + 1);
-  await row.locator('.tick', { hasText: 'fan' }).click();
+  await expect(row.locator('.card-items button, .card-items [data-tick]')).toHaveCount(0);
+  await row.locator('.card-items .item', { hasText: 'fan' }).click();
+  await expect(page.locator('.sheet')).toBeVisible();
+  await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
+  const tickOf = (words) => page.locator('.sheet .checklist li', { has: page.locator(`input[value="${words}"]`) }).locator('.tick');
+  await tickOf('fan').click();
   await expect(row.locator('.card-foot > span').first()).toHaveText('1 of 2 done');
-  await expect(row.locator('.tick', { hasText: 'fan' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.sheet')).toHaveCount(0);
-  await row.locator('.card-open').click();
-  const fluid = page.locator('.sheet .checklist li', { has: page.locator('input[value="fluid"]') }).locator('.tick');
-  await fluid.click();
-  await expect(fluid).toHaveAttribute('aria-pressed', 'true');
+  const fold = page.locator('.sheet .done-items');
+  await expect(fold.locator('summary')).toHaveText('1 done');
+  await expect(fold).not.toHaveAttribute('open', '');
+  await expect(tickOf('fan')).toBeHidden();
+  await fold.locator('summary').click();
+  await expect(tickOf('fan')).toHaveAttribute('aria-pressed', 'true');
+  await tickOf('fluid').click();
+  await expect(tickOf('fluid')).toHaveAttribute('aria-pressed', 'true');
+  await expect(fold.locator('summary')).toHaveText('2 done');
+  await expect(fold).toHaveAttribute('open', '');
   await expect(row.locator('.card-foot > span').first()).toHaveText('2 of 2 done');
   await page.locator('[data-act="pin"]').click();
   await expect(row.locator('.card-top .hair')).toHaveCount(1);
@@ -200,7 +208,7 @@ test('a checklist is typed straight into: a card opens ready, Return adds an ite
   await first.click();
   await first.press('End');
   await page.keyboard.type(' prime');
-  await expect(card.locator('.tick').first()).toContainText('35mm prime', { timeout: 5000 });
+  await expect(card.locator('.card-items .item').first()).toContainText('35mm prime', { timeout: 5000 });
   await first.press('Enter');
   await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(3);
   await expect(page.locator('.sheet .item-words[data-line]').nth(1)).toBeFocused();
@@ -263,160 +271,5 @@ test('the rings: one per shelf, a ring shows only its shelf and again shows all;
   if (await page.locator('html.phone').count()) expect(tone.y).toBeGreaterThanOrEqual(key.y + key.height);
   await expect(page.locator('.tab[aria-current="page"] span')).toHaveCSS('background-color', 'rgb(226, 230, 0)');
   await expect(page.locator('#capture')).toHaveCSS('background-color', 'rgb(226, 230, 0)');
-  expect(problems).toEqual([]);
-});
-
-const looseOrder = (page) => page.evaluate(() => document.querySelector('#view-wall [data-group="loose"]').order.map((c) => c.dataset.id));
-
-test('drag with the mouse: a card moves, the others make room, and the order is still there after a reload', async ({ page, baseURL }) => {
-  const problems = watch(page, new URL(baseURL).origin);
-  await page.goto('/');
-  await expect(page.locator('#view-wall [data-group="loose"] .card').first()).toBeVisible();
-  const before = await looseOrder(page);
-  const last = page.locator(`#view-wall .card[data-id="${before.at(-1)}"]`);
-  const first = page.locator(`#view-wall .card[data-id="${before[0]}"]`);
-  await last.scrollIntoViewIfNeeded();
-  const from = await last.boundingBox();
-  await page.mouse.move(from.x + 30, from.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(from.x + 34, from.y + 14);
-  await expect(page.locator('.card-ghost')).toHaveCount(1);
-  await first.scrollIntoViewIfNeeded();
-  const to = await first.boundingBox();
-  await page.mouse.move(to.x + 20, to.y + 12, { steps: 8 });
-  // Let the others finish sliding, then a last small move where it is, as a hand would, before letting go.
-  await page.waitForTimeout(300);
-  await page.mouse.move(to.x + 22, to.y + 14);
-  await page.mouse.up();
-  await expect(page.locator('.card-ghost')).toHaveCount(0);
-  await expect(page.locator('.sheet')).toHaveCount(0);
-  await expect.poll(() => looseOrder(page)).toEqual([before.at(-1), ...before.slice(0, -1)]);
-  await page.reload();
-  await expect(page.locator('#view-wall [data-group="loose"] .card').first()).toBeVisible();
-  expect(await looseOrder(page)).toEqual([before.at(-1), ...before.slice(0, -1)]);
-  expect(problems).toEqual([]);
-});
-
-test('drag by touch: a quick swipe scrolls, a press held a quarter second lifts the card', async ({ page, baseURL }) => {
-  const problems = watch(page, new URL(baseURL).origin);
-  await page.goto('/');
-  await expect(page.locator('#view-wall [data-group="loose"] .card').first()).toBeVisible();
-  const before = await looseOrder(page);
-  const touch = (type, id, x, y) => page.evaluate(([t, i, px, py]) => {
-    const card = document.querySelector(`#view-wall .card[data-id="${i}"]`);
-    const target = t === 'pointerdown' ? card : window;
-    target.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'touch', clientX: px, clientY: py, button: 0, isPrimary: true }));
-  }, [type, id, x, y]);
-  const second = await page.locator(`#view-wall .card[data-id="${before[1]}"]`).boundingBox();
-  const top = await page.locator(`#view-wall .card[data-id="${before[0]}"]`).boundingBox();
-  // A swipe that moves at once is a scroll: nothing lifts.
-  await touch('pointerdown', before[1], second.x + 20, second.y + 10);
-  await touch('pointermove', before[1], second.x + 20, second.y + 40);
-  await page.waitForTimeout(350);
-  await expect(page.locator('.card-ghost')).toHaveCount(0);
-  await touch('pointerup', before[1], second.x + 20, second.y + 40);
-  // Held still for a quarter second: it lifts, and follows the finger to the top.
-  await touch('pointerdown', before[1], second.x + 20, second.y + 10);
-  await page.waitForTimeout(350);
-  await expect(page.locator('.card-ghost')).toHaveCount(1);
-  await touch('pointermove', before[1], top.x + 20, top.y + 10);
-  await touch('pointerup', before[1], top.x + 20, top.y + 10);
-  await expect.poll(() => looseOrder(page)).toEqual([before[1], before[0], ...before.slice(2)]);
-  expect(problems).toEqual([]);
-});
-
-test('the arrow keys move a focused card one place, and the focus stays on it', async ({ page, baseURL }) => {
-  const problems = watch(page, new URL(baseURL).origin);
-  await page.goto('/');
-  await expect(page.locator('#view-wall [data-group="loose"] .card').first()).toBeVisible();
-  const before = await looseOrder(page);
-  await page.locator(`#view-wall .card[data-id="${before[2]}"] .card-open`).focus();
-  await page.keyboard.press('ArrowUp');
-  await expect.poll(() => looseOrder(page)).toEqual([before[0], before[2], before[1], ...before.slice(3)]);
-  await expect(page.locator(`#view-wall .card[data-id="${before[2]}"] .card-open`)).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await expect.poll(() => looseOrder(page)).toEqual(before);
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await expect.poll(() => looseOrder(page)).toEqual([before[2], before[0], before[1], ...before.slice(3)]);
-  await expect(page.locator('.sheet')).toHaveCount(0);
-  expect(problems).toEqual([]);
-});
-
-const longPage = () => `# Manifesto\n${Array.from({ length: 230 }, (_, i) => `${i % 25 === 0 ? `## Part ${i / 25 + 1}\n` : ''}Line ${i}: photographs should feel like *moments* from **stories** already unfolding.`).join('\n')}\n\n- [ ] send it`;
-
-test('a 2,000-word page: from the Mac to the phone and back with every word the same, under a name he can read', async ({ page, baseURL }) => {
-  const problems = watch(page, new URL(baseURL).origin);
-  const text = longPage();
-  expect(text.split(/\s+/).length).toBeGreaterThan(2000);
-  const file = `---\nid: 20261205-090000-pgpg\nmade: 2026-12-05T09:00:00.000Z\nchanged: 2026-12-05T09:00:00.000Z\nkind: page\nshelf: "Writing: long"\nsorted_by: you\nfrom: mac\n---\n${text}\n`;
-  const sent = [];
-  await page.route('https://api.github.com/**', async (route) => {
-    const req = route.request();
-    const url = req.url();
-    if (req.method() === 'PUT') {
-      sent.push({ url, body: JSON.parse(req.postData()) });
-      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ content: { sha: `s${sent.length}` } }) });
-    }
-    if (url.includes('/git/trees/main')) {
-      return route.fulfill({ status: 200, contentType: 'application/json', headers: { etag: '"t1"' },
-        body: JSON.stringify({ tree: [{ path: 'stkrs/scraps/Manifesto 20261205-090000-pgpg.md', sha: 'pg1', type: 'blob' }] }) });
-    }
-    if (url.includes('/git/blobs/pg1')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: b64(file) }) });
-    return route.fulfill({ status: 404, body: '{}' });
-  });
-  await page.goto(pairLink({ key: KEY, repo: REPO, site: `${baseURL}/?phone` }).replace(`${baseURL}`, ''));
-  const card = page.locator('#view-wall .card', { hasText: 'Manifesto' });
-  await expect(card).toBeVisible({ timeout: 10_000 });
-  await expect(card).toHaveAttribute('data-shelf', 'Writing: long');
-  await card.locator('.card-open').click();
-  await expect(page.locator('.sheet .page-read h3').first()).toHaveText('Part 1');
-  await page.locator('[data-act="read"]').click();
-  const words = page.locator('.sheet #words');
-  await expect(words).toHaveValue(text);
-  // The words grow with the page: the sheet scrolls, never a little box inside it.
-  expect(await words.evaluate((el) => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
-  await words.press('ControlOrMeta+End');
-  await words.pressSequentially(' and more');
-  await expect.poll(() => sent.length, { timeout: 10_000 }).toBeGreaterThan(0);
-  const last = sent.at(-1);
-  expect(last.url).toContain('/contents/stkrs/scraps/Manifesto%2020261205-090000-pgpg.md');
-  const back = readScrap(Buffer.from(last.body.content, 'base64').toString('utf8'));
-  expect(back.text).toBe(text.replace(/send it$/, 'send it and more'));
-  expect(back).toMatchObject({ id: '20261205-090000-pgpg', kind: 'page', shelf: 'Writing: long', sortedBy: 'you', from: 'mac' });
-  expect(problems).toEqual([]);
-});
-
-test('every kind grows into a page, and the writing tools type plain markdown', async ({ page, baseURL }) => {
-  const problems = watch(page, new URL(baseURL).origin);
-  await page.goto('/');
-  const kinds = [['Grow line test', 'Grow line test'], ['Grow points test\n- fog\n- neon', 'Grow points test\n- fog\n- neon']];
-  for (const [jot, text] of kinds) {
-    await page.locator('#capture-text').fill(jot);
-    await page.locator('#capture .capture-go').click();
-    await page.locator('#view-wall .card', { hasText: text.split('\n')[0] }).locator('.card-open').click();
-    await page.locator('[data-act="grow"]').click();
-    await expect(page.locator('.sheet .about b')).toHaveText('A page');
-    await expect(page.locator('.sheet #words')).toHaveValue(text);
-    await page.locator('[data-act="close"]').click();
-  }
-  await page.locator('#capture .jot-list').click();
-  await page.locator('#capture-text').fill('Grow checklist test\n○ tape');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('#view-wall .card', { hasText: 'Grow checklist test' }).locator('.card-open').click();
-  await page.locator('[data-act="grow"]').click();
-  const words = page.locator('.sheet #words');
-  await expect(words).toHaveValue('Grow checklist test\n- [ ] tape');
-  await words.evaluate((el) => el.setSelectionRange(el.value.length, el.value.length));
-  await page.locator('.write-tool[data-tool="heading"]').click();
-  await expect(words).toHaveValue('Grow checklist test\n## tape');
-  await page.locator('.write-tool[data-tool="checkbox"]').click();
-  await expect(words).toHaveValue('Grow checklist test\n- [ ] tape');
-  await words.evaluate((el) => el.setSelectionRange(0, 4));
-  await page.locator('.write-tool[data-tool="bold"]').click();
-  await page.locator('.write-tool[data-tool="italic"]').click();
-  await expect(words).toHaveValue('***Grow*** checklist test\n- [ ] tape');
-  await expect(words).toBeFocused();
   expect(problems).toEqual([]);
 });

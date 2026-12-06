@@ -8,7 +8,7 @@
 }
 .sheet.show { opacity: 1; transform: none; }
 .sheet.wide { width: min(640px, 100vw); }
-html.phone .sheet, .sheet { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+html.phone .sheet, .sheet { padding-top: env(safe-area-inset-top); padding-bottom: var(--safe-bottom); }
 html.phone .sheet { width: 100vw; border-left: 0; }
 html.phone .sheet-back { display: none; }
 html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); border-radius: 0 0 11px 0; }
@@ -18,7 +18,7 @@ html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); bord
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px var(--gut) 0; min-height: 62px; flex: none; }
 .sheet-head .sh { flex: 1; text-align: center; font-size: 11px; color: var(--ink); }
 html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
-.sheet-body { flex: 1; overflow: auto; padding-bottom: 28px; }
+.sheet-body { flex: 1; overflow: auto; overscroll-behavior: none; padding-bottom: 28px; }
 
 .scrap-top { display: flex; align-items: flex-end; gap: 22px; padding: 30px var(--gut) 0 44px; }
 .big-dot { padding: 0; display: block; border-radius: 50%; }
@@ -37,7 +37,14 @@ html.mac .scrap-title { margin-top: 34px; font-size: 22px; line-height: 27px; }
 .page-read li.done { text-decoration: line-through; color: var(--grey); }
 .page-read a { color: var(--ink); }
 
-.checklist { list-style: none; margin: 0; padding: 0; }
+.checklist ul { list-style: none; margin: 0; padding: 0; }
+/* Done items fold away under "3 done", closed until he opens it. */
+.done-items { margin: 6px 0 0; }
+.done-items summary { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 var(--gut); cursor: pointer; list-style: none; font: 700 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.done-items summary::-webkit-details-marker { display: none; }
+.done-items summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 150ms var(--ease); }
+.done-items[open] summary::before { transform: rotate(45deg); }
+.done-items summary:hover { color: var(--ink); }
 .checklist li { display: flex; align-items: center; gap: 12px; padding: 0 var(--gut); }
 .checklist .tick { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -13px; }
 .checklist .more svg { flex: none; margin-right: 13px; }

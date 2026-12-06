@@ -46,13 +46,25 @@ describe('one scrap', () => {
     expect(list).toContain('r="9" fill="#A1062A"');
     expect(checklistHtml(mk(1, { text: 'none' }))).toBe('');
   });
+  it('done items fold away under "N done", closed unless he left it open', () => {
+    const scrap = mk(1, { kind: 'list', text: 'T\n- [x] a\n- [ ] b\n- [x] c' });
+    const list = checklistHtml(scrap);
+    expect(list.startsWith('<div class="checklist"><ul><li class=""><button type="button" class="tick" data-tick="2"')).toBe(true);
+    expect(list).toContain('<details class="done-items"><summary>2 done</summary><ul><li class="done">');
+    expect(list.indexOf('data-tick="1"')).toBeGreaterThan(list.indexOf('<li class="more">'));
+    expect(list.indexOf('data-tick="3"')).toBeGreaterThan(list.indexOf('data-tick="1"'));
+    expect(checklistHtml(scrap, { doneOpen: true })).toContain('<details class="done-items" open><summary>2 done</summary>');
+    expect(checklistHtml(mk(1, { kind: 'list', text: 'T\n- [ ] a' }))).not.toContain('done-items');
+    expect(wordsHtml(scrap, { doneOpen: true })).toContain('<details class="done-items" open>');
+    expect(wordsHtml(scrap)).toContain('<details class="done-items">');
+  });
   it('each item\'s words are a field to type in, and the last row adds one more', () => {
     const list = checklistHtml(mk(1, { kind: 'list', text: 'T\n- [ ] ask <tax>\n- [ ] ' }));
     expect(list).toContain('<input class="item-words" data-line="1" value="ask &lt;tax&gt;" aria-label="Item" enterkeyhint="next">');
     expect(list).toContain('data-line="2" value=""');
     expect(list).toContain('aria-label="Done: empty item"');
     expect(list).toContain('<li class="more">');
-    expect(list).toContain('<input class="item-words" data-add placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></li></ul>');
+    expect(list).toContain('<input class="item-words" data-add placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></li></ul></div>');
     expect(list.match(/<li/g)).toHaveLength(3);
   });
   it('the words: a box for a line, the items and a box for a list, a page to read or write', () => {
@@ -106,6 +118,9 @@ describe('one scrap', () => {
     expect(actionsHtml(mk(1, { kind: 'page' }), { reading: true })).toContain('data-act="read" aria-label="Write"');
     expect(actionsHtml(mk(1, { movedOn: '2026-12-01T00:00:00.000Z' }))).toContain('data-act="back" aria-label="Back"');
     expect(actionsHtml(mk(1), { armed: true })).toContain('aria-label="Sure?" data-armed="true"');
+    expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Sure?" data-armed="true"');
+    expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="bin" aria-label="Bin">');
+    expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="read" aria-label="Read"');
     expect(actionsHtml(mk(1), { open: 'move' })).toContain('aria-expanded="true"');
   });
   it('the whole sheet', () => {
