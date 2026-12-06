@@ -12,6 +12,7 @@ import { renderRoutes } from './pages/routes.js';
 import { openScrap } from './pages/scrap.js';
 import { openSettings } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
+import { showTextSize } from './components/text-size.js';
 import { newScrap } from './logic/ids.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
@@ -92,11 +93,18 @@ async function move(ids, id) {
   }
 }
 
-// An arrow key on a focused card moves it one place, and the focus stays on it.
-async function moveByKey(ids, id, delta) {
-  const order = shifted(ids, id, delta);
-  if (order.join('\n') !== ids.join('\n')) await move(order, id);
-  document.querySelector(`#view-wall .card[data-id="${CSS.escape(id)}"] .card-open`)?.focus();
+// An arrow key on a focused card moves it one place, and the focus stays on it. Presses wait their turn: each one
+// starts from the order the one before it left (quick presses used to start from the same order, and one was lost).
+let keyMoves = Promise.resolve();
+function moveByKey(ids, id, delta) {
+  keyMoves = keyMoves.then(async () => {
+    const box = document.querySelector(`#view-wall .card[data-id="${CSS.escape(id)}"]`)?.closest('.cards');
+    const now = box?.order ? box.order.map((c) => c.dataset.id) : ids;
+    const order = shifted(now, id, delta);
+    if (order.join('\n') !== now.join('\n')) await move(order, id);
+    document.querySelector(`#view-wall .card[data-id="${CSS.escape(id)}"] .card-open`)?.focus();
+  });
+  return keyMoves;
 }
 
 // Only one shelf's cards (a shelf pressed in the left column), or every shelf (''). "Back to the wall" leaves the archive.
@@ -128,6 +136,7 @@ async function start() {
   state.store = picked.store;
   state.mode = picked.mode;
   root.classList.add(state.mode === 'phone' ? 'phone' : 'mac');
+  showTextSize(state.mode);
   // The rings go in with the class, before the notes arrive, so nothing under them jumps once they do.
   renderSide($('side'), { scraps: [], shelf: '', small: state.mode === 'phone' || innerWidth <= 900, onFilter: () => {} });
   $('search-btn').innerHTML = icon('search');

@@ -6,10 +6,10 @@
 .route-map .fd { mix-blend-mode: multiply; cursor: pointer; }
 .route-map .end { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
 .route-map text { font-family: var(--sans); fill: var(--ink); text-anchor: middle; }
-.route-map .count { font-size: 14px; font-weight: 700; }
-.route-map .end-name { font-size: 13px; font-weight: 600; }
-.route-map .shelf-name { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; fill: var(--grey); text-anchor: start; }
-.route-sum { margin: 8px var(--gut) 0; font-size: 13.5px; line-height: 16px; }
+.route-map .count { font-size: calc(12px + var(--plus)); font-weight: 700; }
+.route-map .end-name { font-size: calc(11px + var(--plus)); font-weight: 600; }
+.route-map .shelf-name { font-size: calc(9.5px + var(--plus)); font-weight: 700; letter-spacing: .14em; fill: var(--grey); text-anchor: start; }
+.route-sum { margin: 8px var(--gut) 0; font-size: calc(11.5px + var(--plus)); line-height: 16px; }
 .routes > .sh { margin: 26px var(--gut) 4px; }
 .route-row { gap: 0; }
 .route-row .link { width: 24px; height: 1px; background: var(--ink); flex: none; }

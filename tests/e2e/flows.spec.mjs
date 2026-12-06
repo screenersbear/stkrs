@@ -174,15 +174,12 @@ test('the Mac: a shelf shows only its cards, and pressing it again shows them al
   const shelf = await pick.getAttribute('data-filter');
   await pick.click();
   await expect(page.locator('.side .shelf-pick').first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#view-wall .wall-note')).toContainText(`Only ${shelf}.`);
+  await expect(page.locator('#view-wall .wall-note')).toHaveCount(0); // no line about it: the shelf pressed again shows all
   const shown = page.locator('#view-wall .card');
   expect(await shown.count()).toBeLessThan(all);
   for (const s of await shown.evaluateAll((els) => els.map((e) => e.dataset.shelf))) expect(s).toBe(shelf);
   await expect(page.locator('#view-wall .cards').first()).toHaveCSS('grid-template-columns', /^\S+ \S+ \S+/);
   await page.locator('.side .shelf-pick').first().click();
-  await expect(page.locator('#view-wall .card')).toHaveCount(all);
-  await page.locator('.side .shelf-pick').first().click();
-  await page.locator('#view-wall [data-filter=""]').click();
   await expect(page.locator('#view-wall .card')).toHaveCount(all);
   expect(problems).toEqual([]);
 });
@@ -241,7 +238,7 @@ test('the rings: one per shelf, a ring shows only its shelf and again shows all;
   await expect(ring).toHaveAttribute('aria-label', /^Clients and calls, \d+ of \d+ loose$/);
   await ring.click();
   await expect(ring).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#view-wall .wall-note')).toContainText('Only Clients & calls.');
+  await expect(page.locator('#view-wall .wall-note')).toHaveCount(0);
   expect(await page.locator('#view-wall .card').count()).toBeLessThan(all);
   await page.locator('.ring-pick[data-filter="Clients & calls"]').click();
   await expect(page.locator('#view-wall .card')).toHaveCount(all);
