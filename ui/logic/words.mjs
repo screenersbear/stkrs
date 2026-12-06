@@ -107,3 +107,10 @@ export function tally(text) {
   const items = itemsOf(text);
   return items.length ? `${items.filter((i) => i.done).length} of ${items.length}` : '';
 }
+
+// A checklist's items in two groups (Starky, 2026-12-06: ticked items fold away, as in Keep): what is left to do, in
+// its order, and what is done, in its order. The words themselves never move, so the file reads as he wrote it.
+export function splitItems(text) {
+  const items = itemsOf(text);
+  return { todo: items.filter((i) => !i.done), done: items.filter((i) => i.done) };
+}

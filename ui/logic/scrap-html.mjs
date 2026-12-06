@@ -1,9 +1,9 @@
-// ONE SCRAP, OPEN (Dots): its big dot with a few small words beside it (a press on the dot opens the four kinds), the
-// title, the words (a checklist's items are dots: a thin ring to do, a full dot done), "What it became" as a hairline path of rings, and a row of ring buttons along
-// the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
+// ONE SCRAP, OPEN (Dots): its big dot with a few small words beside it (a press on the dot opens the four kinds),
+// "Next phase for this idea" as a hairline path of rings, the title, the words (a checklist's items are dots: a thin
+// ring to do, a full dot done), and a row of ring buttons along the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
 import { escapeHtml as esc, pageHtml } from './markdown.mjs';
 import { TOOLS } from './write-tools.mjs';
-import { itemsOf, pointsOf, tally, titleOf } from './words.mjs';
+import { itemsOf, pointsOf, splitItems, tally, titleOf } from './words.mjs';
 import { ALL_SHELVES, placedBy } from './sort.mjs';
 import { BECAME, labelOf } from './became.mjs';
 import { icon } from './icons.mjs';
@@ -43,14 +43,18 @@ export function kindsHtml(scrap) {
   return `<div class="kind-panel"><h3 class="sh">What kind of note</h3><ul class="kind-picks">${KINDS_SHOWN.map((k) => `<li><button type="button" class="pick" data-kind="${k.kind}" aria-pressed="${k.kind === scrap.kind}">${dotSvg({ color, cut: k.cut }, 16)}<span>${esc(k.name.replace(/^./, (c) => c.toUpperCase()))}</span></button></li>`).join('')}</ul></div>`;
 }
 
-// A checklist's items: a dot that ticks it, then its words to type straight into. The last row adds one more.
-export function checklistHtml(scrap) {
+// A checklist's items: a dot that ticks it, then its words to type straight into. The last row adds one more. What is
+// done sits apart, folded away under the list.
+export function checklistHtml(scrap, { doneOpen = false } = {}) {
   const items = itemsOf(scrap.text);
   if (!items.length) return '';
   const color = dotColor(scrap.shelf);
   const row = (i) => `<li class="${i.done ? 'done' : ''}"><button type="button" class="tick" data-tick="${i.index}" aria-pressed="${i.done}" aria-label="${i.done ? 'Not done' : 'Done'}: ${esc(i.text) || 'empty item'}">${i.done ? dotSvg({ color, cut: 'full' }, 18) : ringSvg(18, color, 1.5)}</button><input class="item-words" data-line="${i.index}" value="${esc(i.text)}" aria-label="Item" enterkeyhint="next"></li>`;
   const more = `<li class="more">${ringSvg(18, '#55616A', 1)}<input class="item-words" data-add placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></li>`;
-  return `<ul class="checklist">${items.map(row).join('')}${more}</ul>`;
+  const { todo, done } = splitItems(scrap.text);
+  // Ticked items fold into a closed group under the list; a press on "3 done" opens it (doneOpen keeps it open).
+  const folded = done.length ? `<details class="ticked"${doneOpen ? ' open' : ''}><summary>${done.length} done</summary><ul class="checklist">${done.map(row).join('')}</ul></details>` : '';
+  return `<div class="items"><ul class="checklist">${todo.map(row).join('')}${more}</ul>${folded}</div>`;
 }
 
 const box = (scrap) => `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.text)}</textarea>`;
@@ -64,24 +68,26 @@ const bodyOf = (text) => {
   return lines.slice(lines.findIndex((l) => l.trim()) + 1).join('\n');
 };
 
-export function wordsHtml(scrap, { reading = false } = {}) {
+export function wordsHtml(scrap, view = {}) {
+  const { reading = false } = view;
   const title = `<h2 class="scrap-title">${esc(titleOf(scrap.text) || 'Empty scrap')}</h2>`;
   if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(bodyOf(scrap.text)) || '<p>Nothing written under the title yet.</p>'}</div>`;
-  if (scrap.kind === 'list') return `${title}${checklistHtml(scrap)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
+  if (scrap.kind === 'list') return `${title}${checklistHtml(scrap, view)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
   return scrap.kind === 'page' ? `${toolsHtml()}${box(scrap)}` : box(scrap);
 }
 
-// What it became: this scrap's dot at the left, then every answer as a ring on one hairline. A chosen one is a full
-// dot in the scrap's colour with its name in bold.
-export function becameHtml(scrap) {
+// The next phase for this idea (Starky, 2026-12-06; it was "What it became"): this scrap's dot at the left, then every
+// phase as a ring on one hairline. A chosen one is a full dot in the scrap's colour with its name in bold. The box for
+// where it lives now shows only once he has picked a phase (ask: true, just after a press) or already wrote one.
+export function becameHtml(scrap, { ask = false } = {}) {
   const color = dotColor(scrap.shelf);
   const stop = (id, label) => {
     const on = scrap.became.includes(id);
     return `<button type="button" class="stop" data-became="${esc(id)}" aria-pressed="${on}"><span class="pad">${on ? dotSvg({ color, cut: 'full' }, 20) : ringSvg(20)}</span><span>${esc(label)}</span></button>`;
   };
   const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => stop(w, labelOf(w)));
-  return `<h3 class="sh">What it became</h3><div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>
-    <form class="line-form" data-own="note"><label class="visually-hidden" for="became-note">Where it lives now</label><input id="became-note" placeholder="Where it lives now: a link, a file, a date" maxlength="200" value="${esc(scrap.becameNote)}"><button type="submit" class="ring-btn small" aria-label="Keep where it lives">${icon('done', 18)}</button></form>`;
+  const where = ask || scrap.becameNote ? `<form class="line-form" data-own="note"><label class="visually-hidden" for="became-note">Where it lives now</label><input id="became-note" placeholder="Where is it now? A link, a file or a date" maxlength="200" value="${esc(scrap.becameNote)}"><button type="submit" class="ring-btn small" aria-label="Keep where it lives">${icon('done', 18)}</button></form>` : '';
+  return `<h3 class="sh">Next phase for this idea</h3><div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>${where}`;
 }
 
 // Move: the shelves as dots. The rules can take it back unless they placed it.
@@ -102,6 +108,5 @@ export function actionsHtml(scrap, { reading = false, armed = false, open = '' }
 }
 
 export function scrapHtml(scrap, view = {}) {
-  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${wordsHtml(scrap, view)}${view.open === 'move' ? moveHtml(scrap) : ''}${becameHtml(scrap)}
-    <p class="kept">Kept as stkrs/scraps/${esc(scrap.id)}.md</p></div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${wordsHtml(scrap, view)}${view.open === 'move' ? moveHtml(scrap) : ''}</div>${actionsHtml(scrap, view)}`;
 }

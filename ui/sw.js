@@ -1,6 +1,6 @@
 // Keeps STKRS' own files on the phone so it opens at once, even offline (his scraps live in IndexedDB, never here).
 // Network first for the page itself, so an update shows on the next open; the cache answers when there is no network.
-const CACHE_NAME = 'stkrs-v7';
+const CACHE_NAME = 'stkrs-v8';
 self.addEventListener('install', (event) => { self.skipWaiting(); event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./', './index.html']))); });
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

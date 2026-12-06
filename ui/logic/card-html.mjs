@@ -4,7 +4,7 @@
 // wall; points show every bullet; a page shows its opening lines; a line shows its words. Very long notes are cut
 // and the foot says what is left. Pure strings and numbers; ui/pages/wall.js packs the cards into columns.
 import { escapeHtml as esc } from './markdown.mjs';
-import { itemsOf, pointsOf, titleOf } from './words.mjs';
+import { itemsOf, pointsOf, splitItems, titleOf } from './words.mjs';
 import { labelOf } from './became.mjs';
 import { dotColor, dotSvg, KIND_WORDS, lookOfScrap, ringSvg } from './dots.mjs';
 import { marked } from './highlight.mjs';
@@ -37,8 +37,8 @@ export function openingOf(text) {
 export function footOf(scrap, now = Date.now()) {
   const more = (count) => (count > MOST_ITEMS ? `, and ${count - MOST_ITEMS} more` : '');
   if (scrap.kind === 'list') {
-    const items = itemsOf(scrap.text);
-    if (items.length) return `${items.filter((i) => i.done).length} of ${items.length} done${more(items.length)}`;
+    const { todo, done } = splitItems(scrap.text);
+    if (todo.length || done.length) return `${done.length} of ${todo.length + done.length} done${more(todo.length)}`;
   }
   if (scrap.kind === 'points') {
     const points = pointsOf(scrap.text).length;
@@ -53,11 +53,14 @@ export function footOf(scrap, now = Date.now()) {
   return !Number.isNaN(t) && sameDay(new Date(t), new Date(now)) ? 'today' : '';
 }
 
-// A checklist's items: each a button that ticks it right there (a thin ring to do, a full dot done).
+// A checklist's items still to do: each a button that ticks it right there (a thin ring). Ticked ones leave the card
+// (Starky, 2026-12-06); the foot counts them ("2 of 5 done") and the open note keeps them folded under the list.
 // query: what he searched for, whose matches sit on the chartreuse block (ui/logic/highlight.mjs).
 function checklistOf(scrap, query) {
   const color = dotColor(scrap.shelf);
-  return `<ul class="card-items">${itemsOf(scrap.text).slice(0, MOST_ITEMS).map((i) => `<li><button type="button" class="tick${i.done ? ' done' : ''}" data-tick="${i.index}" data-id="${esc(scrap.id)}" aria-pressed="${i.done}" aria-label="${i.done ? 'Not done' : 'Done'}: ${esc(i.text)}">${i.done ? dotSvg({ color, cut: 'full' }, 10) : ringSvg(10, color, 1.5)}<span>${marked(i.text, query)}</span></button></li>`).join('')}</ul>`;
+  const left = splitItems(scrap.text).todo.slice(0, MOST_ITEMS);
+  if (!left.length) return '';
+  return `<ul class="card-items">${left.map((i) => `<li><button type="button" class="tick" data-tick="${i.index}" data-id="${esc(scrap.id)}" aria-pressed="false" aria-label="Done: ${esc(i.text)}">${ringSvg(10, color, 1.5)}<span>${marked(i.text, query)}</span></button></li>`).join('')}</ul>`;
 }
 
 const pointsList = (scrap, query) => `<ul class="card-points">${pointsOf(scrap.text).slice(0, MOST_ITEMS).map((p) => `<li>${marked(p.text, query)}</li>`).join('')}</ul>`;

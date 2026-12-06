@@ -11,6 +11,7 @@ import { renderSide, renderWall } from './pages/wall.js';
 import { renderRoutes } from './pages/routes.js';
 import { openScrap } from './pages/scrap.js';
 import { openSettings } from './pages/settings.js';
+import { openHowFirstTime } from './pages/how.js';
 import { newId, newScrap } from './logic/ids.mjs';
 import { batchesOf, fromKeepFiles } from './logic/keep-import.mjs';
 import { icon } from './logic/icons.mjs';
@@ -187,6 +188,7 @@ async function start() {
   await reload();
   state.store.watch(reload);
   if (state.mode !== 'phone') capture.focus();
+  openHowFirstTime();
 }
 
 start();

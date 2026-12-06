@@ -15,7 +15,8 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   then every note as a whole card (Pinned, then Loose), packed into columns like Keep, and the key to the dots. A
   checklist ticks right on its card. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
   cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green.
-- **A scrap.** Its big dot (press it to change the kind), the words (a checklist's items are dots to tick), "What it became" as a path of rings, and the ring
+- **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
+  where it lives now), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
   buttons: Pin, Grow (Read on a page), Move, Done, Bin (press twice).
 - **Routes.** Each shelf's moved-on dots, a line from each to a ring for what it became, and the latest few.
 - **Sorting.** Plain word rules (`ui/logic/sort.mjs`), no AI. A shelf picked by you or by Mother is never moved again.

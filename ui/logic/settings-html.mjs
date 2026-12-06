@@ -17,7 +17,7 @@ const keepBlock = `<h3 class="sh">Bring in</h3>
   <label class="opt-row file-btn">${ringSvg(20)}<span>Google Keep notes</span><span class="m">pick the .json files</span><input type="file" id="keep-files" accept=".json,application/json" multiple></label>
   <p class="dim">At takeout.google.com choose only Keep, download it and open the zip, then pick every .json file in its Keep folder. Pinned stays pinned; archived notes arrive already moved on.</p>`;
 
-const keyBlock = `<h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
+const keyBlock = `<button type="button" class="text-btn" data-act="how">How STKRS works</button><h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
 const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { s: 20 })}`;
 
 // mac: { scraps, folder, mother, line, pairLink, pairError, qr (svg) }
