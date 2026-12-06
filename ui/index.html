@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FAFAF7">
+  <meta name="theme-color" content="#F3F2EB">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,6 +16,7 @@
   <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/frame.css">
+  <link rel="stylesheet" href="styles/band.css">
   <link rel="stylesheet" href="styles/wall.css">
   <link rel="stylesheet" href="styles/scrap.css">
   <link rel="stylesheet" href="styles/routes.css">
@@ -39,6 +40,7 @@
   <main id="main">
     <aside class="side" id="side" aria-label="Your shelves"></aside>
     <div class="middle">
+      <div class="top-band">
       <form class="jot" id="capture" autocomplete="off">
         <label class="visually-hidden" for="capture-text">What's loose?</label>
         <span class="jot-box"><textarea id="capture-text" rows="1" enterkeyhint="done"></textarea><span class="block" aria-hidden="true"></span></span>
@@ -48,6 +50,7 @@
       <div class="find" id="find" hidden>
         <label class="visually-hidden" for="find-text">Find</label>
         <input id="find-text" type="search" placeholder="Find a scrap, a shelf, what it became" enterkeyhint="search">
+      </div>
       </div>
       <section class="view wall" id="view-wall" aria-label="The wall: every loose scrap, by shelf"></section>
       <section class="view routes" id="view-routes" aria-label="Routes: where your scraps went" hidden></section>

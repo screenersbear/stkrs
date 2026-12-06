@@ -29,8 +29,10 @@ export function repack(box, cards) {
 
 const idsOf = (cards) => cards.map((c) => c.dataset.id);
 
-// The scrolling part of the page the wall sits in (the page on the phone, the middle column on the Mac).
-const scrollerOf = (el) => el.closest('.middle')?.scrollHeight > el.closest('.middle')?.clientHeight ? el.closest('.middle') : document.getElementById('main');
+// The scrolling part of the page the wall sits in: the wall itself under the pinned band, or (a narrow Mac window) the
+// whole page.
+const scrolls = (box) => box && box.scrollHeight > box.clientHeight;
+const scrollerOf = (el) => [el.closest('.view'), el.closest('.middle')].find(scrolls) ?? document.getElementById('main');
 
 // ctx: { onMove(ids, id) }. Wired once per element; a later call only swaps the handler.
 export function wireDrag(el, ctx) {

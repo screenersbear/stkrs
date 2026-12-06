@@ -79,6 +79,15 @@ html.mac .jot textarea { font-size: calc(18px + var(--plus)); }
 .card-top .dot { overflow: visible; flex: none; }
 .card-title { margin: 0; font: 600 calc(19px + var(--plus))/calc(24px + var(--plus)) var(--sans); }
 .card-open { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; width: 100%; text-align: left; font: inherit; color: inherit; padding: 0; } /* a long title stops at three lines */
+/* Type that follows the note (ui/logic/note-type.mjs): a short plain note's title is set big, in today's title size
+   times 1.9, 1.5 or 1.2, and about 15% bigger again on the Mac. A big title never breaks a word: it steps down a size
+   instead (ui/pages/fit-type.js). */
+.card-title[data-size] { --t: calc(19px + var(--plus)); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; }
+.card-title[data-size] .card-open { overflow-wrap: normal; word-break: normal; }
+.card-title[data-size="xl"] { font-size: calc(var(--t) * 1.9); }
+.card-title[data-size="l"] { font-size: calc(var(--t) * 1.5); }
+.card-title[data-size="m"] { font-size: calc(var(--t) * 1.2); }
+html.mac .card-title[data-size] { --t: calc((19px + var(--plus)) * 1.15); }
 .card:hover .card-open { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .card-items, .card-points { list-style: none; margin: 0; padding: 0; }
 .card-items .item { display: flex; gap: 8px; align-items: flex-start; width: 100%; min-height: 26px; padding: 4px 0 0; text-align: left; font: 400 calc(17px + var(--plus))/calc(23px + var(--plus)) var(--sans); color: var(--ink); }

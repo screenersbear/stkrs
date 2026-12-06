@@ -168,6 +168,9 @@ async function start() {
     if ((event.metaKey || event.ctrlKey) && event.key === 'n') { event.preventDefault(); window.bwCapture?.(); capture.focus(); }
   });
   let width = innerWidth;
+  const refit = () => { if (state.view === 'wall') render(); }; // big titles are fitted in the real font, at his size
+  document.fonts?.ready.then(refit);
+  addEventListener('stkrs-text-size', refit);
   addEventListener('resize', () => { if (Math.abs(innerWidth - width) > 40 && state.view === 'wall') { width = innerWidth; render(); } });
   await reload();
   state.store.watch(reload);

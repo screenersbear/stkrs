@@ -27,7 +27,7 @@ test('the phone starts 2px bigger than the Mac', async ({ page }) => {
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   const mac = await size(page);
   await page.goto('/?phone');
-  await page.locator('#capture-text').fill('Size check');
+  await page.locator('#capture-text').fill('Size check: a note long enough, past sixty letters, to keep the normal title size');
   await page.locator('#capture .capture-go').click();
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   expect(await size(page)).toBe(mac + 2);

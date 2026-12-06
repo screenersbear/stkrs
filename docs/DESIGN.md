@@ -65,6 +65,12 @@ behind the cards, a big dot cropped at each card's corner.
 - Paper `#FAFAF7`, ink `#313D45`, grey `#55616A` for small words. Figtree only (`ui/fonts`, served with the app).
 - STKRS in quiet capitals (800, tracked .18em). Wall / Routes in quiet capitals, the open one on a chartreuse block.
 - Ring buttons: 44px, a 1.5px ring, a thin line icon (`ui/logic/icons.mjs`), small capitals under them in the scrap.
+- **The pinned top** (Starky, 2026-12-06; beige was turned down): the top never scrolls. It sits on a faux white band,
+  `#F3F2EB`, with a 1px ink hairline along its bottom; the wall below stays paper `#FAFAF7` and the cards scroll under
+  the band with their usual margins. Phone: the bar, the rings (never shrunk) and the jot bar are one band, about 30% of
+  the screen, running up under the notch; `theme-color` and what a pull past the top shows are `#F3F2EB` too, and the
+  "Loose" label scrolls with the cards. Mac: the title bar is faux white, and the jot bar sits on the band at the top of
+  the wall column; the shelves column is as it was (`ui/styles/band.css`).
 - "What's loose?" is a solid chartreuse bar: 10px corners, 64px tall on the Mac and 60px on the phone, ink words at 600,
   the Checklist switch and the + ring inside it. Other typing happens on a line: one 1px rule under the words.
 - Never: a black bar, a yellow pill wordmark, tilt, label-maker tape, grain, wall textures, shadows, glow,
@@ -85,6 +91,11 @@ behind the cards, a big dot cropped at each card's corner.
    label at its bottom right, "No. 004 · 5 Dec": its running number (counted from his first note, moved-on ones too) and
    the day it was made; not on the phone, where it would wrap. An empty wall is seven empty rings, the jot bar and one
    short line of words.
+   **Type that follows the note** (Starky, 2026-12-06, `ui/logic/note-type.mjs`): a plain note (no checklist, no points,
+   not a page, no ticks or bullets inside) is set by how long it is, counting all its letters: up to 14, the title at
+   1.9 times today's card title; up to 34, 1.5 times; up to 60, 1.2 times; longer, the normal title. The big sizes are
+   700, line height 1.12, tracked -0.01em, and about 15% bigger again on the Mac. A big title never breaks a word or runs
+   past three lines: it steps down a size until it fits its card (`ui/pages/fit-type.js`).
    **Moving cards** (`ui/pages/drag.js`, `ui/logic/order.mjs`): drag a card and the others slide out of its way (0.2s,
    calm, no bounce, none with reduced motion) while it floats on a hard-edged chartreuse block. Mouse: it lifts after a
    few pixels. Phone: press and hold a quarter second, so a swipe still scrolls. Keyboard: the arrow keys on a focused

@@ -1,0 +1,24 @@
+/* The pinned top (Starky, 2026-12-06): the top never scrolls. It sits on a faux white band, #F3F2EB, with a 1px ink
+   hairline along its bottom; the wall below stays paper #FAFAF7 and its cards scroll under the band.
+   Phone: the bar, the rings and the jot bar make one band, running up under the notch. The rings never shrink.
+   Mac: the title bar is faux white, and the jot bar sits on the band at the top of the wall column. The shelves column
+   is as it was. Beige was turned down. */
+.win-bar { background: var(--band); }
+.top-band { display: flow-root; flex: none; background: var(--band); border-bottom: 1px solid var(--ink); padding-bottom: 14px; }
+html[data-view="routes"] .top-band { display: none; }
+.view { overscroll-behavior: none; }
+
+/* The phone: only the wall scrolls; the band above it stays put. */
+html.phone body { background: var(--band); } /* a pull past the top shows the band, never bare white */
+html.phone main { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; background: var(--paper); }
+html.phone .side { flex: none; position: relative; z-index: 1; background: var(--band); }
+html.phone .middle { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html.phone .view { flex: 1; min-height: 0; overflow: auto; overflow-x: hidden; overscroll-behavior: none; -webkit-overflow-scrolling: touch; padding-bottom: calc(40px + var(--safe-bottom)); }
+html.phone .view.wall:has(> .halftone) { padding-bottom: 0; }
+
+/* The Mac, a full-size window: the wall column holds the band, and the cards scroll below it. */
+@media (min-width: 901px) {
+  html.mac .middle { display: flex; flex-direction: column; overflow: hidden; padding-top: 0; }
+  html.mac .top-band { padding-bottom: 18px; }
+  html.mac .view { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: none; }
+}

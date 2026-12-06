@@ -36,6 +36,7 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
     box.focus();
   };
   setList(false);
+  grow(); // the bar starts at the height it keeps once typing begins, so the band never jumps
   list.addEventListener('click', () => {
     setList(!isList());
     box.value = ringed(box.value, isList());
