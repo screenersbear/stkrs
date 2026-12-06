@@ -68,13 +68,16 @@ describe('footOf: the small grey line', () => {
 });
 
 describe('contentsOf: what the card shows', () => {
-  it('a checklist: each item left to do as a dot that ticks right there; done ones leave the card', () => {
+  it('a checklist: each item left to do as a dot, nothing to press (the card opens; ticking is done inside)', () => {
     const html = contentsOf(mk({ kind: 'list', shelf: 'Clients & calls', text: 'T\n- [ ] ask <tax>\n- [x] usage' }));
     expect(html.startsWith('<ul class="card-items">')).toBe(true);
-    expect(html).toContain('<button type="button" class="tick" data-tick="1" data-id="20261202-140001-aaaa" aria-pressed="false" aria-label="Done: ask &lt;tax&gt;">');
+    expect(html).toContain('<li class="item"><svg');
+    expect(html).toContain('<span>ask &lt;tax&gt;</span></li>');
+    expect(html).not.toContain('<button');
+    expect(html).not.toContain('data-tick');
     expect(html).not.toContain('usage');
     expect(html).toContain('stroke="#A1062A" stroke-width="1.5"');
-    expect(html.match(/<li>/g)).toHaveLength(1);
+    expect(html.match(/<li class="item">/g)).toHaveLength(1);
   });
   it('a checklist with everything done shows no items (the foot says so)', () => {
     const scrap = mk({ kind: 'list', text: 'T\n- [x] a\n- [x] b' });
@@ -88,7 +91,7 @@ describe('contentsOf: what the card shows', () => {
   });
   it('a checklist past twelve items shows twelve', () => {
     const text = `T\n${Array.from({ length: 15 }, (_, i) => `- [ ] ${i}`).join('\n')}`;
-    expect(contentsOf(mk({ kind: 'list', text })).match(/<li>/g)).toHaveLength(12);
+    expect(contentsOf(mk({ kind: 'list', text })).match(/<li class="item">/g)).toHaveLength(12);
   });
   it('points: every bullet, nothing to tick, at most twelve', () => {
     const html = contentsOf(mk({ kind: 'points', text: 'Looks\n- red <hot>\n- blue' }));
@@ -200,6 +203,6 @@ describe('only a checklist counts done items, only points count points', () => {
     expect(footOf(mk({ kind: 'note', text: 'T\n- a\n- b', changed: 'nope' }))).toBe('');
   });
   it('the items on a card follow one another', () => {
-    expect(contentsOf(mk({ kind: 'list', text: 'T\n- [ ] a\n- [ ] b' }))).toContain('</button></li><li><button type="button" class="tick" data-tick="2"');
+    expect(contentsOf(mk({ kind: 'list', text: 'T\n- [ ] a\n- [ ] b' }))).toContain('<span>a</span></li><li class="item">');
   });
 });

@@ -1,6 +1,6 @@
 // The wall: the rings (with the shelves and the halftone under them on the Mac) and the notes as cards, packed into
-// columns the way Keep does it (each card goes in the shortest column). A press on a card opens it; a press on a
-// checklist's dot ticks it right there; a ring or a shelf shows only its cards, and pressing it again shows them all.
+// columns the way Keep does it (each card goes in the shortest column). A press anywhere on a card opens it (a
+// checklist is ticked there, not on the wall); a ring or a shelf shows only its cards, and pressing it again shows them all.
 import { wallHtml } from '../logic/wall-html.mjs';
 import { halftoneHtml, ringsHtml, shelfRowsHtml } from '../logic/rings.mjs';
 import { columnsFor, shortestColumn } from '../logic/card-html.mjs';
@@ -35,7 +35,7 @@ export function renderSide(el, ctx) {
   };
 }
 
-// ctx: { scraps, query, shelf, paired, phone, onOpen(id), onTick(id, index), onFilter(shelf), onPair(), onMove(ids, id),
+// ctx: { scraps, query, shelf, paired, phone, onOpen(id), onFilter(shelf), onPair(), onMove(ids, id),
 //   onKey(ids, id, delta) }
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
@@ -46,8 +46,6 @@ export function renderWall(el, ctx) {
     if (event.target.closest('[data-pair]')) return ctx.onPair();
     const all = event.target.closest('[data-filter]');
     if (all) return ctx.onFilter(all.dataset.filter);
-    const tick = event.target.closest('[data-tick]');
-    if (tick) return ctx.onTick(tick.dataset.id, Number(tick.dataset.tick));
     const card = event.target.closest('.card');
     return card ? ctx.onOpen(card.dataset.id) : undefined;
   };
