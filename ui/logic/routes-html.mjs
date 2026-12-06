@@ -1,5 +1,6 @@
-// ROUTES (Dots): where the scraps that moved on went. Each shelf's moved-on dots sit in a row at the left; a 1px line
-// runs from each one to a ring on the right for what it became, with the count in the ring and its name under it.
+// ROUTES (Dots): where the scraps that moved on went. Each shelf's moved-on dots sit in a row at the left; one 1px line
+// runs from the end of the row to each ring on the right that its notes went to (Starky, 2026-12-06: a line for every
+// note was a tangle), with the count in the ring and its name over it, clear of the lines coming in from below.
 // Then "12 moved on since 1 November" and the latest few as rows. Pure: the map's numbers, then its HTML.
 import { escapeHtml as esc } from './markdown.mjs';
 import { titleOf } from './words.mjs';
@@ -10,6 +11,8 @@ import { dotColor, dotShapes, dotSvg, ringSvg, cutOf } from './dots.mjs';
 export const MAP_W = 350;
 export const ROW = 70;
 export const END_X = 310;
+export const END_R = 17; // room for a count of four figures
+export const GAP = 6; // between the last dot and its line
 const DOT = 22;
 const STEP = 20;
 const TOP = 40;
@@ -40,9 +43,12 @@ export function routeMap(scraps) {
 export function routeSvg(map) {
   if (!map.rows.length) return '';
   const endY = Object.fromEntries(map.ends.map((e) => [e.end, e.y]));
-  const lines = map.rows.flatMap((r) => r.dots.map((d) => `<line x1="${d.x}" y1="${r.y}" x2="${END_X}" y2="${endY[d.end]}"/>`)).join('');
+  const lines = map.rows.flatMap((r) => {
+    const from = r.dots[r.dots.length - 1].x + DOT / 2 + GAP;
+    return [...new Set(r.dots.map((d) => d.end))].map((end) => `<line x1="${from}" y1="${r.y}" x2="${END_X}" y2="${endY[end]}"/>`);
+  }).join('');
   const dots = map.rows.flatMap((r) => r.dots.map((d) => `<g class="fd" data-id="${esc(d.id)}">${dotShapes(d, DOT, d.x - DOT / 2, r.y - DOT / 2)}</g>`)).join('');
-  const rings = map.ends.map((e) => `<circle class="end" cx="${END_X}" cy="${e.y}" r="14"/><text class="count" x="${END_X}" y="${e.y + 4}">${e.count}</text><text class="end-name" x="${END_X}" y="${e.y + 31}">${esc(e.label)}</text>`).join('');
+  const rings = map.ends.map((e) => `<circle class="end" cx="${END_X}" cy="${e.y}" r="${END_R}"/><text class="count" x="${END_X}" y="${e.y + 4}">${e.count}</text><text class="end-name" x="${END_X}" y="${e.y - END_R - 8}">${esc(e.label)}</text>`).join('');
   const names = map.rows.map((r) => `<text class="shelf-name" x="0" y="${r.y - 20}">${esc(r.shelf.toUpperCase())}${r.more ? ` +${r.more}` : ''}</text>`).join('');
   return `<svg class="route-map" viewBox="0 0 ${MAP_W} ${map.height}" width="${MAP_W}" height="${map.height}" aria-hidden="true"><g class="lines">${lines}</g>${dots}${rings}${names}</svg>`;
 }

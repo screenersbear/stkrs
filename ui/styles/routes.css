@@ -1,5 +1,5 @@
-/* Routes: each shelf's moved-on dots, a 1px line from each to a ring on the right for what it became, the count in the
-   ring and its name under it. Then the sum and the latest few as rows: dot, a short line, a ring, the title. */
+/* Routes: each shelf's moved-on dots, one 1px line from the end of the row to each ring on the right its notes went to,
+   the count in the ring and its name over it. Then the sum and the latest few as rows: dot, a short line, a ring, the title. */
 .route-wrap { margin: 30px var(--gut) 0; max-width: 350px; }
 .route-map { display: block; width: 100%; height: auto; overflow: visible; }
 .route-map .lines line { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }

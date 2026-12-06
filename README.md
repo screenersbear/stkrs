@@ -18,7 +18,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
   where it lives now), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
   buttons: Pin, Grow (Read on a page), Move, Done, Bin (press twice).
-- **Routes.** Each shelf's moved-on dots, a line from each to a ring for what it became, and the latest few.
+- **Routes.** Each shelf's moved-on dots, one line from each shelf to each ring its notes went to, and the latest few.
 - **Sorting.** Plain word rules (`ui/logic/sort.mjs`), no AI. A shelf picked by you or by Mother is never moved again.
 - **Google Keep.** Options (Mac or phone) takes a Google Takeout Keep folder and brings every note in, once.
 

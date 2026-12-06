@@ -285,3 +285,24 @@ test('how it works: opens from Options, says what each thing does, and Got it cl
   expect(await page.evaluate(() => localStorage.getItem('stkrs-how-seen'))).toBe('1');
   expect(problems).toEqual([]);
 });
+
+test('Pin: white while loose, the jot bar\'s green once pinned, never dark after a press', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  await page.locator('#capture-text').fill('Window light test');
+  await page.locator('#capture .capture-go').click();
+  await page.locator('#view-wall .card', { hasText: 'Window light test' }).locator('.card-open').click();
+  const pin = page.locator('.sheet [data-act="pin"]');
+  const bar = await page.locator('.jot').evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.mouse.move(0, 0);
+  await expect(pin).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await pin.click();
+  await expect(pin).toHaveAttribute('data-on', 'true');
+  await page.mouse.move(0, 0);
+  await expect(pin).toHaveCSS('background-color', bar);
+  await pin.click();
+  await expect(pin).toHaveAttribute('data-on', 'false');
+  await page.mouse.move(0, 0);
+  await expect(pin).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  expect(problems).toEqual([]);
+});

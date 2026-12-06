@@ -128,7 +128,8 @@ describe('one scrap', () => {
   });
   it('the ring buttons: pin, grow or read, move, done or back, bin twice', () => {
     const a = actionsHtml(mk(1));
-    expect(a).toContain('data-act="pin" aria-label="Pin"');
+    expect(a).toContain('data-act="pin" aria-label="Pin" data-on="false"');
+    expect(actionsHtml(mk(1, { pinned: true }))).toContain('data-act="pin" aria-label="Unpin" data-on="true"');
     expect(a).toContain('data-act="grow" aria-label="Grow"');
     expect(a).toContain('data-act="move" aria-label="Move" aria-expanded="false"');
     expect(a).toContain('data-act="moved" aria-label="Done"');
