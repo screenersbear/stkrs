@@ -9,8 +9,9 @@ test('the foot of the wall: the halftone runs into the home-bar space and a swip
   // Stand in for an iPhone's home bar (Chromium reports no safe area of its own).
   await page.evaluate(() => document.documentElement.style.setProperty('--safe-bottom', '34px'));
   await expect(page.locator('main')).toHaveCSS('overscroll-behavior-y', 'none');
+  await expect(page.locator('#view-wall')).toHaveCSS('overscroll-behavior-y', 'none');
   const gap = await page.evaluate(() => {
-    const scroller = [document.querySelector('.middle'), document.getElementById('main')].find((el) => el && el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto');
+    const scroller = [document.querySelector('#view-wall'), document.querySelector('.middle'), document.getElementById('main')].find((el) => el && el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto');
     scroller.scrollTop = scroller.scrollHeight;
     const end = scroller.getBoundingClientRect().bottom;
     return end - document.querySelector('#view-wall .halftone').getBoundingClientRect().bottom;

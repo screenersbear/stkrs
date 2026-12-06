@@ -8,6 +8,7 @@ import { itemsOf, pointsOf, shownTitle, splitItems } from './words.mjs';
 import { labelOf } from './became.mjs';
 import { dotColor, dotSvg, KIND_WORDS, lookOfScrap, ringSvg } from './dots.mjs';
 import { marked } from './highlight.mjs';
+import { typeSizeOf } from './note-type.mjs';
 
 export const MOST_ITEMS = 6; // a checklist or points show this many, then "and 9 more" (12 until 2026-12-06: long cards ran on)
 export const MOST_LINES = 5; // a page or a line shows this many lines of words
@@ -102,10 +103,12 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '' } = {}) {
   const look = lookOfScrap(scrap);
   const foot = footOf(scrap, now);
   const shelf = scrap.shelf || 'Ideas';
+  const size = typeSizeOf(scrap); // a short plain note is set big (ui/logic/note-type.mjs)
+  const sized = size ? ` data-want="${size}" data-size="${size}"` : '';
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelf}${scrap.pinned ? ', pinned' : ''}${foot ? `, ${foot}` : ''}`;
   return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}">`
     + `<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span></p>`
-    + `<h3 class="card-title"><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
+    + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
     + `${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}</article>`;
 }
 

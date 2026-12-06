@@ -6,6 +6,7 @@ import { halftoneHtml, ringsHtml, shelfRowsHtml } from '../logic/rings.mjs';
 import { columnsFor, shortestColumn } from '../logic/card-html.mjs';
 import { findIn } from '../logic/search.mjs';
 import { wireDrag } from './drag.js';
+import { fitTitle } from './fit-type.js';
 
 // Puts each group's cards into columns, shortest column first. Runs again when the window changes width.
 export function packCards(el, phone) {
@@ -19,7 +20,10 @@ export function packCards(el, phone) {
       return col;
     });
     box.replaceChildren(...cols);
-    for (const card of cards) cols[shortestColumn(cols.map((c) => c.offsetHeight))].append(card);
+    for (const card of cards) {
+      cols[shortestColumn(cols.map((c) => c.offsetHeight))].append(card);
+      fitTitle(card); // in its column, so it is measured at its real width
+    }
     box.order = cards; // the order he sees, for dragging (ui/pages/drag.js)
   }
 }

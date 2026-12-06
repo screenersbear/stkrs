@@ -7,7 +7,7 @@
   font-display: swap;
 }
 :root {
-  --paper: #FAFAF7; --white: #FFFFFF; --ink: #313D45; --grey: #55616A; --crimson: #A1062A; --chartreuse: #E2E600;
+  --paper: #FAFAF7; --band: #F3F2EB; --white: #FFFFFF; --ink: #313D45; --grey: #55616A; --crimson: #A1062A; --chartreuse: #E2E600;
   --bar: 62px; --edge: 1px; --frame-r: 12px; --ease: cubic-bezier(.4, 0, .2, 1); --gut: 20px;
   --sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
   /* The phone's home-bar space. Whatever sits at the foot of a screen runs on into it, so it is never left blank. */

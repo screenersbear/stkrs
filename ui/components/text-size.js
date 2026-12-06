@@ -13,4 +13,5 @@ export function showTextSize(mode) {
 export function keepTextSize(value, mode) {
   try { localStorage.setItem(KEY, String(sizeOf(value, mode))); } catch { /* private window: it still changes now */ }
   document.documentElement.style.setProperty('--plus', `${sizeOf(value, mode)}px`);
+  dispatchEvent(new Event('stkrs-text-size')); // the wall fits its big titles again at the new size
 }
