@@ -138,6 +138,9 @@ describe('one scrap', () => {
     expect(actionsHtml(mk(1, { kind: 'page' }), { reading: true })).toContain('data-act="read" aria-label="Write"');
     expect(actionsHtml(mk(1, { movedOn: '2026-12-01T00:00:00.000Z' }))).toContain('data-act="back" aria-label="Back"');
     expect(actionsHtml(mk(1), { armed: true })).toContain('aria-label="Sure?" data-armed="true"');
+    expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Sure?" data-armed="true"');
+    expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="bin" aria-label="Bin">');
+    expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="read" aria-label="Read"');
     expect(actionsHtml(mk(1), { open: 'move' })).toContain('aria-expanded="true"');
   });
   it('the whole sheet', () => {

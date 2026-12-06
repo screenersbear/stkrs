@@ -15,7 +15,7 @@ import { openHowFirstTime } from './pages/how.js';
 import { newId, newScrap } from './logic/ids.mjs';
 import { batchesOf, fromKeepFiles } from './logic/keep-import.mjs';
 import { icon } from './logic/icons.mjs';
-import { jotAsList, toggleItem } from './logic/words.mjs';
+import { jotAsList } from './logic/words.mjs';
 import { placesAfterMove, shifted } from './logic/order.mjs';
 
 const params = new URLSearchParams(location.search);
@@ -41,7 +41,7 @@ function render() {
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
   if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: state.scraps, query: state.query, shelf: state.shelf, phone: state.mode === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onTick: tick, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey });
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey });
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
   }
@@ -81,12 +81,6 @@ function open(id, { typeNow = false } = {}) {
 // A card pressed on the Mac's wall opens with the cursor already in its words (Starky, 2026-12-03: "click on the
 // sticker itself and immediately start typing"). On the phone it opens to read, so the keyboard does not cover it.
 const openToType = (id) => open(id, { typeNow: state.mode !== 'phone' });
-
-// A checklist's dot pressed on the wall: ticked there and then, without opening the note.
-function tick(id, index) {
-  const scrap = ctx.get(id);
-  if (scrap) ctx.save({ ...scrap, text: toggleItem(scrap.text, index), changed: new Date().toISOString() }).catch((error) => toast(error.message, true));
-}
 
 // A card dragged to a new place: only the cards whose place changes are saved (usually just the one moved), and the
 // change syncs like any other. ids: its group's cards in their new order, as shown (with a shelf filter, only those).

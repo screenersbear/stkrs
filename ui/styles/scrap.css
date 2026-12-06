@@ -8,7 +8,7 @@
 }
 .sheet.show { opacity: 1; transform: none; }
 .sheet.wide { width: min(640px, 100vw); }
-html.phone .sheet, .sheet { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+html.phone .sheet, .sheet { padding-top: env(safe-area-inset-top); padding-bottom: var(--safe-bottom); }
 html.phone .sheet { width: 100vw; border-left: 0; }
 html.phone .sheet-back { display: none; }
 html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); border-radius: 0 0 11px 0; }
@@ -18,7 +18,7 @@ html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); bord
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px var(--gut) 0; min-height: 62px; flex: none; }
 .sheet-head .sh { flex: 1; text-align: center; font-size: 11px; color: var(--ink); }
 html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
-.sheet-body { flex: 1; overflow: auto; padding-bottom: 28px; }
+.sheet-body { flex: 1; overflow: auto; overscroll-behavior: none; padding-bottom: 28px; }
 
 .scrap-top { display: flex; align-items: flex-end; gap: 22px; padding: 30px var(--gut) 0 44px; }
 .big-dot { padding: 0; display: block; border-radius: 50%; }

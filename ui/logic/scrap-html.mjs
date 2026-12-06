@@ -101,8 +101,11 @@ export function moveHtml(scrap) {
 
 const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra}>${icon(iconId)}</button><span class="sh">${word}</span></div>`;
 
-export function actionsHtml(scrap, { reading = false, armed = false, open = '' } = {}) {
-  const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read') : act('grow', 'grow', 'Grow');
+// Grow asks first (Starky, 2026-12-06: it "removed my list"): the first press arms it ("Sure?", the toast says what
+// will happen), the second makes the page, and the toast after it offers Undo.
+export function actionsHtml(scrap, { reading = false, armed = false, growing = false, open = '' } = {}) {
+  const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read')
+    : act('grow', 'grow', growing ? 'Sure?' : 'Grow', growing ? ' data-armed="true"' : '');
   const done = scrap.movedOn ? act('back', 'undo', 'Back') : act('moved', 'done', 'Done');
   return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin')}${grow}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
 }
