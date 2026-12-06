@@ -5,11 +5,12 @@ import { wallHtml } from '../logic/wall-html.mjs';
 import { halftoneHtml, ringsHtml, shelfRowsHtml } from '../logic/rings.mjs';
 import { columnsFor, shortestColumn } from '../logic/card-html.mjs';
 import { findIn } from '../logic/search.mjs';
+import { wireDrag } from './drag.js';
 
 // Puts each group's cards into columns, shortest column first. Runs again when the window changes width.
 export function packCards(el, phone) {
   for (const box of el.querySelectorAll('.cards')) {
-    const cards = [...box.querySelectorAll('.card')];
+    const cards = box.order ?? [...box.querySelectorAll('.card')];
     const count = columnsFor(box.clientWidth, phone);
     box.style.setProperty('--cols', count);
     const cols = Array.from({ length: count }, () => {
@@ -19,6 +20,7 @@ export function packCards(el, phone) {
     });
     box.replaceChildren(...cols);
     for (const card of cards) cols[shortestColumn(cols.map((c) => c.offsetHeight))].append(card);
+    box.order = cards; // the order he sees, for dragging (ui/pages/drag.js)
   }
 }
 
@@ -33,11 +35,13 @@ export function renderSide(el, ctx) {
   };
 }
 
-// ctx: { scraps, query, shelf, paired, phone, onOpen(id), onTick(id, index), onFilter(shelf), onPair() }
+// ctx: { scraps, query, shelf, paired, phone, onOpen(id), onTick(id, index), onFilter(shelf), onPair(), onMove(ids, id),
+//   onKey(ids, id, delta) }
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
   el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps });
   packCards(el, ctx.phone);
+  wireDrag(el, { onMove: ctx.onMove, onKey: ctx.onKey });
   el.onclick = (event) => {
     if (event.target.closest('[data-pair]')) return ctx.onPair();
     const all = event.target.closest('[data-filter]');

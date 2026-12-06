@@ -56,9 +56,12 @@ describe('the wall', () => {
     expect(shelfListHtml([], { s: 16 })).toContain('width="16"');
     expect(shelfListHtml(undefined).match(/<li>/g)).toHaveLength(7);
   });
-  it('the cards: pinned first, then loose, newest first, the key at the foot', () => {
-    const wall = wallHtml([mk(1), mk(2, { shelf: 'Writing', changed: '2026-12-02T14:00:00.000Z' }), mk(3, { pinned: true }), mk(4, { movedOn: '2026-12-01T00:00:00.000Z' })], { now: NOW });
-    expect(wall).toContain('<section class="card-group" aria-label="Pinned"><h3 class="sh">Pinned</h3><div class="cards">');
+  it('the cards: pinned first, then loose, in his order (newest made first unless he moved one), the key at the foot', () => {
+    const wall = wallHtml([mk(1, { made: '2026-12-01T11:00:00.000Z' }), mk(2, { shelf: 'Writing', changed: '2026-12-02T14:59:00.000Z' }), mk(3, { pinned: true }), mk(4, { movedOn: '2026-12-01T00:00:00.000Z' })], { now: NOW });
+    expect(wall).toContain('<section class="card-group" aria-label="Pinned"><h3 class="sh">Pinned</h3><div class="cards" data-group="pinned">');
+    expect(wall).toContain('<div class="cards" data-group="loose">');
+    const moved = wallHtml([mk(1, { made: '2026-12-01T11:00:00.000Z' }), mk(2, { place: Date.parse('2026-12-01T12:00:00.000Z') })], { now: NOW });
+    expect(moved.indexOf('Reel 2')).toBeLessThan(moved.indexOf('Reel 1'));
     expect(wall.indexOf('Pinned')).toBeLessThan(wall.indexOf('Loose'));
     expect(wall.indexOf('Reel 3')).toBeLessThan(wall.indexOf('Loose'));
     expect(wall.indexOf('Reel 1')).toBeLessThan(wall.indexOf('Reel 2'));

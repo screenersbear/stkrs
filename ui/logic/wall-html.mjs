@@ -7,6 +7,7 @@ import { ALL_SHELVES, byNewest } from './sort.mjs';
 import { dotSvg } from './dots.mjs';
 import { cardHtml, numbersOf } from './card-html.mjs';
 import { halftoneHtml, ringFillSvg, ringsOf } from './rings.mjs';
+import { byPlace } from './order.mjs';
 
 // "5 min ago", "Yesterday", "Nov 28".
 export function whenWords(iso, now = Date.now()) {
@@ -50,13 +51,13 @@ export function shelfListHtml(scraps, { s = 20 } = {}) {
 }
 
 // One group of cards under its small heading ("Pinned", "Loose"). wall.js packs them into columns.
-const cardsHtml = (name, list, now, more) => `<section class="card-group" aria-label="${name}"><h3 class="sh">${name}</h3><div class="cards">${list.map((s) => cardHtml(s, now, { ...more, no: more.numbers.get(s.id) })).join('')}</div></section>`;
+const cardsHtml = (name, list, now, more) => `<section class="card-group" aria-label="${name}"><h3 class="sh">${name}</h3><div class="cards" data-group="${name.toLowerCase()}">${list.map((s) => cardHtml(s, now, { ...more, no: more.numbers.get(s.id) })).join('')}</div></section>`;
 
-// The cards under the jot bar. paired: false on a phone not paired yet. shelf: show only that shelf's cards.
+// The cards under the jot bar, in his order (ui/logic/order.mjs): a card he dragged stays where he put it. paired: false on a phone not paired yet. shelf: show only that shelf's cards.
 // query: the search words, on the highlighter in the cards. every: all his scraps, for the running numbers and the
 // halftone's colours (scraps may be only the ones a search found).
 export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps } = {}) {
-  const live = (scraps ?? []).filter((s) => !s.movedOn && (!shelf || (s.shelf || 'Ideas') === shelf)).sort(byNewest);
+  const live = (scraps ?? []).filter((s) => !s.movedOn && (!shelf || (s.shelf || 'Ideas') === shelf)).sort(byPlace);
   const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="text-btn" data-pair>Pair it with your Mac</button></p>';
   const only = shelf ? `<p class="wall-note">Only ${esc(shelf)}. <button type="button" class="text-btn" data-filter="">Show every shelf</button></p>` : '';
   if (!live.length) {

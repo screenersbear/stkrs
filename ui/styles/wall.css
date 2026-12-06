@@ -95,3 +95,9 @@ html.mac .middle .cards { margin-bottom: 4px; }
 .shelf-pick:hover span:first-of-type { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 /* On the phone the halftone runs to the foot of the wall. */
 .view.wall:has(> .halftone) { padding-bottom: 0; }
+
+/* Moving a card (ui/pages/drag.js): the held card floats on a hard-edged chartreuse block; its slot stays open. */
+.card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.card-held { visibility: hidden; }
+.card-ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; box-shadow: 6px 6px 0 var(--chartreuse); }
+html.dragging, html.dragging * { cursor: grabbing !important; }

@@ -24,6 +24,8 @@ sorted_by: mother
 
 STKRS never moves a scrap that Mother (or Starky) placed. The engine commits her change and it reaches the phone on
 the next beat. She should leave the words below `---` alone, and never send them off the Mac.
+She should also leave `place:` alone: it is where Starky dragged the note on his wall (a number, higher is nearer
+the top; empty when he never moved it).
 
 Building that reading on Mother's side is a separate change in shakusky-brain; it is noted in her handoff.
 
