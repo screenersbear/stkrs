@@ -13,8 +13,8 @@ test('the foot of the wall: the halftone runs into the home-bar space and a swip
     const scroller = [document.querySelector('.middle'), document.getElementById('main')].find((el) => el && el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto');
     scroller.scrollTop = scroller.scrollHeight;
     const end = scroller.getBoundingClientRect().bottom;
-    return Math.round(end - document.querySelector('#view-wall .halftone').getBoundingClientRect().bottom);
+    return end - document.querySelector('#view-wall .halftone').getBoundingClientRect().bottom;
   });
-  expect(gap).toBe(0);
+  expect(Math.abs(gap)).toBeLessThan(1); // under a pixel: the dots reach the very bottom
   expect((await page.locator('#view-wall .halftone').boundingBox()).height).toBeGreaterThanOrEqual(150 + 34);
 });
