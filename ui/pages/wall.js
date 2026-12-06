@@ -7,6 +7,7 @@ import { columnsFor, shortestColumn } from '../logic/card-html.mjs';
 import { findIn } from '../logic/search.mjs';
 import { wireDrag } from './drag.js';
 import { fitTitle } from './fit-type.js';
+import { drawRoutes } from './wall-routes.js';
 
 // Puts each group's cards into columns, shortest column first. Runs again when the window changes width.
 export function packCards(el, phone) {
@@ -26,6 +27,7 @@ export function packCards(el, phone) {
     }
     box.order = cards; // the order he sees, for dragging (ui/pages/drag.js)
   }
+  drawRoutes(el); // the dotted lines from notes to the pages that grew from them
 }
 
 // ctx: { scraps, shelf, small, onFilter(shelf) }. small: the phone's one row of rings, no shelf list.

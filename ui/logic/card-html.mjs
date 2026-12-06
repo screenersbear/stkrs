@@ -45,9 +45,10 @@ export function footOf(scrap, now = Date.now()) {
     const points = pointsOf(scrap.text).length;
     if (points) return `${points} ${points === 1 ? 'point' : 'points'}${more(points)}`;
   }
-  if (scrap.kind === 'page') {
+  if (scrap.kind === 'page') { // "Page", and where it came from or how long it is (Starky, 2026-12-06)
+    if (scrap.grewFrom) return 'Page · grew from a note';
     const words = wordsIn(scrap.text);
-    return `${words} ${words === 1 ? 'word' : 'words'}`;
+    return `Page · ${words} ${words === 1 ? 'word' : 'words'}`;
   }
   if (scrap.became?.length) return `to ${labelOf(scrap.became[0]).toLowerCase()}`;
   const t = Date.parse(scrap.changed);
@@ -106,7 +107,8 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '' } = {}) {
   const size = typeSizeOf(scrap); // a short plain note is set big (ui/logic/note-type.mjs)
   const sized = size ? ` data-want="${size}" data-size="${size}"` : '';
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelf}${scrap.pinned ? ', pinned' : ''}${foot ? `, ${foot}` : ''}`;
-  return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}">`
+  const grew = scrap.grewFrom ? ` data-grew="${esc(scrap.grewFrom)}"` : ''; // a dotted route joins it to its note
+  return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}"${grew}>`
     + `<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span></p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
     + `${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}</article>`;

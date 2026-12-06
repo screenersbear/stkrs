@@ -58,6 +58,7 @@ async function reload() {
 
 const ctx = {
   get: (id) => state.scraps.find((s) => s.id === id) ?? null,
+  all: () => state.scraps,
   now: () => new Date(),
   async save(scrap) {
     const saved = await state.store.save(scrap);
@@ -75,7 +76,7 @@ const ctx = {
 // One scrap open, over the wall (on the Mac too, since the cards came in).
 function open(id, { typeNow = false } = {}) {
   state.open = id;
-  openScrap(id, { ...ctx, typeNow, onClose: () => { if (state.open === id) { state.open = ''; render(); } } });
+  openScrap(id, { ...ctx, typeNow, open: (other) => open(other, { typeNow: state.mode !== 'phone' }), onClose: () => { if (state.open === id) { state.open = ''; render(); } } });
 }
 
 // A card pressed on the Mac's wall opens with the cursor already in its words (Starky, 2026-12-03: "click on the

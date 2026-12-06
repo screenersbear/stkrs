@@ -1,7 +1,7 @@
 // One scrap, open. Typing saves by itself (a moment after he stops); every press answers with a toast.
 // A checklist's items are typed straight into (Return adds one under it, Backspace in an empty one takes it away).
-// ctx: { get(id), save(scrap) -> Promise, remove(id) -> Promise, now() -> Date, onClose(), typeNow: put the cursor in
-// the words straight away }
+// ctx: { get(id), all() -> every scrap, save(scrap) -> Promise, remove(id) -> Promise, now() -> Date, open(id): open
+// another scrap in its place, onClose(), typeNow: put the cursor in the words straight away }
 import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { checklistHtml, scrapHtml, topHtml } from '../logic/scrap-html.mjs';
@@ -12,11 +12,12 @@ import { addItemAfter, appendItem, dropItem, setItemText } from '../logic/item-e
 import { moveTo } from '../logic/sort.mjs';
 import { addBecame, archive, bringBack, dropBecame, labelOf, moveOn, unarchive } from '../logic/became.mjs';
 import { applyTool } from '../logic/write-tools.mjs';
+import { grownPage } from '../logic/grow.mjs';
 
-// What Grow will do, said before it does it. Nothing is ever dropped: a checklist's items stay, as lines in the page.
+// What Grow will do, said before it does it: a new page beside this note, with its words. The note stays as it is.
 const growWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
-  ? 'Grow turns this into a page for long writing. Every item stays, as a line in the text. Press again to grow it.'
-  : 'Grow turns this into a page for long writing. Your words stay. Press again to grow it.');
+  ? 'Grow makes a page beside this note for long writing. Every item comes with it, as a line. Press again to grow it.'
+  : 'Grow makes a page beside this note for long writing, with its words. Press again to grow it.');
 
 export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
@@ -40,6 +41,7 @@ export function openScrap(id, ctx) {
   };
   async function flush() {
     if (!typing) return;
+    if (!ctx.get(scrap.id)) { clearTimeout(typing.timer); typing = null; return; } // thrown away (Undo on Grow)
     clearTimeout(typing.timer);
     const { text, from } = typing;
     typing = null;
@@ -158,12 +160,15 @@ export function openScrap(id, ctx) {
     if (act === 'grow') {
       if (!view.growing) { view.growing = true; paint(); return toast(growWords(scrap)); }
       view.growing = false;
-      view.reading = false;
-      const was = scrap.kind;
-      await keep({ ...scrap, kind: 'page', changed: iso() });
-      // Undo puts the kind back and keeps any words typed since.
-      const undo = () => keep({ ...scrap, kind: was, text: wordsForKind(scrap.text, was), changed: iso() }, `It is ${KIND_WORDS[CUTS[was]]} again.`);
-      return toast('It is a page now.', false, { label: 'Undo', run: undo });
+      paint();
+      await flush();
+      const page = grownPage(scrap, ctx.all(), { date: ctx.now() });
+      try { await ctx.save(page); } catch (error) { return toast(error.message, true); }
+      const note = scrap.id;
+      ctx.open(page.id);
+      // Undo throws the new page away and opens the note again (it was never changed).
+      const undo = async () => { await ctx.remove(page.id); ctx.open(note); };
+      return toast('A new page, beside the note.', false, { label: 'Undo', run: undo });
     }
     if (act === 'moved') { await keep(moveOn(scrap, iso()), 'Done. It lives on in Routes.'); return sheet.close(); }
     if (act === 'back') return keep(bringBack(scrap, iso()), 'Back on the wall.');

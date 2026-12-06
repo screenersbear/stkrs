@@ -50,10 +50,16 @@ describe('footOf: the small grey line', () => {
     expect(footOf(mk({ kind: 'points', text: `Looks\n${Array.from({ length: 13 }, (_, i) => `- ${i}`).join('\n')}` }), NOW)).toBe('13 points, and 7 more');
   });
   it('a page: its length in words', () => {
-    expect(footOf(mk({ kind: 'page', text: 'One two three' }), NOW)).toBe('3 words');
-    expect(footOf(mk({ kind: 'page', text: 'One' }), NOW)).toBe('1 word');
-    expect(footOf(mk({ kind: 'page', text: '' }), NOW)).toBe('0 words');
-    expect(footOf({ kind: 'page' }, NOW)).toBe('0 words');
+    expect(footOf(mk({ kind: 'page', text: 'One two three' }), NOW)).toBe('Page · 3 words');
+    expect(footOf(mk({ kind: 'page', text: 'One' }), NOW)).toBe('Page · 1 word');
+    expect(footOf(mk({ kind: 'page', text: '' }), NOW)).toBe('Page · 0 words');
+    expect(footOf({ kind: 'page' }, NOW)).toBe('Page · 0 words');
+  });
+  it('a page Grow made says so, and its card names the note it grew from', () => {
+    const page = mk({ kind: 'page', text: 'One two', grewFrom: '20261202-140000-n0te' });
+    expect(footOf(page, NOW)).toBe('Page · grew from a note');
+    expect(cardHtml(page, NOW)).toContain('data-shelf="Video" data-grew="20261202-140000-n0te">');
+    expect(cardHtml(mk({ kind: 'page', text: 'x' }), NOW)).not.toContain('data-grew');
   });
   it('a checklist or points with nothing in them fall back to what it became, or today', () => {
     expect(footOf(mk({ kind: 'list', text: 'just a title', became: ['client job'] }), NOW)).toBe('to a client job');

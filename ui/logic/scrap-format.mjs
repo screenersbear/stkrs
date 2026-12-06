@@ -15,6 +15,8 @@
 //   became_note: Dec reel
 //   from: phone                 phone, mac or keep
 //   place: 1764932400000        where he dragged it on the wall (a number, higher is nearer the top), or empty
+//   grew_from: 20261202-...     on a page Grow made: the id of the note it grew from (a dotted route joins the two
+//                               on the wall), or empty
 //   sticker: / color: / edge:   from the sticker look (Dec 2026). No longer read by the app, but kept exactly as
 //                               they are, so nothing in his files is lost.
 //   ---
@@ -28,7 +30,7 @@ export const FROMS = ['phone', 'mac', 'keep'];
 // In his one private sync repository (rounds-data), STKRS keeps its scraps in their own folder (Starky, 2026-12-03).
 export const FOLDER = 'stkrs/scraps';
 const ID = /^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$/;
-const ORDER = ['id', 'made', 'changed', 'kind', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'archived', 'became', 'became_note', 'from', 'place', 'sticker', 'color', 'edge'];
+const ORDER = ['id', 'made', 'changed', 'kind', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'archived', 'became', 'became_note', 'from', 'place', 'grew_from', 'sticker', 'color', 'edge'];
 
 // On the wall: not checked off (Routes keeps those) and not in the archive (Starky, 2026-12-06: "add an archive option").
 export const onWall = (s) => !s.movedOn && !s.archived;
@@ -74,6 +76,7 @@ export function tidy(raw) {
     becameNote: one(raw.becameNote).slice(0, 200),
     from: pick(raw.from, FROMS, 'mac'),
     place: placeOr(raw.place),
+    grewFrom: isId(raw.grewFrom) && raw.grewFrom !== raw.id ? raw.grewFrom : '',
     sticker: old(raw.sticker),
     color: old(raw.color),
     edge: old(raw.edge),
@@ -96,7 +99,7 @@ export function unquoted(value) {
   if (v.length > 1 && v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1).replace(/''/g, "'");
   return v;
 }
-const SAFE_AS_IS = new Set(['id', 'made', 'changed', 'kind', 'sorted_by', 'pinned', 'moved_on', 'archived', 'from', 'place']);
+const SAFE_AS_IS = new Set(['id', 'made', 'changed', 'kind', 'sorted_by', 'pinned', 'moved_on', 'archived', 'from', 'place', 'grew_from']);
 
 // The file's text for a scrap.
 export function writeScrap(raw) {
@@ -104,7 +107,7 @@ export function writeScrap(raw) {
   if (!s) throw new Error('A scrap needs an id.');
   const values = { id: s.id, made: s.made, changed: s.changed, kind: s.kind, shelf: s.shelf, sorted_by: s.sortedBy,
     pinned: String(s.pinned), moved_on: s.movedOn, archived: s.archived, became: s.became.join(', '), became_note: s.becameNote, from: s.from,
-    place: s.place === null ? '' : String(s.place), sticker: s.sticker, color: s.color, edge: s.edge };
+    place: s.place === null ? '' : String(s.place), grew_from: s.grewFrom, sticker: s.sticker, color: s.color, edge: s.edge };
   const head = ORDER.map((key) => {
     const v = SAFE_AS_IS.has(key) ? values[key] : yamlValue(values[key]);
     return v ? `${key}: ${v}` : `${key}:`;
@@ -126,5 +129,5 @@ export function readScrap(text, idFromName = null) {
   const body = m[2].endsWith('\n') ? m[2].slice(0, -1) : m[2];
   return tidy({ id: head.id || idFromName, made: head.made, changed: head.changed, kind: head.kind, shelf: head.shelf,
     sortedBy: head.sorted_by, pinned: head.pinned === 'true', movedOn: head.moved_on, archived: head.archived, became: head.became,
-    becameNote: head.became_note, from: head.from, place: head.place, sticker: head.sticker, color: head.color, edge: head.edge, text: body });
+    becameNote: head.became_note, from: head.from, place: head.place, grewFrom: head.grew_from, sticker: head.sticker, color: head.color, edge: head.edge, text: body });
 }
