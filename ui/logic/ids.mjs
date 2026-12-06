@@ -20,7 +20,7 @@ export function newScrap(text, { date, random = Math.random, from = 'mac', kind 
   const words = String(text ?? '').replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '');
   const at = date.toISOString();
   return sorted({ id: newId(date, random), made: at, changed: at, kind: kindOf(words, kind), shelf: '', sortedBy: 'app', pinned: false,
-    movedOn: '', became: [], becameNote: '', from, text: words });
+    movedOn: '', archived: '', became: [], becameNote: '', from, text: words });
 }
 
 // The scrap after he edits its words: kind and shelf follow the words (unless placed by Mother or him).

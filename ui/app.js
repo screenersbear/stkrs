@@ -20,7 +20,7 @@ import { placesAfterMove, shifted } from './logic/order.mjs';
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement;
-const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', open: '', shelf: '' };
+const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', open: '', shelf: '', archive: false };
 const $ = (id) => document.getElementById(id);
 
 async function pickStore() {
@@ -39,7 +39,7 @@ function render() {
   $('view-routes').hidden = state.view !== 'routes';
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
   if (state.view === 'wall') {
-    renderWall($('view-wall'), { scraps: state.scraps, query: state.query, shelf: state.shelf, phone: state.mode === 'phone',
+    renderWall($('view-wall'), { scraps: state.scraps, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
       paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey });
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
@@ -99,9 +99,10 @@ async function moveByKey(ids, id, delta) {
   document.querySelector(`#view-wall .card[data-id="${CSS.escape(id)}"] .card-open`)?.focus();
 }
 
-// Only one shelf's cards (a shelf pressed in the left column), or every shelf ('').
+// Only one shelf's cards (a shelf pressed in the left column), or every shelf (''). "Back to the wall" leaves the archive.
 function filter(shelf) {
   state.shelf = shelf;
+  if (!shelf) state.archive = false;
   state.view = 'wall';
   render();
 }
@@ -117,7 +118,10 @@ async function keep(text, { list = false } = {}) {
   }
 }
 
-function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload }); }
+// The archive: the wall shows only the notes put away, until "Back to the wall".
+function showArchive() { state.archive = true; state.shelf = ''; state.view = 'wall'; render(); }
+
+function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive }); }
 
 async function start() {
   const picked = await pickStore();

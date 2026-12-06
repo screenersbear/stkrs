@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { idOfPath, isId, pathOf, readScrap, tidy, writeScrap } from '../../ui/logic/scrap-format.mjs';
+import { idOfPath, isId, onWall, pathOf, readScrap, tidy, writeScrap } from '../../ui/logic/scrap-format.mjs';
 
 const ID = '20261202-140812-x7k2';
 const base = { id: ID, made: '2026-12-02T14:08:12.000Z', changed: '2026-12-02T14:09:30.000Z', kind: 'list', shelf: 'Shoots & looks',
@@ -27,7 +27,7 @@ describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
     expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', became: [], becameNote: '', from: 'mac', place: null, sticker: '', color: '', edge: '', text: '' });
+      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: 'mac', place: null, sticker: '', color: '', edge: '', text: '' });
   });
   it('carries the old sticker lines through untouched, as one short line each', () => {
     expect(tidy({ id: ID, sticker: 'oval', color: 'lime', edge: 'both' })).toMatchObject({ sticker: 'oval', color: 'lime', edge: 'both' });
@@ -46,6 +46,21 @@ describe('tidy', () => {
     expect(readScrap(writeScrap(points), `${ID}.md`).kind).toBe('points');
     expect(writeScrap(points)).toContain('\nkind: points\n');
     expect(tidy({ ...base, kind: 'bullets' }).kind).toBe('note');
+  });
+  it('archived: the time it went in the archive, through the file and back; empty or bad is not archived', () => {
+    const text = writeScrap({ ...base, archived: '2026-12-06T12:00:00.000Z' });
+    expect(text).toContain('\nmoved_on: 2026-12-03T10:00:00.000Z\narchived: 2026-12-06T12:00:00.000Z\nbecame:');
+    expect(readScrap(text, `${ID}.md`).archived).toBe('2026-12-06T12:00:00.000Z');
+    expect(writeScrap({ id: ID, text: 'x' })).toContain('\narchived:\n');
+    expect(tidy({ id: ID, archived: 'someday' }).archived).toBe('');
+    expect(tidy({ id: ID, archived: '' }).archived).toBe('');
+    expect(readScrap('---\nid: 20261202-140812-x7k2\n---\nold file').archived).toBe('');
+  });
+  it('onWall: not checked off and not archived', () => {
+    expect(onWall({ movedOn: '', archived: '' })).toBe(true);
+    expect(onWall({})).toBe(true);
+    expect(onWall({ movedOn: '2026-12-03T10:00:00.000Z', archived: '' })).toBe(false);
+    expect(onWall({ movedOn: '', archived: '2026-12-06T12:00:00.000Z' })).toBe(false);
   });
   it('refuses a scrap with no good id', () => {
     expect(tidy(null)).toBe(null);

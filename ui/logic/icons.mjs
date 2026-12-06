@@ -12,6 +12,7 @@ const I = {
   move: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="14,7 19,12 14,17"/>',
   done: '<polyline points="6,12.5 10.5,17 18,7.5"/>',
   undo: '<path d="M9 9h6a3.5 3.5 0 0 1 0 7h-4"/><polyline points="11.5,6 8.5,9 11.5,12"/>',
+  archive: '<rect x="4.5" y="5" width="15" height="4" rx="1"/><path d="M6 9v9.5h12V9"/><line x1="10" y1="12.5" x2="14" y2="12.5"/>',
   bin: '<line x1="6" y1="8" x2="18" y2="8"/><path d="M9.5 8V5.5h5V8"/><path d="M7.5 8l1 11.5h7l1-11.5"/>',
 };
 

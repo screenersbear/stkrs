@@ -2,24 +2,24 @@
    Keep, and the key to the dots. */
 .options > .sh { margin: 22px var(--gut) 4px; }
 .options > p, .options > .text-btn, .options > .line-form, .options > .key { margin-left: var(--gut); margin-right: var(--gut); }
-.options > p { font-size: 14px; margin-top: 4px; margin-bottom: 8px; }
-.options code { font-size: 12.5px; overflow-wrap: anywhere; color: var(--ink); }
+.options > p { font-size: 16px; margin-top: 4px; margin-bottom: 8px; }
+.options code { font-size: 14.5px; overflow-wrap: anywhere; color: var(--ink); }
 .options .shelf-list li { min-height: 46px; }
-.step-row { display: flex; align-items: center; gap: 14px; min-height: 46px; font: 500 15px var(--sans); }
+.step-row { display: flex; align-items: center; gap: 14px; min-height: 46px; font: 500 17px var(--sans); }
 .step-row .join { width: 22px; height: 1px; background: var(--ink); margin: 0 -14px; flex: none; }
 .step-row .join.off { background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px); }
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 4px var(--gut) 0; }
 .steps li { counter-increment: step; position: relative; padding: 0 0 14px 34px; }
-.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
-.steps p { margin: 0 0 6px; font-size: 14px; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--ink); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.steps p { margin: 0 0 6px; font-size: 16px; }
 .qr { width: 200px; height: 200px; padding: 10px; background: var(--white); border: 1px solid var(--ink); display: block; }
 .qr svg { width: 100%; height: 100%; display: block; }
-.field-error { color: var(--crimson); font-weight: 600; font-size: 14px; }
+.field-error { color: var(--crimson); font-weight: 600; font-size: 16px; }
 
 /* How it works: each thing he can do beside its dot, its name in bold over a few plain words. */
 .how-list { list-style: none; margin: 8px 0 0; padding: 0 var(--gut); display: grid; gap: 18px; }
 .how-list li { display: grid; grid-template-columns: 20px 1fr; gap: 14px; align-items: start; }
 .how-list svg { margin-top: 2px; }
-.how-list p { margin: 0; font-size: 15px; line-height: 1.45; }
+.how-list p { margin: 0; font-size: 17px; line-height: 1.45; }
 .how-list b { display: block; font-weight: 700; margin-bottom: 2px; }
 .how > .text-btn { margin: 22px var(--gut) 0; }

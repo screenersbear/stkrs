@@ -6,6 +6,7 @@
 // Pure data and strings; ui/pages/wall.js puts them on the page.
 import { escapeHtml as esc } from './markdown.mjs';
 import { ALL_SHELVES } from './sort.mjs';
+import { onWall } from './scrap-format.mjs';
 import { dotColor, INK } from './dots.mjs';
 
 const n = (v) => Number(v.toFixed(2));
@@ -20,7 +21,7 @@ export function shelvesShown(scraps) {
 
 // [{ shelf, count, share, color }] for every shelf shown. share: this shelf's part of all the loose notes (0 to 1).
 export function ringsOf(scraps) {
-  const loose = (scraps ?? []).filter((s) => !s.movedOn);
+  const loose = (scraps ?? []).filter(onWall);
   const total = loose.length;
   return shelvesShown(scraps).map((shelf) => {
     const count = loose.filter((s) => shelfOf(s) === shelf).length;

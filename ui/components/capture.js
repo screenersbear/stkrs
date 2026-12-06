@@ -1,14 +1,14 @@
 // The jot line: type, press Return (on the Mac) or the ring +, and it is kept and sorted. On the phone Return
 // starts a new line, so a list is easy to type. The box grows with the words and is empty and ready again straight
 // after. The Checklist switch beside it makes the scrap a checklist as he types (bullets typed without it make
-// points): the first line is the title, each line after it one thing to do, drawn with a ring as he types ("○ milk").
+// points): every line, the first too, is one thing to do, drawn with a ring as he types ("○ milk").
 // While it is on, Return starts a new ringed line and Command-Return (or the +) keeps it. Empty, the bar shows a thick
 // ink block that blinks like an old terminal (Starky, 2026-12-06), in place of a question.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
 import { newRingLine, ringed } from '../logic/jot.mjs';
 
-const HINTS = { off: '', on: 'A title, then one thing per line' };
+const HINTS = { off: '', on: 'One thing per line' };
 
 export function wireCapture({ form, onKeep, returnKeeps = true }) {
   const box = form.querySelector('textarea');
@@ -27,7 +27,7 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
   const grow = () => { box.style.height = 'auto'; box.style.height = `${Math.min(box.scrollHeight + 4, innerHeight * 0.4)}px`; blink(); };
   const keep = async () => {
     const text = box.value;
-    if (!text.trim()) { box.focus(); return; }
+    if (!text.replace(/○/g, '').trim()) { box.focus(); return; } // nothing but rings: nothing to keep
     const asList = isList();
     box.value = '';
     setList(false);

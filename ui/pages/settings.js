@@ -1,5 +1,5 @@
 // Options: the shelves, pairing the phone, the notes folder, bringing in Keep, Mother, the key to the dots.
-// ctx: { store, mode, scraps() -> the scraps now, refresh() }
+// ctx: { store, mode, scraps() -> the scraps now, refresh(), onArchive() }
 import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { macSettingsHtml, phoneSettingsHtml } from '../logic/settings-html.mjs';
@@ -50,6 +50,7 @@ export async function openSettings(ctx) {
     if (!act) return;
     if (act === 'close') return sheet.close();
     if (act === 'how') { sheet.close(true); return openHow(); }
+    if (act === 'archive') { sheet.close(true); return ctx.onArchive?.(); }
     if (act === 'new-key') { await ctx.store.open('new-key'); return toast('GitHub is opening in your browser.'); }
     if (act === 'folder') { await ctx.store.open('folder'); return toast('Opening the notes folder.'); }
     if (act === 'copy-link') {

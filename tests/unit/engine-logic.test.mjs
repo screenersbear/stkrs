@@ -77,8 +77,10 @@ describe('mother notes', () => {
   });
   it('the status: counts only', () => {
     const list = [tidy({ id: ID, pinned: true }), tidy({ id: '20261202-140001-aaaa', movedOn: at, became: ['video'] })];
-    expect(statusOf({ scraps: list, sync: { lastPull: 'p', error: 'e' }, at })).toEqual({ app: 'stkrs', at, scraps: 2, live: 1, pinned: 1, movedOn: 1, became: 1,
+    expect(statusOf({ scraps: list, sync: { lastPull: 'p', error: 'e' }, at })).toEqual({ app: 'stkrs', at, scraps: 2, live: 1, pinned: 1, movedOn: 1, archived: 0, became: 1,
       lastPull: 'p', lastPush: null, error: 'e', line: '1 loose scrap. e' });
+    const put = [...list, tidy({ id: '20261202-140002-bbbb', archived: at })];
+    expect(statusOf({ scraps: put, at })).toMatchObject({ scraps: 3, live: 1, movedOn: 1, archived: 1, line: '1 loose scrap, syncing with your phone' });
     expect(statusOf({ at })).toMatchObject({ scraps: 0, lastPull: null, error: '', line: '0 loose scraps, syncing with your phone' });
     expect(statusOf({ at, syncs: false }).line).toBe('0 loose scraps, on this Mac only');
   });

@@ -83,6 +83,10 @@ describe('shelvesOf', () => {
     expect(got.map((g) => g.shelf)).toEqual(['Pinned', 'Shoots & looks', 'Video', 'Zines', 'Ideas']);
     expect(got.at(-1).scraps.map((s) => s.text)).toEqual(['blank', 'a']);
   });
+  it('leaves archived scraps out', () => {
+    const got = shelvesOf([mk(1, { text: 'here', shelf: 'Video' }), mk(2, { text: 'put away', shelf: 'Video', archived: '2026-12-06T12:00:00.000Z' })]);
+    expect(got.flatMap((g) => g.scraps).map((s) => s.text)).toEqual(['here']);
+  });
   it('is empty with nothing', () => {
     expect(shelvesOf([])).toEqual([]);
     expect(shelvesOf(undefined)).toEqual([]);

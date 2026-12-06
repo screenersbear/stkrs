@@ -10,6 +10,14 @@ export function titleOf(text, most = 80) {
   return line.length > most ? `${line.slice(0, most - 1).trimEnd()}…` : line;
 }
 
+// The title a card or an open note shows. A checklist that starts with a thing to tick has no title line, so it is
+// called "Checklist" rather than showing its first item twice.
+export function shownTitle(scrap) {
+  const text = String(scrap?.text ?? '');
+  const first = text.trimStart().split('\n')[0];
+  return scrap?.kind === 'list' && ITEM.test(first) ? 'Checklist' : titleOf(text);
+}
+
 // The words after the title, joined, for a card's preview.
 export function restOf(text, most = 220) {
   const lines = String(text ?? '').split('\n').filter((l) => l.trim());
@@ -77,8 +85,9 @@ export function wordsForKind(text, kind) {
   return words;
 }
 
-// The jot line's words when he turns Checklist on: the first line is the title, every other line one thing to do
-// ("- [ ] milk"). One line alone is the list's first item. Marks he typed himself are not doubled; a ticked one stays.
+// The jot line's words when he turns Checklist on. Ringed from the first line (the jot bar, since 2026-12-06): every
+// line is one thing to do ("- [ ] milk"). Otherwise the first line is the title, every other line one thing to do.
+// One line alone is the list's first item. Marks he typed himself are not doubled; a ticked one stays.
 // The rings the jot line draws as he types ("○ milk") are only a picture of the box to come: they never reach the file.
 const RING = /^\s*○\s?/;
 const asItem = (raw) => {
@@ -89,7 +98,7 @@ const asItem = (raw) => {
 const bare = (line) => line.replace(RING, '').replace(ITEM, '$2').replace(BULLET, '$1').trim();
 export function jotAsList(text) {
   const lines = String(text ?? '').split(/\r?\n/).filter((l) => bare(l));
-  if (lines.length < 2) return lines.length ? asItem(lines[0]) : '';
+  if (lines.length < 2 || RING.test(lines[0])) return lines.map(asItem).join('\n');
   return [bare(lines[0]), ...lines.slice(1).map(asItem)].join('\n');
 }
 

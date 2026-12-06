@@ -16,7 +16,7 @@ html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); bord
   html.mac .sheet { width: 440px; }
 }
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px var(--gut) 0; min-height: 62px; flex: none; }
-.sheet-head .sh { flex: 1; text-align: center; font-size: 11px; color: var(--ink); }
+.sheet-head .sh { flex: 1; text-align: center; font-size: 13px; color: var(--ink); }
 html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
 .sheet-body { flex: 1; overflow: auto; overscroll-behavior: none; padding-bottom: 28px; }
 
@@ -25,15 +25,15 @@ html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
 .big-dot svg { width: 96px; height: 96px; }
 html.mac .scrap-top { padding: 22px var(--gut) 0 40px; gap: 20px; }
 html.mac .big-dot svg { width: 76px; height: 76px; }
-.about { margin: 0; padding-bottom: 2px; display: flex; flex-direction: column; font-size: 11.5px; line-height: 16px; }
+.about { margin: 0; padding-bottom: 2px; display: flex; flex-direction: column; font-size: 13.5px; line-height: 16px; }
 .about .dim { color: var(--grey); }
-.scrap-title { margin: 40px var(--gut) 14px; font: 600 26px/31px var(--sans); overflow-wrap: anywhere; }
-html.mac .scrap-title { margin-top: 34px; font-size: 22px; line-height: 27px; }
-.words { display: block; width: calc(100% - 2 * var(--gut)); margin: 34px var(--gut) 0; min-height: 30vh; border: 0; resize: vertical; background: transparent; font: 400 16px/25px var(--sans); padding: 0; }
+.scrap-title { margin: 40px var(--gut) 14px; font: 600 28px/33px var(--sans); overflow-wrap: anywhere; }
+html.mac .scrap-title { margin-top: 34px; font-size: 24px; line-height: 27px; }
+.words { display: block; width: calc(100% - 2 * var(--gut)); margin: 34px var(--gut) 0; min-height: 30vh; border: 0; resize: vertical; background: transparent; font: 400 18px/27px var(--sans); padding: 0; }
 .words:focus { outline: none; }
-.page-read { margin: 0 var(--gut); font-size: 16px; line-height: 25px; max-width: 34em; }
+.page-read { margin: 0 var(--gut); font-size: 18px; line-height: 25px; max-width: 34em; }
 .page-read p { margin: 0 0 14px; }
-.page-read h2, .page-read h3, .page-read h4 { font-size: 17px; line-height: 1.3; margin: 18px 0 6px; }
+.page-read h2, .page-read h3, .page-read h4 { font-size: 19px; line-height: 1.3; margin: 18px 0 6px; }
 .page-read li.done { text-decoration: line-through; color: var(--grey); }
 .page-read a { color: var(--ink); }
 
@@ -41,23 +41,23 @@ html.mac .scrap-title { margin-top: 34px; font-size: 22px; line-height: 27px; }
 .checklist li { display: flex; align-items: center; gap: 12px; padding: 0 var(--gut); }
 .checklist .tick { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -13px; }
 .checklist .more svg { flex: none; margin-right: 13px; }
-.item-words { flex: 1; min-width: 0; height: 44px; border: 0; border-bottom: 1px solid transparent; background: none; padding: 0; font: 400 16px var(--sans); color: var(--ink); }
+.item-words { flex: 1; min-width: 0; height: 44px; border: 0; border-bottom: 1px solid transparent; background: none; padding: 0; font: 400 18px var(--sans); color: var(--ink); }
 .item-words:focus { outline: none; border-bottom-color: var(--ink); }
 .item-words::placeholder { color: var(--grey); opacity: 1; }
 .checklist .done .item-words { color: var(--grey); text-decoration: line-through; }
 /* Ticked items, folded under the list: "3 done" in quiet grey, a press opens them. */
 .ticked { margin: 4px 0 0; }
-.ticked summary { min-height: 44px; display: flex; align-items: center; padding: 0 var(--gut); cursor: pointer; font-size: 13px; color: var(--grey); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.ticked summary { min-height: 44px; display: flex; align-items: center; padding: 0 var(--gut); cursor: pointer; font-size: 15px; color: var(--grey); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .ticked summary::-webkit-details-marker { display: none; }
 .edit { margin: 10px var(--gut) 0; }
-.edit summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--grey); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.edit summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 15px; color: var(--grey); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .edit summary::-webkit-details-marker { display: none; }
 .edit .words { width: 100%; margin: 6px 0 0; min-height: 160px; }
 
 .sheet-body > .sh { margin: 30px var(--gut) 0; }
 .path { position: relative; display: flex; gap: 0; overflow-x: auto; margin: 6px 0 0; padding: 0 var(--gut) 4px 0; scrollbar-width: none; }
 .path::before { content: ""; position: absolute; left: 20px; right: 40px; top: 22px; height: 1px; background: var(--ink); }
-.stop { position: relative; flex: none; width: 62px; min-height: 70px; padding: 12px 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font: 500 11.5px/14px var(--sans); color: var(--grey); text-align: center; }
+.stop { position: relative; flex: none; width: 62px; min-height: 70px; padding: 12px 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font: 500 13.5px/16px var(--sans); color: var(--grey); text-align: center; }
 .stop .pad { background: var(--paper); padding: 0 5px; }
 .stop.this, .stop[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
 .stop:hover:not(.this) { color: var(--ink); }
@@ -65,19 +65,19 @@ html.mac .scrap-title { margin-top: 34px; font-size: 22px; line-height: 27px; }
 
 .move-panel, .kind-panel { margin: 26px var(--gut) 0; }
 .kind-picks { list-style: none; margin: 4px 0 0; padding: 0; }
-.move-panel .dim { margin: 4px 0 6px; font-size: 13px; }
+.move-panel .dim { margin: 4px 0 6px; font-size: 15px; }
 .shelf-picks { list-style: none; margin: 0; padding: 0; }
-.pick { width: 100%; display: flex; gap: 14px; align-items: center; min-height: 40px; font: 500 15px var(--sans); text-align: left; }
+.pick { width: 100%; display: flex; gap: 14px; align-items: center; min-height: 40px; font: 500 17px var(--sans); text-align: left; }
 .pick[aria-pressed="true"] { font-weight: 700; }
 
 .acts { flex: none; display: flex; justify-content: space-between; padding: 12px var(--gut) 20px; background: var(--paper); }
 .act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .act .sh { color: var(--ink); }
-html.mac .stop { width: 52px; font-size: 10.5px; }
+html.mac .stop { width: 52px; font-size: 12.5px; }
 html.mac .path::before { left: 16px; }
 
 /* A page being written: the plain writing tools as quiet capitals over the words; the words grow as he writes. */
 .write-tools { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 26px var(--gut) 0; }
-.write-tool { min-height: 36px; font: 700 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.write-tool { min-height: 36px; font: 700 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
 .write-tool:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .write-tools + .words { margin-top: 10px; overflow: hidden; resize: none; }

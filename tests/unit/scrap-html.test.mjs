@@ -15,6 +15,8 @@ describe('one scrap', () => {
   it('the small words beside the big dot', () => {
     expect(aboutLines(mk(1, { kind: 'list', pinned: true, from: 'phone', text: 'a\n- [x] b\n- [ ] c' }))).toEqual(['A checklist, pinned', '1 of 2 done', 'From your phone', '1 December']);
     expect(aboutLines(mk(1, { kind: 'page', text: 'a b c', from: 'keep', movedOn: '2026-12-02T00:00:00.000Z' }))).toEqual(['A page, moved on', '3 words', 'From Google Keep', '1 December']);
+    expect(aboutLines(mk(1, { archived: '2026-12-06T12:00:00.000Z' }))[0]).toMatch(/, archived$/);
+    expect(aboutLines(mk(1))[0]).not.toContain('archived');
     expect(aboutLines(mk(1, { kind: 'list', text: 'no items' }))).toEqual(['A checklist', 'From your Mac', '1 December']);
     expect(aboutLines(mk(1, { kind: 'points', text: 'Looks\n- red\n- blue' }))).toEqual(['Points', '2 points', 'From your Mac', '1 December']);
     expect(aboutLines(mk(1, { kind: 'points', text: 'Looks\n- red' }))[1]).toBe('1 point');
@@ -138,6 +140,14 @@ describe('one scrap', () => {
     expect(actionsHtml(mk(1, { kind: 'page' }))).toContain('data-act="read" aria-label="Read"');
     expect(actionsHtml(mk(1, { kind: 'page' }), { reading: true })).toContain('data-act="read" aria-label="Write"');
     expect(actionsHtml(mk(1, { movedOn: '2026-12-01T00:00:00.000Z' }))).toContain('data-act="back" aria-label="Back"');
+    expect(a).toContain('data-act="archive" aria-label="Archive"');
+    expect(a).not.toContain('data-act="restore"');
+    const put = actionsHtml(mk(1, { archived: '2026-12-06T12:00:00.000Z' }));
+    expect(put).toContain(`data-act="restore" aria-label="Restore">${icon('undo')}</button><span class="sh">Restore</span>`);
+    expect(a).toContain(`data-act="archive" aria-label="Archive">${icon('archive')}</button><span class="sh">Archive</span>`);
+    expect(put).not.toContain('data-act="archive"');
+    expect(a.indexOf('data-act="moved"')).toBeLessThan(a.indexOf('data-act="archive"'));
+    expect(a.indexOf('data-act="archive"')).toBeLessThan(a.indexOf('data-act="bin"'));
     expect(actionsHtml(mk(1), { armed: true })).toContain('aria-label="Sure?" data-armed="true"');
     expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Sure?" data-armed="true"');
     expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="bin" aria-label="Bin">');
