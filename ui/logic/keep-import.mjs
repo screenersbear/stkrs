@@ -57,3 +57,22 @@ export function fromKeepFiles(files, makeId) {
   }
   return { scraps, skipped };
 }
+
+// The scraps in batches small enough for one request each (the engine refuses a body past 6 MB): at most `most`
+// scraps and about `bytes` letters of words per batch. A single huge note still goes, in a batch of its own.
+export function batchesOf(scraps, { most = 150, bytes = 1_500_000 } = {}) {
+  const batches = [];
+  let now = [];
+  let size = 0;
+  for (const scrap of scraps ?? []) {
+    const weight = String(scrap?.text ?? '').length + 400;
+    if (now.length && (now.length >= most || size + weight > bytes)) { batches.push(now); now = []; size = 0; }
+    now.push(scrap);
+    size += weight;
+  }
+  if (now.length) batches.push(now);
+  return batches;
+}
+
+// Only Takeout's .json files are worth reading (the pictures and .html copies are most of the folder's size).
+export const isKeepFile = (name) => /\.json$/i.test(String(name));

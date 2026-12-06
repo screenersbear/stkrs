@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromKeep, fromKeepFiles, keepWords } from '../../ui/logic/keep-import.mjs';
+import { batchesOf, fromKeep, fromKeepFiles, isKeepFile, keepWords } from '../../ui/logic/keep-import.mjs';
 import { findIn, matches, wordsOf } from '../../ui/logic/search.mjs';
 import { escapeHtml, inline, pageHtml } from '../../ui/logic/markdown.mjs';
 import { newId } from '../../ui/logic/ids.mjs';
@@ -86,5 +86,38 @@ describe('markdown', () => {
     expect(pageHtml('')).toBe('');
     expect(pageHtml(undefined)).toBe('');
     expect(pageHtml('- a')).toBe('<ul><li>a</li></ul>');
+  });
+});
+
+describe('a whole Takeout folder at once', () => {
+  const many = (n, text = 'a note') => Array.from({ length: n }, (_, i) => ({ id: String(i), text }));
+  it('goes in batches of at most 150 scraps, in order', () => {
+    const b = batchesOf(many(1162));
+    expect(b.map((x) => x.length)).toEqual([150, 150, 150, 150, 150, 150, 150, 112]);
+    expect(b.flat().map((s) => s.id)).toEqual(many(1162).map((s) => s.id));
+    expect(batchesOf(many(150)).length).toBe(1);
+    expect(batchesOf(many(151)).length).toBe(2);
+  });
+  it('a batch also stops at about 1.5 million letters, so one request stays well under the engine\'s 6 MB', () => {
+    const b = batchesOf(many(10, 'x'.repeat(400_000)));
+    expect(b.map((x) => x.length)).toEqual([3, 3, 3, 1]);
+    expect(batchesOf(many(2, 'x'.repeat(5_000_000))).map((x) => x.length)).toEqual([1, 1]);
+    expect(batchesOf(many(4, 'ab'), { most: 10, bytes: 803 }).map((x) => x.length)).toEqual([1, 1, 1, 1]);
+    expect(batchesOf(many(4, 'ab'), { most: 10, bytes: 804 }).map((x) => x.length)).toEqual([2, 2]);
+  });
+  it('nothing, or odd scraps', () => {
+    expect(batchesOf([])).toEqual([]);
+    expect(batchesOf(undefined)).toEqual([]);
+    expect(batchesOf([null, {}]).map((x) => x.length)).toEqual([2]);
+    expect(batchesOf([{}, { text: null }], { bytes: 800 }).map((x) => x.length)).toEqual([2]); // no words weigh nothing
+  });
+  it('only the .json files are read', () => {
+    expect(isKeepFile('Shot list.json')).toBe(true);
+    expect(isKeepFile('NOTE.JSON')).toBe(true);
+    expect(isKeepFile('Shot list.html')).toBe(false);
+    expect(isKeepFile('photo.jpg')).toBe(false);
+    expect(isKeepFile('json')).toBe(false);
+    expect(isKeepFile('Note.json.html')).toBe(false);
+    expect(isKeepFile(undefined)).toBe(false);
   });
 });
