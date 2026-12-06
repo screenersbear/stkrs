@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groupsOf, keyHtml, shelfListHtml, wallHtml, whenWords, wordCount } from '../../ui/logic/wall-html.mjs';
-import { END_X, MAP_W, ROW, endOf, routeMap, routeSvg, routesHtml } from '../../ui/logic/routes-html.mjs';
+import { END_R, END_X, GAP, MAP_W, ROW, endOf, routeMap, routeSvg, routesHtml } from '../../ui/logic/routes-html.mjs';
 import { macSettingsHtml, phoneSettingsHtml, stepHtml } from '../../ui/logic/settings-html.mjs';
 import { BUTTONS, ICONS, messageFor, pressOnBar, wordsFor } from '../../ui/logic/window-words.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -143,14 +143,27 @@ describe('routes', () => {
     expect(m.rows[0].more).toBe(3);
     expect(routeSvg(m)).toContain('VIDEO +3</text>');
   });
-  it('the svg: a line from each dot to its ring, the count in the ring, the name under it', () => {
-    const svg = routeSvg(routeMap([moved(1, { shelf: 'Writing', became: ['newsletter'] }), moved(2, { shelf: 'Video', became: ['newsletter'] })]));
+  it('the svg: one line per shelf and ring, from the end of its dots, the count in the ring, the name over it', () => {
+    const svg = routeSvg(routeMap([moved(1, { shelf: 'Writing', became: ['newsletter'] }), moved(2, { shelf: 'Video', became: ['newsletter'] }), moved(3, { shelf: 'Video', became: ['newsletter'] })]));
     expect(svg).toContain(`viewBox="0 0 ${MAP_W} 150"`);
-    expect(svg).toContain(`<line x1="11" y1="40" x2="${END_X}" y2="40"/>`);
-    expect(svg).toContain(`<line x1="11" y1="110" x2="${END_X}" y2="40"/>`);
-    expect(svg).toContain(`<text class="count" x="${END_X}" y="44">2</text>`);
-    expect(svg).toContain('>Newsletter</text>');
+    expect(svg).toContain(`<line x1="${11 + 20 + 11 + GAP}" y1="40" x2="${END_X}" y2="40"/>`);
+    expect(svg).toContain(`<line x1="${11 + 11 + GAP}" y1="110" x2="${END_X}" y2="40"/>`);
+    expect(svg.match(/<line /g)).toHaveLength(2);
+    expect(svg).toContain(`<circle class="end" cx="${END_X}" cy="40" r="${END_R}"/>`);
+    expect(svg).toContain(`<text class="count" x="${END_X}" y="44">3</text>`);
+    expect(svg).toContain(`<text class="end-name" x="${END_X}" y="${40 - END_R - 8}">Newsletter</text>`);
     expect(svg).toContain('>WRITING</text>');
+  });
+  it('hundreds moved on into one ring: still one line per shelf', () => {
+    const shelves = ['Clients & calls', 'Shoots & looks', 'Video', 'Writing', 'Apps', 'Lists & errands', 'Ideas'];
+    const lots = Array.from({ length: 657 }, (_, i) => moved((i % 19) + 1, { shelf: shelves[i % 7] }));
+    const svg = routeSvg(routeMap(lots));
+    expect(svg.match(/<line /g)).toHaveLength(7);
+    expect(svg).toContain('>657</text>');
+  });
+  it('a shelf that went two ways: two lines from the same point', () => {
+    const svg = routeSvg(routeMap([moved(1, { shelf: 'Video', became: ['post'] }), moved(2, { shelf: 'Video' })]));
+    expect(svg.match(new RegExp(`<line x1="${31 + 11 + GAP}" y1="40"`, 'g'))).toHaveLength(2);
   });
   it('the sum and the latest, newest first', () => {
     const html = routesHtml([moved(1, { text: 'Old one', became: ['video'] }), moved(5, { text: 'New <one>' }), mk(3)]);
