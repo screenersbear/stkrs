@@ -84,14 +84,14 @@ describe('the wall', () => {
     expect(wallHtml([mk(1)], { now: NOW })).not.toContain('<mark>');
     expect(wallHtml([], { now: NOW })).not.toContain('halftone');
   });
-  it('one shelf only, with a way back to all of them', () => {
+  it('one shelf only, with no line about it (its ring, pressed again, shows them all)', () => {
     const scraps = [mk(1), mk(2, { shelf: 'Writing' }), mk(3, { shelf: '' })];
     const video = wallHtml(scraps, { now: NOW, shelf: 'Video' });
-    expect(video).toContain('<p class="wall-note">Only Video. <button type="button" class="text-btn" data-filter="">Show every shelf</button></p>');
+    expect(video).not.toContain('wall-note');
+    expect(video).not.toContain('Show every shelf');
     expect(video.match(/<article/g)).toHaveLength(1);
     expect(wallHtml(scraps, { shelf: 'Ideas' })).toContain('Reel 3');
     expect(wallHtml(scraps, { shelf: 'Apps' })).toContain('Nothing loose on this shelf.');
-    expect(wallHtml(scraps, { shelf: 'A & <b>' })).toContain('Only A &amp; &lt;b&gt;.');
     expect(wallHtml(scraps)).not.toContain('Show every shelf');
   });
   it('the archive: archived notes are off the wall, and the archive shows only them, with a way back', () => {

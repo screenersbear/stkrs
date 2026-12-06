@@ -6,6 +6,8 @@ import { macSettingsHtml, phoneSettingsHtml } from '../logic/settings-html.mjs';
 import { readPair, looksLikeKey, DATA_REPO } from '../logic/pair.mjs';
 import { forgetConfig, saveConfig } from '../data/phone-store.js';
 import { openHow } from './how.js';
+import { defaultSize } from '../logic/text-size.mjs';
+import { keepTextSize, textSize } from '../components/text-size.js';
 
 async function qrSvg(link) {
   const { default: qrcode } = await import('../vendor/qrcode.js');
@@ -20,10 +22,15 @@ export async function openSettings(ctx) {
   const hello = mac ? await ctx.store.hello() : {};
   const state = { folder: hello.folder ?? '', mother: !!hello.mother, line: ctx.store.status(), pairLink: '', pairError: '', qr: '' };
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const html = () => (mac ? macSettingsHtml({ ...state, scraps: ctx.scraps() }) : phoneSettingsHtml({ scraps: ctx.scraps(), paired: ctx.store.paired(), line: ctx.store.status(), standalone }));
+  const html = () => (mac ? macSettingsHtml({ ...state, scraps: ctx.scraps(), textSize: textSize(ctx.mode) })
+    : phoneSettingsHtml({ scraps: ctx.scraps(), paired: ctx.store.paired(), line: ctx.store.status(), standalone, textSize: textSize(ctx.mode) }));
   // Closing Options shows the wall as it is now.
   const sheet = openSheet({ html: html(), label: 'Options', onClose: () => ctx.refresh?.() });
   const paint = () => { sheet.el.innerHTML = html(); };
+
+  // The Text size slider changes the whole app as it moves; letting go shows or hides Usual size.
+  sheet.el.addEventListener('input', (event) => { if (event.target.id === 'text-size') keepTextSize(event.target.value, ctx.mode); });
+  sheet.el.addEventListener('change', (event) => { if (event.target.id === 'text-size') { paint(); sheet.el.querySelector('#text-size')?.focus(); } });
 
   sheet.el.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -49,6 +56,7 @@ export async function openSettings(ctx) {
     const act = hit?.dataset.act;
     if (!act) return;
     if (act === 'close') return sheet.close();
+    if (act === 'text-usual') { keepTextSize(defaultSize(ctx.mode), ctx.mode); return paint(); }
     if (act === 'how') { sheet.close(true); return openHow(); }
     if (act === 'archive') { sheet.close(true); return ctx.onArchive?.(); }
     if (act === 'new-key') { await ctx.store.open('new-key'); return toast('GitHub is opening in your browser.'); }

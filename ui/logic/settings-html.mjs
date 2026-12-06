@@ -4,6 +4,7 @@ import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { dotSvg, INK, ringSvg } from './dots.mjs';
 import { keyHtml, shelfListHtml } from './wall-html.mjs';
+import { defaultSize, textSizeHtml } from './text-size.mjs';
 
 const head = `<div class="sheet-head"><button type="button" class="ring-btn" data-act="close" aria-label="Back to the wall">${icon('back')}</button>
   <span class="sh">Options</span><span class="ring-space"></span></div>`;
@@ -23,7 +24,7 @@ export function archiveHtml(scraps) {
   return `<h3 class="sh">Archive</h3><p class="dim">${words}</p><button type="button" class="text-btn" data-act="archive">Open the archive</button>`;
 }
 
-// mac: { scraps, folder, mother, line, pairLink, pairError, qr (svg) }
+// mac: { scraps, folder, mother, line, pairLink, pairError, qr (svg), textSize }
 export function macSettingsHtml(s) {
   const pair = s.pairLink
     ? `<li><p><b>Scan this with your iPhone's camera.</b> STKRS opens. Tap Share, then Add to Home Screen. From then on, anything you jot there is on this Mac in seconds.</p>
@@ -34,7 +35,7 @@ export function macSettingsHtml(s) {
       <li><p>Paste the key here. STKRS checks it, then shows a code. The key is never kept on this Mac.</p>
         <form class="line-form" data-own="key"><label class="visually-hidden" for="phone-key">Phone key</label><input id="phone-key" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button type="submit" class="ring-btn small" aria-label="Check the key">${icon('done', 18)}</button></form>
         ${s.pairError ? `<p class="field-error">${esc(s.pairError)}</p>` : ''}</li>`;
-  return `${head}<div class="sheet-body options">${shelves(s.scraps)}
+  return `${head}<div class="sheet-body options">${textSizeHtml(s.textSize ?? defaultSize('mac'), 'mac')}${shelves(s.scraps)}
     <h3 class="sh">Your phone</h3>${stepHtml(s.line || 'Your phone sends scraps to your private notes; this Mac picks them up by itself.', !!s.line)}<ol class="steps">${pair}</ol>
     <h3 class="sh">Your notes</h3><p class="dim">Every scrap is one plain markdown file, here and in your private sync repository rounds-data, in its stkrs folder. Mother, Claude or any app can read them.</p>
       <p><code>${esc(s.folder)}</code></p><button type="button" class="text-btn" data-act="folder">Show the folder in Finder</button>
@@ -42,12 +43,12 @@ export function macSettingsHtml(s) {
     ${keyBlock}</div>`;
 }
 
-// phone: { scraps, paired, line, standalone }
+// phone: { scraps, paired, line, standalone, textSize }
 export function phoneSettingsHtml(s) {
   const pairing = s.paired
     ? `${stepHtml(s.line || 'In step with your Mac', true)}<button type="button" class="text-btn" data-act="sync">Sync now</button> <button type="button" class="text-btn quiet" data-act="forget">Unpair this phone</button>`
     : `${stepHtml('Not paired yet: scraps stay on this phone.', false)}<p class="dim">Open STKRS on your Mac, go to Options, and scan the code it shows with this phone's camera. Or paste the link from your Mac here.</p>
        <form class="line-form" data-own="link"><label class="visually-hidden" for="pair-link">Pairing link</label><input id="pair-link" placeholder="Paste the link from your Mac" autocomplete="off" spellcheck="false"><button type="submit" class="ring-btn small" aria-label="Pair">${icon('done', 18)}</button></form>`;
   const home = s.standalone ? '' : '<h3 class="sh">On your home screen</h3><p class="dim">In Safari tap Share, then Add to Home Screen. STKRS then opens like an app, straight to the jot line.</p>';
-  return `${head}<div class="sheet-body options">${shelves(s.scraps)}<h3 class="sh">This phone</h3>${pairing}${home}${keyBlock}</div>`;
+  return `${head}<div class="sheet-body options">${textSizeHtml(s.textSize ?? defaultSize('phone'), 'phone')}${shelves(s.scraps)}<h3 class="sh">This phone</h3>${pairing}${home}${keyBlock}</div>`;
 }

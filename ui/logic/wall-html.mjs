@@ -62,7 +62,7 @@ export function wallHtml(scraps, { now = Date.now(), paired = true, searching = 
   const live = (scraps ?? []).filter((s) => shown(s) && (!shelf || (s.shelf || 'Ideas') === shelf)).sort(byPlace);
   const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="text-btn" data-pair>Pair it with your Mac</button></p>';
   const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="text-btn" data-filter="">Back to the wall</button></p>'
-    : shelf ? `<p class="wall-note">Only ${esc(shelf)}. <button type="button" class="text-btn" data-filter="">Show every shelf</button></p>` : '';
+    : ''; // a shelf on its own has no line of its own: its ring, pressed again, shows them all (Starky, 2026-12-06)
   if (!live.length) {
     const empty = searching ? 'Nothing matches that. Try fewer words.' : archive ? 'Nothing in the archive yet. Open a note and press Archive to put it here.' : shelf ? 'Nothing loose on this shelf.' : 'Nothing loose. Type a thought above; it finds its own shelf.';
     return `${note}${only}<p class="wall-empty">${empty}</p>`;

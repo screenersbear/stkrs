@@ -6,6 +6,10 @@ const looseOrder = (page) => page.evaluate(() => document.querySelector('#view-w
 
 test('drag with the mouse: a card moves, the others make room, and the order is still there after a reload', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
+  const saves = { busy: 0, last: 0 };
+  const isSave = (r) => r.url().endsWith('/api/save');
+  page.on('request', (r) => { if (isSave(r)) { saves.busy += 1; saves.last = Date.now(); } });
+  for (const done of ['requestfinished', 'requestfailed']) page.on(done, (r) => { if (isSave(r)) { saves.busy -= 1; saves.last = Date.now(); } });
   await page.goto('/');
   await expect(page.locator('#view-wall [data-group="loose"] .card').first()).toBeVisible();
   const before = await looseOrder(page);
@@ -27,6 +31,8 @@ test('drag with the mouse: a card moves, the others make room, and the order is 
   await expect(page.locator('.card-ghost')).toHaveCount(0);
   await expect(page.locator('.sheet')).toHaveCount(0);
   await expect.poll(() => looseOrder(page)).toEqual([before.at(-1), ...before.slice(0, -1)]);
+  // Every card's new place is saved before the reload: no save in flight, and none for a moment.
+  await expect.poll(() => saves.busy === 0 && Date.now() - saves.last > 400, { timeout: 8000 }).toBe(true);
   await page.reload();
   await expect(page.locator('#view-wall [data-group="loose"] .card').first()).toBeVisible();
   expect(await looseOrder(page)).toEqual([before.at(-1), ...before.slice(0, -1)]);
