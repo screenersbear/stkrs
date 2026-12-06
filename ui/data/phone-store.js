@@ -3,7 +3,9 @@
 // sends itself, and while the app is open it looks for the Mac's changes on its own. Until the phone is paired, scraps
 // simply stay on the phone and go up the moment it is.
 import { allScraps, dropScrap, getMeta, getScrap, putScrap, setMeta } from './idb.js';
-import { SyncError, deleteFile, readBlob, readFile, readTree, writeFile } from './github.js';
+import { SyncError, deleteFile, readBlob, readFile, readRaw, readTree, writeBase64, writeFile } from './github.js';
+import { blobToBase64 } from './bytes.js';
+import { pathOfFile } from '../logic/attachments.mjs';
 import { idOfPath, pathOf, readScrap, tidy, writeScrap } from '../logic/scrap-format.mjs';
 import { pathFor } from '../logic/file-names.mjs';
 import { mergeCopies } from '../logic/merge.mjs';
@@ -43,6 +45,7 @@ export function makePhoneStore() {
   let error = '';
   let lastAt = null;
   let waiting = 0;
+  const urls = new Map(); // file name -> a URL for its bytes on this phone
   const dirty = async () => new Set(await getMeta('dirty', []));
   const mark = async (id) => { const d = await dirty(); d.add(id); await setMeta('dirty', [...d]); };
 
@@ -50,7 +53,22 @@ export function makePhoneStore() {
   // read, or a new readable name for one never sent.
   const fileOf = (paths, known, scrap, id) => paths[id] ?? (known[id] || !scrap ? pathOf(id) : pathFor(scrap));
 
+  // Photos and files first, so a note never arrives on the Mac before its photo. A file that is already there (sent
+  // once, the answer lost) counts as sent.
+  async function pushFiles(cfg) {
+    const queue = await getMeta('filesToSend', []);
+    const left = [];
+    for (const name of queue) {
+      const blob = await getMeta(`file:${name}`, null);
+      if (!blob) continue;
+      try { await writeBase64(cfg, pathOfFile(name), await blobToBase64(blob), undefined, 'A file from the phone'); } catch (ex) { left.push(name); if (ex instanceof SyncError) throw ex; }
+    }
+    await setMeta('filesToSend', left);
+    return left.length;
+  }
+
   async function push(cfg) {
+    const filesLeft = await pushFiles(cfg);
     const known = await getMeta('shas', {});
     const paths = await getMeta('paths', {});
     const d = await dirty();
@@ -77,7 +95,7 @@ export function makePhoneStore() {
     await setMeta('paths', paths);
     await setMeta('dirty', [...d]);
     await setMeta('deleted', gone);
-    waiting = d.size + Object.keys(gone).length;
+    waiting = d.size + Object.keys(gone).length + filesLeft;
   }
 
   async function pull(cfg) {
@@ -143,6 +161,26 @@ export function makePhoneStore() {
       const d = await dirty(); d.delete(id); await setMeta('dirty', [...d]);
       later(250);
       return true;
+    },
+    // A photo or file: kept on the phone at once (shown from here), sent to the private repo with the next sync.
+    async putFile(name, blob) {
+      await setMeta(`file:${name}`, blob);
+      await setMeta('filesToSend', [...new Set([...(await getMeta('filesToSend', [])), name])]);
+      waiting += 1; quiet = 0; later(250);
+      return name;
+    },
+    // Where to show it from: the phone's own copy, or, for one from the Mac, fetched once from the repo and kept.
+    async fileUrl(name) {
+      if (urls.has(name)) return urls.get(name);
+      let blob = await getMeta(`file:${name}`, null);
+      const cfg = readConfig();
+      if (!blob && cfg) {
+        try { blob = await readRaw(cfg, pathOfFile(name)); } catch { blob = null; }
+        if (blob) await setMeta(`file:${name}`, blob);
+      }
+      if (!blob) return '';
+      urls.set(name, URL.createObjectURL(blob));
+      return urls.get(name);
     },
     status: () => (readConfig() ? syncLine({ waiting, online: navigator.onLine, error, lastAt }) : 'Only on this phone. Pair it with your Mac to sync.'),
     lookNow: () => syncNow(),

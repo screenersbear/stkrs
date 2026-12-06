@@ -1,3 +1,5 @@
+import { blobToBase64 } from './bytes.js';
+
 // THE MAC VERSION'S STORE: the page talks to the engine on this Mac (bin/stkrs-engine.mjs), which keeps the notes
 // folder and syncs it. Every call carries the key the app was started with (?k= in the address).
 
@@ -18,6 +20,14 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a) } = 
     async list() { const got = await call('GET', './api/scraps'); version = got.version ?? version; return got.scraps ?? []; },
     async save(scrap) { const got = await call('POST', './api/save', { scrap }); version = got.version ?? version; if (!got.ok) throw new Error(got.error); return got.scrap; },
     async remove(id) { const got = await call('POST', './api/remove', { id }); version = got.version ?? version; return got.ok; },
+    // A photo or file for a note, kept by the engine in stkrs/files/ (it syncs with the notes).
+    async putFile(name, blob) {
+      const got = await call('POST', './api/file', { name, data: await blobToBase64(blob) });
+      if (!got.ok) throw new Error(got.error);
+      return name;
+    },
+    // A photo shown in the page can't send the key in a header, so it rides in the address (this Mac only).
+    fileUrl: async (name) => `./api/file?name=${encodeURIComponent(name)}&k=${encodeURIComponent(key)}`,
     async open(what) { return call('POST', './api/open', { what }); },
     async pair(keyText) { return call('POST', './api/pair', { key: keyText }); },
     async lookNow() { return call('POST', './api/look', {}); },

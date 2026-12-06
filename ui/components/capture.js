@@ -7,6 +7,7 @@
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
 import { newRingLine, ringed } from '../logic/jot.mjs';
+import { pickedHtml } from '../logic/attachments.mjs';
 
 const HINTS = { off: '', on: 'One thing per line' };
 
@@ -25,14 +26,31 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
     blink();
   };
   const grow = () => { box.style.height = 'auto'; box.style.height = `${Math.min(box.scrollHeight + 4, innerHeight * 0.4)}px`; blink(); };
+  // Photos and files picked for this note (the paperclip), shown under the bar until it is kept.
+  const fileBox = document.getElementById('jot-file');
+  const pickedBox = document.getElementById('jot-picked');
+  let picked = [];
+  const showPicked = () => { pickedBox.innerHTML = pickedHtml(picked); };
+  form.querySelector('.jot-attach').innerHTML = icon('attach');
+  form.querySelector('.jot-attach').addEventListener('click', () => fileBox.click());
+  fileBox.addEventListener('change', () => { picked = [...picked, ...fileBox.files]; fileBox.value = ''; showPicked(); box.focus(); });
+  pickedBox.addEventListener('click', (event) => {
+    const off = event.target.closest('[data-unpick]');
+    if (!off) return;
+    picked = picked.filter((_, i) => i !== Number(off.dataset.unpick));
+    showPicked();
+  });
   const keep = async () => {
     const text = box.value;
-    if (!text.replace(/○/g, '').trim()) { box.focus(); return; } // nothing but rings: nothing to keep
+    const files = picked;
+    if (!text.replace(/○/g, '').trim() && !files.length) { box.focus(); return; } // nothing but rings: nothing to keep
     const asList = isList();
     box.value = '';
+    picked = [];
+    showPicked();
     setList(false);
     grow();
-    await onKeep(text, { list: asList });
+    await onKeep(text, { list: asList, files });
     box.focus();
   };
   setList(false);

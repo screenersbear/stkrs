@@ -2,10 +2,28 @@
 // small: words only) and notices files changed by anyone else (git pulling the phone's scraps, Mother, him in another
 // editor) by their change times. Writes go to a temporary file first and are then moved into place, so a file is
 // never half written. makeMemoryStore is the same thing kept in memory, for the demo and the tests.
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FOLDER, idOfPath, isId, readScrap, tidy, writeScrap } from '../ui/logic/scrap-format.mjs';
 import { fileNameFor } from '../ui/logic/file-names.mjs';
+import { FILES, isFileName } from '../ui/logic/attachments.mjs';
+
+// A note's photos and files, in <folder>/stkrs/files/ (ui/logic/attachments.mjs). Only stored names are taken, so no
+// path can reach outside that folder.
+function fileShelf(dir) {
+  const files = join(dir, FILES);
+  return {
+    putFile(name, bytes) {
+      if (!isFileName(name)) throw new Error('That is not a file name STKRS keeps.');
+      mkdirSync(files, { recursive: true });
+      const tmp = join(files, `.${name}.tmp`);
+      writeFileSync(tmp, bytes);
+      renameSync(tmp, join(files, name));
+      return name;
+    },
+    readFileBytes: (name) => (isFileName(name) && existsSync(join(files, name)) ? readFileSync(join(files, name)) : null),
+  };
+}
 
 export function makeFolderStore(dir) {
   const folder = join(dir, FOLDER);
@@ -41,6 +59,7 @@ export function makeFolderStore(dir) {
   return {
     kind: 'folder',
     dir,
+    ...fileShelf(dir),
     list() { rescan(); return [...cache.values()].map((c) => c.scrap); },
     get(id) { rescan(); return cache.get(id)?.scrap ?? null; },
     version() { rescan(); return version; },
@@ -71,8 +90,11 @@ export function makeFolderStore(dir) {
 
 export function makeMemoryStore(seed = []) {
   const all = new Map(seed.map((s) => tidy(s)).filter(Boolean).map((s) => [s.id, s]));
+  const files = new Map();
   let version = 1;
   return {
+    putFile(name, bytes) { if (!isFileName(name)) throw new Error('That is not a file name STKRS keeps.'); files.set(name, Buffer.from(bytes)); return name; },
+    readFileBytes: (name) => files.get(name) ?? null,
     kind: 'memory',
     dir: '(demo: kept in memory only)',
     list: () => [...all.values()],

@@ -229,3 +229,60 @@ describe('Mother\'s connected folder and the status file', () => {
     expect(existsSync(join(tmp, 'own2'))).toBe(false);
   });
 });
+
+describe('photos and files on a note', () => {
+  const NAME = '20261206-191000-abcd-1-beach.jpg';
+  it('the notes folder keeps a file in stkrs/files and reads it back; nothing else gets in', () => {
+    const dir = join(tmp, 'files-folder');
+    const store = makeFolderStore(dir);
+    expect(store.readFileBytes(NAME)).toBe(null);
+    expect(store.putFile(NAME, Buffer.from('jpeg bytes'))).toBe(NAME);
+    expect(readFileSync(join(dir, 'stkrs', 'files', NAME), 'utf8')).toBe('jpeg bytes');
+    expect(store.readFileBytes(NAME).toString()).toBe('jpeg bytes');
+    expect(readdirSync(join(dir, 'stkrs', 'files'))).toEqual([NAME]); // no .tmp left behind
+    expect(() => store.putFile('../../escape.txt', Buffer.from('x'))).toThrow();
+    expect(store.readFileBytes('../scraps/x.md')).toBe(null);
+  });
+  it('the demo keeps files in memory, and turns down a bad name', () => {
+    const store = makeMemoryStore();
+    expect(store.readFileBytes(NAME)).toBe(null);
+    store.putFile(NAME, Buffer.from('x'));
+    expect(store.readFileBytes(NAME).toString()).toBe('x');
+    expect(() => store.putFile('nope', Buffer.from('x'))).toThrow();
+  });
+  it('the engine takes a file as base64 and gives its bytes back', async () => {
+    const app = makeApp({ ...makeDemo(), demo: true });
+    const r = app.routes;
+    const data = Buffer.from('a small photo').toString('base64');
+    expect(await r['POST /api/file']({ name: NAME, data })).toEqual({ ok: true, name: NAME });
+    expect(await r['GET /api/file']({ name: NAME })).toEqual({ raw: Buffer.from('a small photo'), type: 'image/jpeg' });
+    expect((await r['GET /api/file']({ name: '20261206-191000-abcd-9-none.pdf' })).code).toBe(404);
+    expect((await r['GET /api/file']({ name: '../x' })).code).toBe(404);
+    expect((await r['POST /api/file']({ name: 'x.jpg', data })).code).toBe(400);
+    expect((await r['POST /api/file']({ name: NAME, data: '' })).code).toBe(400);
+    expect((await r['POST /api/file']({ name: NAME })).code).toBe(400);
+    const big = Buffer.alloc(20 * 1024 * 1024 + 1).toString('base64');
+    expect((await r['POST /api/file']({ name: NAME, data: big })).code).toBe(400);
+  });
+  it('sync sends a note\'s file up with it, and brings the phone\'s files down', async () => {
+    const t = setup('files');
+    const s = { ...scrap('beach day', 3), files: [NAME] };
+    t.store.save(s);
+    t.store.putFile(NAME, Buffer.from('jpeg'));
+    expect((await t.sync.tick()).pushed).toBe(true);
+    sh(t.phone, 'pull', '-q', 'origin', 'main');
+    expect(readFileSync(join(t.phone, 'stkrs', 'files', NAME), 'utf8')).toBe('jpeg');
+    expect(sh(t.phone, 'log', '-1', '--format=%s').trim()).toBe('From the Mac: 1 scrap, 1 file');
+    const other = '20261206-191500-wxyz-1-call-sheet.pdf';
+    writeFileSync(join(t.phone, 'stkrs', 'files', other), 'pdf');
+    sh(t.phone, 'add', '.');
+    sh(t.phone, 'commit', '-q', '-m', 'From the phone');
+    sh(t.phone, 'push', '-q', 'origin', 'HEAD:main');
+    expect((await t.sync.tick()).pulled).toBe(true);
+    expect(t.store.readFileBytes(other).toString()).toBe('pdf');
+    // A file alone (no note changed) still goes up.
+    t.store.putFile('20261206-192000-abcd-2-more.jpg', Buffer.from('more'));
+    expect((await t.sync.tick()).pushed).toBe(true);
+    expect(sh(t.mac, 'log', '-1', '--format=%s').trim()).toBe('From the Mac: 1 file');
+  });
+});

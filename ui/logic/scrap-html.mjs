@@ -9,6 +9,7 @@ import { BECAME, labelOf } from './became.mjs';
 import { icon } from './icons.mjs';
 import { dotColor, dotSvg, KINDS_SHOWN, lookOfScrap, ringSvg } from './dots.mjs';
 import { wordCount } from './wall-html.mjs';
+import { noteFilesHtml } from './attachments.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -109,9 +110,11 @@ export function actionsHtml(scrap, { reading = false, armed = false, growing = f
   const done = scrap.movedOn ? act('back', 'undo', 'Back') : act('moved', 'done', 'Done');
   // Archive puts it away, off the wall and kept (Starky, 2026-12-06); an archived note offers Restore instead.
   const put = scrap.archived ? act('restore', 'undo', 'Restore') : act('archive', 'archive', 'Archive');
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
+  // Attach adds a photo or a file (Starky, 2026-12-06); the picker is the hidden input beside it.
+  const attach = `${act('attach', 'attach', 'Attach')}<input type="file" class="file-pick" multiple hidden aria-hidden="true" tabindex="-1">`;
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
 }
 
 export function scrapHtml(scrap, view = {}) {
-  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${wordsHtml(scrap, view)}${view.open === 'move' ? moveHtml(scrap) : ''}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${wordsHtml(scrap, view)}${noteFilesHtml(scrap)}${view.open === 'move' ? moveHtml(scrap) : ''}</div>${actionsHtml(scrap, view)}`;
 }

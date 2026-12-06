@@ -15,7 +15,7 @@ export const sendJson = (res, code, body) => {
 
 const readBody = (req) => new Promise((done) => {
   let text = '';
-  req.on('data', (chunk) => { text += chunk; if (text.length > 6_000_000) req.destroy(); });
+  req.on('data', (chunk) => { text += chunk; if (text.length > 30_000_000) req.destroy(); }); // a 20 MB file, as base64
   req.on('end', () => { try { done(JSON.parse(text || '{}')); } catch { done({}); } });
 });
 
@@ -29,11 +29,17 @@ export function startServer({ uiDir, routes, routesFor, token, port = 0, onReady
     const url = new URL(req.url, 'http://127.0.0.1');
     const key = `${req.method} ${url.pathname}`;
     if (url.pathname.startsWith('/api/')) {
-      if (token && req.headers['x-bw-token'] !== token) return sendJson(res, 403, { ok: false, error: 'Wrong key.' });
+      // A photo shown in the page can't send a header, so a file may carry the key in its address (?k=) instead.
+      const given = req.headers['x-bw-token'] ?? (key === 'GET /api/file' ? url.searchParams.get('k') : null);
+      if (token && given !== token) return sendJson(res, 403, { ok: false, error: 'Wrong key.' });
       const route = (routesFor ? routesFor(worldOf(req)) : routes)[key];
       if (!route) return sendJson(res, 404, { ok: false, error: 'No such call.' });
       try {
         const got = await route(req.method === 'POST' ? await readBody(req) : Object.fromEntries(url.searchParams));
+        if (got?.raw) {
+          res.writeHead(200, { 'content-type': got.type, 'cache-control': 'private, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' });
+          return res.end(got.raw);
+        }
         return got && 'body' in got ? sendJson(res, got.code ?? 200, got.body) : sendJson(res, 200, got);
       } catch (error) {
         return sendJson(res, 500, { ok: false, error: String(error?.message ?? error) });

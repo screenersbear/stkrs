@@ -6,6 +6,7 @@
 import { tidy } from '../ui/logic/scrap-format.mjs';
 import { pairLink, DATA_REPO, looksLikeKey } from '../ui/logic/pair.mjs';
 import { lessonsFor, statusOf } from './logic/mother-notes.mjs';
+import { isFileName, MOST_BYTES, typeOf } from '../ui/logic/attachments.mjs';
 
 export function makeApp({ store, sync = null, mother, opener, checkKey, demo = false, now = () => new Date(), log = () => {} }) {
   const status = () => statusOf({ scraps: store.list(), sync: sync?.state() ?? {}, at: now().toISOString(), syncs: !!sync });
@@ -39,6 +40,19 @@ export function makeApp({ store, sync = null, mother, opener, checkKey, demo = f
       sync?.poke();
       noteStatus();
       return { ok: had, version: store.version() };
+    },
+    // A photo or file for a note: sent as base64, kept in stkrs/files/ (ui/logic/attachments.mjs), synced like the notes.
+    'POST /api/file': ({ name, data }) => {
+      if (!isFileName(name)) return { code: 400, body: { ok: false, error: 'That is not a file name STKRS keeps.' } };
+      const bytes = Buffer.from(String(data ?? ''), 'base64');
+      if (!bytes.length || bytes.length > MOST_BYTES) return { code: 400, body: { ok: false, error: 'That file is empty or over 20 MB.' } };
+      store.putFile(name, bytes);
+      sync?.poke();
+      return { ok: true, name };
+    },
+    'GET /api/file': ({ name }) => {
+      const bytes = isFileName(name) ? store.readFileBytes(name) : null;
+      return bytes ? { raw: bytes, type: typeOf(name) } : { code: 404, body: { ok: false, error: 'No such file.' } };
     },
     'POST /api/open': async ({ what }) => ({ ok: await opener(what) }),
     'POST /api/pair': async ({ key }) => {

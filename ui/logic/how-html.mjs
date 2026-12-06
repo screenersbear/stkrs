@@ -11,6 +11,7 @@ export const HOW = Object.freeze([
   { name: 'The big dot', cut: 'ring', words: 'Open a note and tap the big dot at its top to change what kind it is: a line, points, a checklist or a page. The words stay.' },
   { name: 'Tick', cut: 'half', words: 'Tick items right on the card or in the note. Done ones fold away under the list; tap "done" to see them.' },
   { name: 'Move', cut: 'hair', words: 'Drag a card to where you want it. On the phone, press and hold it first. Pin keeps a note at the top.' },
+  { name: 'Attach', cut: 'points', words: 'The paperclip on the green bar, or Attach in an open note, adds a photo or any file. Photos are made smaller to keep things light; everything stays in your own notes, never anywhere public.' },
   { name: 'Archive', cut: 'hair', words: 'Archive takes a note off the wall and keeps it. Open the archive from Options; Restore puts a note back.' },
   { name: 'Grow', cut: 'ring', words: 'Grow makes a page beside any note, with its words, room for long writing and a few plain tools: headings, bullets, checkboxes, bold and italic. The note stays, and a dotted line on the wall joins the two.' },
   { name: 'Next phase', cut: 'full', words: 'Pick what the idea turned into, like a shoot or a post, and where it lives now. Done moves it to Routes.' },

@@ -27,7 +27,7 @@ describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
     expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: 'mac', place: null, grewFrom: '', sticker: '', color: '', edge: '', text: '' });
+      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: 'mac', place: null, grewFrom: '', files: [], sticker: '', color: '', edge: '', text: '' });
   });
   it('carries the old sticker lines through untouched, as one short line each', () => {
     expect(tidy({ id: ID, sticker: 'oval', color: 'lime', edge: 'both' })).toMatchObject({ sticker: 'oval', color: 'lime', edge: 'both' });
@@ -36,7 +36,7 @@ describe('tidy', () => {
   });
   it('sticker picks go through the file and back', () => {
     const text = writeScrap({ id: ID, text: 'x', sticker: 'cloud', color: 'pink', edge: 'dark' });
-    expect(text).toContain('\nfrom: mac\nplace:\ngrew_from:\nsticker: cloud\ncolor: pink\nedge: dark\n---\n');
+    expect(text).toContain('\nfrom: mac\nplace:\ngrew_from:\nfiles:\nsticker: cloud\ncolor: pink\nedge: dark\n---\n');
     expect(readScrap(text)).toMatchObject({ sticker: 'cloud', color: 'pink', edge: 'dark' });
     expect(writeScrap({ id: ID, text: 'x' })).toContain('\nsticker:\ncolor:\nedge:\n---');
   });
@@ -154,7 +154,7 @@ describe('grew_from: the note a page grew from', () => {
   const NOTE = '20261202-140000-n0te';
   it('goes through the file and back', () => {
     const text = writeScrap({ id: ID, kind: 'page', text: 'x', grewFrom: NOTE });
-    expect(text).toContain(`\nplace:\ngrew_from: ${NOTE}\n`);
+    expect(text).toContain(`\nplace:\ngrew_from: ${NOTE}\nfiles:\n`);
     expect(readScrap(text).grewFrom).toBe(NOTE);
   });
   it('is empty when never set, and stays empty through the file', () => {
@@ -166,5 +166,27 @@ describe('grew_from: the note a page grew from', () => {
     expect(tidy({ id: ID, grewFrom: 42 }).grewFrom).toBe('');
     expect(tidy({ id: ID, grewFrom: ID }).grewFrom).toBe('');
     expect(readScrap(`---\nid: ${ID}\ngrew_from: ../evil\n---\nx`).grewFrom).toBe('');
+  });
+});
+
+describe('files: the photos and files on a note', () => {
+  const A = `${ID}-1-beach.jpg`;
+  const B = `${ID}-2-call-sheet.pdf`;
+  it('go through the file and back, in order', () => {
+    const text = writeScrap({ id: ID, text: 'x', files: [A, B] });
+    expect(text).toContain(`\nfiles: ${A}, ${B}\n`);
+    expect(readScrap(text).files).toEqual([A, B]);
+  });
+  it('none: an empty line and an empty list', () => {
+    expect(tidy({ id: ID }).files).toEqual([]);
+    expect(readScrap(writeScrap({ id: ID, text: 'x' })).files).toEqual([]);
+  });
+  it('drops names that are not stored names (paths, dots, other text), and repeats', () => {
+    expect(tidy({ id: ID, files: ['../secret', 'beach.jpg', A, A, 7] }).files).toEqual([A]);
+    expect(readScrap(`---\nid: ${ID}\nfiles: ../../etc/passwd, ${B}\n---\nx`).files).toEqual([B]);
+  });
+  it('keeps at most 20', () => {
+    const many = Array.from({ length: 25 }, (_, i) => `${ID}-${i + 1}-f.txt`);
+    expect(tidy({ id: ID, files: many }).files).toHaveLength(20);
   });
 });
