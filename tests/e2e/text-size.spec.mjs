@@ -22,7 +22,7 @@ test('the slider in Options changes the text at once, is remembered, and Usual s
   await expect(page.locator('[data-act="text-usual"]')).toHaveCount(0);
 });
 
-test('the phone starts 4px bigger than the Mac', async ({ page }) => {
+test('the phone starts 2px bigger than the Mac', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   const mac = await size(page);
@@ -30,5 +30,5 @@ test('the phone starts 4px bigger than the Mac', async ({ page }) => {
   await page.locator('#capture-text').fill('Size check');
   await page.locator('#capture .capture-go').click();
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
-  expect(await size(page)).toBe(mac + 4);
+  expect(await size(page)).toBe(mac + 2);
 });
