@@ -2,6 +2,7 @@
 // The engine with real files and real git, all in a temp folder: a bare repo stands in for his sync repo on GitHub,
 // one clone is the Mac, another is "the phone" writing straight into the repo. Nothing touches his real folders.
 import { afterAll, describe, expect, it } from 'vitest';
+import { fileNameFor } from '../../ui/logic/file-names.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -59,6 +60,24 @@ describe('the notes folder', () => {
     expect(() => store.save({})).toThrow();
     expect(readdirSync(join(dir, 'stkrs', 'scraps')).some((n) => n.endsWith('.tmp'))).toBe(false);
   });
+  it('a new note gets a name he can read, kept when its words change; older id names stay as they are', () => {
+    const dir = join(tmp, 'names');
+    const store = makeFolderStore(dir);
+    const folder = join(dir, 'stkrs', 'scraps');
+    const a = store.save(scrap('Rooftop shoot at dusk', 3));
+    expect(readdirSync(folder)).toEqual([`Rooftop shoot at dusk ${a.id}.md`]);
+    store.save({ ...a, text: 'Changed title entirely' });
+    expect(readdirSync(folder)).toEqual([`Rooftop shoot at dusk ${a.id}.md`]);
+    expect(store.get(a.id).text).toBe('Changed title entirely');
+    const old = scrap('old one', 4);
+    writeFileSync(join(folder, `${old.id}.md`), writeScrap(old));
+    store.save({ ...store.get(old.id), text: 'old one, edited' });
+    expect(readdirSync(folder).sort()).toEqual([`${old.id}.md`, `Rooftop shoot at dusk ${a.id}.md`]);
+    expect(store.remove(a.id)).toBe(true);
+    expect(readdirSync(folder)).toEqual([`${old.id}.md`]);
+    expect(store.remove(old.id)).toBe(true);
+    expect(readdirSync(folder)).toEqual([]);
+  });
   it('the memory store does the same in memory', () => {
     const store = makeMemoryStore([scrap('a'), { id: 'bad' }]);
     expect(store.list()).toHaveLength(1);
@@ -82,7 +101,9 @@ describe('sync through git', () => {
     const second = await t.sync.tick();
     expect(second.pushed).toBe(true);
     sh(t.phone, 'pull', '-q', 'origin', 'main');
-    expect(readScrap(readFileSync(join(t.phone, 'stkrs', 'scraps', `${fromMac.id}.md`), 'utf8')).text).toBe('reel idea');
+    // A new note from the Mac has a name he can read: its first words, then its id.
+    expect(fileNameFor(fromMac)).toBe(`reel idea ${fromMac.id}.md`);
+    expect(readScrap(readFileSync(join(t.phone, 'stkrs', 'scraps', fileNameFor(fromMac)), 'utf8')).text).toBe('reel idea');
     expect(await t.sync.tick()).toEqual({ pulled: false, pushed: false });
     expect(t.sync.state().error).toBe('');
     expect(t.sync.state().lastPull).toBeTruthy();

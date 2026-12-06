@@ -27,6 +27,11 @@ Every scrap is a plain markdown file in `~/Documents/STKRS/stkrs/scraps/`, the `
 repo `screenersbear/rounds-data` (one repo for all his apps' syncing, Starky 2026-12-03). This repo (`stkrs`) is public and holds **code only**. No note is ever
 committed here, and the reference pictures stay in Drive. How the phone and the Mac stay in step: [docs/SYNC.md](docs/SYNC.md).
 
+The folder opens as it is in any markdown notes app: one `.md` file per note, named by its first words and its id
+("Summoning sickness 20261205-100002-abcd.md"; notes from before 6 December 2026 are just "<id>.md"), standard YAML
+front matter (a value that YAML would misread is quoted), and checkboxes as `- [ ]` / `- [x]`. A file's name is set once
+and never changes, even when its words do. Nothing in the folder belongs to any notes app.
+
 ## On the Mac
 
 Double-click `Setup.command` (App Hub runs it by itself after every merged change). It:

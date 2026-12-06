@@ -30,9 +30,11 @@ const ID = /^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$/;
 const ORDER = ['id', 'made', 'changed', 'kind', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'became', 'became_note', 'from', 'place', 'sticker', 'color', 'edge'];
 
 export const isId = (id) => typeof id === 'string' && ID.test(id);
+// A note's file is "<its first words> <id>.md" (readable in any notes app; ui/logic/file-names.mjs), or just "<id>.md"
+// for the ones made before 6 December 2026. Either way the id ends the name, so the id is found from the path alone.
 export const pathOf = (id) => `${FOLDER}/${id}.md`;
 export const idOfPath = (path) => {
-  const m = /^stkrs\/scraps\/([^/]+)\.md$/.exec(String(path ?? ''));
+  const m = /^stkrs\/scraps\/(?:[^/]*? )?([^/ ]+)\.md$/.exec(String(path ?? ''));
   return m && isId(m[1]) ? m[1] : null;
 };
 
@@ -74,6 +76,23 @@ export function tidy(raw) {
   };
 }
 
+// A header value as YAML reads it back unchanged (so the front matter is standard YAML, open in any notes app): plain
+// when that is safe, otherwise in double quotes (a JSON string is a YAML double-quoted string). quoted() undoes it.
+const PLAIN = /^[^\s\-?:,[\]{}#&*!|>'"%@`]([^:#]|:(?!\s)|#(?<!\s#))*$/;
+const KEYWORDS = /^(true|false|yes|no|on|off|null|~|y|n)$/i;
+export function yamlValue(value) {
+  const v = String(value ?? '');
+  if (!v) return '';
+  return PLAIN.test(v) && !/[\s:]$/.test(v) && !KEYWORDS.test(v) ? v : JSON.stringify(v);
+}
+export function unquoted(value) {
+  const v = String(value ?? '').trim();
+  if (v.length > 1 && v.startsWith('"') && v.endsWith('"')) { try { return String(JSON.parse(v)); } catch { return v; } }
+  if (v.length > 1 && v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1).replace(/''/g, "'");
+  return v;
+}
+const SAFE_AS_IS = new Set(['id', 'made', 'changed', 'kind', 'sorted_by', 'pinned', 'moved_on', 'from', 'place']);
+
 // The file's text for a scrap.
 export function writeScrap(raw) {
   const s = tidy(raw);
@@ -81,7 +100,10 @@ export function writeScrap(raw) {
   const values = { id: s.id, made: s.made, changed: s.changed, kind: s.kind, shelf: s.shelf, sorted_by: s.sortedBy,
     pinned: String(s.pinned), moved_on: s.movedOn, became: s.became.join(', '), became_note: s.becameNote, from: s.from,
     place: s.place === null ? '' : String(s.place), sticker: s.sticker, color: s.color, edge: s.edge };
-  const head = ORDER.map((key) => (values[key] ? `${key}: ${values[key]}` : `${key}:`)).join('\n');
+  const head = ORDER.map((key) => {
+    const v = SAFE_AS_IS.has(key) ? values[key] : yamlValue(values[key]);
+    return v ? `${key}: ${v}` : `${key}:`;
+  }).join('\n');
   return `---\n${head}\n---\n${s.text}${s.text.endsWith('\n') || !s.text ? '' : '\n'}`;
 }
 
@@ -94,7 +116,7 @@ export function readScrap(text, idFromName = null) {
   const head = {};
   for (const line of m[1].split('\n')) {
     const at = line.indexOf(':');
-    if (at > 0) head[line.slice(0, at).trim()] = line.slice(at + 1).trim();
+    if (at > 0) head[line.slice(0, at).trim()] = unquoted(line.slice(at + 1));
   }
   const body = m[2].endsWith('\n') ? m[2].slice(0, -1) : m[2];
   return tidy({ id: head.id || idFromName, made: head.made, changed: head.changed, kind: head.kind, shelf: head.shelf,

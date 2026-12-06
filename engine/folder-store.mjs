@@ -5,11 +5,13 @@
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FOLDER, idOfPath, isId, readScrap, tidy, writeScrap } from '../ui/logic/scrap-format.mjs';
+import { fileNameFor } from '../ui/logic/file-names.mjs';
 
 export function makeFolderStore(dir) {
   const folder = join(dir, FOLDER);
   mkdirSync(folder, { recursive: true });
   const cache = new Map(); // id -> { mtime, scrap }
+  const names = new Map(); // id -> its file's name (set once; ui/logic/file-names.mjs)
   let version = 0;
   let stamp = '';
 
@@ -21,6 +23,7 @@ export function makeFolderStore(dir) {
       const id = idOfPath(`${FOLDER}/${name}`);
       if (!id) continue;
       seen.add(id);
+      names.set(id, name);
       let mtime = 0;
       try { mtime = statSync(join(folder, name)).mtimeMs; } catch { continue; }
       if (cache.get(id)?.mtime === mtime) continue;
@@ -28,12 +31,12 @@ export function makeFolderStore(dir) {
       try { scrap = readScrap(readFileSync(join(folder, name), 'utf8'), id); } catch { scrap = null; }
       if (scrap) { cache.set(id, { mtime, scrap: { ...scrap, id } }); changed = true; }
     }
-    for (const id of [...cache.keys()]) if (!seen.has(id)) { cache.delete(id); changed = true; }
+    for (const id of [...cache.keys()]) if (!seen.has(id)) { cache.delete(id); names.delete(id); changed = true; }
     if (changed) version += 1;
     return changed;
   }
 
-  const fileOf = (id) => join(folder, `${id}.md`);
+  const fileOf = (id) => join(folder, names.get(id) ?? `${id}.md`);
   rescan();
   return {
     kind: 'folder',
@@ -45,6 +48,7 @@ export function makeFolderStore(dir) {
     save(raw) {
       const scrap = tidy(raw);
       if (!scrap) throw new Error('That scrap has no id.');
+      if (!names.has(scrap.id)) names.set(scrap.id, fileNameFor(scrap));
       const tmp = join(folder, `.${scrap.id}.md.tmp`);
       writeFileSync(tmp, writeScrap(scrap));
       renameSync(tmp, fileOf(scrap.id));
@@ -56,6 +60,7 @@ export function makeFolderStore(dir) {
     remove(id) {
       if (!isId(id)) return false;
       rmSync(fileOf(id), { force: true });
+      names.delete(id);
       const had = cache.delete(id);
       version += 1;
       return had;

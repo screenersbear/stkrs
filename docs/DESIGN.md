@@ -96,7 +96,10 @@ behind the cards, a big dot cropped at each card's corner.
    an empty one takes it away, "Edit it all as text" for the rest), each with its dot (a thin ring to do, a full dot done and struck through), "What it
    became" as a hairline path (this scrap's dot, then a ring per answer from `ui/logic/became.mjs`, the chosen ones full
    with a bold name), then the ring buttons: Pin, Grow, Move, Done, Bin.
-3. **Page.** The same, with the thick ring; body 16px on 25px lines; Grow reads Read (and Write while reading).
+3. **Page.** The same, with the thick ring; body 16px on 25px lines; Grow reads Read (and Write while reading). While writing, the
+   plain writing tools sit over the words as quiet capitals (Heading, Bullet, Checkbox, Bold, Italic; they only type
+   markdown, `ui/logic/write-tools.mjs`), and the words grow with the page so the whole sheet scrolls as one, comfortable
+   past 2,000 words. Every kind grows into a page, Points and checklists included, keeping what it became.
 4. **Routes.** Per shelf, its moved-on dots in a row; a 1px line from each to a ring on the right for what it became,
    the count in the ring and the name under it. "12 moved on since 1 November", then the latest few.
 5. **Options.** Shelves with their ring and count; "In step with your Mac" as two dots joined by a line (a dashed line

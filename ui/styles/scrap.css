@@ -72,3 +72,9 @@ html.mac .scrap-title { margin-top: 34px; font-size: 22px; line-height: 27px; }
 .act .sh { color: var(--ink); }
 html.mac .stop { width: 52px; font-size: 10.5px; }
 html.mac .path::before { left: 16px; }
+
+/* A page being written: the plain writing tools as quiet capitals over the words; the words grow as he writes. */
+.write-tools { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 26px var(--gut) 0; }
+.write-tool { min-height: 36px; font: 700 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.write-tool:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.write-tools + .words { margin-top: 10px; overflow: hidden; resize: none; }
