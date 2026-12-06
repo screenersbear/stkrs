@@ -10,6 +10,7 @@ import { mergeCopies } from '../logic/merge.mjs';
 import { newId } from '../logic/ids.mjs';
 
 const AT_ONCE = 8; // notes fetched from GitHub together on a pull
+const REDRAW_EVERY = 5000; // ms between wall redraws on a big first pull: more often left the jot bar hard to tap
 import { nextLookMs, planPull, syncLine } from '../logic/sync-plan.mjs';
 import { readPair, renamedRepo, validRepo, looksLikeKey } from '../logic/pair.mjs';
 
@@ -99,7 +100,7 @@ export function makePhoneStore() {
         known[id] = sha;
       }
       await setMeta('shas', known);
-      if (Date.now() - shown > 1500) { shown = Date.now(); onChange(); } // not after every batch: the wall is big
+      if (Date.now() - shown > REDRAW_EVERY) { shown = Date.now(); onChange(); } // not after every batch: the wall is big
     }
     for (const id of plan.gone) { await dropScrap(id); delete known[id]; }
     await setMeta('shas', known);
