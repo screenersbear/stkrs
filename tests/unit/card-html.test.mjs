@@ -16,38 +16,38 @@ describe('openingOf: the words after the title', () => {
     expect(openingOf('')).toEqual({ lines: [], cut: false });
     expect(openingOf(null)).toEqual({ lines: [], cut: false });
   });
-  it('at most eight lines: exactly eight is whole, nine is cut', () => {
-    expect(MOST_LINES).toBe(8);
-    expect(openingOf(`T\n${lines(8)}`)).toEqual({ lines: lines(8).split('\n'), cut: false });
-    const nine = openingOf(`T\n${lines(9)}`);
-    expect(nine.lines).toHaveLength(8);
-    expect(nine.cut).toBe(true);
+  it('at most five lines: exactly five is whole, six is cut', () => {
+    expect(MOST_LINES).toBe(5);
+    expect(openingOf(`T\n${lines(5)}`)).toEqual({ lines: lines(5).split('\n'), cut: false });
+    const six = openingOf(`T\n${lines(6)}`);
+    expect(six.lines).toHaveLength(5);
+    expect(six.cut).toBe(true);
   });
-  it('at most 420 letters: the line that goes over ends in dots', () => {
-    expect(MOST_LETTERS).toBe(420);
-    const exact = openingOf(`T\n${'a'.repeat(420)}`);
-    expect(exact).toEqual({ lines: ['a'.repeat(420)], cut: false });
-    const over = openingOf(`T\n${'a'.repeat(400)}\nbbbbbbbbbb bbbbbbbbbbbbbbbbbbbb`);
+  it('at most 220 letters: the line that goes over ends in dots', () => {
+    expect(MOST_LETTERS).toBe(220);
+    const exact = openingOf(`T\n${'a'.repeat(220)}`);
+    expect(exact).toEqual({ lines: ['a'.repeat(220)], cut: false });
+    const over = openingOf(`T\n${'a'.repeat(200)}\nbbbbbbbbbb bbbbbbbbbbbbbbbbbbbb`);
     expect(over.cut).toBe(true);
     expect(over.lines[1]).toBe('bbbbbbbbbb bbbbbbbbb…');
-    expect(openingOf(`T\n${'a'.repeat(430)}`).lines[0]).toBe(`${'a'.repeat(420)}…`);
-    expect(openingOf(`T\n${'a'.repeat(420)}\nb`).lines).toEqual(['a'.repeat(420), '…']);
+    expect(openingOf(`T\n${'a'.repeat(230)}`).lines[0]).toBe(`${'a'.repeat(220)}…`);
+    expect(openingOf(`T\n${'a'.repeat(220)}\nb`).lines).toEqual(['a'.repeat(220), '…']);
   });
 });
 
 describe('footOf: the small grey line', () => {
-  it('a checklist: how many are done, and how many more past twelve', () => {
+  it('a checklist: how many are done, and how many more past six', () => {
     expect(footOf(mk({ kind: 'list', text: 'Kit\n- [x] tape\n- [ ] gels\n- [ ] c' }), NOW)).toBe('1 of 3 done');
     const long = `Kit\n${Array.from({ length: 21 }, (_, i) => `- [${i < 2 ? 'x' : ' '}] ${i}`).join('\n')}`;
-    expect(footOf(mk({ kind: 'list', text: long }), NOW)).toBe('2 of 21 done, and 7 more');
-    const twelve = `Kit\n${Array.from({ length: 12 }, (_, i) => `- [ ] ${i}`).join('\n')}`;
-    expect(footOf(mk({ kind: 'list', text: twelve }), NOW)).toBe('0 of 12 done');
+    expect(footOf(mk({ kind: 'list', text: long }), NOW)).toBe('2 of 21 done, and 13 more');
+    const six = `Kit\n${Array.from({ length: 6 }, (_, i) => `- [ ] ${i}`).join('\n')}`;
+    expect(footOf(mk({ kind: 'list', text: six }), NOW)).toBe('0 of 6 done');
   });
   it('points: how many, one point, and how many more', () => {
-    expect(MOST_ITEMS).toBe(12);
+    expect(MOST_ITEMS).toBe(6);
     expect(footOf(mk({ kind: 'points', text: 'Looks\n- a\n- b\n- c\n- d' }), NOW)).toBe('4 points');
     expect(footOf(mk({ kind: 'points', text: 'Looks\n- a' }), NOW)).toBe('1 point');
-    expect(footOf(mk({ kind: 'points', text: `Looks\n${Array.from({ length: 13 }, (_, i) => `- ${i}`).join('\n')}` }), NOW)).toBe('13 points, and 1 more');
+    expect(footOf(mk({ kind: 'points', text: `Looks\n${Array.from({ length: 13 }, (_, i) => `- ${i}`).join('\n')}` }), NOW)).toBe('13 points, and 7 more');
   });
   it('a page: its length in words', () => {
     expect(footOf(mk({ kind: 'page', text: 'One two three' }), NOW)).toBe('3 words');
@@ -86,18 +86,18 @@ describe('contentsOf: what the card shows', () => {
   });
   it('the foot\'s "more" counts only the items left to do', () => {
     const text = `T\n${Array.from({ length: 14 }, (_, i) => `- [ ] ${i}`).join('\n')}\n${Array.from({ length: 5 }, (_, i) => `- [x] d${i}`).join('\n')}`;
-    expect(footOf(mk({ kind: 'list', text }))).toBe('5 of 19 done, and 2 more');
+    expect(footOf(mk({ kind: 'list', text }))).toBe('5 of 19 done, and 8 more');
     expect(footOf(mk({ kind: 'list', text: 'T\n- [x] a\n- [ ] b' }))).toBe('1 of 2 done');
   });
-  it('a checklist past twelve items shows twelve', () => {
+  it('a checklist past six items shows six', () => {
     const text = `T\n${Array.from({ length: 15 }, (_, i) => `- [ ] ${i}`).join('\n')}`;
-    expect(contentsOf(mk({ kind: 'list', text })).match(/<li class="item">/g)).toHaveLength(12);
+    expect(contentsOf(mk({ kind: 'list', text })).match(/<li class="item">/g)).toHaveLength(6);
   });
-  it('points: every bullet, nothing to tick, at most twelve', () => {
+  it('points: every bullet, nothing to tick, at most six', () => {
     const html = contentsOf(mk({ kind: 'points', text: 'Looks\n- red <hot>\n- blue' }));
     expect(html).toBe('<ul class="card-points"><li>red &lt;hot&gt;</li><li>blue</li></ul>');
     const many = `T\n${Array.from({ length: 14 }, (_, i) => `- ${i}`).join('\n')}`;
-    expect(contentsOf(mk({ kind: 'points', text: many })).match(/<li>/g)).toHaveLength(12);
+    expect(contentsOf(mk({ kind: 'points', text: many })).match(/<li>/g)).toHaveLength(6);
   });
   it('a line or a page: its opening lines; nothing when only a title', () => {
     expect(contentsOf(mk({ text: 'Reel\nmore <words>\nand more' }))).toBe('<p class="card-body">more &lt;words&gt;<br>and more</p>');

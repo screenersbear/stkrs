@@ -9,9 +9,9 @@ import { labelOf } from './became.mjs';
 import { dotColor, dotSvg, KIND_WORDS, lookOfScrap, ringSvg } from './dots.mjs';
 import { marked } from './highlight.mjs';
 
-export const MOST_ITEMS = 12; // a checklist or points show this many, then "and 9 more"
-export const MOST_LINES = 8; // a page or a line shows this many lines of words
-export const MOST_LETTERS = 420; // and at most this many letters of them
+export const MOST_ITEMS = 6; // a checklist or points show this many, then "and 9 more" (12 until 2026-12-06: long cards ran on)
+export const MOST_LINES = 5; // a page or a line shows this many lines of words
+export const MOST_LETTERS = 220; // and at most this many letters of them
 
 const wordsIn = (text) => (String(text ?? '').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
 const sameDay = (a, b) => a.toDateString() === b.toDateString();

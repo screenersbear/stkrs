@@ -42,6 +42,12 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
     grow();
     box.focus();
   });
+  // A tap anywhere on the bar that is not one of its buttons starts typing, so its edges count too (Starky, 2026-12-06).
+  form.addEventListener('pointerdown', (event) => {
+    if (event.target === box || event.target.closest('button')) return;
+    event.preventDefault();
+    box.focus();
+  });
   box.addEventListener('input', grow);
   box.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
