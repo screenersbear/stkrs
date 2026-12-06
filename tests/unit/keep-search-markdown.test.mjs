@@ -74,6 +74,14 @@ describe('markdown', () => {
     expect(escapeHtml(null)).toBe('');
     expect(pageHtml('<script>alert(1)</script>')).toBe('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>');
   });
+  it('italic with one star, as most notes apps write it, never confused with bold, a bullet or a sum', () => {
+    expect(inline('a *word* and *two words*.')).toBe('a <em>word</em> and <em>two words</em>.');
+    expect(inline('*start* and ***both***')).toBe('<em>start</em> and <em><strong>both</strong></em>');
+    expect(inline('2 * 3 * 4')).toBe('2 * 3 * 4');
+    expect(inline('a*b*c')).toBe('a*b*c');
+    expect(inline('**bold**')).toBe('<strong>bold</strong>');
+    expect(pageHtml('* item with *em*')).toBe('<ul><li>item with <em>em</em></li></ul>');
+  });
   it('bold, italic and safe links', () => {
     expect(inline('**b** and _i_ [x](https://a.b) [y](javascript:x)')).toBe('<strong>b</strong> and <em>i</em> <a href="https://a.b" target="_blank" rel="noopener">x</a> [y](javascript:x)');
     expect(inline('snake_case_word')).toBe('snake_case_word');

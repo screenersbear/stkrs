@@ -2,6 +2,7 @@
 // title, the words (a checklist's items are dots: a thin ring to do, a full dot done), "What it became" as a hairline path of rings, and a row of ring buttons along
 // the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
 import { escapeHtml as esc, pageHtml } from './markdown.mjs';
+import { TOOLS } from './write-tools.mjs';
 import { itemsOf, pointsOf, tally, titleOf } from './words.mjs';
 import { ALL_SHELVES, placedBy } from './sort.mjs';
 import { BECAME, labelOf } from './became.mjs';
@@ -54,6 +55,9 @@ export function checklistHtml(scrap) {
 
 const box = (scrap) => `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.text)}</textarea>`;
 
+// A page being written: the plain writing tools over the words (ui/logic/write-tools.mjs), as quiet words, not icons.
+export const toolsHtml = () => `<div class="write-tools" role="toolbar" aria-label="Writing tools" aria-controls="words">${TOOLS.map((t) => `<button type="button" class="write-tool" data-tool="${t.id}">${t.name}</button>`).join('')}</div>`;
+
 // The words after the title, set as a page.
 const bodyOf = (text) => {
   const lines = text.split('\n');
@@ -64,7 +68,7 @@ export function wordsHtml(scrap, { reading = false } = {}) {
   const title = `<h2 class="scrap-title">${esc(titleOf(scrap.text) || 'Empty scrap')}</h2>`;
   if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(bodyOf(scrap.text)) || '<p>Nothing written under the title yet.</p>'}</div>`;
   if (scrap.kind === 'list') return `${title}${checklistHtml(scrap)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
-  return box(scrap);
+  return scrap.kind === 'page' ? `${toolsHtml()}${box(scrap)}` : box(scrap);
 }
 
 // What it became: this scrap's dot at the left, then every answer as a ring on one hairline. A chosen one is a full

@@ -5,6 +5,7 @@
 import { allScraps, dropScrap, getMeta, getScrap, putScrap, setMeta } from './idb.js';
 import { SyncError, deleteFile, readBlob, readFile, readTree, writeFile } from './github.js';
 import { idOfPath, pathOf, readScrap, tidy, writeScrap } from '../logic/scrap-format.mjs';
+import { pathFor } from '../logic/file-names.mjs';
 import { mergeCopies } from '../logic/merge.mjs';
 import { newId } from '../logic/ids.mjs';
 import { nextLookMs, planPull, syncLine } from '../logic/sync-plan.mjs';
@@ -42,38 +43,48 @@ export function makePhoneStore() {
   const dirty = async () => new Set(await getMeta('dirty', []));
   const mark = async (id) => { const d = await dirty(); d.add(id); await setMeta('dirty', [...d]); };
 
+  // Where a scrap's file is: the path GitHub gave last time, the old "<id>.md" for one sent before file names could be
+  // read, or a new readable name for one never sent.
+  const fileOf = (paths, known, scrap, id) => paths[id] ?? (known[id] || !scrap ? pathOf(id) : pathFor(scrap));
+
   async function push(cfg) {
     const known = await getMeta('shas', {});
+    const paths = await getMeta('paths', {});
     const d = await dirty();
     const gone = await getMeta('deleted', {});
     for (const [id, sha] of Object.entries(gone)) {
-      if (await deleteFile(cfg, pathOf(id), sha, 'Thrown away on the phone')) { delete gone[id]; delete known[id]; }
+      if (await deleteFile(cfg, fileOf(paths, known, null, id), sha, 'Thrown away on the phone')) { delete gone[id]; delete known[id]; delete paths[id]; }
     }
     for (const id of d) {
       let scrap = await getScrap(id);
       if (!scrap) { d.delete(id); continue; }
-      let sha = await writeFile(cfg, pathOf(id), writeScrap(scrap), known[id], 'From the phone');
+      const path = fileOf(paths, known, scrap, id);
+      let sha = await writeFile(cfg, path, writeScrap(scrap), known[id], 'From the phone');
       if (sha === null) { // the Mac changed it too: join the two, then send again
-        const there = await readFile(cfg, pathOf(id));
+        const there = await readFile(cfg, path);
         const { keep, extra } = mergeCopies(scrap, there ? readScrap(there.text, id) : null, () => newId(new Date()));
         scrap = keep;
         await putScrap(keep);
         if (extra) { await putScrap(extra); d.add(extra.id); }
-        sha = await writeFile(cfg, pathOf(id), writeScrap(keep), there?.sha, 'From the phone (joined)');
+        sha = await writeFile(cfg, path, writeScrap(keep), there?.sha, 'From the phone (joined)');
       }
-      if (sha) { known[id] = sha; d.delete(id); }
+      if (sha) { known[id] = sha; paths[id] = path; d.delete(id); }
     }
     await setMeta('shas', known);
+    await setMeta('paths', paths);
     await setMeta('dirty', [...d]);
     await setMeta('deleted', gone);
     waiting = d.size + Object.keys(gone).length;
   }
 
   async function pull(cfg) {
-    const got = await readTree(cfg, await getMeta('etag', ''));
+    // A phone from before readable file names has no paths yet: it looks at the whole list once to learn them.
+    const paths = await getMeta('paths', null);
+    const got = await readTree(cfg, paths ? await getMeta('etag', '') : '');
     if (!got.changed) return false;
     const known = await getMeta('shas', {});
     const plan = planPull(got.tree, known, await dirty());
+    await setMeta('paths', plan.paths);
     for (const { id, sha } of plan.fetch) {
       const scrap = readScrap(await readBlob(cfg, sha), id);
       if (scrap) await putScrap(scrap);

@@ -1,6 +1,8 @@
 // THE ONE FILE ON THE PHONE THAT TALKS TO GITHUB (Rounds' design): his private sync repo (rounds-data), through GitHub's
 // API, with the key from pairing (cfg: { repo, key }). Only these calls, only that repo.
 
+import { pathInUrl } from '../logic/file-names.mjs';
+
 const API = 'https://api.github.com';
 
 export class SyncError extends Error {
@@ -55,7 +57,7 @@ export async function readBlob(cfg, sha) {
 
 // A file's text and version now, or null when there is none.
 export async function readFile(cfg, path) {
-  const res = await call(cfg, `/repos/${cfg.repo}/contents/${path}`);
+  const res = await call(cfg, `/repos/${cfg.repo}/contents/${pathInUrl(path)}`);
   if (res.status === 404) return null;
   if (!res.ok) throw explain(res);
   const got = await res.json();
@@ -65,14 +67,14 @@ export async function readFile(cfg, path) {
 // Writes over the version sha (none for a new file). Its new version, or null when GitHub has a newer one.
 export async function writeFile(cfg, path, text, sha, message) {
   const body = { message, content: toBase64(text), ...(sha ? { sha } : {}) };
-  const res = await call(cfg, `/repos/${cfg.repo}/contents/${path}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await call(cfg, `/repos/${cfg.repo}/contents/${pathInUrl(path)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (res.status === 409 || res.status === 422) return null;
   if (!res.ok) throw explain(res);
   return (await res.json()).content.sha;
 }
 
 export async function deleteFile(cfg, path, sha, message) {
-  const res = await call(cfg, `/repos/${cfg.repo}/contents/${path}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, sha }) });
+  const res = await call(cfg, `/repos/${cfg.repo}/contents/${pathInUrl(path)}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, sha }) });
   if (res.status === 404) return true;
   if (res.status === 409 || res.status === 422) return false;
   if (!res.ok) throw explain(res);

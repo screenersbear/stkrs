@@ -6,7 +6,9 @@ served from a public repo and the notes stay private.
 ## The pieces
 
 - **The private sync repo** `screenersbear/rounds-data`, the one repo all his apps sync through (Starky, 2026-12-03;
-  until then STKRS had its own, `stkrs-scraps`). One file per scrap, `stkrs/scraps/<id>.md`. Nobody else can
+  until then STKRS had its own, `stkrs-scraps`). One file per scrap, `stkrs/scraps/<first words> <id>.md` (or `<id>.md` for
+  the ones made before 6 December 2026); the id always ends the name, and a name never changes once written (the phone
+  remembers each file's path from GitHub's list). Nobody else can
   read it. It is the meeting point.
 - **The phone** (GitHub Pages, `ui/data/phone-store.js` + `ui/data/github.js`). A scrap is saved on the phone first
   (IndexedDB: instant, works offline), then sent to the notes repo through GitHub's contents API a quarter second

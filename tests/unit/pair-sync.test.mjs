@@ -65,8 +65,13 @@ describe('sync plan', () => {
     expect(got.gone).toEqual([id3]);
     expect(got.shas).toEqual({ [id1]: 'b', [id2]: 'c' });
   });
+  it('remembers where each scrap\'s file is, readable names and old ones alike', () => {
+    const tree = [{ type: 'blob', path: 'stkrs/scraps/Kit list 20261205-100002-abcd.md', sha: 'a' }, { type: 'blob', path: 'stkrs/scraps/20261202-140812-x7k2.md', sha: 'b' },
+      { type: 'blob', path: 'stkrs/scraps/notes.md', sha: 'c' }];
+    expect(planPull(tree).paths).toEqual({ '20261205-100002-abcd': 'stkrs/scraps/Kit list 20261205-100002-abcd.md', '20261202-140812-x7k2': 'stkrs/scraps/20261202-140812-x7k2.md' });
+  });
   it('defaults', () => {
-    expect(planPull(undefined)).toEqual({ fetch: [], gone: [], shas: {} });
+    expect(planPull(undefined)).toEqual({ fetch: [], gone: [], shas: {}, paths: {} });
   });
   it('looks soon after a change and slower when quiet', () => {
     expect(nextLookMs(0)).toBe(4000);

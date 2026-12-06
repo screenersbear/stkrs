@@ -11,6 +11,7 @@ import { toggleItem, titleOf, asChecklist, wordsForKind } from '../logic/words.m
 import { addItemAfter, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
 import { addBecame, bringBack, dropBecame, labelOf, moveOn } from '../logic/became.mjs';
+import { applyTool } from '../logic/write-tools.mjs';
 
 export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
@@ -20,7 +21,13 @@ export function openScrap(id, ctx) {
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: titleOf(scrap.text) || 'Scrap', onClose: () => { flush(); ctx.onClose?.(); } });
   const iso = () => ctx.now().toISOString();
 
-  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); };
+  // A page's words grow with what is written, so the whole page scrolls as one (never a small box inside it).
+  // Only ever taller, so the page never jumps while he types.
+  const fit = () => {
+    const box = sheet.el.querySelector('#words');
+    if (box && scrap.kind === 'page' && box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + 2}px`;
+  };
+  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); };
   const keep = async (next, said) => {
     scrap = next;
     paint();
@@ -51,6 +58,7 @@ export function openScrap(id, ctx) {
     if (!typing) typing = { text: '', timer: null, from: '' };
     typing.from = item ? 'item' : 'box';
     typing.text = item ? setItemText(before, Number(item.dataset.line), item.value) : event.target.value;
+    if (!item) fit();
     clearTimeout(typing.timer);
     typing.timer = setTimeout(flush, 500);
   });
@@ -100,9 +108,20 @@ export function openScrap(id, ctx) {
     if (form.dataset.own === 'note') return keep({ ...scrap, becameNote: value, changed: iso() }, value ? 'Kept where it lives now.' : 'Cleared.');
   });
 
+  // The writing tools keep the cursor in the words (and the keyboard up on a phone).
+  sheet.el.addEventListener('mousedown', (event) => { if (event.target.closest('.write-tool')) event.preventDefault(); });
   sheet.el.addEventListener('click', async (event) => {
     const hit = event.target.closest('button');
     if (!hit || hit.type === 'submit') return;
+    if (hit.dataset.tool) {
+      const box = sheet.el.querySelector('#words');
+      const got = applyTool(hit.dataset.tool, box.value, box.selectionStart, box.selectionEnd);
+      box.value = got.value;
+      box.focus();
+      box.setSelectionRange(got.start, got.end);
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      return undefined;
+    }
     await flush();
     const act = hit.dataset.act;
     if (act !== 'bin') view.armed = false;
@@ -138,6 +157,7 @@ export function openScrap(id, ctx) {
     }
   });
 
+  fit();
   // A typed list ("- milk") becomes tickable the first time it is opened as a list.
   if (scrap.kind === 'list' && asChecklist(scrap.text) !== scrap.text) keep({ ...scrap, text: asChecklist(scrap.text), changed: iso() });
   // Pressed on the wall: ready to type at once, at the end of the words (or in Add an item on a checklist).

@@ -6,16 +6,18 @@ import { idOfPath } from './scrap-format.mjs';
 // the phone last saw. dirty: Set of ids changed on the phone and not yet sent. Gives
 //   { fetch: [{ id, sha }]  new or changed on GitHub (fetch and take, merging when also dirty)
 //     gone:  [id]           deleted elsewhere and unchanged here (drop on the phone)
-//     shas:  { [id]: sha }  every scrap's version on GitHub now }
+//     shas:  { [id]: sha }  every scrap's version on GitHub now
+//     paths: { [id]: path } where each scrap's file is (its name is set once, so writes go back to the same file) }
 export function planPull(tree, known = {}, dirty = new Set()) {
   const shas = {};
+  const paths = {};
   for (const entry of tree ?? []) {
     const id = entry?.type === 'blob' ? idOfPath(entry.path) : null;
-    if (id) shas[id] = entry.sha;
+    if (id) { shas[id] = entry.sha; paths[id] = entry.path; }
   }
   const fetch = Object.entries(shas).filter(([id, sha]) => known[id] !== sha).map(([id, sha]) => ({ id, sha }));
   const gone = Object.keys(known).filter((id) => !(id in shas) && !dirty.has(id));
-  return { fetch, gone, shas };
+  return { fetch, gone, shas, paths };
 }
 
 // How long to wait before the next look at GitHub: soon after a change, slower when nothing happens, never more than

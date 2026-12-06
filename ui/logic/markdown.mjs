@@ -1,5 +1,5 @@
 // A PAGE, READ (a scrap grown into a page shows its words set like a page, not raw marks). A small, safe markdown
-// reader: headings, lists, checkboxes, bold, italic, links that start with http, and paragraphs. Everything else is
+// reader: headings, lists, checkboxes, bold, italic (*one* or _one_), links that start with http, and paragraphs. Everything else is
 // shown as written. All text is escaped first, so nothing in a note can run as code.
 
 export const escapeHtml = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -8,6 +8,7 @@ export const escapeHtml = (text) => String(text ?? '').replace(/&/g, '&amp;').re
 export function inline(escaped) {
   return escaped
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g, '$1<em>$2</em>')
     .replace(/(^|[\s(])_([^_]+)_(?=[\s).,!?]|$)/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }

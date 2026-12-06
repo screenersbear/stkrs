@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { git as realGit } from './io/git.mjs';
 import { changedPaths, commitMessage, conflicted, gonePaths, nextLookMs, remoteHead } from './logic/git-parse.mjs';
-import { FOLDER, idOfPath, pathOf, readScrap, writeScrap } from '../ui/logic/scrap-format.mjs';
+import { FOLDER, idOfPath, readScrap, writeScrap } from '../ui/logic/scrap-format.mjs';
+import { pathFor } from '../ui/logic/file-names.mjs';
 import { mergeCopies } from '../ui/logic/merge.mjs';
 import { newId } from '../ui/logic/ids.mjs';
 
@@ -41,8 +42,8 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
       writeFileSync(join(dir, path), writeScrap(keep));
       await git(dir, ['add', '--', path]);
       if (extra) {
-        writeFileSync(join(dir, pathOf(extra.id)), writeScrap(extra));
-        await git(dir, ['add', '--', pathOf(extra.id)]);
+        writeFileSync(join(dir, pathFor(extra)), writeScrap(extra));
+        await git(dir, ['add', '--', pathFor(extra)]);
       }
     }
     return (await git(dir, [...who, 'commit', '-q', '--no-edit'])).code === 0;
