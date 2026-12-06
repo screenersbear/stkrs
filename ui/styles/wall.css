@@ -14,11 +14,11 @@
 /* The halftone: dots 13px apart, strongest at the bottom and fading upward, in the colours of the shelves in use
    (the gradient comes from ui/logic/rings.mjs). Decoration only, never behind words. */
 .halftone {
-  height: 150px; margin-top: 28px;
+  height: calc(150px + var(--safe-bottom)); margin-top: 28px;
   -webkit-mask-image: radial-gradient(circle, #000 36%, transparent 39%), linear-gradient(to top, #000 5%, transparent 96%);
-  -webkit-mask-size: 13px 13px, 100% 100%; -webkit-mask-composite: source-in;
+  -webkit-mask-size: 13px 13px, 100% 100%; -webkit-mask-composite: source-in; -webkit-mask-position: center bottom, 0 0;
   mask-image: radial-gradient(circle, #000 36%, transparent 39%), linear-gradient(to top, #000 5%, transparent 96%);
-  mask-size: 13px 13px, 100% 100%; mask-composite: intersect;
+  mask-size: 13px 13px, 100% 100%; mask-composite: intersect; mask-position: center bottom, 0 0;
 }
 @media (min-width: 901px) { html.mac:not(.small) .wall .halftone { display: none; } }
 
@@ -73,9 +73,9 @@ html.mac .jot textarea { font-size: 18px; }
 .card-open { display: block; width: 100%; text-align: left; font: inherit; color: inherit; padding: 0; }
 .card:hover .card-open { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .card-items, .card-points { list-style: none; margin: 0; padding: 0; }
-.card-items .tick { display: flex; gap: 8px; align-items: flex-start; width: 100%; min-height: 26px; padding: 4px 0 0; text-align: left; font: 400 13px/18px var(--sans); color: var(--ink); }
-.card-items .tick .dot { margin-top: 4px; flex: none; }
-.card-items .tick.done span { color: var(--grey); text-decoration: line-through; }
+.card-items .item { display: flex; gap: 8px; align-items: flex-start; width: 100%; min-height: 26px; padding: 4px 0 0; text-align: left; font: 400 13px/18px var(--sans); color: var(--ink); }
+.card-items .item .dot { margin-top: 4px; flex: none; }
+.card-items .item.done span { color: var(--grey); text-decoration: line-through; }
 .card-points li { position: relative; padding-left: 14px; margin-top: 5px; font: 400 13px/18px var(--sans); }
 .card-points li::before { content: ""; position: absolute; left: 3px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
 .card-body { margin: 6px 0 0; font: 400 13px/18px var(--sans); display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }

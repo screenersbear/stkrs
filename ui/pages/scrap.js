@@ -12,6 +12,11 @@ import { addItemAfter, appendItem, dropItem, setItemText } from '../logic/item-e
 import { moveTo } from '../logic/sort.mjs';
 import { addBecame, bringBack, dropBecame, labelOf, moveOn } from '../logic/became.mjs';
 
+// What Grow will do, said before it does it. Nothing is ever dropped: a checklist's items stay, as lines in the page.
+const growWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
+  ? 'Grow turns this into a page for long writing. Every item stays, as a line in the text. Press again to grow it.'
+  : 'Grow turns this into a page for long writing. Your words stay. Press again to grow it.');
+
 export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
   if (!scrap) return null;
@@ -40,9 +45,14 @@ export function openScrap(id, ctx) {
       sheet.setWide(scrap.kind === 'page');
     }
     const list = sheet.el.querySelector('.checklist');
-    if (list && from !== 'item') list.outerHTML = checklistHtml(scrap) || '<span></span>';
+    if (list && from !== 'item') list.outerHTML = checklistHtml(scrap, view) || '<span></span>';
     try { await ctx.save(scrap); } catch (error) { toast(error.message, true); }
   }
+
+  // The "3 done" fold stays as he left it when the list is drawn again.
+  sheet.el.addEventListener('toggle', (event) => {
+    if (event.target.matches?.('.done-items')) view.doneOpen = event.target.open;
+  }, true);
 
   sheet.el.addEventListener('input', (event) => {
     const item = event.target.closest('.item-words[data-line]');
@@ -106,6 +116,7 @@ export function openScrap(id, ctx) {
     await flush();
     const act = hit.dataset.act;
     if (act !== 'bin') view.armed = false;
+    if (act !== 'grow') view.growing = false;
     if (hit.dataset.tick !== undefined) return keep({ ...scrap, text: toggleItem(scrap.text, Number(hit.dataset.tick)), changed: iso() });
     if (act === 'move' || act === 'kind') { view.open = view.open === act ? '' : act; return paint(); }
     if (hit.dataset.kind) {
@@ -125,8 +136,14 @@ export function openScrap(id, ctx) {
     if (act === 'pin') return keep({ ...scrap, pinned: !scrap.pinned, changed: iso() }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top of its shelf.');
     if (act === 'read') { view.reading = !view.reading; return paint(); }
     if (act === 'grow') {
+      if (!view.growing) { view.growing = true; paint(); return toast(growWords(scrap)); }
+      view.growing = false;
       view.reading = false;
-      return keep({ ...scrap, kind: 'page', text: scrap.text, changed: iso() }, 'It is a page now. Write as much as you like.');
+      const was = scrap.kind;
+      await keep({ ...scrap, kind: 'page', changed: iso() });
+      // Undo puts the kind back and keeps any words typed since.
+      const undo = () => keep({ ...scrap, kind: was, text: wordsForKind(scrap.text, was), changed: iso() }, `It is ${KIND_WORDS[CUTS[was]]} again.`);
+      return toast('It is a page now.', false, { label: 'Undo', run: undo });
     }
     if (act === 'moved') { await keep(moveOn(scrap, iso()), 'Done. It lives on in Routes.'); return sheet.close(); }
     if (act === 'back') return keep(bringBack(scrap, iso()), 'Back on the wall.');

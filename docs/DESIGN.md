@@ -45,7 +45,13 @@ behind the cards, a big dot cropped at each card's corner.
   blend of the colours of the shelves in use (the last in his order at the bottom). CSS masks only, no image, hidden from
   screen readers, never behind words. None when nothing is loose.
 - Mac: what is left at the foot of the left column under the shelf list, 40 to 200px. Phone: about 150px at the foot of
-  the wall, after the key.
+  the wall, after the key, running on into the phone's home-bar space (`--safe-bottom`) so the screen's foot is never
+  left blank.
+
+## The edges of the screen (Starky, 2026-12-06)
+
+- A swipe past the top or the end never bounces (`overscroll-behavior: none` on every scroller), so the bare page
+  behind never shows. Whatever sits at the foot runs on into the home-bar space instead of stopping above it.
 
 ## Chartreuse, the one accent
 
@@ -75,8 +81,8 @@ behind the cards, a big dot cropped at each card's corner.
    become boxes when it is kept. Then **whole notes as cards** (Starky, 2026-12-02), "Pinned" first, then "Loose", under small
    grey capital headings, never shelf headings. A card: white `#FFFFFF`, a 1px ink edge, 10px corners, 12px padding, 10px
    gaps, no shadow, tint or tilt. Top to bottom: a 14px dot (with its hairline if pinned) and the shelf name in small grey
-   capitals, the title 14.5px 600, the contents, a small grey foot. A checklist shows every item and its dots tick right
-   on the wall; points show every bullet; a page shows its opening lines; a line shows its words. Past 12 items or 8
+   capitals, the title 14.5px 600, the contents, a small grey foot. A checklist shows every item with its dot, but
+   nothing on a card ticks: pressing anywhere on it opens the note, and items are ticked there (Starky, 2026-12-06); points show every bullet; a page shows its opening lines; a line shows its words. Past 12 items or 8
    lines a card is cut and the foot says "and 9 more". Cards pack Keep-style into the shortest column (`ui/pages/wall.js`):
    two on a phone; on the Mac three, one more per 260px, two when narrow. The key at the foot. On the Mac each card has a small mono
    label at its bottom right, "No. 004 · 5 Dec": its running number (counted from his first note, moved-on ones too) and
@@ -93,9 +99,12 @@ behind the cards, a big dot cropped at each card's corner.
    shows the four kinds, each with its dot and name, the one it is now in bold; picking one changes it (points to a
    checklist adds empty ticks, a checklist to points drops them, the words stay). A card pressed on the Mac opens with the cursor already in its words (in Add an item on a checklist), ready to type.
    The title 26px 600, a checklist's items as fields to type straight into (Return adds an item under it, Backspace in
-   an empty one takes it away, "Edit it all as text" for the rest), each with its dot (a thin ring to do, a full dot done and struck through), "What it
+   an empty one takes it away, "Edit it all as text" for the rest), each with its dot (a thin ring to do, a full dot done and struck through). Done items fold away under "3 done" in
+   small grey capitals, closed until he opens it, so the list is only as long as what is left to do. "What it
    became" as a hairline path (this scrap's dot, then a ring per answer from `ui/logic/became.mjs`, the chosen ones full
-   with a bold name), then the ring buttons: Pin, Grow, Move, Done, Bin.
+   with a bold name), then the ring buttons: Pin, Grow, Move, Done, Bin. Grow asks first, like Bin: the first press
+   turns its word to "Sure?" and the toast says what will happen (a page for long writing; every item stays, as a line
+   in the text); the second makes the page, and that toast carries an Undo button for 8 seconds.
 3. **Page.** The same, with the thick ring; body 16px on 25px lines; Grow reads Read (and Write while reading).
 4. **Routes.** Per shelf, its moved-on dots in a row; a 1px line from each to a ring on the right for what it became,
    the count in the ring and the name under it. "12 moved on since 1 November", then the latest few.

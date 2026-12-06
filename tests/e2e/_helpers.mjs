@@ -58,6 +58,8 @@ export async function markClickables(page) {
         const cs = getComputedStyle(el);
         // 1px or smaller: a label kept for screen readers only, which no one can see to click.
         if (r.width <= 1 || r.height <= 1 || cs.visibility === 'hidden' || cs.display === 'none') continue;
+        // Inside a closed fold (<details>): the browser lays it out but nobody can see it until the fold opens.
+        if (el.checkVisibility && !el.checkVisibility()) continue;
         if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
         // Inside an inert part (a swipe page or panel that isn't showing): nobody can click it until it's shown,
         // and the click that shows it is tested on its own.

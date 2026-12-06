@@ -42,14 +42,18 @@ export function kindsHtml(scrap) {
   return `<div class="kind-panel"><h3 class="sh">What kind of note</h3><ul class="kind-picks">${KINDS_SHOWN.map((k) => `<li><button type="button" class="pick" data-kind="${k.kind}" aria-pressed="${k.kind === scrap.kind}">${dotSvg({ color, cut: k.cut }, 16)}<span>${esc(k.name.replace(/^./, (c) => c.toUpperCase()))}</span></button></li>`).join('')}</ul></div>`;
 }
 
-// A checklist's items: a dot that ticks it, then its words to type straight into. The last row adds one more.
-export function checklistHtml(scrap) {
+// A checklist's items: a dot that ticks it, then its words to type straight into. The last row adds one more. Done
+// items fold away under "3 done" so the list stays as long as what is left to do (Starky, 2026-12-06); doneOpen keeps
+// that fold open while he works in it.
+export function checklistHtml(scrap, { doneOpen = false } = {}) {
   const items = itemsOf(scrap.text);
   if (!items.length) return '';
   const color = dotColor(scrap.shelf);
   const row = (i) => `<li class="${i.done ? 'done' : ''}"><button type="button" class="tick" data-tick="${i.index}" aria-pressed="${i.done}" aria-label="${i.done ? 'Not done' : 'Done'}: ${esc(i.text) || 'empty item'}">${i.done ? dotSvg({ color, cut: 'full' }, 18) : ringSvg(18, color, 1.5)}</button><input class="item-words" data-line="${i.index}" value="${esc(i.text)}" aria-label="Item" enterkeyhint="next"></li>`;
   const more = `<li class="more">${ringSvg(18, '#55616A', 1)}<input class="item-words" data-add placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></li>`;
-  return `<ul class="checklist">${items.map(row).join('')}${more}</ul>`;
+  const done = items.filter((i) => i.done);
+  const fold = done.length ? `<details class="done-items"${doneOpen ? ' open' : ''}><summary>${done.length} done</summary><ul>${done.map(row).join('')}</ul></details>` : '';
+  return `<div class="checklist"><ul>${items.filter((i) => !i.done).map(row).join('')}${more}</ul>${fold}</div>`;
 }
 
 const box = (scrap) => `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.text)}</textarea>`;
@@ -60,10 +64,10 @@ const bodyOf = (text) => {
   return lines.slice(lines.findIndex((l) => l.trim()) + 1).join('\n');
 };
 
-export function wordsHtml(scrap, { reading = false } = {}) {
+export function wordsHtml(scrap, { reading = false, doneOpen = false } = {}) {
   const title = `<h2 class="scrap-title">${esc(titleOf(scrap.text) || 'Empty scrap')}</h2>`;
   if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(bodyOf(scrap.text)) || '<p>Nothing written under the title yet.</p>'}</div>`;
-  if (scrap.kind === 'list') return `${title}${checklistHtml(scrap)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
+  if (scrap.kind === 'list') return `${title}${checklistHtml(scrap, { doneOpen })}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
   return box(scrap);
 }
 
@@ -91,8 +95,11 @@ export function moveHtml(scrap) {
 
 const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra}>${icon(iconId)}</button><span class="sh">${word}</span></div>`;
 
-export function actionsHtml(scrap, { reading = false, armed = false, open = '' } = {}) {
-  const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read') : act('grow', 'grow', 'Grow');
+// Grow asks first (Starky, 2026-12-06: it "removed my list"): the first press arms it ("Sure?", the toast says what
+// will happen), the second makes the page, and the toast after it offers Undo.
+export function actionsHtml(scrap, { reading = false, armed = false, growing = false, open = '' } = {}) {
+  const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read')
+    : act('grow', 'grow', growing ? 'Sure?' : 'Grow', growing ? ' data-armed="true"' : '');
   const done = scrap.movedOn ? act('back', 'undo', 'Back') : act('moved', 'done', 'Done');
   return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin')}${grow}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
 }

@@ -1,7 +1,7 @@
 // A NOTE AS A CARD ON THE WALL (Starky, 2026-12-02: "part of the appeal of google keep is that you could see most of a
 // note or all of it at a glance"). White, a 1px ink edge, 10px corners. Top to bottom: its dot and shelf name, the
-// title, the contents, one small grey line at the foot. A checklist shows every item, and its dots tick right on the
-// wall; points show every bullet; a page shows its opening lines; a line shows its words. Very long notes are cut
+// title, the contents, one small grey line at the foot. A checklist shows every item with its dot; pressing a card
+// opens it (ticking happens there, Starky 2026-12-06); points show every bullet; a page shows its opening lines; a line shows its words. Very long notes are cut
 // and the foot says what is left. Pure strings and numbers; ui/pages/wall.js packs the cards into columns.
 import { escapeHtml as esc } from './markdown.mjs';
 import { itemsOf, pointsOf, titleOf } from './words.mjs';
@@ -53,11 +53,12 @@ export function footOf(scrap, now = Date.now()) {
   return !Number.isNaN(t) && sameDay(new Date(t), new Date(now)) ? 'today' : '';
 }
 
-// A checklist's items: each a button that ticks it right there (a thin ring to do, a full dot done).
+// A checklist's items as dots (a thin ring to do, a full dot done). They are not buttons: pressing anywhere on the
+// card opens the note, and he ticks items there (Starky, 2026-12-06: touching a card shouldn't check anything off).
 // query: what he searched for, whose matches sit on the chartreuse block (ui/logic/highlight.mjs).
 function checklistOf(scrap, query) {
   const color = dotColor(scrap.shelf);
-  return `<ul class="card-items">${itemsOf(scrap.text).slice(0, MOST_ITEMS).map((i) => `<li><button type="button" class="tick${i.done ? ' done' : ''}" data-tick="${i.index}" data-id="${esc(scrap.id)}" aria-pressed="${i.done}" aria-label="${i.done ? 'Not done' : 'Done'}: ${esc(i.text)}">${i.done ? dotSvg({ color, cut: 'full' }, 10) : ringSvg(10, color, 1.5)}<span>${marked(i.text, query)}</span></button></li>`).join('')}</ul>`;
+  return `<ul class="card-items">${itemsOf(scrap.text).slice(0, MOST_ITEMS).map((i) => `<li class="item${i.done ? ' done' : ''}">${i.done ? dotSvg({ color, cut: 'full' }, 10) : ringSvg(10, color, 1.5)}<span>${marked(i.text, query)}</span></li>`).join('')}</ul>`;
 }
 
 const pointsList = (scrap, query) => `<ul class="card-points">${pointsOf(scrap.text).slice(0, MOST_ITEMS).map((p) => `<li>${marked(p.text, query)}</li>`).join('')}</ul>`;
@@ -91,7 +92,7 @@ const footHtml = (foot, label) => (foot || label
   ? `<p class="card-foot${foot ? '' : ' only-no'}"><span>${esc(foot)}</span>${label ? `<span class="card-no">${esc(label)}</span>` : ''}</p>`
   : '');
 
-// One card. The title is the button that opens the note; a press anywhere else on the card (not a tick) opens it too.
+// One card. The title is the button that opens the note; a press anywhere else on the card opens it too.
 // no: its running number (the Mac shows the label; the phone hides it, where it would wrap). query: search words.
 export function cardHtml(scrap, now = Date.now(), { no = 0, query = '' } = {}) {
   const title = titleOf(scrap.text) || 'Empty scrap';
