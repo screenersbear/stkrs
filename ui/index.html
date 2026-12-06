@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="styles/scrap.css">
   <link rel="stylesheet" href="styles/routes.css">
   <link rel="stylesheet" href="styles/settings.css">
+  <link rel="stylesheet" href="styles/files.css">
 </head>
 <body>
   <div class="win-frame" aria-hidden="true"></div>
@@ -44,9 +45,12 @@
       <form class="jot" id="capture" autocomplete="off">
         <label class="visually-hidden" for="capture-text">What's loose?</label>
         <span class="jot-box"><textarea id="capture-text" rows="1" enterkeyhint="done"></textarea><span class="block" aria-hidden="true"></span></span>
+        <button type="button" class="jot-attach" aria-label="Add a photo or file"></button>
+        <input type="file" id="jot-file" multiple hidden aria-hidden="true" tabindex="-1">
         <button type="button" class="jot-list" aria-pressed="false" aria-label="Make it a checklist"></button>
         <button type="submit" class="ring-btn capture-go" aria-label="Keep it"></button>
       </form>
+      <div class="jot-picked" id="jot-picked" aria-live="polite"></div>
       <div class="find" id="find" hidden>
         <label class="visually-hidden" for="find-text">Find</label>
         <input id="find-text" type="search" placeholder="Find a scrap, a shelf, what it became" enterkeyhint="search">

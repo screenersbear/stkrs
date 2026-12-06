@@ -13,6 +13,8 @@ import { moveTo } from '../logic/sort.mjs';
 import { addBecame, archive, bringBack, dropBecame, labelOf, moveOn, unarchive } from '../logic/became.mjs';
 import { applyTool } from '../logic/write-tools.mjs';
 import { grownPage } from '../logic/grow.mjs';
+import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
+import { attachTo, showFiles } from '../components/attach.js';
 
 // What Grow will do, said before it does it: a new page beside this note, with its words. The note stays as it is.
 const growWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
@@ -33,7 +35,7 @@ export function openScrap(id, ctx) {
     const box = sheet.el.querySelector('#words');
     if (box && scrap.kind === 'page' && box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + 2}px`;
   };
-  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); };
+  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
     scrap = next;
     paint();
@@ -116,6 +118,16 @@ export function openScrap(id, ctx) {
   });
 
   // The folded done items stay open or closed as he left them while the sheet is drawn again.
+  // Attach: the picked photos and files join the note (made ready and kept by ui/components/attach.js).
+  sheet.el.addEventListener('change', async (event) => {
+    if (!event.target.matches('.file-pick')) return;
+    const files = [...event.target.files];
+    if (!files.length) return;
+    await flush();
+    const next = await attachTo(scrap, files, ctx.store(), iso(), (why) => toast(why, true));
+    const added = next.files.length - (scrap.files?.length ?? 0);
+    if (added) await keep(next, added === 1 ? 'Added to the note.' : `Added ${added} files to the note.`);
+  });
   sheet.el.addEventListener('toggle', (event) => { if (event.target.matches?.('.ticked')) view.doneOpen = event.target.open; }, true);
   // The writing tools keep the cursor in the words (and the keyboard up on a phone).
   sheet.el.addEventListener('mousedown', (event) => { if (event.target.closest('.write-tool')) event.preventDefault(); });
@@ -155,6 +167,13 @@ export function openScrap(id, ctx) {
       return undefined;
     }
     if (act === 'close') return sheet.close();
+    if (act === 'attach') return sheet.el.querySelector('.file-pick')?.click();
+    if (act === 'unfile') {
+      const name = event.target.closest('[data-file]').dataset.file;
+      await keep(withoutFile(scrap, name, iso()));
+      // Taken off the note only: the file itself stays in his notes folder, so Undo puts it straight back.
+      return toast(`Took off ${shownName(name)}.`, false, { label: 'Undo', run: () => keep(withFile(scrap, name, iso())) });
+    }
     if (act === 'pin') return keep({ ...scrap, pinned: !scrap.pinned, changed: iso() }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top of its shelf.');
     if (act === 'read') { view.reading = !view.reading; return paint(); }
     if (act === 'grow') {
@@ -183,6 +202,7 @@ export function openScrap(id, ctx) {
   });
 
   fit();
+  showFiles(sheet.el, ctx.store?.());
   // A typed list ("- milk") becomes tickable the first time it is opened as a list.
   if (scrap.kind === 'list' && asChecklist(scrap.text) !== scrap.text) keep({ ...scrap, text: asChecklist(scrap.text), changed: iso() });
   // Pressed on the wall: ready to type at once, at the end of the words (or in Add an item on a checklist).

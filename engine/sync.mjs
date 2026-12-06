@@ -8,12 +8,14 @@ import { writeFileSync } from 'node:fs';
 import { git as realGit } from './io/git.mjs';
 import { changedPaths, commitMessage, conflicted, gonePaths, nextLookMs, remoteHead } from './logic/git-parse.mjs';
 import { FOLDER, idOfPath, readScrap, writeScrap } from '../ui/logic/scrap-format.mjs';
+import { FILES } from '../ui/logic/attachments.mjs';
 import { pathFor } from '../ui/logic/file-names.mjs';
 import { mergeCopies } from '../ui/logic/merge.mjs';
 import { newId } from '../ui/logic/ids.mjs';
 
-// Only the scrap files themselves (never a half-written .tmp file).
+// Only the scrap files themselves and their photos and files (never a half-written .tmp file, which starts with a dot).
 const SCRAPS = `:(glob)${FOLDER}/*.md`;
+const FILED = `:(glob)${FILES}/[0-9]*`;
 
 // onSynced(): after a beat that pulled or pushed (the app refreshes its status file then).
 export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, git = realGit, now = () => new Date() }) {
@@ -21,10 +23,12 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
   const who = ['-c', 'user.name=STKRS on the Mac', '-c', 'user.email=stkrs@users.noreply.github.com'];
 
   async function commitHere() {
-    const status = await git(dir, ['status', '--porcelain', '--', SCRAPS]);
+    const status = await git(dir, ['status', '--porcelain', '--untracked-files=all', '--', SCRAPS, FILED]);
     const paths = changedPaths(status.out);
     if (!paths.length) return '';
-    await git(dir, ['add', '-A', '--', SCRAPS]);
+    // One pathspec at a time: git adds nothing at all when one of them matches no file.
+    if (paths.some((p) => p.startsWith(`${FOLDER}/`))) await git(dir, ['add', '-A', '--', SCRAPS]);
+    if (paths.some((p) => p.startsWith(`${FILES}/`))) await git(dir, ['add', '-A', '--', FILED]);
     const message = commitMessage(paths, 'the Mac', gonePaths(status.out));
     const done = await git(dir, [...who, 'commit', '-q', '-m', message]);
     return done.code === 0 ? message : '';

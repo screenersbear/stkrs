@@ -13,6 +13,7 @@ const I = {
   done: '<polyline points="6,12.5 10.5,17 18,7.5"/>',
   undo: '<path d="M9 9h6a3.5 3.5 0 0 1 0 7h-4"/><polyline points="11.5,6 8.5,9 11.5,12"/>',
   archive: '<rect x="4.5" y="5" width="15" height="4" rx="1"/><path d="M6 9v9.5h12V9"/><line x1="10" y1="12.5" x2="14" y2="12.5"/>',
+  attach: '<path d="M16 8l-6.4 6.4a1.9 1.9 0 0 0 2.7 2.7l6.6-6.6a3.7 3.7 0 0 0-5.2-5.2L7 12a5.5 5.5 0 0 0 7.8 7.8l4.7-4.7"/>',
   bin: '<line x1="6" y1="8" x2="18" y2="8"/><path d="M9.5 8V5.5h5V8"/><path d="M7.5 8l1 11.5h7l1-11.5"/>',
 };
 

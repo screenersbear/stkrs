@@ -33,6 +33,8 @@ describe('git-parse', () => {
   it('a commit message that tells a throw-away from a new scrap', () => {
     expect(commitMessage(['stkrs/scraps/a.md'], 'the Mac', ['stkrs/scraps/a.md'])).toBe('From the Mac: 1 thrown away');
     expect(commitMessage(['stkrs/scraps/a.md', 'stkrs/scraps/b.md', 'stkrs/scraps/c.md'], 'the Mac', ['stkrs/scraps/c.md'])).toBe('From the Mac: 2 scraps, 1 thrown away');
+    expect(commitMessage(['stkrs/scraps/a.md', 'stkrs/files/20261206-191000-abcd-1-beach.jpg'])).toBe('From the Mac: 1 scrap, 1 file');
+    expect(commitMessage(['stkrs/files/a.jpg', 'stkrs/files/b.pdf'])).toBe('From the Mac: 2 files');
     expect(commitMessage(['stkrs/scraps/a.md', 'stkrs/scraps/b.md'], 'the Mac', ['stkrs/scraps/a.md', 'stkrs/scraps/b.md'])).toBe('From the Mac: 2 thrown away');
     expect(commitMessage(['stkrs/scraps/a.md'], 'the Mac', ['README.md'])).toBe('From the Mac: 1 scrap');
   });

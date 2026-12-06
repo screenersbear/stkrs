@@ -65,12 +65,23 @@ export async function readFile(cfg, path) {
 }
 
 // Writes over the version sha (none for a new file). Its new version, or null when GitHub has a newer one.
-export async function writeFile(cfg, path, text, sha, message) {
-  const body = { message, content: toBase64(text), ...(sha ? { sha } : {}) };
+export const writeFile = (cfg, path, text, sha, message) => writeBase64(cfg, path, toBase64(text), sha, message);
+
+// The same, for bytes already in base64 (a photo or a file on a note).
+export async function writeBase64(cfg, path, content, sha, message) {
+  const body = { message, content, ...(sha ? { sha } : {}) };
   const res = await call(cfg, `/repos/${cfg.repo}/contents/${pathInUrl(path)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (res.status === 409 || res.status === 422) return null;
   if (!res.ok) throw explain(res);
   return (await res.json()).content.sha;
+}
+
+// A photo or file's bytes, as a Blob, or null when there is none.
+export async function readRaw(cfg, path) {
+  const res = await call(cfg, `/repos/${cfg.repo}/contents/${pathInUrl(path)}`, { headers: { Accept: 'application/vnd.github.raw' } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw explain(res);
+  return res.blob();
 }
 
 export async function deleteFile(cfg, path, sha, message) {

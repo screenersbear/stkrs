@@ -1,5 +1,6 @@
 // READING A SCRAP'S WORDS: its title, whether it is a list, its list items, and ticking one. Lists are plain markdown
 // ("- [ ] milk", "- [x] eggs"), so they read the same in any other tool.
+import { filesTitle } from './attachments.mjs';
 
 const ITEM = /^\s*[-*]\s+\[( |x|X)\]\s?(.*)$/;
 const BULLET = /^\s*[-*]\s+(.*)$/;
@@ -15,7 +16,8 @@ export function titleOf(text, most = 80) {
 export function shownTitle(scrap) {
   const text = String(scrap?.text ?? '');
   const first = text.trimStart().split('\n')[0];
-  return scrap?.kind === 'list' && ITEM.test(first) ? 'Checklist' : titleOf(text);
+  if (scrap?.kind === 'list' && ITEM.test(first)) return 'Checklist';
+  return titleOf(text) || filesTitle(scrap); // a note of only photos is called Photo
 }
 
 // The words after the title, joined, for a card's preview.

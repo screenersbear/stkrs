@@ -73,6 +73,8 @@ html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); l
 .acts { flex: none; display: flex; justify-content: space-between; padding: 12px var(--gut) 20px; background: var(--paper); }
 .act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .act .sh { color: var(--ink); }
+/* Seven buttons with Attach (2026-12-06): on a narrow screen they sit in two rows of four, so no word runs into the next. */
+@media (max-width: 520px) { .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; justify-items: center; } }
 html.mac .stop { width: 52px; font-size: calc(10.5px + var(--plus)); }
 html.mac .path::before { left: 16px; }
 

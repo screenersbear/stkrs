@@ -13,6 +13,7 @@ import { openScrap } from './pages/scrap.js';
 import { openSettings } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
 import { showTextSize } from './components/text-size.js';
+import { attachTo, showFiles } from './components/attach.js';
 import { newScrap } from './logic/ids.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
@@ -42,6 +43,7 @@ function render() {
   if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: state.scraps, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
       paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey });
+    showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
   }
@@ -59,6 +61,7 @@ async function reload() {
 const ctx = {
   get: (id) => state.scraps.find((s) => s.id === id) ?? null,
   all: () => state.scraps,
+  store: () => state.store,
   now: () => new Date(),
   async save(scrap) {
     const saved = await state.store.save(scrap);
@@ -116,9 +119,11 @@ function filter(shelf) {
   render();
 }
 
-async function keep(text, { list = false } = {}) {
+async function keep(text, { list = false, files = [] } = {}) {
   const words = list ? jotAsList(text) : text;
-  const scrap = newScrap(words, { date: new Date(), from: state.mode === 'phone' ? 'phone' : 'mac', kind: list ? 'list' : '' });
+  let scrap = newScrap(words, { date: new Date(), from: state.mode === 'phone' ? 'phone' : 'mac', kind: list ? 'list' : '' });
+  if (files.length) scrap = await attachTo(scrap, files, state.store, scrap.made, (why) => toast(why, true));
+  if (!scrap.text.trim() && !scrap.files?.length) return; // every file was left out, and there were no words
   try {
     await ctx.save(scrap);
     toast(`Kept, on ${scrap.shelf}.`);

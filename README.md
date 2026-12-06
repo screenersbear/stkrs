@@ -17,7 +17,10 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green.
 - **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
   where it lives now), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
-  buttons: Pin, Grow (Read on a page), Move, Done, Archive (Restore when archived), Bin (press twice).
+  buttons: Pin, Grow (Read on a page), Attach, Move, Done, Archive (Restore when archived), Bin (press twice).
+- **Photos and files.** The paperclip on the jot bar, or Attach in an open note, adds a photo or any file (20 MB at
+  most; a photo is made a 2000px JPEG first). The note lists them in its header (`files:`), and they sit beside the notes
+  in the private repo's `stkrs/files/` (on the Mac, `~/Documents/STKRS/stkrs/files`). Never in this public repo.
 - **The archive.** Archive takes a note off the wall and keeps its file (`archived:` in its header). Options shows how
   many are put away and opens the archive on the wall, until Back to the wall.
 - **Routes.** Each shelf's moved-on dots, one line from each shelf to each ring its notes went to, and the latest few.

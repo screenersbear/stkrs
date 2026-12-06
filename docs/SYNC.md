@@ -20,6 +20,15 @@ served from a public repo and the notes stay private.
   whatever changed in `scraps/`. A save in the window pokes it at once. git signs in through `gh` (`gh auth setup-git`),
   so there is no password on the Mac.
 
+## Photos and files
+
+A note's photos and files (`ui/logic/attachments.mjs`) are kept in `stkrs/files/` of the same private repo, named
+`<note id>-<number>-<their own name, made safe>`, and listed in the note's `files:` header line. The Mac commits and
+pushes them with the notes, and pulls the phone's. The phone keeps each one in its own storage at once (so it shows
+straight away and works offline), sends it before the note that names it, and fetches a Mac file the first time it is
+shown. A photo is made a JPEG of at most 2000px on its long side before it is kept; any file is 20 MB at most. Taking a
+file off a note leaves the file itself in the folder, so nothing is lost.
+
 ## Pairing (once)
 
 The phone needs a key that can reach only the notes repo:
