@@ -26,3 +26,27 @@ test('the Checklist switch on the bar still switches, and the + still keeps', as
   await page.locator('#capture .capture-go').click();
   await expect(page.locator('#view-wall .card', { hasText: 'Edge tap note' })).toBeVisible();
 });
+
+// "the icons are taking too much space here" (Starky, 2026-12-06, a phone screenshot): the paperclip, the
+// Checklist switch and the + squeezed the writing into a column a few words wide. On a phone they stay small, so the
+// writing keeps the whole width once he types, and the tools sit in a row under it.
+for (const width of [320, 390]) {
+  for (const size of ['2', '10']) {
+    test(`on a ${width}px phone at text size ${size} the writing has the whole jot bar`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 760 });
+      await page.addInitScript((s) => localStorage.setItem('stkrs-text-size', s), size);
+      await page.goto('/?phone');
+      await page.locator('#capture-text').fill('the icons are taking too much space here.');
+      const bar = await page.locator('#capture').boundingBox();
+      const words = await page.locator('#capture .jot-box').boundingBox();
+      expect(words.width / bar.width).toBeGreaterThan(0.85);
+      const go = await page.locator('#capture .capture-go').boundingBox();
+      expect(go.y).toBeGreaterThanOrEqual(words.y + words.height - 1); // the tools sit under the writing
+      for (const tool of ['.jot-attach', '.jot-list', '.capture-go']) {
+        const b = await page.locator(`#capture ${tool}`).boundingBox();
+        expect(b.width).toBeGreaterThanOrEqual(36); // still an easy tap
+        expect(b.height).toBeGreaterThanOrEqual(36);
+      }
+    });
+  }
+}
