@@ -20,16 +20,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Two jobs, as in GitHub's own Pages example. In one job, deploy asked for the site a split second after it was
+  # uploaded and GitHub had not listed it yet ("No artifacts named github-pages"), so every first try failed.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: ui }
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with: { path: ui }
       - id: deployment
         uses: actions/deploy-pages@v4
