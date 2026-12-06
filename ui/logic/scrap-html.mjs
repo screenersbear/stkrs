@@ -71,13 +71,8 @@ const bodyOf = (text) => {
 export function wordsHtml(scrap, { reading = false, doneOpen = false } = {}) {
   const title = `<h2 class="scrap-title">${esc(titleOf(scrap.text) || 'Empty scrap')}</h2>`;
   if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(bodyOf(scrap.text)) || '<p>Nothing written under the title yet.</p>'}</div>`;
-<<<<<<< HEAD
-  if (scrap.kind === 'list') return `${title}${checklistHtml(scrap)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
-  return scrap.kind === 'page' ? `${toolsHtml()}${box(scrap)}` : box(scrap);
-=======
   if (scrap.kind === 'list') return `${title}${checklistHtml(scrap, { doneOpen })}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
-  return box(scrap);
->>>>>>> 768f1d8 (Phone edges, cards that open, done items folded, Grow that asks and undoes)
+  return scrap.kind === 'page' ? `${toolsHtml()}${box(scrap)}` : box(scrap);
 }
 
 // What it became: this scrap's dot at the left, then every answer as a ring on one hairline. A chosen one is a full
