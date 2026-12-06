@@ -220,3 +220,21 @@ test('a line opens with the cursor at the end of its words', async ({ page, base
   await expect(page.locator('#view-wall .card', { hasText: 'Rooftop at dusk, after the rain' })).toBeVisible();
   expect(problems).toEqual([]);
 });
+
+test('a whole Keep folder comes in: over 6 MB of notes, with pictures and .html copies beside them', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  const before = await page.locator('#view-wall .card').count();
+  const words = 'a long note about the light on the river at dawn '.repeat(400);
+  const note = (i) => ({ name: `Note ${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+    title: `Keep note ${i}`, textContent: words, createdTimestampUsec: 1700000000000000 + i * 1000000, userEditedTimestampUsec: 1700000000000000 + i * 1000000 })) });
+  const files = [...Array.from({ length: 400 }, (_, i) => note(i)),
+    { name: 'Note 1.html', mimeType: 'text/html', buffer: Buffer.from('<p>copy</p>') },
+    { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(2048) }];
+  await page.locator('#settings-btn').click();
+  await page.locator('#keep-files').setInputFiles(files);
+  await expect(page.locator('#toast')).toContainText('Brought in 400 from Keep', { timeout: 30_000 });
+  await page.locator('.sheet [data-act="close"]').first().click();
+  await expect(page.locator('#view-wall .card')).toHaveCount(before + 400);
+  expect(problems).toEqual([]);
+});
