@@ -74,6 +74,7 @@ test('a note of only a photo is kept, and called Photo', async ({ page }) => {
 
 test('nothing typed and nothing picked: nothing is kept', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('#view-wall .card').first()).toBeVisible(); // the wall has drawn before counting
   const before = await page.locator('#view-wall .card').count();
   await page.locator('#capture .capture-go').click();
   await expect(page.locator('#view-wall .card')).toHaveCount(before);
