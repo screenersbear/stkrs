@@ -58,6 +58,12 @@ export function startServer({ uiDir, routes, routesFor, token, port = 0, onReady
       res.end('Not found');
     }
   });
-  server.listen(port, '127.0.0.1', () => onReady?.(server.address().port));
+  // When the port asked for is taken (another copy still closing), take any free one rather than not start.
+  server.once('error', (error) => {
+    if (error.code === 'EADDRINUSE' && port !== 0) server.listen(0, '127.0.0.1');
+    else throw error;
+  });
+  server.on('listening', () => onReady?.(server.address().port));
+  server.listen(port, '127.0.0.1');
   return server;
 }

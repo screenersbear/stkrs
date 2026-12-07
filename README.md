@@ -61,7 +61,7 @@ scrap goes up by itself, with nothing to tap, and the Mac has it within seconds.
 | Folder | What it holds |
 | --- | --- |
 | `mac/` | The Swift shell: window, small form, menu bar, Control-Option-N, login item. It starts the engine and shows its page. |
-| `bin/stkrs-engine.mjs` | Starts the engine. `--demo` uses made-up scraps and writes, opens and sends nothing (tests and screenshots). |
+| `bin/stkrs-engine.mjs` | Starts the engine. `--demo` uses made-up scraps and writes, opens and sends nothing (tests and screenshots). Started by the app (`--app`) it always listens on 127.0.0.1:4386, so the page keeps its memory (How it works seen, Text size) between starts; if that port is busy it takes a free one. |
 | `engine/` | The Mac side: the notes folder, the git beat that syncs it, Mother's connected folder, the little server. |
 | `engine/logic/`, `ui/logic/` | Plain rules with no side effects: the scrap file format, sorting, what it became, merging, routes, pairing. 100% tested. |
 | `ui/` | The page, the same on the Mac and the phone. `ui/data/` talks to the engine (Mac) or to GitHub (phone). |
