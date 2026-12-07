@@ -102,11 +102,10 @@ export function moveHtml(scrap) {
 
 const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra}>${icon(iconId)}</button><span class="sh">${word}</span></div>`;
 
-// Grow asks first (Starky, 2026-12-06: it "removed my list"): the first press arms it ("Sure?", the toast says what
-// will happen), the second makes the page, and the toast after it offers Undo.
-export function actionsHtml(scrap, { reading = false, armed = false, growing = false, open = '' } = {}) {
-  const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read')
-    : act('grow', 'grow', growing ? 'Sure?' : 'Grow', growing ? ' data-armed="true"' : '');
+// Grow asks first, in a popup in the middle of the screen (ui/components/ask.js); Bin turns to Sure? on the first
+// press and throws it away on the second, with no line at the bottom (Starky, 2026-12-07).
+export function actionsHtml(scrap, { reading = false, armed = false, open = '' } = {}) {
+  const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read') : act('grow', 'grow', 'Grow');
   const done = scrap.movedOn ? act('back', 'undo', 'Back') : act('moved', 'done', 'Done');
   // Archive puts it away, off the wall and kept (Starky, 2026-12-06); an archived note offers Restore instead.
   const put = scrap.archived ? act('restore', 'undo', 'Restore') : act('archive', 'archive', 'Archive');
@@ -115,6 +114,9 @@ export function actionsHtml(scrap, { reading = false, armed = false, growing = f
   return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
 }
 
+// The note he left when he archived it: kept with the note after Restore too.
+export const filedHtml = (scrap) => (scrap.filedNote ? `<div class="filed"><h3 class="sh">Filed with a note</h3><p>${esc(scrap.filedNote)}</p></div>` : '');
+
 export function scrapHtml(scrap, view = {}) {
-  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${wordsHtml(scrap, view)}${noteFilesHtml(scrap)}${view.open === 'move' ? moveHtml(scrap) : ''}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${filedHtml(scrap)}${wordsHtml(scrap, view)}${noteFilesHtml(scrap)}${view.open === 'move' ? moveHtml(scrap) : ''}</div>${actionsHtml(scrap, view)}`;
 }

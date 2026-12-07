@@ -11,6 +11,7 @@
 //   pinned: false
 //   moved_on:                   the time he checked it off, or empty
 //   archived:                   the time he put it in the archive (off the wall, kept), or empty
+//   filed_note: Shot in May      what he wrote when he archived it (stays after Restore), or empty
 //   became: video, newsletter   what it turned into
 //   became_note: Dec reel
 //   from: phone                 phone, mac or keep
@@ -33,7 +34,7 @@ export const FROMS = ['phone', 'mac', 'keep'];
 // In his one private sync repository (rounds-data), STKRS keeps its scraps in their own folder (Starky, 2026-12-03).
 export const FOLDER = 'stkrs/scraps';
 const ID = /^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$/;
-const ORDER = ['id', 'made', 'changed', 'kind', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'archived', 'became', 'became_note', 'from', 'place', 'grew_from', 'files', 'sticker', 'color', 'edge'];
+const ORDER = ['id', 'made', 'changed', 'kind', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'archived', 'filed_note', 'became', 'became_note', 'from', 'place', 'grew_from', 'files', 'sticker', 'color', 'edge'];
 
 // On the wall: not checked off (Routes keeps those) and not in the archive (Starky, 2026-12-06: "add an archive option").
 export const onWall = (s) => !s.movedOn && !s.archived;
@@ -77,6 +78,7 @@ export function tidy(raw) {
     archived: raw.archived ? isoOr(raw.archived, '') : '',
     became: [...new Set((Array.isArray(raw.became) ? raw.became : listOf(raw.became)).map((w) => one(w).toLowerCase()).filter(Boolean))].slice(0, 8),
     becameNote: one(raw.becameNote).slice(0, 200),
+    filedNote: one(raw.filedNote).slice(0, 500),
     from: pick(raw.from, FROMS, 'mac'),
     place: placeOr(raw.place),
     grewFrom: isId(raw.grewFrom) && raw.grewFrom !== raw.id ? raw.grewFrom : '',
@@ -110,7 +112,7 @@ export function writeScrap(raw) {
   const s = tidy(raw);
   if (!s) throw new Error('A scrap needs an id.');
   const values = { id: s.id, made: s.made, changed: s.changed, kind: s.kind, shelf: s.shelf, sorted_by: s.sortedBy,
-    pinned: String(s.pinned), moved_on: s.movedOn, archived: s.archived, became: s.became.join(', '), became_note: s.becameNote, from: s.from,
+    pinned: String(s.pinned), moved_on: s.movedOn, archived: s.archived, filed_note: s.filedNote, became: s.became.join(', '), became_note: s.becameNote, from: s.from,
     place: s.place === null ? '' : String(s.place), grew_from: s.grewFrom, files: s.files.join(', '), sticker: s.sticker, color: s.color, edge: s.edge };
   const head = ORDER.map((key) => {
     const v = SAFE_AS_IS.has(key) ? values[key] : yamlValue(values[key]);
@@ -132,6 +134,6 @@ export function readScrap(text, idFromName = null) {
   }
   const body = m[2].endsWith('\n') ? m[2].slice(0, -1) : m[2];
   return tidy({ id: head.id || idFromName, made: head.made, changed: head.changed, kind: head.kind, shelf: head.shelf,
-    sortedBy: head.sorted_by, pinned: head.pinned === 'true', movedOn: head.moved_on, archived: head.archived, became: head.became,
+    sortedBy: head.sorted_by, pinned: head.pinned === 'true', movedOn: head.moved_on, archived: head.archived, filedNote: head.filed_note, became: head.became,
     becameNote: head.became_note, from: head.from, place: head.place, grewFrom: head.grew_from, files: head.files, sticker: head.sticker, color: head.color, edge: head.edge, text: body });
 }

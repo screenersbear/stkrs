@@ -149,7 +149,7 @@ describe('one scrap', () => {
     expect(a.indexOf('data-act="moved"')).toBeLessThan(a.indexOf('data-act="archive"'));
     expect(a.indexOf('data-act="archive"')).toBeLessThan(a.indexOf('data-act="bin"'));
     expect(actionsHtml(mk(1), { armed: true })).toContain('aria-label="Sure?" data-armed="true"');
-    expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Sure?" data-armed="true"');
+    expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Grow">'); // Grow asks in a popup now
     expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="bin" aria-label="Bin">');
     expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="read" aria-label="Read"');
     expect(actionsHtml(mk(1), { open: 'move' })).toContain('aria-expanded="true"');

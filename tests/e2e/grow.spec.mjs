@@ -1,4 +1,5 @@
-// GROW, SAFELY (Starky, 2026-12-06: "I hit grow and it removed my list"). Grow asks first and says what it will do.
+// GROW, SAFELY (Starky, 2026-12-06: "I hit grow and it removed my list"). Grow asks first and says what it will do,
+// in a popup in the middle of the screen (Starky, 2026-12-07).
 // Since 2026-12-06 ("New page beside the note") it keeps the note as it is and makes a new page beside it, with the
 // note's words; Undo throws the page away and opens the note again.
 import { test, expect } from '@playwright/test';
@@ -14,10 +15,13 @@ test('Grow asks first, keeps the note, makes a page beside it, and Undo throws t
   await cards.locator('.card-open').click();
   const grow = page.locator('.sheet [data-act="grow"]');
   await grow.click();
-  await expect(page.locator('#toast')).toContainText('Every item comes with it');
-  await expect(page.locator('.sheet [data-act="grow"]')).toHaveAttribute('aria-label', 'Sure?');
+  const popup = page.locator('.ask');
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText('Every item comes with it');
+  await expect(page.locator('#toast')).not.toContainText('Every item comes with it');
   await expect(page.locator('.sheet .about b')).toHaveText('A checklist');
-  await page.locator('.sheet [data-act="grow"]').click();
+  await popup.locator('[data-ask="yes"]').click();
+  await expect(popup).toHaveCount(0);
   await expect(page.locator('#toast')).toContainText('A new page, beside the note.');
   await expect(page.locator('.sheet .about b')).toHaveText('A page');
   await expect(page.locator('#words')).toHaveValue(/haze[\s\S]*sandbags/);
@@ -36,14 +40,20 @@ test('Grow asks first, keeps the note, makes a page beside it, and Undo throws t
   expect(problems).toEqual([]);
 });
 
-test('Grow armed, then any other press: nothing changes', async ({ page }) => {
+test('Grow asked, then Not now or Escape: nothing changes, the note stays open', async ({ page }) => {
   await page.goto('/');
   await page.locator('#capture-text').fill('Light ideas\n- [ ] bounce');
   await page.locator('#capture .capture-go').click();
   await page.locator('#view-wall .card', { hasText: 'Light ideas' }).locator('.card-open').click();
   const kind = await page.locator('.sheet .about b').innerText();
+  const cards = page.locator('#view-wall .card', { hasText: 'Light ideas' });
   await page.locator('.sheet [data-act="grow"]').click();
-  await page.locator('.sheet [data-act="pin"]').click();
-  await expect(page.locator('.sheet [data-act="grow"]')).toHaveAttribute('aria-label', 'Grow');
-  await expect(page.locator('.sheet .about b')).toHaveText(`${kind}, pinned`);
+  await page.locator('.ask [data-ask="no"]').click();
+  await expect(page.locator('.ask')).toHaveCount(0);
+  await page.locator('.sheet [data-act="grow"]').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ask')).toHaveCount(0);
+  await expect(page.locator('.sheet')).toBeVisible(); // Escape closed only the popup
+  await expect(page.locator('.sheet .about b')).toHaveText(kind);
+  await expect(cards).toHaveCount(1);
 });

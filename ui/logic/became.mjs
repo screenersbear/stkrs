@@ -35,8 +35,11 @@ export function dropBecame(scrap, what, now) {
 export const moveOn = (scrap, now) => ({ ...scrap, movedOn: now, pinned: false, changed: now });
 export const bringBack = (scrap, now) => ({ ...scrap, movedOn: '', changed: now });
 
-// Into the archive: off the wall and unpinned, kept in his files. And out again, back on the wall.
-export const archive = (scrap, now) => ({ ...scrap, archived: now, pinned: false, changed: now });
+// Into the archive: off the wall and unpinned, kept in his files, with the note he left when he filed it (Starky,
+// 2026-12-07: what it did, or why he put it away), one line, at most 500 letters. Out again, back on the wall: the
+// note stays with it.
+const filed = (note) => String(note ?? '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+export const archive = (scrap, now, note = scrap.filedNote) => ({ ...scrap, archived: now, pinned: false, filedNote: filed(note), changed: now });
 export const unarchive = (scrap, now) => ({ ...scrap, archived: '', changed: now });
 
 // A line for the scrap's card: "Became a video and a newsletter".

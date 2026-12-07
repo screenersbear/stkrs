@@ -45,8 +45,12 @@ export function renderSide(el, ctx) {
 //   onKey(ids, id, delta) }
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
+  // Drawn again (a sync, a font, his text size), the wall stays where he scrolled to (Starky, 2026-12-07: it kept
+  // jumping back up to Pinned): while the cards are being packed the wall is briefly shorter, which pulled it up.
+  const kept = el.scrollTop;
   el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, archive: ctx.archive });
   packCards(el, ctx.phone);
+  el.scrollTop = kept;
   wireDrag(el, { onMove: ctx.onMove, onKey: ctx.onKey });
   el.onclick = (event) => {
     if (event.target.closest('[data-pair]')) return ctx.onPair();
