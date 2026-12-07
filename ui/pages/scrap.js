@@ -31,11 +31,13 @@ export function openScrap(id, ctx) {
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: titleOf(scrap.text) || 'Scrap', onClose: () => { flush(); ctx.onClose?.(); } });
   const iso = () => ctx.now().toISOString();
 
-  // A page's words grow with what is written, so the whole page scrolls as one (never a small box inside it).
+  // A page's words grow with what is written, so the whole page scrolls as one (never a small box inside it). So do
+  // a note's with photos or files, whose box starts small so the photo sits close under it (Starky, 2026-12-07).
   // Only ever taller, so the page never jumps while he types.
   const fit = () => {
     const box = sheet.el.querySelector('#words');
-    if (box && scrap.kind === 'page' && box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + 2}px`;
+    const grows = scrap.kind === 'page' || scrap.files.length > 0;
+    if (box && grows && box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + 2}px`;
   };
   const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
