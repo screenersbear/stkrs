@@ -45,9 +45,9 @@ export function keyHtml(s = 10) {
   return `<p class="key">${one({ cut: 'full' }, 'a line')}${one({ cut: 'dot' }, 'points')}${one({ cut: 'half' }, 'a checklist')}${one({ cut: 'ring' }, 'a page')}${one({ cut: 'full', pinned: true }, 'pinned')}</p>`;
 }
 
-// Options' list of shelves: every shelf, its ring (filled by its share of the loose notes) and "3 loose".
+// Options' list of shelves: every shelf, its ring (with its set fill) and "3 loose".
 export function shelfListHtml(scraps, { s = 20 } = {}) {
-  const row = (r) => `<li>${ringFillSvg(s, r.color, r.share)}<span>${esc(r.shelf)}</span><span class="m">${r.count ? `${r.count} loose` : 'none loose'}</span></li>`;
+  const row = (r) => `<li>${ringFillSvg(s, r.color, r.fill)}<span>${esc(r.shelf)}</span><span class="m">${r.count ? `${r.count} loose` : 'none loose'}</span></li>`;
   return `<ul class="shelf-list">${ringsOf(scraps).map(row).join('')}</ul>`;
 }
 

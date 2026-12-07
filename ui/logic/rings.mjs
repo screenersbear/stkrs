@@ -1,7 +1,8 @@
 // THE RINGS (Starky, 2026-12-05: "perfect, ship it"; they replace the dot field). One ring per shelf, always every
 // shelf, in his fixed order, then any shelf he or Mother added (in the own-shelf grey). A ring is outlined in its
-// shelf's colour and filled flat from the bottom by that shelf's share of the loose notes: 3 of 4 loose is
-// three-quarters full, an empty shelf is the outline only. Rings touch but never overlap. Under them on the Mac the
+// shelf's colour and filled flat from the bottom to a set level: the WAVE, low at the ends and fullest in the middle
+// (Starky, 2026-12-07: with so many shelves a ring filled by its share never filled much, so the fills are for the
+// look now, not the counts). Rings touch but never overlap. Under them on the Mac the
 // shelf list, and at the bottom a halftone in the colours of the shelves in use. No total number anywhere.
 // Pure data and strings; ui/pages/wall.js puts them on the page.
 import { escapeHtml as esc } from './markdown.mjs';
@@ -19,13 +20,16 @@ export function shelvesShown(scraps) {
   return [...ALL_SHELVES, ...[...added].sort((a, b) => a.localeCompare(b))];
 }
 
-// [{ shelf, count, share, color }] for every shelf shown. share: this shelf's part of all the loose notes (0 to 1).
+// The set fills, ring by ring in his order (an added shelf starts the wave again). On the Mac's 2-3-2 cluster the
+// middle row is the fullest.
+export const WAVE = [0.3, 0.45, 0.6, 0.75, 0.6, 0.45, 0.3];
+
+// [{ shelf, count, fill, color }] for every shelf shown. count: its loose notes. fill: its set level (0 to 1).
 export function ringsOf(scraps) {
   const loose = (scraps ?? []).filter(onWall);
-  const total = loose.length;
-  return shelvesShown(scraps).map((shelf) => {
+  return shelvesShown(scraps).map((shelf, i) => {
     const count = loose.filter((s) => shelfOf(s) === shelf).length;
-    return { shelf, count, share: total ? count / total : 0, color: dotColor(shelf) };
+    return { shelf, count, fill: WAVE[i % WAVE.length], color: dotColor(shelf) };
   });
 }
 
@@ -99,7 +103,7 @@ export function phoneRowOf(count, room = 350) {
 }
 
 const ringButton = (ring, total, s, style = '', on = '') => `<button type="button" class="ring-pick" data-filter="${esc(ring.shelf)}" `
-  + `aria-pressed="${ring.shelf === on}" aria-label="${esc(ringWords(ring, total))}"${style ? ` style="${style}"` : ''}>${ringFillSvg(s, ring.color, ring.share)}</button>`;
+  + `aria-pressed="${ring.shelf === on}" aria-label="${esc(ringWords(ring, total))}"${style ? ` style="${style}"` : ''}>${ringFillSvg(s, ring.color, ring.fill)}</button>`;
 
 // The rings, as buttons that show one shelf (on: the shelf shown now). phone: the row; otherwise the Mac's cluster.
 export function ringsHtml(scraps, { phone = false, on = '' } = {}) {
@@ -122,7 +126,7 @@ export function shelfRowsHtml(scraps, { on = '' } = {}) {
   const rings = ringsOf(scraps);
   const total = rings.reduce((sum, r) => sum + r.count, 0);
   const row = (r) => `<li><button type="button" class="shelf-pick${r.count ? '' : ' empty'}" data-filter="${esc(r.shelf)}" aria-pressed="${r.shelf === on}" `
-    + `aria-label="${esc(ringWords(r, total))}">${ringFillSvg(16, r.color, r.share)}<span>${esc(r.shelf)}</span><span class="fig">${two(r.count)}</span></button></li>`;
+    + `aria-label="${esc(ringWords(r, total))}">${ringFillSvg(16, r.color, r.fill)}<span>${esc(r.shelf)}</span><span class="fig">${two(r.count)}</span></button></li>`;
   return `<ul class="shelf-list">${rings.map(row).join('')}</ul>`;
 }
 

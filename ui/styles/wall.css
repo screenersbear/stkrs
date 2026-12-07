@@ -1,4 +1,4 @@
-/* The wall: the rings (one per shelf, filled by its share of the loose notes), the chartreuse jot bar, then the notes
+/* The wall: the rings (one per shelf, each with its set fill), the chartreuse jot bar, then the notes
    as cards (Pinned, then Loose), the key, and on the phone the halftone at the foot. Chartreuse #E2E600 is the one
    accent and works like a highlighter: always a block behind ink words, never a line, never words on white. */
 .rings { position: relative; }
