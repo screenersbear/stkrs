@@ -25,3 +25,15 @@ export function grownPage(note, scraps, { date, random = Math.random } = {}) {
     place: placeBeside(scraps, note), grewFrom: note.id,
   };
 }
+
+// Which page each note grew (Starky, 2026-12-07): note id to page id, the newest page when it grew more than once.
+// The wall folds the note's corner for it, and a press on the corner opens the page.
+export function grownPages(scraps) {
+  const newest = new Map();
+  for (const s of scraps ?? []) {
+    if (!s.grewFrom) continue;
+    const had = newest.get(s.grewFrom);
+    if (!had || s.made > had.made) newest.set(s.grewFrom, s);
+  }
+  return new Map([...newest].map(([note, page]) => [note, page.id]));
+}

@@ -57,3 +57,22 @@ test('Grow asked, then Not now or Escape: nothing changes, the note stays open',
   await expect(page.locator('.sheet .about b')).toHaveText(kind);
   await expect(cards).toHaveCount(1);
 });
+
+// The note that grew wears a folded corner, and a press on the corner opens the page (Starky, 2026-12-07).
+test('the note that grew a page has a folded corner that opens the page; the page has none', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#capture-text').fill('Made-up idea for a long piece');
+  await page.locator('#capture .capture-go').click();
+  const note = page.locator('#view-wall .card:not([data-grew])', { hasText: 'Made-up idea for a long piece' });
+  await expect(note.locator('.card-grown')).toHaveCount(0);
+  await note.locator('.card-open').click();
+  await page.locator('.sheet [data-act="grow"]').click();
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect(page.locator('.sheet .about b')).toHaveText('A page');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  await expect(note.locator('.card-grown')).toHaveCount(1);
+  await expect(page.locator('#view-wall .card[data-grew] .card-grown')).toHaveCount(0);
+  await note.locator('.card-grown').click();
+  await expect(page.locator('.sheet .about b')).toHaveText('A page');
+});
