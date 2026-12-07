@@ -98,9 +98,19 @@ const footHtml = (foot, label) => (foot || label
   ? `<p class="card-foot${foot ? '' : ' only-no'}"><span>${esc(foot)}</span>${label ? `<span class="card-no">${esc(label)}</span>` : ''}</p>`
   : '');
 
+// A note that grew a page wears a folded corner in its shelf colour (Starky, 2026-12-07): no card of its own, and a
+// press on the corner opens the page. page: the page's id ('' for none).
+export function grownMarkHtml(scrap, page = '') {
+  if (!page) return '';
+  return `<button type="button" class="card-grown" data-open="${esc(page)}" aria-label="Open the page it grew into">`
+    + `<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path class="cut" d="M0 0H26V26Z"/>`
+    + `<path d="M0 0V26H26Z" fill="${dotColor(scrap.shelf)}" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button>`;
+}
+
 // One card. The title is the button that opens the note; a press anywhere else on the card opens it too.
 // no: its running number (the Mac shows the label; the phone hides it, where it would wrap). query: search words.
-export function cardHtml(scrap, now = Date.now(), { no = 0, query = '' } = {}) {
+// grown: the id of the page this note grew, for the folded corner.
+export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = '' } = {}) {
   const title = shownTitle(scrap) || 'Empty scrap';
   const look = lookOfScrap(scrap);
   const foot = footOf(scrap, now);
@@ -109,8 +119,8 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '' } = {}) {
   const sized = size ? ` data-want="${size}" data-size="${size}"` : '';
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelf}${scrap.pinned ? ', pinned' : ''}${foot ? `, ${foot}` : ''}`;
   const grew = scrap.grewFrom ? ` data-grew="${esc(scrap.grewFrom)}"` : ''; // a dotted route joins it to its note
-  return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}"${grew}>`
-    + `<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span></p>`
+  return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}"${grew}${grown ? ' data-grown="true"' : ''}>`
+    + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span></p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
     + `${cardFilesHtml(scrap)}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}</article>`;
 }

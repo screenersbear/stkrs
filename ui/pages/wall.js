@@ -56,6 +56,8 @@ export function renderWall(el, ctx) {
     if (event.target.closest('[data-pair]')) return ctx.onPair();
     const all = event.target.closest('[data-filter]');
     if (all) return ctx.onFilter(all.dataset.filter);
+    const grown = event.target.closest('.card-grown'); // the folded corner opens the page the note grew
+    if (grown) return ctx.onOpen(grown.dataset.open);
     const card = event.target.closest('.card');
     return card ? ctx.onOpen(card.dataset.id) : undefined;
   };

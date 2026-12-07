@@ -9,6 +9,7 @@ import { cardHtml, numbersOf } from './card-html.mjs';
 import { halftoneHtml, ringFillSvg, ringsOf } from './rings.mjs';
 import { byPlace } from './order.mjs';
 import { onWall } from './scrap-format.mjs';
+import { grownPages } from './grow.mjs';
 
 // "5 min ago", "Yesterday", "Nov 28".
 export function whenWords(iso, now = Date.now()) {
@@ -52,7 +53,7 @@ export function shelfListHtml(scraps, { s = 20 } = {}) {
 }
 
 // One group of cards under its small heading ("Pinned", "Loose"). wall.js packs them into columns.
-const cardsHtml = (name, list, now, more) => `<section class="card-group" aria-label="${name}"><h3 class="sh">${name}</h3><div class="cards" data-group="${name.toLowerCase()}">${list.map((s) => cardHtml(s, now, { ...more, no: more.numbers.get(s.id) })).join('')}</div></section>`;
+const cardsHtml = (name, list, now, more) => `<section class="card-group" aria-label="${name}"><h3 class="sh">${name}</h3><div class="cards" data-group="${name.toLowerCase()}">${list.map((s) => cardHtml(s, now, { ...more, no: more.numbers.get(s.id), grown: more.grown.get(s.id) })).join('')}</div></section>`;
 
 // The cards under the jot bar, in his order (ui/logic/order.mjs): a card he dragged stays where he put it. paired: false on a phone not paired yet. shelf: show only that shelf's cards.
 // query: the search words, on the highlighter in the cards. every: all his scraps, for the running numbers and the
@@ -70,6 +71,6 @@ export function wallHtml(scraps, { now = Date.now(), paired = true, searching = 
   const found = searching ? `<p class="wall-note">${live.length} ${live.length === 1 ? 'scrap matches' : 'scraps match'} what you typed.</p>` : '';
   const pinned = live.filter((s) => s.pinned);
   const loose = live.filter((s) => !s.pinned);
-  const more = { query, numbers: numbersOf(every) };
+  const more = { query, numbers: numbersOf(every), grown: grownPages(every) };
   return `${note}${only}${found}${pinned.length ? cardsHtml('Pinned', pinned, now, more) : ''}${loose.length ? cardsHtml(archive ? 'Archived' : 'Loose', loose, now, more) : ''}${keyHtml()}${halftoneHtml(every)}`;
 }
