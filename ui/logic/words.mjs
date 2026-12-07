@@ -28,11 +28,20 @@ export function restOf(text, most = 220) {
 }
 
 // [{ index (its line), done, text }] for every checkbox line.
+// A line under an item that belongs to it (Starky, 2026-12-07: Shift-Return goes to the next line in the same item):
+// indented two spaces or more, with words, and not a box or bullet of its own.
+export const isMoreOfItem = (line) => /^\s{2,}\S/.test(line) && !BULLET.test(line);
+
 export function itemsOf(text) {
-  return String(text ?? '').split('\n').flatMap((line, index) => {
+  const items = [];
+  let open = null;
+  String(text ?? '').split('\n').forEach((line, index) => {
     const m = ITEM.exec(line);
-    return m ? [{ index, done: m[1] !== ' ', text: m[2].trim() }] : [];
+    if (m) { open = { index, done: m[1] !== ' ', text: m[2].trim() }; items.push(open); return; }
+    if (open && isMoreOfItem(line)) { open.text += `\n${line.trim()}`; return; }
+    open = null;
   });
+  return items;
 }
 
 // The kind, from the words. The stored words: note (a line), points, list (a checklist: "list" stays the stored word

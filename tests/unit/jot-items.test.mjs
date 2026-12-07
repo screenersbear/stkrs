@@ -46,7 +46,8 @@ describe('typing straight into a checklist', () => {
     expect(setItemText(LIST, 1, 'black tape')).toBe('Kit\n- [ ] black tape\n- [x] gels\nnotes');
     expect(setItemText(LIST, 2, '')).toBe('Kit\n- [ ] tape\n- [x] \nnotes');
     expect(setItemText('- [ ]tight', 0, 'loose')).toBe('- [ ] loose');
-    expect(setItemText(LIST, 1, 'two\nlines')).toBe('Kit\n- [ ] two lines\n- [x] gels\nnotes');
+    // Since 2026-12-07 a second line stays a line of the same item (Shift-Return), indented under it.
+    expect(setItemText(LIST, 1, 'two\nlines')).toBe('Kit\n- [ ] two\n  lines\n- [x] gels\nnotes');
   });
   it('a line that is not an item, or no line at all, is left alone', () => {
     expect(setItemText(LIST, 0, 'x')).toBe(LIST);
@@ -66,7 +67,7 @@ describe('typing straight into a checklist', () => {
     expect(appendItem(LIST, 'clamps')).toEqual({ text: 'Kit\n- [ ] tape\n- [x] gels\n- [ ] clamps\nnotes', index: 3 });
     expect(appendItem('Kit', 'first')).toEqual({ text: 'Kit\n- [ ] first', index: 1 });
     expect(appendItem('', 'first')).toEqual({ text: '- [ ] first', index: 0 });
-    expect(appendItem(undefined, 'a\nb')).toEqual({ text: '- [ ] a b', index: 0 });
+    expect(appendItem(undefined, 'a\nb')).toEqual({ text: '- [ ] a\n  b', index: 0 });
   });
   it('Backspace in an empty item takes it away; the cursor goes to the item before', () => {
     expect(dropItem(LIST, 2)).toEqual({ text: 'Kit\n- [ ] tape\nnotes', index: 1 });

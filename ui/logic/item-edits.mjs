@@ -3,23 +3,28 @@
 // empty item takes it away, and the last row adds one more. Every change keeps the plain markdown ("- [ ] milk") and
 // leaves every other line exactly as it was. Line numbers are the item's line in the words (itemsOf's `index`).
 
+import { isMoreOfItem } from './words.mjs';
+
 const ITEM = /^(\s*[-*]\s+\[( |x|X)\]\s?)(.*)$/;
 const lines = (text) => String(text ?? '').split('\n');
-const clean = (words) => String(words ?? '').replace(/[\r\n]+/g, ' ');
+// An item's words: its first line, then any more lines (Shift-Return) under it, indented two spaces. Empty lines go.
+const clean = (words) => String(words ?? '').split(/\r?\n|\r/).map((l) => l.trim()).filter(Boolean).join('\n  ');
+// How many lines the item on line `index` takes: itself and the lines under it that belong to it.
+const spanOf = (all, index) => { let n = 1; while (index + n < all.length && isMoreOfItem(all[index + n])) n += 1; return n; };
 
 // The item on line `index` now says `words` (its box, ticked or not, stays).
 export function setItemText(text, index, words) {
   const all = lines(text);
   const m = ITEM.exec(all[index] ?? '');
   if (!m) return String(text ?? '');
-  all[index] = `${m[1].endsWith(' ') ? m[1] : `${m[1]} `}${clean(words)}`;
+  all.splice(index, spanOf(all, index), `${m[1].endsWith(' ') ? m[1] : `${m[1]} `}${clean(words)}`);
   return all.join('\n');
 }
 
 // A new empty item right under line `index` (or at the end when that line is not an item). { text, index }.
 export function addItemAfter(text, index) {
   const all = lines(text);
-  const at = ITEM.test(all[index] ?? '') ? index + 1 : all.length;
+  const at = ITEM.test(all[index] ?? '') ? index + spanOf(all, index) : all.length;
   all.splice(at, 0, '- [ ] ');
   return { text: all.join('\n'), index: at };
 }
@@ -28,7 +33,7 @@ export function addItemAfter(text, index) {
 export function appendItem(text, words) {
   const all = lines(text);
   const last = all.reduce((at, line, i) => (ITEM.test(line) ? i : at), -1);
-  const at = last === -1 ? (all.length === 1 && !all[0].trim() ? 0 : all.length) : last + 1;
+  const at = last === -1 ? (all.length === 1 && !all[0].trim() ? 0 : all.length) : last + spanOf(all, last);
   if (at === 0) all[0] = `- [ ] ${clean(words)}`;
   else all.splice(at, 0, `- [ ] ${clean(words)}`);
   return { text: all.join('\n'), index: at };
@@ -38,7 +43,7 @@ export function appendItem(text, words) {
 export function dropItem(text, index) {
   const all = lines(text);
   if (!ITEM.test(all[index] ?? '')) return { text: String(text ?? ''), index: -1 };
-  all.splice(index, 1);
+  all.splice(index, spanOf(all, index));
   let before = -1;
   for (let i = index - 1; i >= 0; i -= 1) if (ITEM.test(all[i])) { before = i; break; }
   return { text: all.join('\n'), index: before };
