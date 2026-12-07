@@ -9,3 +9,5 @@
 .ask-buttons { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 16px; }
 .ask-buttons .text-btn { min-height: 44px; padding: 0 6px; }
 .ask-yes { min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--chartreuse); color: var(--ink); font: 700 calc(14px + var(--plus)) var(--sans); letter-spacing: .06em; }
+/* A photo the popup asks about (a caption, ui/pages/scrap.js), whole, above the question. */
+.ask-photo { display: block; width: 100%; max-height: 38vh; margin: 0 0 16px; object-fit: contain; border-radius: 6px; background: var(--band); }

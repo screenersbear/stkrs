@@ -76,23 +76,26 @@ export const filesTitle = (scrap) => (scrap?.files?.length ? (isImage(scrap.file
 
 const fileLine = (name) => `<span class="file-name">${esc(shownName(name))}</span>`;
 
-// On a card: the first photo (a fixed 4:3 box, so the wall never jumps as it loads) and one line naming the rest.
-export function cardFilesHtml(scrap) {
+// On a card: the first photo (a fixed 4:3 box, so the wall never jumps as it loads), its caption if it has one
+// (caption(name) gives the words, ui/logic/captions.mjs), and one line naming the rest.
+export function cardFilesHtml(scrap, caption = () => '') {
   const files = scrap?.files ?? [];
   if (!files.length) return '';
   const photo = files.find(isImage);
   const rest = files.filter((n) => n !== photo);
   const more = rest.length === 1 ? fileLine(rest[0]) : rest.length ? `<span class="file-name">${rest.length} more files</span>` : '';
-  return `${photo ? `<img class="card-photo" data-file="${esc(photo)}" alt="">` : ''}${more ? `<p class="card-files">${more}</p>` : ''}`;
+  const words = photo ? caption(photo) : '';
+  return `${photo ? `<img class="card-photo" data-file="${esc(photo)}" alt="">` : ''}${words ? `<p class="card-caption">${esc(words)}</p>` : ''}${more ? `<p class="card-files">${more}</p>` : ''}`;
 }
 
-// In the open note: every photo whole and every file as a link, each with a Remove button.
-export function noteFilesHtml(scrap) {
+// In the open note: every photo whole and every file as a link, each with a Remove button. captionHtml(name) gives
+// what goes under a photo (its caption box, ui/logic/captions.mjs).
+export function noteFilesHtml(scrap, captionHtml = () => '') {
   const files = scrap?.files ?? [];
   if (!files.length) return '';
   const one = (name) => `<li class="note-file${isImage(name) ? ' is-photo' : ''}">`
     + `<a class="file-open" data-file="${esc(name)}" target="_blank" rel="noopener">${isImage(name) ? `<img data-file="${esc(name)}" alt="${esc(shownName(name))}">` : fileLine(name)}</a>`
-    + `<button type="button" class="file-drop" data-act="unfile" data-file="${esc(name)}" aria-label="Remove ${esc(shownName(name))}">Remove</button></li>`;
+    + `${isImage(name) ? captionHtml(name) : ''}<button type="button" class="file-drop" data-act="unfile" data-file="${esc(name)}" aria-label="Remove ${esc(shownName(name))}">Remove</button></li>`;
   return `<ul class="note-files" aria-label="Photos and files">${files.map(one).join('')}</ul>`;
 }
 

@@ -19,6 +19,7 @@
 //   grew_from: 20261202-...     on a page Grow made: the id of the note it grew from (a dotted route joins the two
 //                               on the wall), or empty
 //   files: 2026...-1-beach.jpg  its photos and files, kept in stkrs/files/ beside the notes (ui/logic/attachments.mjs)
+//   caption_1: At the pier      a line about photo 1, one per captioned photo (ui/logic/captions.mjs), or no line
 //   sticker: / color: / edge:   from the sticker look (Dec 2026). No longer read by the app, but kept exactly as
 //                               they are, so nothing in his files is lost.
 //   ---
@@ -27,6 +28,7 @@
 // Mother, Claude or any other tool may read these files and may change shelf and sorted_by (see docs/MOTHER.md).
 
 import { isFileName, MOST_FILES } from './attachments.mjs';
+import { captionLines, captionsFromHead, tidyCaptions } from './captions.mjs';
 
 export const KINDS = ['note', 'points', 'list', 'page'];
 export const SORTERS = ['app', 'mother', 'you'];
@@ -66,6 +68,7 @@ const listOf = (value) => String(value ?? '').split(',').map((part) => one(part)
 export function tidy(raw) {
   if (!raw || !isId(raw.id)) return null;
   const made = isoOr(raw.made, new Date(0).toISOString());
+  const files = [...new Set(Array.isArray(raw.files) ? raw.files : listOf(raw.files))].filter(isFileName).slice(0, MOST_FILES);
   return {
     id: raw.id,
     made,
@@ -82,7 +85,8 @@ export function tidy(raw) {
     from: pick(raw.from, FROMS, 'mac'),
     place: placeOr(raw.place),
     grewFrom: isId(raw.grewFrom) && raw.grewFrom !== raw.id ? raw.grewFrom : '',
-    files: [...new Set(Array.isArray(raw.files) ? raw.files : listOf(raw.files))].filter(isFileName).slice(0, MOST_FILES),
+    files,
+    captions: tidyCaptions(raw.captions, files),
     sticker: old(raw.sticker),
     color: old(raw.color),
     edge: old(raw.edge),
@@ -116,7 +120,8 @@ export function writeScrap(raw) {
     place: s.place === null ? '' : String(s.place), grew_from: s.grewFrom, files: s.files.join(', '), sticker: s.sticker, color: s.color, edge: s.edge };
   const head = ORDER.map((key) => {
     const v = SAFE_AS_IS.has(key) ? values[key] : yamlValue(values[key]);
-    return v ? `${key}: ${v}` : `${key}:`;
+    const line = v ? `${key}: ${v}` : `${key}:`;
+    return key === 'files' ? [line, ...captionLines(s).map(([k, words]) => `${k}: ${yamlValue(words)}`)].join('\n') : line;
   }).join('\n');
   return `---\n${head}\n---\n${s.text}${s.text.endsWith('\n') || !s.text ? '' : '\n'}`;
 }
@@ -133,7 +138,8 @@ export function readScrap(text, idFromName = null) {
     if (at > 0) head[line.slice(0, at).trim()] = unquoted(line.slice(at + 1));
   }
   const body = m[2].endsWith('\n') ? m[2].slice(0, -1) : m[2];
-  return tidy({ id: head.id || idFromName, made: head.made, changed: head.changed, kind: head.kind, shelf: head.shelf,
+  const scrap = tidy({ id: head.id || idFromName, made: head.made, changed: head.changed, kind: head.kind, shelf: head.shelf,
     sortedBy: head.sorted_by, pinned: head.pinned === 'true', movedOn: head.moved_on, archived: head.archived, filedNote: head.filed_note, became: head.became,
     becameNote: head.became_note, from: head.from, place: head.place, grewFrom: head.grew_from, files: head.files, sticker: head.sticker, color: head.color, edge: head.edge, text: body });
+  return scrap && { ...scrap, captions: captionsFromHead(head, scrap.files) };
 }

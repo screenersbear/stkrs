@@ -10,6 +10,7 @@ import { icon } from './icons.mjs';
 import { dotColor, dotSvg, KINDS_SHOWN, lookOfScrap, ringSvg } from './dots.mjs';
 import { wordCount } from './wall-html.mjs';
 import { noteFilesHtml } from './attachments.mjs';
+import { captionFieldHtml } from './captions.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -118,5 +119,5 @@ export function actionsHtml(scrap, { reading = false, armed = false, open = '' }
 export const filedHtml = (scrap) => (scrap.filedNote ? `<div class="filed"><h3 class="sh">Filed with a note</h3><p>${esc(scrap.filedNote)}</p></div>` : '');
 
 export function scrapHtml(scrap, view = {}) {
-  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${filedHtml(scrap)}${wordsHtml(scrap, view)}${noteFilesHtml(scrap)}${view.open === 'move' ? moveHtml(scrap) : ''}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${filedHtml(scrap)}${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}${view.open === 'move' ? moveHtml(scrap) : ''}</div>${actionsHtml(scrap, view)}`;
 }

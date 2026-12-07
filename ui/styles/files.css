@@ -38,3 +38,9 @@ html.phone .jot .capture-go { margin-left: 4px; }
 /* A note with photos or files starts with a small box for words, so the photo sits close under it; the box grows as
    he writes (ui/pages/scrap.js fit). Starky, 2026-12-07: "it had all this empty space in it". */
 .sheet-body:has(.note-files) .words { min-height: calc(3 * (25px + var(--plus))); }
+/* A photo's caption (ui/logic/captions.mjs; Starky, 2026-12-07): one line of words under it. On a card, a small grey
+   line under the photo; in the open note, a box that wraps like a checklist item, with an ink line while he types. */
+.card-caption { margin: 6px 0 0; font-size: calc(14px + var(--plus)); line-height: 1.35; color: var(--grey); overflow-wrap: anywhere; }
+.file-caption { display: block; width: 100%; min-height: 40px; border: 0; border-bottom: 1px solid transparent; background: none; padding: 8px 0; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 calc(15px + var(--plus))/calc(21px + var(--plus)) var(--sans); color: var(--ink); }
+.file-caption:focus { outline: none; border-bottom-color: var(--ink); }
+.file-caption::placeholder { color: var(--grey); opacity: 1; }

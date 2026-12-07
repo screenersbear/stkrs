@@ -10,6 +10,7 @@ import { dotColor, dotSvg, KIND_WORDS, lookOfScrap, ringSvg } from './dots.mjs';
 import { marked } from './highlight.mjs';
 import { typeSizeOf } from './note-type.mjs';
 import { cardFilesHtml } from './attachments.mjs';
+import { captionOf } from './captions.mjs';
 
 export const MOST_ITEMS = 6; // a checklist or points show this many, then "and 9 more" (12 until 2026-12-06: long cards ran on)
 export const MOST_LINES = 5; // a page or a line shows this many lines of words
@@ -122,7 +123,7 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = 
   return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}"${grew}${grown ? ' data-grown="true"' : ''}>`
     + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span></p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
-    + `${cardFilesHtml(scrap)}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}</article>`;
+    + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}</article>`;
 }
 
 // How many columns of cards: 2 on a phone; on the Mac 3, more as the window widens (one per 260px), 2 when narrow.

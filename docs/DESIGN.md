@@ -106,7 +106,9 @@ behind the cards, a big dot cropped at each card's corner.
    pressable. **Photos and files** (2026-12-06, `ui/styles/files.css`): a card shows its first photo in a fixed 4:3 box
    (6px corners, the faux white behind it while it loads, so the wall never jumps) and names its other files in one grey
    line with a thin ring; the open note shows every photo whole and every file as an underlined name, each with a quiet
-   REMOVE. The jot bar has a paperclip (no ring) before Checklist; picked files wait under the bar as white pills with an
+   REMOVE. **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
+   the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
+   the open note (no border, an ink line while typing, Return keeps it). The jot bar has a paperclip (no ring) before Checklist; picked files wait under the bar as white pills with an
    ink edge. With Attach the open note has seven buttons: on a narrow screen they sit in two rows of four. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
    round cards, ovals, cards overlapping, a wide pinned card, tilted cards.
    **Moving cards** (`ui/pages/drag.js`, `ui/logic/order.mjs`): drag a card and the others slide out of its way (0.2s,
