@@ -27,7 +27,7 @@ describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
     expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', files: [], sticker: '', color: '', edge: '', text: '' });
+      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', files: [], captions: {}, sticker: '', color: '', edge: '', text: '' });
   });
   it('carries the old sticker lines through untouched, as one short line each', () => {
     expect(tidy({ id: ID, sticker: 'oval', color: 'lime', edge: 'both' })).toMatchObject({ sticker: 'oval', color: 'lime', edge: 'both' });

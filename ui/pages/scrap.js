@@ -14,6 +14,7 @@ import { addBecame, archive, bringBack, dropBecame, labelOf, moveOn, unarchive }
 import { applyTool } from '../logic/write-tools.mjs';
 import { grownPage } from '../logic/grow.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
+import { MOST_CAPTION, photosToCaption, withCaption } from '../logic/captions.mjs';
 import { attachTo, showFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 
@@ -41,7 +42,7 @@ export function openScrap(id, ctx) {
   };
   // A checklist item wraps onto as many lines as its words need, so it never runs off the screen (Starky, 2026-12-07).
   const sizeItem = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
-  const sizeItems = () => sheet.el.querySelectorAll('.item-words').forEach(sizeItem);
+  const sizeItems = () => sheet.el.querySelectorAll('.item-words, .file-caption').forEach(sizeItem);
   const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
     scrap = next;
@@ -68,7 +69,7 @@ export function openScrap(id, ctx) {
   }
 
   sheet.el.addEventListener('input', (event) => {
-    if (event.target.matches?.('.item-words')) sizeItem(event.target);
+    if (event.target.matches?.('.item-words, .file-caption')) sizeItem(event.target);
     const item = event.target.closest('.item-words[data-line]');
     if (event.target.id !== 'words' && !item) return;
     const before = typing?.text ?? scrap.text;
@@ -95,6 +96,8 @@ export function openScrap(id, ctx) {
     focusItem(-1);
   };
   sheet.el.addEventListener('keydown', async (event) => {
+    // A caption is one line: Return keeps it (by leaving the box).
+    if (event.target.matches?.('.file-caption') && event.key === 'Enter' && !event.isComposing) { event.preventDefault(); return event.target.blur(); }
     const field = event.target.closest('.item-words');
     if (!field || event.isComposing) return;
     // Shift-Return goes to the next line in the same item, as everywhere (Starky, 2026-12-07); Return makes a new item.
@@ -130,13 +133,30 @@ export function openScrap(id, ctx) {
   // The folded done items stay open or closed as he left them while the sheet is drawn again.
   // Attach: the picked photos and files join the note (made ready and kept by ui/components/attach.js).
   sheet.el.addEventListener('change', async (event) => {
+    // A caption keeps as he leaves its box. The box already shows it, so nothing is drawn again (a press he is making
+    // on a button lands where he aimed).
+    if (event.target.matches('.file-caption')) {
+      const next = withCaption(scrap, event.target.dataset.caption, event.target.value, iso());
+      if (next === scrap) return;
+      scrap = next;
+      try { await ctx.save(scrap); toast(event.target.value.trim() ? 'Caption kept.' : 'Caption taken off.'); } catch (error) { toast(error.message, true); }
+      return;
+    }
     if (!event.target.matches('.file-pick')) return;
     const files = [...event.target.files];
     if (!files.length) return;
     await flush();
     const next = await attachTo(scrap, files, ctx.store(), iso(), (why) => toast(why, true));
     const added = next.files.length - (scrap.files?.length ?? 0);
+    const photos = photosToCaption(scrap, next);
     if (added) await keep(next, added === 1 ? 'Added to the note.' : `Added ${added} files to the note.`);
+    // A photo added to a note that already had words is offered a caption of its own (Starky, 2026-12-07).
+    for (const name of photos) {
+      const got = await ask({ title: 'Add a caption to this photo?', words: 'A line about this photo. It sits under it, in the note and on the card.',
+        photo: name, field: { label: 'Caption', placeholder: 'What this photo is', most: MOST_CAPTION, oneLine: true }, yes: 'Add caption', no: 'Not now' },
+      { onShow: (el) => showFiles(el, ctx.store?.()) });
+      if (got.ok && got.text) await keep(withCaption(scrap, name, got.text, iso()), 'Caption added.');
+    }
   });
   sheet.el.addEventListener('toggle', (event) => { if (event.target.matches?.('.ticked')) view.doneOpen = event.target.open; }, true);
   // The writing tools keep the cursor in the words (and the keyboard up on a phone).
