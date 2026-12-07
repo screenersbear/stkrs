@@ -1,0 +1,49 @@
+/* PROJECTS (handoff item 8A; the 01 and 02 mockups of 2026-12-07). A project card is a white card like the others,
+   with a thin second edge behind it (hard and flat, never a soft shadow) that says it is a stack. Inside a project the
+   wall is its own light colour (--project-wall, ui/pages/projects.js); the band at the top stays faux white. */
+.project-card { position: relative; }
+.project-card::before { content: ""; position: absolute; inset: 4px -5px -5px 4px; z-index: -1; border: 1px solid var(--ink); border-radius: 10px; background: var(--white); }
+.card-col, .cards { isolation: isolate; }
+.project-card .card-top .stack { flex: none; }
+.project-card .card-body { font-size: calc(14px + var(--plus)); line-height: 1.4; color: var(--grey); }
+.project-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.project-dots { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.project-dots .more { font-size: calc(11px + var(--plus)); color: var(--grey); }
+
+/* The head of a project's wall: back, "Project" over its name, settings. */
+.project-head { display: flex; align-items: center; gap: 12px; padding: 0 0 14px; }
+.project-head[hidden] { display: none; }
+.project-name { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; }
+.project-name b { font: 700 calc(17px + var(--plus))/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.phone[data-project] .win-bar > :not(.project-head) { display: none; }
+html.phone .win-bar > .project-head { flex: 1; min-width: 0; padding: 0; }
+html.mac .top-band > .project-head { margin: 0 var(--gut); padding-top: 14px; }
+
+/* Inside a project the empty jot bar says "Add to this project" in place of the blinking block. */
+.jot.hinted .block { display: none; }
+.jot.hinted textarea { caret-color: auto; }
+
+/* The project's own wall colour, down to the bottom of the screen (taste.md: the phone's edges). */
+html[data-project] .view.wall, html.phone[data-project] main { background: var(--project-wall, var(--paper)); }
+
+/* Drag to bunch (ui/pages/drag.js): held still over a card's middle, it shows the second edge, the chartreuse block
+   around it and a small label. Calm: no bounce, no wobble. */
+.card.bunch-on { position: relative; box-shadow: 0 0 0 6px var(--chartreuse); }
+.card.bunch-on::after { content: ""; position: absolute; inset: 4px -5px -5px 4px; z-index: -1; border: 1px solid var(--ink); border-radius: 10px; background: var(--white); }
+.bunch-label { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); padding: 3px 10px; border: 1px solid var(--ink); border-radius: 12px; background: var(--chartreuse); color: var(--ink); white-space: nowrap; font: 700 calc(11px + var(--plus)) var(--sans); letter-spacing: .06em; }
+
+/* Project settings: a sheet at the foot of the phone, a popup on the Mac. Name and description on ink lines, the wall
+   colours as round swatches; the chosen one has a thick ink ring and its name in ink, so colour is not the only sign. */
+.project-set h2.sh { margin-bottom: 4px; }
+.set-line { display: block; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: none; resize: none; font: 400 calc(16px + var(--plus))/1.35 var(--sans); color: var(--ink); }
+.set-line:focus { outline: none; border-bottom-width: 2px; padding-bottom: 7px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; }
+.swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 54px; min-height: 44px; color: var(--grey); font: 500 calc(12px + var(--plus)) var(--sans); }
+.swatch span { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--ink); }
+.swatch[aria-pressed="true"] span { border-width: 3px; }
+.swatch[aria-pressed="true"] b { color: var(--ink); }
+.swatch b { font-weight: inherit; }
+.swatch[aria-pressed="true"] b { font-weight: 700; }
+.set-scatter { display: block; margin-top: 18px; min-height: 44px; }
+html.phone .project-back { align-items: end; padding: 0; }
+html.phone .project-back .project-set { width: 100%; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: calc(16px + var(--safe-bottom)); }

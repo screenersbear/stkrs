@@ -1,6 +1,7 @@
 // ONE SCRAP, OPEN (Dots): its big dot with a few small words beside it (a press on the dot opens the four kinds),
 // "Next phase for this idea" as a hairline path of rings, the title, the words (a checklist's items are dots: a thin
 // ring to do, a full dot done), and a row of ring buttons along the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
+import { projectMoveHtml } from './project-html.mjs';
 import { escapeHtml as esc, pageHtml } from './markdown.mjs';
 import { TOOLS } from './write-tools.mjs';
 import { itemsOf, pointsOf, shownTitle, splitItems, tally } from './words.mjs';
@@ -107,12 +108,12 @@ export function becameHtml(scrap) {
 }
 
 // Move: the shelves as dots. The rules can take it back unless they placed it.
-export function moveHtml(scrap) {
+export function moveHtml(scrap, projects = []) {
   const names = ALL_SHELVES.includes(scrap.shelf) || !scrap.shelf ? ALL_SHELVES : [...ALL_SHELVES, scrap.shelf];
   const now = scrap.shelf || 'Ideas';
   return `<div class="move-panel"><h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
     <ul class="shelf-picks">${names.map((s) => `<li><button type="button" class="pick" data-shelf="${esc(s)}" aria-pressed="${s === now}">${dotSvg({ color: dotColor(s), cut: s === now ? 'full' : 'ring' }, 16)}<span>${esc(s)}</span></button></li>`).join('')}</ul>
-    ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="text-btn" data-shelf="">Let STKRS sort it again</button>'}</div>`;
+    ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="text-btn" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}</div>`;
 }
 
 const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra}>${icon(iconId)}</button><span class="sh">${word}</span></div>`;
@@ -140,5 +141,5 @@ export function filedHtml(scrap) {
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
   const main = scrap.kind === 'page' ? `<div class="page-cols"><div class="page-main">${writing}</div>${logHtml(scrap, { armed: view.logArmed })}</div>` : writing;
-  return `${headHtml(scrap, { open: view.open === 'move' })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap)}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap, { open: view.open === 'move' })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap)}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }

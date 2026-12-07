@@ -20,7 +20,7 @@ export function wordsForName(text) {
 
 // The file name for a scrap that has no file yet.
 export function fileNameFor(scrap) {
-  const words = wordsForName(scrap?.text);
+  const words = wordsForName(scrap?.kind === 'project' ? scrap.title : scrap?.text); // a project's file is named by its name
   return words ? `${words} ${scrap.id}.md` : `${scrap?.id}.md`;
 }
 

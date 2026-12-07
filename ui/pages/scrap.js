@@ -19,6 +19,8 @@ import { withTitle } from '../logic/titles.mjs';
 import { addUpdate, withWords } from '../logic/page-log.mjs';
 import { attachTo, showFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
+import { projectsOf } from '../logic/projects.mjs';
+import { moveToProject } from './projects.js';
 
 // What Grow will do, asked in the popup before it does it: a new page beside this note, with its words. The note
 // stays as it is.
@@ -29,7 +31,8 @@ const growWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
 export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
   if (!scrap) return null;
-  const view = { reading: !ctx.typeNow && scrap.kind === 'page' && scrap.text.length > 0, open: '', armed: false, logArmed: -1 };
+  // projects: his projects, for Move (read each time Move opens, so a new one is there).
+  const view = { reading: !ctx.typeNow && scrap.kind === 'page' && scrap.text.length > 0, open: '', armed: false, logArmed: -1, projects: [] };
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', onClose: () => { flush(); ctx.onClose?.(); } });
   const iso = () => ctx.now().toISOString();
@@ -187,6 +190,7 @@ export function openScrap(id, ctx) {
     if (hit.dataset.tick !== undefined) return keep({ ...scrap, text: toggleItem(scrap.text, Number(hit.dataset.tick)), changed: iso() });
     if (act === 'move' || act === 'kind') {
       view.open = view.open === act ? '' : act;
+      view.projects = projectsOf(ctx.all());
       paint();
       // The shelves show at the top of the note, so bring them into view (Move is at the bottom).
       return view.open === 'move' ? sheet.el.querySelector('.move-panel')?.scrollIntoView?.({ block: 'nearest' }) : undefined;
@@ -197,6 +201,11 @@ export function openScrap(id, ctx) {
       view.reading = false;
       if (kind === scrap.kind) return paint();
       return keep({ ...scrap, kind, text: wordsForKind(scrap.text, kind), changed: iso() }, `It is ${KIND_WORDS[CUTS[kind]]} now.`);
+    }
+    if (hit.dataset.into !== undefined) { // a project, back to the main wall, or a new project (handoff 8A)
+      view.open = '';
+      const [next, said] = await moveToProject(scrap, hit.dataset.into, { all: ctx.all, save: ctx.save, now: ctx.now, from: document.documentElement.classList.contains('phone') ? 'phone' : 'mac' });
+      return keep(next, said);
     }
     if (hit.dataset.shelf !== undefined) { view.open = ''; return keep(moveTo(scrap, hit.dataset.shelf), hit.dataset.shelf ? `Moved to ${hit.dataset.shelf}.` : 'STKRS sorts it again.'); }
     if (hit.dataset.became) {

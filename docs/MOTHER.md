@@ -26,6 +26,8 @@ sorted_by: mother
 
 STKRS never moves a scrap that Mother (or Starky) placed. The engine commits her change and it reaches the phone on
 the next beat. She should leave the words below `---` alone, and never send them off the Mac.
+She should also leave `project:` alone (the project a note is in: the id of another file in the folder, one with
+`kind: project`, whose title is the project's name and whose words are its description; it also has `wall_color:`).
 She should also leave `place:` alone: it is where Starky dragged the note on his wall (a number, higher is nearer
 the top; empty when he never moved it), and `grew_from:`, which on a page made by Grow names the note it grew from.
 

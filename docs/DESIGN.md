@@ -116,6 +116,16 @@ behind the cards, a big dot cropped at each card's corner.
    hollow ring, its date in mono caps ("7 DEC · 9:12"), the words, photos whole and files as ink chips, then a quiet
    REMOVE (red Sure? on the first press). The app's own lines sit on a solid dot with no Remove. A page's card has a
    small ring plus in its bottom right corner that opens the same bar on the card.
+   **Projects** (handoff 8A, mockups 01 and 02, `ui/styles/projects.css`): a project card is a white card like the others
+   with "PROJECT" and a hairline stack mark at the top, its name as the title, its description in grey, then "6 stickers"
+   and a small dot per sticker in its shelf colour and cut; a second 1px ink edge sits 4-5px behind it (hard and flat).
+   Inside, the band stays faux white: on the phone the project head (back ring, "PROJECT" over the name, settings ring)
+   takes the top bar's place; on the Mac it sits over the jot bar. The wall below is the project's light colour (Mint
+   #E9F3EA, Butter #FBF3D0, Mist #E8EEF4, Peach #FBE9DD, Lilac #EEEAF4), down to the bottom of the phone. Settings is a
+   sheet at the foot of the phone and a popup on the Mac; the chosen swatch has a 3px ink ring and its name in bold ink.
+   Drag to bunch: held still 0.6s over a card's middle, that card gets the second edge, a 6px chartreuse block around
+   it and a small chartreuse "Make a project" (or "Add to <name>") label; over a card's edges the cards make room as
+   before (after 0.12s, or at once on letting go).
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The jot bar has a paperclip (no ring) before Checklist; picked files wait under the bar as white pills with an

@@ -41,17 +41,18 @@ export function renderSide(el, ctx) {
   };
 }
 
-// ctx: { scraps, query, shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onMove(ids, id),
-//   onKey(ids, id, delta) }
+// ctx: { scraps (the ones this wall shows), all (every scrap), project (the one whose wall this is, or null), query,
+//   shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onMove(ids, id), onKey(ids, id, delta),
+//   onBunch(heldId, underId) (null where cards cannot be bunched: inside a project, the archive) }
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
   // Drawn again (a sync, a font, his text size), the wall stays where he scrolled to (Starky, 2026-12-07: it kept
   // jumping back up to Pinned): while the cards are being packed the wall is briefly shorter, which pulled it up.
   const kept = el.scrollTop;
-  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, archive: ctx.archive });
+  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, all: ctx.all ?? ctx.scraps, archive: ctx.archive, project: ctx.project });
   packCards(el, ctx.phone);
   el.scrollTop = kept;
-  wireDrag(el, { onMove: ctx.onMove, onKey: ctx.onKey });
+  wireDrag(el, { onMove: ctx.onMove, onKey: ctx.onKey, onBunch: ctx.onBunch });
   el.onclick = (event) => {
     if (event.target.closest('[data-pair]')) return ctx.onPair();
     const all = event.target.closest('[data-filter]');

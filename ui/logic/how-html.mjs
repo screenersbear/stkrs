@@ -16,6 +16,7 @@ export const HOW = Object.freeze([
   { name: 'Archive', cut: 'hair', words: 'Archive is how a note is closed: it asks what it became, where it went, and for a file if you have one, all optional. The note leaves the wall and shows in Routes. Open the archive from Options; Restore puts a note back.' },
   { name: 'Grow', cut: 'ring', words: 'Grow makes a page beside any note, with its words, room for long writing and a few plain tools: headings, bullets, checkboxes, bold and italic. The note stays, and a dotted line on the wall joins the two.' },
   { name: 'Log', cut: 'ring', words: 'A page keeps a log beside its writing: type an update, add a photo or file with the clip, and press Return. Each one is dated, newest first. The small plus on a page\'s card adds one from the wall.' },
+  { name: 'Projects', cut: 'hair', words: 'A project holds stickers that belong together, as one card on the wall. Hold a card over another for a moment and let go to make one, or use Move in a note, or New project in Options. Inside, the jot bar adds to the project.' },
   { name: 'Next phase', cut: 'full', words: 'Tap what the idea is turning into, like a shoot or a post. It only marks it; Archive asks the rest when you close it.' },
   { name: 'Rings', cut: 'hair', words: 'One ring for each shelf. Tap a ring to see only its notes; tap it again to see them all.' },
 ]);

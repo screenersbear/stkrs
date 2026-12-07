@@ -21,11 +21,14 @@ import { MOST_TITLE, withTitle } from './logic/titles.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { placesAfterMove, shifted } from './logic/order.mjs';
+import { isProject, mainWallOf, nameOf, projectWallOf } from './logic/projects.mjs';
+import { bunchCards, makeProject, openProjectSettings, showProject } from './pages/projects.js';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement;
-const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', open: '', shelf: '', archive: false };
+const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', open: '', shelf: '', archive: false, project: '' };
+let capture = null;
 const $ = (id) => document.getElementById(id);
 
 async function pickStore() {
@@ -38,20 +41,31 @@ async function pickStore() {
   return { store: makePhoneStore(), mode: 'phone' };
 }
 
+// The project open now (its own wall), or null for the main wall.
+const openProject = () => (state.project ? state.scraps.find((s) => s.id === state.project && isProject(s)) ?? null : null);
+
 function render() {
   root.dataset.view = state.view;
+  const project = state.view === 'wall' ? openProject() : null;
+  if (!project) state.project = '';
+  showProject(project, { capture, onBack: () => enterProject(''), onSettings: (p) => openProjectSettings(p, projectCtx, () => enterProject('')) });
+  // What the wall shows: a project's own stickers, or the main wall (a search there, and the archive, take in the notes
+  // inside projects too).
+  const shown = project ? projectWallOf(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
+  const stickers = shown.filter((s) => !isProject(s));
   $('view-wall').hidden = state.view !== 'wall';
   $('view-routes').hidden = state.view !== 'routes';
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
   if (state.view === 'wall') {
-    renderWall($('view-wall'), { scraps: state.scraps, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey, onLog: logFromWall });
+    renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey, onLog: logFromWall,
+      onBunch: project || state.archive ? null : (held, under) => bunchCards(held, under, projectCtx) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
   }
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
-  renderSide($('side'), { scraps: state.scraps, shelf: state.shelf, small: state.mode === 'phone' || innerWidth <= 900, onFilter: filter });
+  renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.mode === 'phone' || innerWidth <= 900, onFilter: filter });
   $('sync-line').textContent = state.store.status();
 }
 
@@ -79,8 +93,18 @@ const ctx = {
   },
 };
 
-// One scrap open, over the wall (on the Mac too, since the cards came in).
+// A project's own wall (an id), or back to the main wall (''). The wall starts at its top.
+function enterProject(id) {
+  state.project = id;
+  state.shelf = '';
+  state.view = 'wall';
+  render();
+  $('view-wall').scrollTop = 0;
+}
+
+// One scrap open, over the wall (on the Mac too, since the cards came in). A project card opens the project's wall.
 function open(id, { typeNow = false } = {}) {
+  if (isProject(ctx.get(id))) return enterProject(id);
   state.open = id;
   openScrap(id, { ...ctx, typeNow, open: (other) => open(other, { typeNow: state.mode !== 'phone' }), onClose: () => { if (state.open === id) { state.open = ''; render(); } } });
 }
@@ -88,6 +112,7 @@ function open(id, { typeNow = false } = {}) {
 // A card pressed on the Mac's wall opens with the cursor already in its words (Starky, 2026-12-03: "click on the
 // sticker itself and immediately start typing"). On the phone it opens to read, so the keyboard does not cover it.
 const openToType = (id) => open(id, { typeNow: state.mode !== 'phone' });
+const projectCtx = { all: () => state.scraps, save: (s) => ctx.save(s), remove: (id) => ctx.remove(id), now: () => new Date(), get from() { return state.mode === 'phone' ? 'phone' : 'mac'; } };
 
 // A card dragged to a new place: only the cards whose place changes are saved (usually just the one moved), and the
 // change syncs like any other. ids: its group's cards in their new order, as shown (with a shelf filter, only those).
@@ -132,9 +157,11 @@ async function keep(text, { list = false, files = [] } = {}) {
   const named = await ask({ title: 'Add a title?', words: 'Return with the box empty keeps it without one.',
     field: { label: 'Title', placeholder: 'A title for this sticker', most: MOST_TITLE, oneLine: true }, yes: 'Add title', no: 'No title' });
   if (named.ok && named.text) scrap = withTitle(scrap, named.text, scrap.made);
+  const project = openProject(); // typed on a project's wall: it lands in the project
+  if (project) scrap = { ...scrap, project: project.id };
   try {
     await ctx.save(scrap);
-    toast(`Kept, on ${scrap.shelf}.`);
+    toast(project ? `Kept, in ${nameOf(project)}.` : `Kept, on ${scrap.shelf}.`);
   } catch (error) {
     toast(error.message, true);
   }
@@ -152,9 +179,9 @@ async function logFromWall(id, words, files) {
 }
 
 // The archive: the wall shows only the notes put away, until "Back to the wall".
-function showArchive() { state.archive = true; state.shelf = ''; state.view = 'wall'; render(); }
+function showArchive() { state.archive = true; state.shelf = ''; state.project = ''; state.view = 'wall'; render(); }
 
-function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive }); }
+function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive, onNewProject: () => { enterProject(''); makeProject(projectCtx); } }); }
 
 async function start() {
   const picked = await pickStore();
@@ -166,7 +193,7 @@ async function start() {
   renderSide($('side'), { scraps: [], shelf: '', small: state.mode === 'phone' || innerWidth <= 900, onFilter: () => {} });
   $('search-btn').innerHTML = icon('search');
   $('settings-btn').innerHTML = icon('options');
-  const capture = wireCapture({ form: $('capture'), onKeep: keep, returnKeeps: state.mode !== 'phone' });
+  capture = wireCapture({ form: $('capture'), onKeep: keep, returnKeeps: state.mode !== 'phone' });
   if (state.mode !== 'phone') {
     const bar = makeWindowBar({ onCompact: (on) => { bar.setSmall(on); bar.post({ compact: on }); toast(on ? 'Small window.' : 'Full window.'); } });
     window.bwCompact = (on) => bar.setSmall(on);
@@ -178,6 +205,7 @@ async function start() {
     const tab = event.target.closest('.tab');
     if (!tab) return;
     state.view = tab.dataset.view;
+    state.project = ''; // the tabs are for the main wall and Routes
     render();
   });
   $('search-btn').addEventListener('click', () => {

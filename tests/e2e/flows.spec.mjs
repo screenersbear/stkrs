@@ -272,7 +272,7 @@ test('how it works: opens from Options, says what each thing does, and Got it cl
   await page.locator('#settings-btn').click();
   await page.locator('[data-act="how"]').click();
   const how = page.locator('.sheet[aria-label="How it works"]');
-  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Move', 'Attach', 'Archive', 'Grow', 'Log', 'Next phase', 'Rings']);
+  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Move', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Next phase', 'Rings']);
   await expect(page.locator('.sheet[aria-label="Options"]')).toHaveCount(0);
   await how.locator('.text-btn', { hasText: 'Got it' }).click();
   await expect(page.locator('.sheet')).toHaveCount(0);
