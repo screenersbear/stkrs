@@ -6,7 +6,9 @@ Mother (shakusky-brain) is the home AI on the Mac. STKRS works without her and g
 
 - **Its card**: `~/Library/Application Support/shakusky-brain/connected/stkrs/app.json` (who it is, where the notes
   are). Written only when Mother's connected folder exists.
-- **Lessons**: `.../connected/stkrs/notes.jsonl`, one line each time a scrap becomes something or is checked off:
+- **Lessons**: `.../connected/stkrs/notes.jsonl`, one line each time a scrap becomes something, is archived (the one
+  way to close since 2026-12-07: "He archived a scrap from the Video shelf once it became something."), or was checked off
+  with the old Done button:
   "A scrap from the Video shelf became a video." Shelf and outcome only, never the words of a note.
 - **Status**: `~/Library/Application Support/stkrs/status.json` (counts, last sync, any sync trouble, and one plain
   line). App Hub shows it too.

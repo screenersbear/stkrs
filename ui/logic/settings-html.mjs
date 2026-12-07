@@ -5,6 +5,7 @@ import { icon } from './icons.mjs';
 import { dotSvg, INK, ringSvg } from './dots.mjs';
 import { keyHtml, shelfListHtml } from './wall-html.mjs';
 import { defaultSize, textSizeHtml } from './text-size.mjs';
+import { isClosed } from './became.mjs';
 
 const head = `<div class="sheet-head"><button type="button" class="ring-btn" data-act="close" aria-label="Back to the wall">${icon('back')}</button>
   <span class="sh">Options</span><span class="ring-space"></span></div>`;
@@ -19,7 +20,7 @@ const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, 
 
 // The archive: how many notes are put away, and the way to see them (on the wall, until Back to the wall).
 export function archiveHtml(scraps) {
-  const n = scraps?.filter((s) => s.archived).length ?? 0;
+  const n = scraps?.filter(isClosed).length ?? 0;
   const words = n ? `${n} ${n === 1 ? 'note' : 'notes'} put away, kept in your files.` : 'Nothing put away yet. Archive takes a note off the wall and keeps it.';
   return `<h3 class="sh">Archive</h3><p class="dim">${words}</p><button type="button" class="text-btn" data-act="archive">Open the archive</button>`;
 }

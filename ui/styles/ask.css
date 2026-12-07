@@ -11,3 +11,16 @@
 .ask-yes { min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--chartreuse); color: var(--ink); font: 700 calc(14px + var(--plus)) var(--sans); letter-spacing: .06em; }
 /* A photo the popup asks about (a caption, ui/pages/scrap.js), whole, above the question. */
 .ask-photo { display: block; width: 100%; max-height: 38vh; margin: 0 0 16px; object-fit: contain; border-radius: 6px; background: var(--band); }
+/* Archive's questions (handoff item 8C): small grey headings, the rings to tick (hairline rings, a full dot in the
+   note's shelf colour once ticked, the name in bold), and the chip to add a file, with what he picked as pills. */
+.ask-sh { display: block; margin: 18px 0 0; font: 700 calc(10px + var(--plus))/calc(14px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.ask-sh + .ask-text { margin-top: 8px; }
+.ask-rings { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; }
+.ask-ring { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; color: var(--ink); font: 400 calc(15px + var(--plus)) var(--sans); }
+.ask-ring circle { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.ask-ring[aria-pressed="true"] circle { fill: var(--ring, var(--ink)); stroke: var(--ring, var(--ink)); }
+.ask-ring[aria-pressed="true"] span { font-weight: 700; }
+.ask-file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.ask-file { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border: 1px solid var(--ink); border-radius: 20px; color: var(--ink); font: 400 calc(14px + var(--plus)) var(--sans); }
+.ask-chips { display: contents; }
+.ask { max-height: calc(100dvh - 32px); overflow-y: auto; }

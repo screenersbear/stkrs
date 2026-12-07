@@ -48,7 +48,11 @@ describe('the filing note', () => {
   it('the open note shows it, with or without the archive, and escapes it', () => {
     expect(filedHtml(base)).toBe('');
     expect(filedHtml({ ...base, filedNote: 'Done <b>well</b>' })).toContain('Done &lt;b&gt;well&lt;/b&gt;');
-    expect(filedHtml({ ...base, filedNote: 'kept' })).toContain('Filed with a note');
+    expect(filedHtml({ ...base, filedNote: 'kept' })).toContain('Where it went');
+    // An old note's "Where is it now?" answer shows too, once when both say the same.
+    expect(filedHtml({ ...base, becameNote: 'reel, Dec' })).toContain('<p>reel, Dec</p>');
+    expect(filedHtml({ ...base, filedNote: 'site', becameNote: 'reel' })).toContain('<p>site</p><p>reel</p>');
+    expect(filedHtml({ ...base, filedNote: 'same', becameNote: 'same' }).match(/<p>/g)).toHaveLength(1);
     expect(scrapHtml({ ...base, filedNote: 'kept after restore' })).toContain('kept after restore');
   });
 });

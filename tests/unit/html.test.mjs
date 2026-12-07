@@ -126,9 +126,9 @@ describe('the wall', () => {
 
 describe('routes', () => {
   const moved = (n, extra) => mk(n, { movedOn: `2026-11-${String(10 + n).padStart(2, '0')}T10:00:00.000Z`, ...extra });
-  it('nothing moved on yet', () => {
-    expect(routesHtml([mk(1)])).toContain('Nothing has moved on yet.');
-    expect(routesHtml(undefined)).toContain('Nothing has moved on yet.');
+  it('nothing archived yet', () => {
+    expect(routesHtml([mk(1)])).toContain('Nothing archived yet.');
+    expect(routesHtml(undefined)).toContain('Nothing archived yet.');
     expect(routeMap([])).toEqual({ height: 0, rows: [], ends: [] });
     expect(routeSvg(routeMap([]))).toBe('');
   });
@@ -142,7 +142,7 @@ describe('routes', () => {
       moved(3, { shelf: 'Clients & calls' }), moved(4, { shelf: 'Zines', became: ['zine'], kind: 'list' }), moved(5, { shelf: 'Clients & calls', became: ['shoot'] }), mk(6)]);
     expect(m.rows.map((r) => r.shelf)).toEqual(['Clients & calls', 'Writing', 'Zines']);
     expect(m.rows.map((r) => r.y)).toEqual([40, 40 + ROW, 40 + 2 * ROW]);
-    expect(m.ends.map((e) => [e.end, e.label, e.count])).toEqual([['shoot', 'Shoot', 1], ['newsletter', 'Newsletter', 1], ['client job', 'Client job', 1], ['zine', 'Zine', 1], ['done', 'Done', 1]]);
+    expect(m.ends.map((e) => [e.end, e.label, e.count])).toEqual([['shoot', 'Shoot', 1], ['newsletter', 'Newsletter', 1], ['client job', 'Client job', 1], ['zine', 'Zine', 1], ['done', 'Put away', 1]]);
     expect(m.height).toBe(40 + 4 * ROW + 40);
     expect(m.rows[0].dots.map((d) => d.x)).toEqual([11, 31, 51]);
     expect(m.rows[2].dots[0]).toMatchObject({ cut: 'half', end: 'zine' });
@@ -182,6 +182,13 @@ describe('routes', () => {
     expect(svg).toContain('+83</text><text class="shelf-name" x="0" y="90">');
     expect(svg).toContain('>657</text>');
   });
+  // One way to close (Starky, 2026-12-07): archived notes show by what they became, beside the ones checked off before.
+  it('archived notes are on the map and in the latest, by when they were put away', () => {
+    const html = routesHtml([moved(1, { text: 'Checked off' }), mk(2, { text: 'Archived <late>', archived: '2026-11-30T10:00:00.000Z', became: ['post'] }), mk(3)]);
+    expect(html).toContain('<b>2 archived</b> since 11 November');
+    expect(html.indexOf('Archived &lt;late&gt;')).toBeLessThan(html.indexOf('Checked off'));
+    expect(routeMap([mk(2, { archived: '2026-11-30T10:00:00.000Z', became: ['post'] })]).ends.map((e) => e.end)).toEqual(['post']);
+  });
   it('a shelf that went two ways: two lines from the same point', () => {
     const svg = routeSvg(routeMap([moved(1, { shelf: 'Video', became: ['post'] }), moved(2, { shelf: 'Video' })]));
     expect(svg.match(new RegExp(`<line x1="${31 + 11 + GAP}" y1="40"`, 'g'))).toHaveLength(2);
@@ -189,10 +196,10 @@ describe('routes', () => {
   });
   it('the sum and the latest, newest first', () => {
     const html = routesHtml([moved(1, { text: 'Old one', became: ['video'] }), moved(5, { text: 'New <one>' }), mk(3)]);
-    expect(html).toContain('<b>2 moved on</b> since 11 November');
+    expect(html).toContain('<b>2 archived</b> since 11 November');
     expect(html.indexOf('New &lt;one&gt;')).toBeLessThan(html.indexOf('Old one'));
     expect(html).toContain('<span class="m">video</span>');
-    expect(html).toContain('<span class="m">done</span>');
+    expect(html).toContain('<span class="m">put away</span>');
     expect(html).toContain('aria-label="Old one, video"');
     const lots = routesHtml(Array.from({ length: 10 }, (_, i) => moved(i + 1)));
     expect(lots.match(/route-row/g)).toHaveLength(8);

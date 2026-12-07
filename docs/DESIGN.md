@@ -128,13 +128,19 @@ behind the cards, a big dot cropped at each card's corner.
    The title 26px 600, a checklist's items as fields to type straight into (Return adds an item under it, Backspace in
    an empty one takes it away, "Edit it all as text" for the rest), each with its dot (a thin ring to do, a full dot done and struck through), "What it
    became" as a hairline path (this scrap's dot, then a ring per answer from `ui/logic/became.mjs`, the chosen ones full
-   with a bold name), then the ring buttons: Pin, Grow (a new page beside it), Move, Done, Bin.
+   with a bold name), then the ring buttons: Pin, Grow (a new page beside it), Attach, Move, Archive (Restore), Bin. **One way to close**
+   (2026-12-07, handoff item 8C): no Done button and no "Where is it now?" box; picking a phase only marks it. Archive's
+   popup asks "What did it become?" (rings, a full dot in the shelf colour once ticked), "Where did it go?" (one line)
+   and "Add a file" (an ink-edged chip with the paperclip; picked files as pills). **Where the answers are written:**
+   the rings to `became:`, where it went to `filed_note:` (the one place for it from now on), the file to `files:`.
+   `became_note:` is no longer written; an old one shows, as written, under "Where it went" with `filed_note:`.
 3. **Page.** The same, with the thick ring; body 16px on 25px lines; Grow reads Read (and Write while reading). While writing, the
    plain writing tools sit over the words as quiet capitals (Heading, Bullet, Checkbox, Bold, Italic; they only type
    markdown, `ui/logic/write-tools.mjs`), and the words grow with the page so the whole sheet scrolls as one, comfortable
    past 2,000 words. Every kind grows into a page, Points and checklists included, keeping what it became.
-4. **Routes.** Per shelf, its moved-on dots in a row; one 1px line from the end of the row to each ring on the right its
-   notes went to (one per note was a tangle at 600+, Starky 2026-12-06), the count in the ring and the name over it. "12 moved on since 1 November", then the latest few.
+4. **Routes.** Per shelf, its archived dots in a row (notes checked off before 2026-12-07 count as archived; a note that
+   became nothing goes to "Put away"); one 1px line from the end of the row to each ring on the right its
+   notes went to (one per note was a tangle at 600+, Starky 2026-12-06), the count in the ring and the name over it. "12 archived since 1 November", then the latest few.
 5. **Options.** Shelves with their ring and count; "In step with your Mac" as two dots joined by a line (a dashed line
    and an empty ring while they are not); the key to the dots. (Bringing in Google Keep was taken out once his notes were in, 2026-12-06.)
 6. **Mac window.** His windowed frame (taste.md): the app's own bar with four small rings at the top left (close, hide,

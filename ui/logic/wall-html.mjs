@@ -10,6 +10,7 @@ import { halftoneHtml, ringFillSvg, ringsOf } from './rings.mjs';
 import { byPlace } from './order.mjs';
 import { onWall } from './scrap-format.mjs';
 import { grownPages } from './grow.mjs';
+import { isClosed } from './became.mjs';
 
 // "5 min ago", "Yesterday", "Nov 28".
 export function whenWords(iso, now = Date.now()) {
@@ -57,9 +58,10 @@ const cardsHtml = (name, list, now, more) => `<section class="card-group" aria-l
 
 // The cards under the jot bar, in his order (ui/logic/order.mjs): a card he dragged stays where he put it. paired: false on a phone not paired yet. shelf: show only that shelf's cards.
 // query: the search words, on the highlighter in the cards. every: all his scraps, for the running numbers and the
-// halftone's colours (scraps may be only the ones a search found). archive: show only the archived notes instead.
+// halftone's colours (scraps may be only the ones a search found). archive: show only the archived notes instead
+// (with the ones checked off before 7 December 2026).
 export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps, archive = false } = {}) {
-  const shown = archive ? (s) => !!s.archived : onWall;
+  const shown = archive ? isClosed : onWall; // notes checked off with the old Done button are in the archive too
   const live = (scraps ?? []).filter((s) => shown(s) && (!shelf || (s.shelf || 'Ideas') === shelf)).sort(byPlace);
   const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="text-btn" data-pair>Pair it with your Mac</button></p>';
   const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="text-btn" data-filter="">Back to the wall</button></p>'

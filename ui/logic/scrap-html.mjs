@@ -5,7 +5,7 @@ import { escapeHtml as esc, pageHtml } from './markdown.mjs';
 import { TOOLS } from './write-tools.mjs';
 import { itemsOf, pointsOf, shownTitle, splitItems, tally } from './words.mjs';
 import { ALL_SHELVES, placedBy } from './sort.mjs';
-import { BECAME, labelOf } from './became.mjs';
+import { BECAME, isClosed, labelOf } from './became.mjs';
 import { icon } from './icons.mjs';
 import { dotColor, dotSvg, KINDS_SHOWN, lookOfScrap, ringSvg } from './dots.mjs';
 import { wordCount } from './wall-html.mjs';
@@ -25,7 +25,7 @@ export function aboutLines(scrap) {
   const words = scrap.kind === 'page' ? `${wordCount(scrap.text)} words`
     : scrap.kind === 'list' && tally(scrap.text) ? `${tally(scrap.text)} done`
       : scrap.kind === 'points' && points ? `${points} ${points === 1 ? 'point' : 'points'}` : '';
-  return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${scrap.movedOn ? ', moved on' : ''}${scrap.archived ? ', archived' : ''}`, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
+  return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${isClosed(scrap) ? ', archived' : ''}`, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
 }
 
 // The shelf's name at the top is a button: it opens Move, the shelves to put it on (Starky, 2026-12-07: "an ability
@@ -91,17 +91,16 @@ export function wordsHtml(scrap, view = {}) {
 }
 
 // The next phase for this idea (Starky, 2026-12-06; it was "What it became"): this scrap's dot at the left, then every
-// phase as a ring on one hairline. A chosen one is a full dot in the scrap's colour with its name in bold. The box for
-// where it lives now shows only once he has picked a phase (ask: true, just after a press) or already wrote one.
-export function becameHtml(scrap, { ask = false } = {}) {
+// phase as a ring on one hairline. A chosen one is a full dot in the scrap's colour with its name in bold. Picking one
+// only marks it (Starky, 2026-12-07): where it went is asked once, when he archives it.
+export function becameHtml(scrap) {
   const color = dotColor(scrap.shelf);
   const stop = (id, label) => {
     const on = scrap.became.includes(id);
     return `<button type="button" class="stop" data-became="${esc(id)}" aria-pressed="${on}"><span class="pad">${on ? dotSvg({ color, cut: 'full' }, 20) : ringSvg(20)}</span><span>${esc(label)}</span></button>`;
   };
   const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => stop(w, labelOf(w)));
-  const where = ask || scrap.becameNote ? `<form class="line-form" data-own="note"><label class="visually-hidden" for="became-note">Where it lives now</label><input id="became-note" placeholder="Where is it now? A link, a file or a date" maxlength="200" value="${esc(scrap.becameNote)}"><button type="submit" class="ring-btn small" aria-label="Keep where it lives">${icon('done', 18)}</button></form>` : '';
-  return `<h3 class="sh">Next phase for this idea</h3><div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>${where}`;
+  return `<h3 class="sh">Next phase for this idea</h3><div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
 }
 
 // Move: the shelves as dots. The rules can take it back unless they placed it.
@@ -119,17 +118,21 @@ const act = (id, iconId, word, extra = '') => `<div class="act"><button type="bu
 // press and throws it away on the second, with no line at the bottom (Starky, 2026-12-07).
 export function actionsHtml(scrap, { reading = false, armed = false, open = '' } = {}) {
   const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read') : act('grow', 'grow', 'Grow');
-  const done = scrap.movedOn ? act('back', 'undo', 'Back') : act('moved', 'done', 'Done');
-  // Archive puts it away, off the wall and kept (Starky, 2026-12-06); an archived note offers Restore instead.
-  const put = scrap.archived ? act('restore', 'undo', 'Restore') : act('archive', 'archive', 'Archive');
+  // Archive is the one way to close (Starky, 2026-12-07; there is no Done button): off the wall and kept. An archived
+  // note, or one checked off before, offers Restore instead.
+  const put = isClosed(scrap) ? act('restore', 'undo', 'Restore') : act('archive', 'archive', 'Archive');
   // Attach adds a photo or a file (Starky, 2026-12-06); the picker is the hidden input beside it.
   const attach = `${act('attach', 'attach', 'Attach')}<input type="file" class="file-pick" multiple hidden aria-hidden="true" tabindex="-1">`;
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${done}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
 }
 
-// The note he left when he archived it: kept with the note after Restore too.
-export const filedHtml = (scrap) => (scrap.filedNote ? `<div class="filed"><h3 class="sh">Filed with a note</h3><p>${esc(scrap.filedNote)}</p></div>` : '');
+// Where it went, as he said when he archived it (`filed_note`), kept with the note after Restore too. A note from
+// before 7 December 2026 may have said it in the old "Where is it now?" box (`became_note`): shown too, as written.
+export function filedHtml(scrap) {
+  const lines = [...new Set([scrap.filedNote, scrap.becameNote].filter(Boolean))];
+  return lines.length ? `<div class="filed"><h3 class="sh">Where it went</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>` : '';
+}
 
 export function scrapHtml(scrap, view = {}) {
-  return `${headHtml(scrap, { open: view.open === 'move' })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${filedHtml(scrap)}${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap, { open: view.open === 'move' })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap)}${filedHtml(scrap)}${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}</div>${actionsHtml(scrap, view)}`;
 }
