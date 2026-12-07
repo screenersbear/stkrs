@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from '../engine/server.mjs';
 import { makeApp } from '../engine/app.mjs';
+import { portFor } from '../engine/logic/ports.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -47,7 +48,7 @@ if (demo) { // a fresh made-up world for each browser (see engine/server.mjs)
     return worlds.get(id);
   };
 }
-startServer({ uiDir: join(root, 'ui'), routes: app.routes, routesFor, token, port: Number(flag('port', 0)),
+startServer({ uiDir: join(root, 'ui'), routes: app.routes, routesFor, token, port: portFor({ flagged: flag('port'), app: args.includes('--app') }),
   onReady: (port) => console.log(`READY http://127.0.0.1:${port}/${token ? `?k=${token}` : ''}`) });
 if (!demo) {
   app.introduce();
