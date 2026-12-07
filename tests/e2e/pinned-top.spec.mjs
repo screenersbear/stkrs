@@ -9,6 +9,7 @@ async function fillWall(page, count) {
   for (let i = 0; i < count; i += 1) {
     await page.locator('#capture-text').fill(`Made-up note ${i} for the band`);
     await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   }
   await expect(page.locator('#view-wall .card')).toHaveCount(count);
 }

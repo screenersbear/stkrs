@@ -15,6 +15,10 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   then every note as a whole card (Pinned, then Loose), packed into columns like Keep, and the key to the dots. A
   checklist ticks right on its card. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
   cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green.
+- **Titles.** After the plus a popup asks for a title (his pick, 2026-12-07); Return with the box empty, No title or
+  Escape keep it without one. The title is kept in the header (`title:`, `ui/logic/titles.mjs`), his words stay below as
+  he wrote them, and the open note has a box at the top to change it. Untitled notes are called by their first line.
+- **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
 - **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
   where it lives now), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
   buttons: Pin, Grow (Read on a page), Attach, Move, Done, Archive (Restore when archived), Bin (press twice).

@@ -8,6 +8,7 @@ test('archive a note, find it in the archive from Options, and restore it', asyn
   await page.goto('/');
   await page.locator('#capture-text').fill('Put this one away');
   await page.locator('#capture-text').press('Enter');
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   const card = page.locator('#view-wall .card', { hasText: 'Put this one away' });
   await card.locator('.card-open').click();
   await page.locator('.sheet [data-act="archive"]').click();
@@ -39,6 +40,7 @@ test('archive with a filing note: kept in the archive and after Restore; Not now
   await page.goto('/');
   await page.locator('#capture-text').fill('A made-up idea to file');
   await page.locator('#capture-text').press('Enter');
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   const card = page.locator('#view-wall .card', { hasText: 'A made-up idea to file' });
   await card.locator('.card-open').click();
   await page.locator('.sheet [data-act="archive"]').click();
@@ -71,6 +73,7 @@ test('Bin: the first press turns it to Sure?, with no line at the bottom; the se
   await page.goto('/');
   await page.locator('#capture-text').fill('A made-up note to bin');
   await page.locator('#capture-text').press('Enter');
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   const card = page.locator('#view-wall .card', { hasText: 'A made-up note to bin' });
   await card.locator('.card-open').click();
   await page.locator('.sheet [data-act="bin"]').click();

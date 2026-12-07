@@ -11,6 +11,7 @@ import { dotColor, dotSvg, KINDS_SHOWN, lookOfScrap, ringSvg } from './dots.mjs'
 import { wordCount } from './wall-html.mjs';
 import { noteFilesHtml } from './attachments.mjs';
 import { captionFieldHtml } from './captions.mjs';
+import { MOST_TITLE } from './titles.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -27,10 +28,15 @@ export function aboutLines(scrap) {
   return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${scrap.movedOn ? ', moved on' : ''}${scrap.archived ? ', archived' : ''}`, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
 }
 
-export function headHtml(scrap) {
+// The shelf's name at the top is a button: it opens Move, the shelves to put it on (Starky, 2026-12-07: "an ability
+// to change the shelf a sticker is on if it got mislabeled"). open: true while they show.
+export function headHtml(scrap, { open = false } = {}) {
+  const shelf = scrap.shelf || 'Ideas';
   return `<div class="sheet-head"><button type="button" class="ring-btn" data-act="close" aria-label="Back to the wall">${icon('back')}</button>
-    <span class="sh">${esc(scrap.shelf || 'Ideas')}</span><span class="ring-space"></span></div>`;
+    <button type="button" class="sh shelf-btn" data-act="move" aria-expanded="${open}" aria-label="Shelf: ${esc(shelf)}. Change the shelf">${dotSvg({ color: dotColor(shelf), cut: 'full' }, 10)}<span>${esc(shelf)}</span>${SHELF_MARK}</button><span class="ring-space"></span></div>`;
 }
+// A small hairline chevron after the shelf's name, so it reads as something to press.
+const SHELF_MARK = '<svg class="shelf-mark" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // The big dot is a button: it opens the four kinds (open: true while they show).
 export function topHtml(scrap, { open = false } = {}) {
@@ -70,12 +76,18 @@ const bodyOf = (text) => {
   return lines.slice(lines.findIndex((l) => l.trim()) + 1).join('\n');
 };
 
+// His own title, in a box at the top of the words (Starky, 2026-12-07: "an ability to edit it later"). Kept as he
+// leaves it; Return keeps it too.
+export const titleBoxHtml = (scrap) => `<textarea class="title-words" id="title-words" rows="1" maxlength="${MOST_TITLE}" placeholder="Add a title" aria-label="Title" enterkeyhint="done">${esc(scrap.title ?? '')}</textarea>`;
+
 export function wordsHtml(scrap, view = {}) {
   const { reading = false } = view;
   const title = `<h2 class="scrap-title">${esc(shownTitle(scrap) || 'Empty scrap')}</h2>`;
-  if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(bodyOf(scrap.text)) || '<p>Nothing written under the title yet.</p>'}</div>`;
-  if (scrap.kind === 'list') return `${title}${checklistHtml(scrap, view)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
-  return scrap.kind === 'page' ? `${toolsHtml()}${box(scrap)}` : box(scrap);
+  // Read as a page: with his own title, every line is the page; without, the first line is its title.
+  if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(scrap.title ? scrap.text : bodyOf(scrap.text)) || '<p>Nothing written under the title yet.</p>'}</div>`;
+  const own = titleBoxHtml(scrap);
+  if (scrap.kind === 'list') return `${own}${scrap.title ? '' : title}${checklistHtml(scrap, view)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
+  return scrap.kind === 'page' ? `${own}${toolsHtml()}${box(scrap)}` : `${own}${box(scrap)}`;
 }
 
 // The next phase for this idea (Starky, 2026-12-06; it was "What it became"): this scrap's dot at the left, then every
@@ -119,5 +131,5 @@ export function actionsHtml(scrap, { reading = false, armed = false, open = '' }
 export const filedHtml = (scrap) => (scrap.filedNote ? `<div class="filed"><h3 class="sh">Filed with a note</h3><p>${esc(scrap.filedNote)}</p></div>` : '');
 
 export function scrapHtml(scrap, view = {}) {
-  return `${headHtml(scrap)}<div class="sheet-body">${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${filedHtml(scrap)}${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}${view.open === 'move' ? moveHtml(scrap) : ''}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap, { open: view.open === 'move' })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { ask: view.askWhere })}${filedHtml(scrap)}${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}</div>${actionsHtml(scrap, view)}`;
 }

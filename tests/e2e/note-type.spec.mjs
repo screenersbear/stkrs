@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 async function jot(page, text) {
   await page.locator('#capture-text').fill(text);
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await expect(page.locator('.card-open', { hasText: text.slice(0, 20) }).first()).toBeVisible();
 }
 
@@ -47,6 +48,7 @@ test('a checklist keeps the normal title however short', async ({ page }) => {
   await page.locator('.jot-list').click();
   await page.locator('#capture-text').fill('Tape');
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await expect(page.locator('.card')).toHaveCount(1);
   await expect(page.locator('.card-title').first()).not.toHaveAttribute('data-size');
 });

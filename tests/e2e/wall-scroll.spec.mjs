@@ -10,6 +10,7 @@ test('the Mac: drawing the wall again leaves it where he scrolled', async ({ pag
   for (let i = 0; i < 14; i += 1) {
     await page.locator('#capture-text').fill(`Made-up note ${i} with enough words to take some room on the wall`);
     await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   }
   const wall = page.locator('#view-wall');
   const most = await wall.evaluate((el) => el.scrollHeight - el.clientHeight);

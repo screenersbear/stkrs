@@ -19,6 +19,7 @@ for (const width of [320, 390]) {
       await page.goto('/?phone');
       await page.locator('#capture-text').fill('A note with a fairly long title to see that the card still fits');
       await page.locator('#capture .capture-go').click();
+      await page.locator('.ask [data-ask="no"]').click(); // no title for this one
       await expect(page.locator('#view-wall .card').first()).toBeVisible();
       await expect(page.locator('#settings-btn')).toBeInViewport({ ratio: 1 });
       expect(await past(page)).toEqual({ wide: [], sideways: 0 });

@@ -10,6 +10,7 @@ test('Grow asks first, keeps the note, makes a page beside it, and Undo throws t
   await page.goto('/');
   await page.locator('#capture-text').fill('Studio kit\n- [ ] haze\n- [x] sandbags');
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   const cards = page.locator('#view-wall .card', { hasText: 'Studio kit' });
   await expect(cards).toHaveCount(1);
   await cards.locator('.card-open').click();
@@ -44,6 +45,7 @@ test('Grow asked, then Not now or Escape: nothing changes, the note stays open',
   await page.goto('/');
   await page.locator('#capture-text').fill('Light ideas\n- [ ] bounce');
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await page.locator('#view-wall .card', { hasText: 'Light ideas' }).locator('.card-open').click();
   const kind = await page.locator('.sheet .about b').innerText();
   const cards = page.locator('#view-wall .card', { hasText: 'Light ideas' });
@@ -63,6 +65,7 @@ test('the note that grew a page has a folded corner that opens the page; the pag
   await page.goto('/');
   await page.locator('#capture-text').fill('Made-up idea for a long piece');
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   const note = page.locator('#view-wall .card:not([data-grew])', { hasText: 'Made-up idea for a long piece' });
   await expect(note.locator('.card-grown')).toHaveCount(0);
   await note.locator('.card-open').click();

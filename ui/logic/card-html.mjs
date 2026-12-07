@@ -21,8 +21,8 @@ const sameDay = (a, b) => a.toDateString() === b.toDateString();
 const plain = (line) => line.replace(/^#+\s*/, '').replace(/^>\s?/, '').replace(/[*_`]/g, '').trim();
 
 // The words after the title, as plain lines (no markdown marks), at most MOST_LINES of them and MOST_LETTERS long.
-export function openingOf(text) {
-  const lines = String(text ?? '').split('\n').map(plain).filter(Boolean).slice(1);
+export function openingOf(text, { titled = false } = {}) {
+  const lines = String(text ?? '').split('\n').map(plain).filter(Boolean).slice(titled ? 0 : 1);
   const kept = [];
   let letters = 0;
   for (const line of lines.slice(0, MOST_LINES)) {
@@ -71,7 +71,7 @@ function checklistOf(scrap, query) {
 const pointsList = (scrap, query) => `<ul class="card-points">${pointsOf(scrap.text).slice(0, MOST_ITEMS).map((p) => `<li>${marked(p.text, query)}</li>`).join('')}</ul>`;
 
 function bodyOf(scrap, query) {
-  const { lines } = openingOf(scrap.text);
+  const { lines } = openingOf(scrap.text, { titled: !!scrap.title }); // with his own title, the first line is words too
   return lines.length ? `<p class="card-body">${lines.map((line) => marked(line, query)).join('<br>')}</p>` : '';
 }
 

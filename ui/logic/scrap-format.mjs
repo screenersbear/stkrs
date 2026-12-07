@@ -6,6 +6,7 @@
 //   made: 2026-12-02T14:08:12.000Z
 //   changed: 2026-12-02T14:09:30.000Z
 //   kind: note                  note (a line), points, list (a checklist) or page
+//   title: Pier at dusk         his own title for it (ui/logic/titles.mjs), or empty: then its first line is its title
 //   shelf: Shoots               where it was sorted to
 //   sorted_by: app              app, mother or you (who put it on that shelf)
 //   pinned: false
@@ -28,6 +29,7 @@
 // Mother, Claude or any other tool may read these files and may change shelf and sorted_by (see docs/MOTHER.md).
 
 import { isFileName, MOST_FILES } from './attachments.mjs';
+import { tidyTitle } from './titles.mjs';
 import { captionLines, captionsFromHead, tidyCaptions } from './captions.mjs';
 
 export const KINDS = ['note', 'points', 'list', 'page'];
@@ -36,7 +38,7 @@ export const FROMS = ['phone', 'mac', 'keep'];
 // In his one private sync repository (rounds-data), STKRS keeps its scraps in their own folder (Starky, 2026-12-03).
 export const FOLDER = 'stkrs/scraps';
 const ID = /^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$/;
-const ORDER = ['id', 'made', 'changed', 'kind', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'archived', 'filed_note', 'became', 'became_note', 'from', 'place', 'grew_from', 'files', 'sticker', 'color', 'edge'];
+const ORDER = ['id', 'made', 'changed', 'kind', 'title', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'archived', 'filed_note', 'became', 'became_note', 'from', 'place', 'grew_from', 'files', 'sticker', 'color', 'edge'];
 
 // On the wall: not checked off (Routes keeps those) and not in the archive (Starky, 2026-12-06: "add an archive option").
 export const onWall = (s) => !s.movedOn && !s.archived;
@@ -74,6 +76,7 @@ export function tidy(raw) {
     made,
     changed: isoOr(raw.changed, made),
     kind: pick(raw.kind, KINDS, 'note'),
+    title: tidyTitle(raw.title),
     shelf: one(raw.shelf).slice(0, 40),
     sortedBy: pick(raw.sortedBy, SORTERS, 'app'),
     pinned: raw.pinned === true,
@@ -115,7 +118,7 @@ const SAFE_AS_IS = new Set(['id', 'made', 'changed', 'kind', 'sorted_by', 'pinne
 export function writeScrap(raw) {
   const s = tidy(raw);
   if (!s) throw new Error('A scrap needs an id.');
-  const values = { id: s.id, made: s.made, changed: s.changed, kind: s.kind, shelf: s.shelf, sorted_by: s.sortedBy,
+  const values = { id: s.id, made: s.made, changed: s.changed, kind: s.kind, title: s.title, shelf: s.shelf, sorted_by: s.sortedBy,
     pinned: String(s.pinned), moved_on: s.movedOn, archived: s.archived, filed_note: s.filedNote, became: s.became.join(', '), became_note: s.becameNote, from: s.from,
     place: s.place === null ? '' : String(s.place), grew_from: s.grewFrom, files: s.files.join(', '), sticker: s.sticker, color: s.color, edge: s.edge };
   const head = ORDER.map((key) => {
@@ -138,7 +141,7 @@ export function readScrap(text, idFromName = null) {
     if (at > 0) head[line.slice(0, at).trim()] = unquoted(line.slice(at + 1));
   }
   const body = m[2].endsWith('\n') ? m[2].slice(0, -1) : m[2];
-  const scrap = tidy({ id: head.id || idFromName, made: head.made, changed: head.changed, kind: head.kind, shelf: head.shelf,
+  const scrap = tidy({ id: head.id || idFromName, made: head.made, changed: head.changed, kind: head.kind, title: head.title, shelf: head.shelf,
     sortedBy: head.sorted_by, pinned: head.pinned === 'true', movedOn: head.moved_on, archived: head.archived, filedNote: head.filed_note, became: head.became,
     becameNote: head.became_note, from: head.from, place: head.place, grewFrom: head.grew_from, files: head.files, sticker: head.sticker, color: head.color, edge: head.edge, text: body });
   return scrap && { ...scrap, captions: captionsFromHead(head, scrap.files) };
