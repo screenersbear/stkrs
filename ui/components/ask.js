@@ -2,8 +2,7 @@
 // { ok, text, picked, files }: ok when he pressed the yes button (or Command/Control-Return in the box, or Return in a
 // one-line box), text what he typed, picked the ids of the rings he ticked, files the photos and files he added.
 // Escape, Not now or a press beside it answer no. It sits over everything, the open note too.
-import { askHtml } from '../logic/ask-html.mjs';
-import { pickedHtml } from '../logic/attachments.mjs';
+import { askHtml, chipsHtml } from '../logic/ask-html.mjs';
 
 // onShow(el) runs once the popup is on screen (to put a photo in it).
 export function ask(options, { onShow } = {}) {
@@ -17,7 +16,7 @@ export function ask(options, { onShow } = {}) {
     const filePick = back.querySelector('.ask-file-pick');
     const chips = back.querySelector('.ask-chips');
     let files = [];
-    const showChips = () => { chips.innerHTML = pickedHtml(files); };
+    const showChips = () => { chips.innerHTML = chipsHtml(files.map((f) => f.name)); };
     const before = document.activeElement;
     const done = (ok) => {
       document.removeEventListener('keydown', onKey, true);

@@ -1,7 +1,7 @@
 // ONE WAY TO CLOSE (Starky, 2026-12-07, handoff item 8C): Archive asks what it became, where it went, and for a file.
 // The popup's rings and file chip, and what Mother is told. Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { askHtml, choicesHtml, fileRowHtml } from '../../ui/logic/ask-html.mjs';
+import { askHtml, chipsHtml, choicesHtml, fileRowHtml } from '../../ui/logic/ask-html.mjs';
 import { lessonsFor } from '../../engine/logic/mother-notes.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
@@ -30,19 +30,32 @@ describe('choicesHtml', () => {
 });
 
 describe('fileRowHtml', () => {
-  it('a chip with the paperclip and its words, a hidden picker and room for what he picks', () => {
+  it('room for what he picks, then Add a file as an underlined word, and a hidden picker (as drawn)', () => {
     const html = fileRowHtml({ label: 'Add a file' });
-    expect(html).toContain(`data-ask-file>${icon('attach', 18)}<span>Add a file</span></button>`);
+    expect(html).toContain('<button type="button" class="text-btn ask-file" data-ask-file>Add a file</button>');
+    expect(html.indexOf('ask-chips')).toBeLessThan(html.indexOf('data-ask-file'));
     expect(html).toContain('<input type="file" class="ask-file-pick" multiple hidden');
     expect(html).toContain('<span class="ask-chips"></span>');
   });
   it('says Add a file when not told, and escapes its words', () => {
-    expect(fileRowHtml({})).toContain('<span>Add a file</span>');
+    expect(fileRowHtml({})).toContain('data-ask-file>Add a file</button>');
     expect(fileRowHtml({ label: '<b>' })).toContain('&lt;b&gt;');
   });
   it('nothing without a file row asked for', () => {
     expect(fileRowHtml(null)).toBe('');
     expect(fileRowHtml(undefined)).toBe('');
+  });
+});
+
+describe('chipsHtml', () => {
+  it('a chip for each file he picked: the paperclip, its name, and a way to take it off', () => {
+    const html = chipsHtml(['board-v2.png', 'a<b>.txt']);
+    expect(html).toContain(`<span class="ask-chip">${icon('attach', 16)}<span>board-v2.png</span><button type="button" data-unpick="0" aria-label="Take off board-v2.png">×</button></span>`);
+    expect(html).toContain('data-unpick="1" aria-label="Take off a&lt;b&gt;.txt"');
+  });
+  it('nothing for no files', () => {
+    expect(chipsHtml([])).toBe('');
+    expect(chipsHtml(undefined)).toBe('');
   });
 });
 
@@ -55,6 +68,7 @@ describe('the Archive popup, whole', () => {
     expect(html.indexOf('ask-text')).toBeLessThan(html.indexOf('ask-file-row'));
     expect(html.indexOf('ask-file-row')).toBeLessThan(html.indexOf('ask-buttons'));
     expect(html).toContain('--ring: #A1062A');
+    expect(html.indexOf('data-ask="yes"')).toBeLessThan(html.indexOf('data-ask="no"')); // Archive first, then Not now
   });
   it('a box with no heading keeps its label for screen readers only', () => {
     expect(askHtml({ field: { label: 'Title' } })).toContain('<label class="visually-hidden" for="ask-text">Title</label>');

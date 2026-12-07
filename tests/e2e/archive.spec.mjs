@@ -101,7 +101,7 @@ for (const where of ['/', '/?phone']) {
     await expect(popup.locator('[data-choice="post"]')).toHaveAttribute('aria-pressed', 'true');
     await page.locator('#ask-text').fill('Made-up: on the site');
     await popup.locator('.ask-file-pick').setInputFiles([sheetFile]);
-    await expect(popup.locator('.picked')).toHaveText(['made-up call sheet.txt×']);
+    await expect(popup.locator('.ask-chip')).toHaveText(['made-up call sheet.txt×']);
     await popup.locator('[data-ask="yes"]').click();
     await expect(card).toHaveCount(0);
     await page.locator('.tab[data-view="routes"]').click();

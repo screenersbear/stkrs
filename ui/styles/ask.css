@@ -6,21 +6,26 @@
 .ask-words { margin: 10px 0 0; font-size: calc(15px + var(--plus)); line-height: 1.4; }
 .ask-text { display: block; width: 100%; margin: 14px 0 0; padding: 10px 12px; border: 1px solid var(--ink); border-radius: 8px; resize: vertical; font: 400 calc(16px + var(--plus))/1.35 var(--sans); color: var(--ink); background: var(--white); }
 .ask-text:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
-.ask-buttons { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 16px; }
+.ask-buttons { display: flex; justify-content: flex-start; align-items: center; gap: 14px; margin-top: 16px; }
 .ask-buttons .text-btn { min-height: 44px; padding: 0 6px; }
 .ask-yes { min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--chartreuse); color: var(--ink); font: 700 calc(14px + var(--plus)) var(--sans); letter-spacing: .06em; }
 /* A photo the popup asks about (a caption, ui/pages/scrap.js), whole, above the question. */
 .ask-photo { display: block; width: 100%; max-height: 38vh; margin: 0 0 16px; object-fit: contain; border-radius: 6px; background: var(--band); }
-/* Archive's questions (handoff item 8C): small grey headings, the rings to tick (hairline rings, a full dot in the
-   note's shelf colour once ticked, the name in bold), and the chip to add a file, with what he picked as pills. */
+/* Archive's questions (handoff item 8C, as drawn in the 2026-12-07 mockup): small grey headings; the rings to tick in a
+   grid, each with its short name under it, a full ink dot (bold name) once ticked; where it went on one ink line; the
+   files picked as white chips with the paperclip, then "Add a file" as an underlined word. Archive first, then Not now. */
 .ask-sh { display: block; margin: 18px 0 0; font: 700 calc(10px + var(--plus))/calc(14px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
-.ask-sh + .ask-text { margin-top: 8px; }
-.ask-rings { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; }
-.ask-ring { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; color: var(--ink); font: 400 calc(15px + var(--plus)) var(--sans); }
+.ask-rings { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 2px 4px; margin-top: 8px; }
+.ask-ring { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; padding: 4px 0; color: var(--ink); font: 400 calc(12px + var(--plus))/1.2 var(--sans); text-align: center; }
+.ask-ring svg { width: 22px; height: 22px; }
 .ask-ring circle { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .ask-ring[aria-pressed="true"] circle { fill: var(--ring, var(--ink)); stroke: var(--ring, var(--ink)); }
 .ask-ring[aria-pressed="true"] span { font-weight: 700; }
-.ask-file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.ask-file { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border: 1px solid var(--ink); border-radius: 20px; color: var(--ink); font: 400 calc(14px + var(--plus)) var(--sans); }
+.ask-text[data-one-line] { min-height: 44px; margin-top: 6px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; resize: none; }
+.ask-text[data-one-line]:focus { outline: none; border-bottom-width: 2px; padding-bottom: 7px; }
+.ask-file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
 .ask-chips { display: contents; }
+.ask-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 36px; padding-left: 12px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); font-size: calc(14px + var(--plus)); overflow-wrap: anywhere; }
+.ask-chip button { min-width: 36px; min-height: 36px; font-size: calc(16px + var(--plus)); color: var(--ink); }
+.ask-file { min-height: 44px; }
 .ask { max-height: calc(100dvh - 32px); overflow-y: auto; }

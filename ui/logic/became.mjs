@@ -19,6 +19,9 @@ export const isKnown = (what) => KNOWN.has(what);
 // The label for one answer (his own words are shown as he typed them).
 export const labelOf = (what) => BECAME.find((b) => b.id === what)?.label ?? String(what ?? '');
 
+// The short name under a ring: "Shoot", "App change" (his own words with a capital).
+export const shortLabel = (what) => labelOf(what).replace(/^(A|An) /, '').replace(/^./, (c) => c.toUpperCase());
+
 const tidyWhat = (what) => String(what ?? '').replace(/[,\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 40);
 
 // The scrap with one more thing it became (no repeats). now: an ISO time for changed.
