@@ -56,7 +56,7 @@ export function itemsOf(text) {
 // left (keep: its kind until now).
 const share = (part, all) => part >= 2 && part / all >= 0.6;
 export function kindOf(text, keep = '') {
-  if (keep === 'page') return 'page';
+  if (keep === 'page' || keep === 'project') return keep; // a project's file stays a project, whatever its words
   if (keep === 'list' && itemsOf(text).length) return 'list';
   if (keep === 'points' && pointsOf(text).length) return 'points';
   const lines = String(text ?? '').split('\n').filter((l) => l.trim());

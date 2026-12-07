@@ -9,7 +9,7 @@ import { dotSvg, INK } from '../logic/dots.mjs';
 import { newRingLine, ringed } from '../logic/jot.mjs';
 import { pickedHtml } from '../logic/attachments.mjs';
 
-const HINTS = { off: '', on: 'One thing per line' };
+const HINTS = { off: '', on: 'One thing per line' }; // off: the words an empty bar shows ('' for the blinking block)
 
 export function wireCapture({ form, onKeep, returnKeeps = true }) {
   const box = form.querySelector('textarea');
@@ -18,7 +18,7 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
   list.innerHTML = `${dotSvg({ color: INK, cut: 'half' }, 14)}<span>Checklist</span>`;
   const isList = () => list.getAttribute('aria-pressed') === 'true';
   // The block shows while nothing is typed and the Checklist hint is not showing.
-  const blink = () => form.classList.toggle('empty', !box.value && !isList());
+  const blink = () => { form.classList.toggle('empty', !box.value && !isList()); form.classList.toggle('hinted', !!HINTS.off); };
   const setList = (on) => {
     list.setAttribute('aria-pressed', String(on));
     box.placeholder = on ? HINTS.on : HINTS.off;
@@ -79,5 +79,7 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
     grow();
   });
   form.addEventListener('submit', (event) => { event.preventDefault(); keep(); });
-  return { focus: () => box.focus() };
+  // Inside a project the empty bar says "Add to this project" in place of the block (handoff 8A).
+  const setHint = (words) => { HINTS.off = words; setList(isList()); };
+  return { focus: () => box.focus(), setHint };
 }

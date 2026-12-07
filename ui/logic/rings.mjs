@@ -26,7 +26,7 @@ export const WAVE = [0.3, 0.45, 0.6, 0.75, 0.6, 0.45, 0.3];
 
 // [{ shelf, count, fill, color }] for every shelf shown. count: its loose notes. fill: its set level (0 to 1).
 export function ringsOf(scraps) {
-  const loose = (scraps ?? []).filter(onWall);
+  const loose = (scraps ?? []).filter((s) => onWall(s) && s.kind !== 'project'); // a project card is not on a shelf
   return shelvesShown(scraps).map((shelf, i) => {
     const count = loose.filter((s) => shelfOf(s) === shelf).length;
     return { shelf, count, fill: WAVE[i % WAVE.length], color: dotColor(shelf) };

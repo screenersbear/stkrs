@@ -23,6 +23,15 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
   be changed in place and Remove takes two presses. Grow writes "Started as a note" and a picked phase writes "Next
   phase" (marked `· STKRS`, not counted). The card says "Page · 4 updates"; its small ring plus adds one from the wall.
+- **Projects.** A project holds stickers that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it
+  is one card: "Project", its name, its description (or the start of its first note), the count and a dot per sticker,
+  with a thin second edge behind it. Its stickers leave the main wall and keep their shelf, kind, pin and order. Opening
+  it shows the same wall on the project's light colour, with a back button, its name and its settings (name,
+  description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
+  "Add to this project". Made by holding one card over the middle of another for 0.6s (the signal shows; let go), by
+  Move's "Start a project from this", or by Options' New project. In the files: the project is its own note file
+  (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
+  `project: <its id>`. A note whose project is gone shows on the main wall again.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
 - **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
   nothing more: it only marks it), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring

@@ -88,7 +88,8 @@ export function contentsOf(scrap, query = '') {
 
 // Each note's running number, counted from his first note (moved-on ones count too, so a number never changes).
 export function numbersOf(scraps) {
-  const order = [...(scraps ?? [])].sort((a, b) => a.made.localeCompare(b.made) || a.id.localeCompare(b.id));
+  const order = (scraps ?? []).filter((s) => s.kind !== 'project') // a project's own file has no number
+    .sort((a, b) => a.made.localeCompare(b.made) || a.id.localeCompare(b.id));
   return new Map(order.map((s, i) => [s.id, i + 1]));
 }
 
