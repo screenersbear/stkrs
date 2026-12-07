@@ -35,3 +35,6 @@ html.phone .jot-list span { position: absolute; width: 1px; height: 1px; overflo
 html.phone .jot-list svg { width: 18px; height: 18px; padding-bottom: 3px; border-bottom: 1.5px solid transparent; }
 html.phone .jot-list[aria-pressed="true"] svg { border-bottom-color: var(--ink); }
 html.phone .jot .capture-go { margin-left: 4px; }
+/* A note with photos or files starts with a small box for words, so the photo sits close under it; the box grows as
+   he writes (ui/pages/scrap.js fit). Starky, 2026-12-07: "it had all this empty space in it". */
+.sheet-body:has(.note-files) .words { min-height: calc(3 * (25px + var(--plus))); }

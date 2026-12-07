@@ -72,6 +72,26 @@ test('a note of only a photo is kept, and called Photo', async ({ page }) => {
   await expect(page.locator('#view-wall .card .card-open', { hasText: /^Photo$/ })).toHaveCount(1);
 });
 
+// "i added just an image to a sticker and it had all this empty space in it" (Starky, 2026-12-07): opened, a note of
+// only a photo shows the photo close under a small box for words, on the phone and the Mac.
+for (const where of ['/?phone', '/']) {
+  test(`opened at ${where}: a note of only a photo has no big empty space above the photo`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(where);
+    await page.locator('#jot-file').setInputFiles([photo]);
+    await page.locator('#capture .capture-go').click();
+    await page.locator('#view-wall .card .card-open', { hasText: /^Photo$/ }).click();
+    const words = await page.locator('.sheet #words').boundingBox();
+    const shown = await page.locator('.sheet .note-files').boundingBox();
+    expect(words.height).toBeLessThanOrEqual(160);
+    expect(shown.y - (words.y + words.height)).toBeLessThanOrEqual(40);
+    // Writing under a photo still has room as the words grow.
+    await page.locator('.sheet #words').fill('one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine');
+    const grown = await page.locator('.sheet #words').boundingBox();
+    expect(grown.height).toBeGreaterThan(words.height);
+  });
+}
+
 test('nothing typed and nothing picked: nothing is kept', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#view-wall .card').first()).toBeVisible(); // the wall has drawn before counting
