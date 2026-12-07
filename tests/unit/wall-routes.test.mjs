@@ -76,6 +76,19 @@ describe('routeBetween', () => {
     expect(pts).not.toBeNull();
     expect(clearOf(pts, cards)).toBe(true);
   });
+  // Starky, 2026-12-07: the gaps went down to 8px on the phone and 10px on the Mac, and the lines still find a way.
+  for (const gap of [8, 10]) {
+    it(`finds a way through gaps only ${gap}px wide, across a column and around a card`, () => {
+      const tight = (col, top) => ({ left: 20 + col * (150 + gap), right: 170 + col * (150 + gap), top, bottom: top + 120 });
+      const cards = [tight(0, 0), tight(1, 0), tight(1, 120 + gap), tight(0, 120 + gap), tight(0, 240 + 2 * gap), tight(1, 240 + 2 * gap)];
+      const across = routeBetween(end(cards[0], 'right'), end(cards[5], 'left'), cards, SIZE);
+      expect(across).not.toBeNull();
+      expect(clearOf(across, cards)).toBe(true);
+      const down = routeBetween(end(cards[0], 'right'), end(cards[4], 'right'), cards, SIZE);
+      expect(down).not.toBeNull();
+      expect(clearOf(down, cards)).toBe(true);
+    });
+  }
   it('cards well above and below the two are left out of the search', () => {
     const [above, a, b, below] = [card(0, 0, 60), card(0, 400), card(1, 400), card(1, 900, 60)];
     const pts = routeBetween(end(a, 'right'), end(b, 'left'), [above, a, b, below], SIZE);

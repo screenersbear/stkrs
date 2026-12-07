@@ -9,7 +9,7 @@
 // gap). Only the stretch of wall from a little above the higher card to a little below the lower one is searched.
 
 export const CELL = 5;
-export const CLEAR = 4;
+export const CLEAR = 1; // gaps are 8-10px (Starky, 2026-12-07), so a square only needs to be off the card
 export const TURN = 6;
 export const NEAR = 2;
 export const MARGIN = 60; // how far above and below the two cards the search may go
