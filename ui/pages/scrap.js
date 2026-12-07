@@ -17,7 +17,6 @@ import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
 import { MOST_CAPTION, photosToCaption, withCaption } from '../logic/captions.mjs';
 import { withTitle } from '../logic/titles.mjs';
 import { addUpdate, withWords } from '../logic/page-log.mjs';
-import { wireLog } from './page-log.js';
 import { attachTo, showFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 
@@ -123,8 +122,9 @@ export function openScrap(id, ctx) {
       return focusItem(next.index);
     }
   });
-  wireLog(sheet.el, { get: () => scrap, keep, flush, view, paint, now: ctx.now, store: () => ctx.store(), say: (why) => toast(why, true),
-    quiet: async (next, said) => { scrap = next; try { await ctx.save(scrap); toast(said); } catch (error) { toast(error.message, true); } } });
+  // The log's wiring loads when a note is first opened, so the wall opens as fast as before (ui/pages/page-log.js).
+  import('./page-log.js').then(({ wireLog }) => wireLog(sheet.el, { get: () => scrap, keep, flush, view, paint, now: ctx.now, store: () => ctx.store(), say: (why) => toast(why, true),
+    quiet: async (next, said) => { scrap = next; try { await ctx.save(scrap); toast(said); } catch (error) { toast(error.message, true); } } }));
   sheet.el.addEventListener('focusout', (event) => {
     if (event.target.matches?.('.item-words[data-add]')) addFrom(event.target);
   });
