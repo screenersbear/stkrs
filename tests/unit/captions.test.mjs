@@ -201,7 +201,7 @@ describe('the popup with a photo', () => {
   });
   it('a one-line box with its own longest length answers on Return', () => {
     const html = askHtml({ field: { most: 200, oneLine: true } });
-    expect(html).toContain('rows="2" maxlength="200" data-one-line=""');
+    expect(html).toContain('rows="1" maxlength="200" data-one-line=""');
   });
   it('a box keeps 500 letters and three rows unless told, and never more than 500', () => {
     expect(askHtml({ field: {} })).toContain('rows="3" maxlength="500" placeholder');

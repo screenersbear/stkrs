@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BECAME, addBecame, archive, becameFrom, becameLine, closedAt, dropBecame, isClosed, isKnown, labelOf, unarchive } from '../../ui/logic/became.mjs';
+import { BECAME, addBecame, archive, becameFrom, becameLine, shortLabel, closedAt, dropBecame, isClosed, isKnown, labelOf, unarchive } from '../../ui/logic/became.mjs';
 import { edited, newId, newScrap } from '../../ui/logic/ids.mjs';
 import { mergeCopies } from '../../ui/logic/merge.mjs';
 import { isId, tidy } from '../../ui/logic/scrap-format.mjs';
@@ -63,6 +63,12 @@ describe('became', () => {
   });
   it('restoring an old checked-off note puts it back on the wall', () => {
     expect(unarchive({ ...base, movedOn: T }, T)).toMatchObject({ movedOn: '', archived: '' });
+  });
+  it('the short name under a ring', () => {
+    expect(shortLabel('shoot')).toBe('Shoot');
+    expect(shortLabel('app change')).toBe('App change');
+    expect(shortLabel('zine')).toBe('Zine');
+    expect(shortLabel('')).toBe('');
   });
   it('says what it became', () => {
     expect(becameLine(base)).toBe('');

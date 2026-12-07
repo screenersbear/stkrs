@@ -10,8 +10,7 @@ import { edited } from '../logic/ids.mjs';
 import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/words.mjs';
 import { addItemAfter, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
-import { addBecame, archive, BECAME, dropBecame, labelOf, unarchive } from '../logic/became.mjs';
-import { dotColor } from '../logic/dots.mjs';
+import { addBecame, archive, BECAME, dropBecame, labelOf, shortLabel, unarchive } from '../logic/became.mjs';
 import { applyTool } from '../logic/write-tools.mjs';
 import { grownPage } from '../logic/grow.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
@@ -224,9 +223,9 @@ export function openScrap(id, ctx) {
     if (act === 'archive') {
       // The one way to close (Starky, 2026-12-07, handoff item 8C): what it became, where it went, and a file. Nothing
       // in it is needed; it all stays with the note, even if he brings it back.
-      const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => ({ id: w, label: labelOf(w), on: true }));
-      const put = await ask({ title: 'Archive this note?', color: dotColor(scrap.shelf),
-        choices: { heading: 'What did it become?', items: [...BECAME.map((b) => ({ id: b.id, label: labelOf(b.id), on: scrap.became.includes(b.id) })), ...theirs] },
+      const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => ({ id: w, label: shortLabel(w), on: true }));
+      const put = await ask({ title: 'Archive this note?',
+        choices: { heading: 'What did it become?', items: [...BECAME.map((b) => ({ id: b.id, label: shortLabel(b.id), on: scrap.became.includes(b.id) })), ...theirs] },
         field: { heading: 'Where did it go?', label: 'Where did it go?', value: scrap.filedNote || scrap.becameNote, placeholder: 'A link, a place, a date, or why it is put away', oneLine: true },
         file: { label: 'Add a file' }, yes: 'Archive', no: 'Not now' });
       if (!put.ok) return undefined;
