@@ -6,6 +6,8 @@
 import { newId } from './ids.mjs';
 import { byPlace, placeOf, STEP } from './order.mjs';
 import { onWall } from './scrap-format.mjs';
+import { addUpdate } from './page-log.mjs';
+import { shownTitle } from './words.mjs';
 
 // Where the new page goes: just after the note among the loose cards (halfway to the next one, or a step below the
 // last). A pinned note's page goes to the top of the loose cards, the nearest place to it a loose card can have.
@@ -16,12 +18,16 @@ export function placeBeside(scraps, note) {
   return below ? (placeOf(note) + placeOf(below)) / 2 : placeOf(note) - STEP;
 }
 
-// The new page for a note. date: a Date (the page's made time). random: for its id, as in ui/logic/ids.mjs.
-export function grownPage(note, scraps, { date, random = Math.random } = {}) {
+// The new page for a note. date: a Date (the page's made time). random: for its id, as in ui/logic/ids.mjs. Its log
+// starts with "Started as a note: <its title>", dated when the note was made (handoff item 8B). offset: the clock's
+// minutes from UTC (the device's own unless told).
+export function grownPage(note, scraps, { date, random = Math.random, offset } = {}) {
   const at = date.toISOString();
+  const made = Number.isNaN(Date.parse(note.made)) ? date : new Date(note.made);
+  const started = addUpdate(note.text, { words: `Started as a note: ${shownTitle(note) || 'a note'}`, app: true }, made, offset ?? made.getTimezoneOffset());
   return {
     id: newId(date, random), made: at, changed: at, kind: 'page', shelf: note.shelf, sortedBy: note.sortedBy,
-    pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: note.from, text: note.text,
+    pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: note.from, text: started,
     place: placeBeside(scraps, note), grewFrom: note.id,
   };
 }

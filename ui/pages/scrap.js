@@ -16,6 +16,8 @@ import { grownPage } from '../logic/grow.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
 import { MOST_CAPTION, photosToCaption, withCaption } from '../logic/captions.mjs';
 import { withTitle } from '../logic/titles.mjs';
+import { addUpdate, withWords } from '../logic/page-log.mjs';
+import { wireLog } from './page-log.js';
 import { attachTo, showFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 
@@ -28,7 +30,7 @@ const growWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
 export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
   if (!scrap) return null;
-  const view = { reading: !ctx.typeNow && scrap.kind === 'page' && scrap.text.length > 0, open: '', armed: false };
+  const view = { reading: !ctx.typeNow && scrap.kind === 'page' && scrap.text.length > 0, open: '', armed: false, logArmed: -1 };
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', onClose: () => { flush(); ctx.onClose?.(); } });
   const iso = () => ctx.now().toISOString();
@@ -43,7 +45,7 @@ export function openScrap(id, ctx) {
   };
   // A checklist item wraps onto as many lines as its words need, so it never runs off the screen (Starky, 2026-12-07).
   const sizeItem = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
-  const sizeItems = () => sheet.el.querySelectorAll('.item-words, .file-caption, .title-words').forEach(sizeItem);
+  const sizeItems = () => sheet.el.querySelectorAll('.item-words, .file-caption, .title-words, .log-text, .log-words').forEach(sizeItem);
   const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
     scrap = next;
@@ -70,13 +72,15 @@ export function openScrap(id, ctx) {
   }
 
   sheet.el.addEventListener('input', (event) => {
-    if (event.target.matches?.('.item-words, .file-caption, .title-words')) sizeItem(event.target);
+    if (event.target.matches?.('.item-words, .file-caption, .title-words, .log-text, .log-words')) sizeItem(event.target);
     const item = event.target.closest('.item-words[data-line]');
     if (event.target.id !== 'words' && !item) return;
     const before = typing?.text ?? scrap.text;
     if (!typing) typing = { text: '', timer: null, from: '' };
     typing.from = item ? 'item' : 'box';
-    typing.text = item ? setItemText(before, Number(item.dataset.line), item.value) : event.target.value;
+    // A page's box holds only the writing above its log (ui/logic/page-log.mjs), so the log is kept as it is.
+    const box = scrap.kind === 'page' ? withWords(before, event.target.value) : event.target.value;
+    typing.text = item ? setItemText(before, Number(item.dataset.line), item.value) : box;
     if (!item) fit();
     clearTimeout(typing.timer);
     typing.timer = setTimeout(flush, 500);
@@ -119,6 +123,8 @@ export function openScrap(id, ctx) {
       return focusItem(next.index);
     }
   });
+  wireLog(sheet.el, { get: () => scrap, keep, flush, view, paint, now: ctx.now, store: () => ctx.store(), say: (why) => toast(why, true),
+    quiet: async (next, said) => { scrap = next; try { await ctx.save(scrap); toast(said); } catch (error) { toast(error.message, true); } } });
   sheet.el.addEventListener('focusout', (event) => {
     if (event.target.matches?.('.item-words[data-add]')) addFrom(event.target);
   });
@@ -196,8 +202,11 @@ export function openScrap(id, ctx) {
     if (hit.dataset.became) {
       const what = hit.dataset.became;
       const had = scrap.became.includes(what);
-      // Picking a phase only marks it (Starky, 2026-12-07): where it went is asked when he archives it.
-      return keep(had ? dropBecame(scrap, what, iso()) : addBecame(scrap, what, iso()), had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
+      // Picking a phase only marks it (Starky, 2026-12-07): where it went is asked when he archives it. On a page it
+      // also writes a line in the log ("Next phase: an app change", handoff item 8B).
+      const marked = had ? dropBecame(scrap, what, iso()) : addBecame(scrap, what, iso());
+      const logged = !had && scrap.kind === 'page' ? { ...marked, text: addUpdate(marked.text, { words: `Next phase: ${labelOf(what).toLowerCase()}`, app: true }, ctx.now()) } : marked;
+      return keep(logged, had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
     }
     if (act === 'close') return sheet.close();
     if (act === 'attach') return sheet.el.querySelector('.file-pick')?.click();

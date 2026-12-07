@@ -11,12 +11,14 @@ import { marked } from './highlight.mjs';
 import { typeSizeOf } from './note-type.mjs';
 import { cardFilesHtml } from './attachments.mjs';
 import { captionOf } from './captions.mjs';
+import { updateCount, wordsOfPage } from './page-log.mjs';
+import { cardLogButtonHtml } from './log-html.mjs';
 
 export const MOST_ITEMS = 6; // a checklist or points show this many, then "and 9 more" (12 until 2026-12-06: long cards ran on)
 export const MOST_LINES = 5; // a page or a line shows this many lines of words
 export const MOST_LETTERS = 220; // and at most this many letters of them
 
-const wordsIn = (text) => (String(text ?? '').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
+const wordsIn = (text) => (String(text).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 const plain = (line) => line.replace(/^#+\s*/, '').replace(/^>\s?/, '').replace(/[*_`]/g, '').trim();
 
@@ -47,9 +49,11 @@ export function footOf(scrap, now = Date.now()) {
     const points = pointsOf(scrap.text).length;
     if (points) return `${points} ${points === 1 ? 'point' : 'points'}${more(points)}`;
   }
-  if (scrap.kind === 'page') { // "Page", and where it came from or how long it is (Starky, 2026-12-06)
+  if (scrap.kind === 'page') { // "Page", its updates, where it came from or how long it is (Starky, 2026-12-06/07)
+    const updates = updateCount(scrap.text);
+    if (updates) return `Page · ${updates} ${updates === 1 ? 'update' : 'updates'}`;
     if (scrap.grewFrom) return 'Page · grew from a note';
-    const words = wordsIn(scrap.text);
+    const words = wordsIn(wordsOfPage(scrap.text));
     return `Page · ${words} ${words === 1 ? 'word' : 'words'}`;
   }
   if (scrap.became?.length) return `to ${labelOf(scrap.became[0]).toLowerCase()}`;
@@ -71,7 +75,8 @@ function checklistOf(scrap, query) {
 const pointsList = (scrap, query) => `<ul class="card-points">${pointsOf(scrap.text).slice(0, MOST_ITEMS).map((p) => `<li>${marked(p.text, query)}</li>`).join('')}</ul>`;
 
 function bodyOf(scrap, query) {
-  const { lines } = openingOf(scrap.text, { titled: !!scrap.title }); // with his own title, the first line is words too
+  const text = scrap.kind === 'page' ? wordsOfPage(scrap.text) : scrap.text; // a page's card shows its writing, not its log
+  const { lines } = openingOf(text, { titled: !!scrap.title }); // with his own title, the first line is words too
   return lines.length ? `<p class="card-body">${lines.map((line) => marked(line, query)).join('<br>')}</p>` : '';
 }
 
@@ -123,7 +128,7 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = 
   return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}"${grew}${grown ? ' data-grown="true"' : ''}>`
     + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span></p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
-    + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}</article>`;
+    + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}${cardLogButtonHtml(scrap)}</article>`;
 }
 
 // How many columns of cards: 2 on a phone; on the Mac 3, more as the window widens (one per 260px), 2 when narrow.

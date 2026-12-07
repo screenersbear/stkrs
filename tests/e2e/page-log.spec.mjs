@@ -1,0 +1,98 @@
+// A PAGE'S LOG (handoff item 8B; the 03-page-log mockup): dated updates on a page, newest first, each with words,
+// photos and files; Grow and a picked phase write their own lines; a ring plus on the card adds one from the wall.
+// Made-up pages and files only.
+import { test, expect } from '@playwright/test';
+import { watch } from './_helpers.mjs';
+
+const sheet = { name: 'made-up shot list.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up shot list\n') };
+const openManifesto = async (page) => {
+  await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
+  return page.locator('.sheet .page-log');
+};
+
+for (const where of ['/']) { // both projects: the Mac and the phone
+  test(`${where}: an update is kept with its date and file, changed, and removed with two presses`, async ({ page, baseURL }) => {
+    const problems = watch(page, new URL(baseURL).origin);
+    await page.goto(where);
+    const log = await openManifesto(page);
+    await expect(log.locator('.sh')).toHaveText('Log · 0 updates');
+    await log.locator('.log-file-pick').setInputFiles([sheet]);
+    await expect(log.locator('.log-picked')).toContainText('made-up shot list.txt');
+    await log.locator('#log-words').fill('Made-up: tried the opening line on the team');
+    await log.locator('#log-words').press('Enter');
+    await expect(log.locator('.sh')).toHaveText('Log · 1 update');
+    const entry = log.locator('.log-entry:not(.app)').first();
+    await expect(entry.locator('.log-text')).toHaveValue('Made-up: tried the opening line on the team');
+    await expect(entry.locator('.log-when')).toHaveText(/^\d{1,2} [A-Z][a-z]{2} · \d{1,2}:\d{2}$/);
+    await expect(entry.locator('.log-file')).toContainText('shot-list.txt');
+    await expect(log.locator('#log-words')).toHaveValue('');
+    await entry.locator('.log-text').fill('Made-up: the team liked it');
+    await entry.locator('.log-text').blur();
+    await page.locator('.sheet [data-act="close"]').click();
+    const card = page.locator('#view-wall .card', { hasText: 'Manifesto lines' });
+    await expect(card.locator('.card-foot > span').first()).toHaveText('Page · 1 update');
+    await page.reload();
+    await openManifesto(page);
+    const kept = page.locator('.sheet .log-entry:not(.app)').first();
+    await expect(kept.locator('.log-text')).toHaveValue('Made-up: the team liked it');
+    await kept.locator('[data-log="drop"]').click();
+    await expect(page.locator('.sheet .log-entry:not(.app) [data-log="drop"]')).toHaveText('Sure?');
+    await page.locator('.sheet .log-entry:not(.app) [data-log="drop"]').click();
+    await expect(page.locator('.sheet .log-entry:not(.app)')).toHaveCount(0);
+    await expect(page.locator('.sheet .page-log .sh')).toHaveText('Log · 0 updates');
+    expect(problems).toEqual([]);
+  });
+}
+
+test('Shift-Return makes a new line in an update; Return keeps it', async ({ page }) => {
+  await page.goto('/');
+  const log = await openManifesto(page);
+  await log.locator('#log-words').fill('Made-up first line');
+  await log.locator('#log-words').press('Shift+Enter');
+  await log.locator('#log-words').pressSequentially('second line');
+  await log.locator('#log-words').press('Enter');
+  await expect(log.locator('.log-entry:not(.app) .log-text')).toHaveValue('Made-up first line\nsecond line');
+});
+
+test('the ring plus on a page card adds an update from the wall', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('#view-wall .card', { hasText: 'Manifesto lines' });
+  await expect(page.locator('#view-wall .card', { hasText: 'Call with Nadia' }).locator('.card-log-add')).toHaveCount(0); // a note has none
+  const box = await card.boundingBox();
+  const plus = await card.locator('.card-log-add').boundingBox();
+  expect(plus.x).toBeGreaterThanOrEqual(box.x); // in the card's own corner, not loose on the wall
+  expect(plus.y + plus.height).toBeLessThanOrEqual(box.y + box.height + 1);
+  await card.locator('.card-log-add').click();
+  await card.locator('.card-log-words').fill('Made-up: quick word from the wall');
+  await card.locator('.card-log-words').press('Enter');
+  await expect(card.locator('.card-foot > span').first()).toHaveText('Page · 1 update');
+  await openManifesto(page);
+  await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue('Made-up: quick word from the wall');
+});
+
+test('Grow starts the log with where the page came from; a picked phase writes a line', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#capture-text').fill('Made-up mood board idea');
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).locator('.card-open').click();
+  await page.locator('.sheet [data-act="grow"]').click();
+  await page.locator('.ask [data-ask="yes"]').click();
+  const app = page.locator('.sheet .log-entry.app');
+  await expect(app).toHaveCount(1);
+  await expect(app.locator('.log-text')).toHaveText('Started as a note: Made-up mood board idea');
+  await expect(app.locator('[data-log="drop"]')).toHaveCount(0);
+  await expect(page.locator('.sheet .page-log .sh')).toHaveText('Log · 0 updates');
+  await page.locator('.sheet [data-became="newsletter"]').click();
+  await expect(page.locator('.sheet .log-entry.app').first().locator('.log-text')).toHaveText(/^Next phase: /);
+});
+
+test('on the Mac the log sits beside the writing; on the phone, under it', async ({ page }, info) => {
+  await page.goto('/');
+  await openManifesto(page);
+  await page.locator('.sheet').evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished))); // opened all the way
+  const main = await page.locator('.sheet .page-main').boundingBox();
+  const log = await page.locator('.sheet .page-log').boundingBox();
+  if (info.project.name === 'iphone') expect(log.y).toBeGreaterThan(main.y + main.height / 2); // under the writing
+  else { expect(log.x).toBeGreaterThan(main.x + main.width / 2); expect(log.y).toBeLessThan(main.y + main.height / 2); } // beside it
+});

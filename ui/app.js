@@ -13,7 +13,8 @@ import { openScrap } from './pages/scrap.js';
 import { openSettings } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
 import { showTextSize } from './components/text-size.js';
-import { attachTo, showFiles } from './components/attach.js';
+import { attachTo, showFiles, storeFiles } from './components/attach.js';
+import { addUpdate, logFiles } from './logic/page-log.mjs';
 import { newScrap } from './logic/ids.mjs';
 import { ask } from './components/ask.js';
 import { MOST_TITLE, withTitle } from './logic/titles.mjs';
@@ -44,7 +45,7 @@ function render() {
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
   if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: state.scraps, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey });
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey, onLog: logFromWall });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
@@ -137,6 +138,17 @@ async function keep(text, { list = false, files = [] } = {}) {
   } catch (error) {
     toast(error.message, true);
   }
+}
+
+// An update kept from a page's card on the wall (ui/components/card-log.js), as in the open page.
+async function logFromWall(id, words, files) {
+  const page = state.scraps.find((s) => s.id === id);
+  if (!page) return;
+  const names = files.length ? await storeFiles(page, files, state.store, (why) => toast(why, true), logFiles(page.text)) : [];
+  const now = new Date();
+  const text = addUpdate(page.text, { words, files: names }, now);
+  if (text === page.text) return;
+  try { await ctx.save({ ...page, text, changed: now.toISOString() }); toast('Update kept.'); } catch (error) { toast(error.message, true); }
 }
 
 // The archive: the wall shows only the notes put away, until "Back to the wall".

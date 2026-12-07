@@ -110,6 +110,12 @@ behind the cards, a big dot cropped at each card's corner.
    like the note's title (24px phone, 21px Mac, 600), "Add a title" in grey when empty; on the card it is the title and
    every line of his words shows under it (a titled short note is never set as a poster). The shelf's name at the top
    of an open note is a button (its dot, its name, a small hairline chevron) that opens Move at the top of the note.
+   **A page's log** (handoff 8B, mockup 03, `ui/styles/log.css`): on a wide Mac window the page and its log sit in two
+   columns (the log 340px, a 1px ink rule at its left, sticky); in the small window and on the phone it stacks under the
+   writing. "Add an update" is a chartreuse bar with the clip and a ring plus; each update hangs on one hairline with a
+   hollow ring, its date in mono caps ("7 DEC · 9:12"), the words, photos whole and files as ink chips, then a quiet
+   REMOVE (red Sure? on the first press). The app's own lines sit on a solid dot with no Remove. A page's card has a
+   small ring plus in its bottom right corner that opens the same bar on the card.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The jot bar has a paperclip (no ring) before Checklist; picked files wait under the bar as white pills with an

@@ -1,6 +1,7 @@
 // The wall: the rings (with the shelves and the halftone under them on the Mac) and the notes as cards, packed into
 // columns the way Keep does it (each card goes in the shortest column). A press anywhere on a card opens it (a
 // checklist is ticked there, not on the wall); a ring or a shelf shows only its cards, and pressing it again shows them all.
+import { openCardLog } from '../components/card-log.js';
 import { wallHtml } from '../logic/wall-html.mjs';
 import { halftoneHtml, ringsHtml, shelfRowsHtml } from '../logic/rings.mjs';
 import { columnsFor, shortestColumn } from '../logic/card-html.mjs';
@@ -58,6 +59,10 @@ export function renderWall(el, ctx) {
     if (all) return ctx.onFilter(all.dataset.filter);
     const grown = event.target.closest('.card-grown'); // the folded corner opens the page the note grew
     if (grown) return ctx.onOpen(grown.dataset.open);
+    // A page's ring plus opens "Add an update" on the card; presses inside that line stay there.
+    const add = event.target.closest('[data-log-add]');
+    if (add) return openCardLog(add.closest('.card'), ctx.onLog);
+    if (event.target.closest('.card-log')) return undefined;
     const card = event.target.closest('.card');
     return card ? ctx.onOpen(card.dataset.id) : undefined;
   };

@@ -5,7 +5,7 @@ import { icon } from '../../ui/logic/icons.mjs';
 
 describe('how it works', () => {
   it('names each thing he can do, in plain words', () => {
-    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Move', 'Attach', 'Archive', 'Grow', 'Next phase', 'Rings']);
+    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Move', 'Attach', 'Archive', 'Grow', 'Log', 'Next phase', 'Rings']);
     for (const h of HOW) expect(h.words.length).toBeGreaterThan(40);
     expect(Object.isFrozen(HOW)).toBe(true);
   });
@@ -19,7 +19,7 @@ describe('how it works', () => {
     expect(html).toContain(`aria-label="Back to the wall">${icon('back')}</button>`);
   });
   it('each thing has its own dot: the kind it is about, a plain ring for moving and the rings', () => {
-    expect(HOW.map((h) => h.cut)).toEqual(['full', 'ring', 'ring', 'half', 'hair', 'points', 'hair', 'ring', 'full', 'hair']);
+    expect(HOW.map((h) => h.cut)).toEqual(['full', 'ring', 'ring', 'half', 'hair', 'points', 'hair', 'ring', 'ring', 'full', 'hair']);
     const html = howHtml();
     for (const h of HOW) {
       const svg = h.cut === 'hair' ? ringSvg(20, INK, 1.5) : dotSvg({ color: INK, cut: h.cut }, 20);
@@ -31,7 +31,7 @@ describe('how it works', () => {
   });
   it('the words for each, in full', () => {
     expect(HOW.map((h) => h.words.split(' ').slice(0, 4).join(' '))).toEqual([
-      'Type anything on the', 'Open a note to', 'Open a note and', 'Tick items right on', 'Drag a card to', 'The paperclip on the', 'Archive is how a', 'Grow makes a page', 'Tap what the idea', 'One ring for each',
+      'Type anything on the', 'Open a note to', 'Open a note and', 'Tick items right on', 'Drag a card to', 'The paperclip on the', 'Archive is how a', 'Grow makes a page', 'A page keeps a', 'Tap what the idea', 'One ring for each',
     ]);
     expect(HOW.every((h) => /[.]$/.test(h.words))).toBe(true);
   });

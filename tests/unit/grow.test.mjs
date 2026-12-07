@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { grownPage, placeBeside } from '../../ui/logic/grow.mjs';
 import { byPlace } from '../../ui/logic/order.mjs';
+import { entriesOf, wordsOfPage } from '../../ui/logic/page-log.mjs';
 
 const at = (n, extra = {}) => ({ id: `20261205-10${String(n).padStart(2, '0')}00-aaaa`, made: new Date(Date.UTC(2026, 11, 5, 10, n)).toISOString(), pinned: false, place: null, movedOn: '', archived: '', ...extra });
 const DATE = new Date(Date.UTC(2026, 11, 6, 15, 0, 0));
@@ -42,9 +43,10 @@ describe('placeBeside', () => {
 
 describe('grownPage', () => {
   const note = at(1, { kind: 'list', shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone', text: 'Pack\n- [ ] tape', pinned: true, became: ['video'] });
-  const page = grownPage(note, [note], { date: DATE, random: () => 0 });
+  const page = grownPage(note, [note], { date: DATE, random: () => 0, offset: 0 });
   it('is a page with the note’s words, shelf and who sorted it', () => {
-    expect(page).toMatchObject({ kind: 'page', text: 'Pack\n- [ ] tape', shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone' });
+    expect(wordsOfPage(page.text)).toBe('Pack\n- [ ] tape');
+    expect(page).toMatchObject({ kind: 'page', shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone' });
   });
   it('remembers the note and is new itself', () => {
     expect(page.grewFrom).toBe(note.id);
@@ -56,5 +58,19 @@ describe('grownPage', () => {
     expect(page).toMatchObject({ pinned: false, became: [], becameNote: '', movedOn: '', archived: '' });
   });
   it('lands beside the note', () => expect(page.place).toBe(Date.parse(note.made)));
-  it('an empty note gives an empty page', () => expect(grownPage(at(2, { text: '' }), [], { date: DATE }).text).toBe(''));
+  it('an empty note gives a page with no writing, only its first log line', () => {
+    const empty = grownPage(at(2, { text: '' }), [], { date: DATE, offset: 0 });
+    expect(wordsOfPage(empty.text)).toBe('');
+    expect(entriesOf(empty.text)).toEqual([{ at: '2026-12-05 10:02 (+00:00)', app: true, text: 'Started as a note: a note', files: [] }]);
+  });
+  // A page's log (handoff item 8B) starts with the note it grew from, dated when the note was made.
+  it('its log starts with "Started as a note", dated when the note was made', () => {
+    expect(entriesOf(page.text)).toEqual([{ at: '2026-12-05 10:01 (+00:00)', app: true, text: 'Started as a note: Pack', files: [] }]);
+    expect(page.text).toBe('Pack\n- [ ] tape\n\n## Log\n\n### 2026-12-05 10:01 (+00:00) · STKRS\nStarted as a note: Pack\n');
+  });
+  it('a note with a bad made time is dated when the page was made, in the device clock unless told', () => {
+    const odd = grownPage(at(3, { made: 'never', text: 'x' }), [], { date: DATE, offset: 300 });
+    expect(entriesOf(odd.text)[0].at).toBe('2026-12-06 10:00 (-05:00)');
+    expect(entriesOf(grownPage(at(4, { text: 'y' }), [], { date: DATE }).text)).toHaveLength(1);
+  });
 });
