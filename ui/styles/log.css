@@ -1,0 +1,42 @@
+/* A page's log (handoff item 8B, the 03-page-log mockup). On the phone, under the writing, with "Add an update" held at
+   the top while the page scrolls; on the Mac, a column beside the writing with a hairline between, its bar always in
+   view. The bar is solid chartreuse with two ink rings (clip, plus). Each update sits on a hairline timeline: a ring for
+   his, a solid dot for the app's; its date in small mono capitals. No shadows. */
+.page-cols { display: block; }
+.page-log { margin: 30px var(--gut) 0; }
+.page-log > .sh { margin: 0 0 10px; }
+.log-add { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 54px; padding: 6px 8px 6px 14px; border-radius: 10px; background: var(--chartreuse); }
+.log-words { flex: 1; min-width: 0; min-height: 40px; padding: 9px 0; border: 0; background: none; resize: none; overflow: hidden; font: 500 calc(15px + var(--plus))/calc(22px + var(--plus)) var(--sans); color: var(--ink); }
+.log-words::placeholder { color: var(--ink); opacity: 1; }
+.log-words:focus { outline: none; }
+.log-clip, .log-go { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 50%; color: var(--ink); }
+.log-picked:empty { display: none; }
+.log-picked { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; padding-bottom: 4px; }
+.log-list { list-style: none; margin: 18px 0 0; padding: 0 0 0 22px; border-left: 1px solid var(--ink); }
+.log-entry { position: relative; margin: 0 0 22px; }
+.log-entry::before { content: ""; position: absolute; left: -28px; top: 2px; width: 9px; height: 9px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.log-entry.app::before { background: var(--ink); }
+.log-when { margin: 0 0 4px; font: 500 calc(11px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.log-text { display: block; width: 100%; margin: 0; padding: 0; min-height: 22px; border: 0; border-bottom: 1px solid transparent; background: none; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 calc(15px + var(--plus))/calc(22px + var(--plus)) var(--sans); color: var(--ink); }
+textarea.log-text:focus { outline: none; border-bottom-color: var(--ink); }
+.log-photo { display: block; margin-top: 8px; }
+.log-photo img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 6px; background: var(--band); }
+.log-file { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 8px; color: var(--ink); text-decoration: none; font-size: calc(14px + var(--plus)); overflow-wrap: anywhere; }
+.log-drop { display: block; min-height: 36px; padding: 0; font: 700 calc(10.5px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.log-drop[data-armed="true"] { color: var(--crimson); }
+/* Side by side only in a wide Mac window; the small window stacks it like the phone. */
+@media (min-width: 901px) {
+  html.mac .sheet.wide:has(.page-log) { width: min(1040px, 100vw); }
+  html.mac .page-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  html.mac .page-log { position: sticky; top: 0; margin: 30px 0 0; padding: 0 var(--gut) 0 22px; border-left: 1px solid var(--ink); max-height: calc(100vh - 160px); overflow-y: auto; }
+}
+/* On a page's card: a small ring plus at the bottom right (a 44px press), and the "Add an update" line it opens. */
+.card-log-add { position: absolute; right: 4px; bottom: 4px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); }
+.card-log-add svg { box-sizing: content-box; width: 16px; height: 16px; padding: 5px; border: 1px solid var(--ink); border-radius: 50%; background: var(--white); }
+.card:has(.card-log-add) { position: relative; } /* the plus sits in its own card's corner */
+.card:has(.card-log-add) .card-foot { padding-right: 40px; }
+.card-log { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 4px 4px 10px; border-radius: 8px; background: var(--chartreuse); }
+.card-log-words { flex: 1; min-width: 0; min-height: 36px; padding: 7px 0; border: 0; background: none; resize: none; font: 500 calc(14px + var(--plus)) var(--sans); color: var(--ink); }
+.card-log-words::placeholder { color: var(--ink); opacity: 1; }
+.card-log-words:focus { outline: none; }
+.card-log .log-clip, .card-log .log-go { width: 34px; height: 34px; }

@@ -58,6 +58,10 @@ export function renderWall(el, ctx) {
     if (all) return ctx.onFilter(all.dataset.filter);
     const grown = event.target.closest('.card-grown'); // the folded corner opens the page the note grew
     if (grown) return ctx.onOpen(grown.dataset.open);
+    // A page's ring plus opens "Add an update" on the card; presses inside that line stay there.
+    const add = event.target.closest('[data-log-add]');
+    if (add) return import('../components/card-log.js').then(({ openCardLog }) => openCardLog(add.closest('.card'), ctx.onLog)); // loaded on first use
+    if (event.target.closest('.card-log')) return undefined;
     const card = event.target.closest('.card');
     return card ? ctx.onOpen(card.dataset.id) : undefined;
   };

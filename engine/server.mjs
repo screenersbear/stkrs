@@ -4,6 +4,8 @@ import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { shouldSqueeze } from './logic/squeeze.mjs';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.ico': 'image/x-icon' };
@@ -51,8 +53,11 @@ export function startServer({ uiDir, routes, routesFor, token, port = 0, onReady
       const data = await readFile(file);
       const head = { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' };
       if (routesFor && file.endsWith('index.html') && !worldOf(req)) head['set-cookie'] = `bw-world=${randomBytes(8).toString('hex')}; Path=/; SameSite=Strict`;
+      head.vary = 'accept-encoding';
+      const squeeze = shouldSqueeze(req.headers['accept-encoding'], head['content-type']);
+      if (squeeze) head['content-encoding'] = 'gzip';
       res.writeHead(200, head);
-      res.end(data);
+      res.end(squeeze ? gzipSync(data) : data);
     } catch {
       res.writeHead(404, { 'content-type': 'text/plain' });
       res.end('Not found');

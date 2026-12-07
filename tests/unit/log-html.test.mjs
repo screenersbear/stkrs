@@ -1,0 +1,85 @@
+// A PAGE'S LOG, DRAWN (handoff item 8B; the 03-page-log mockup). Made-up pages only.
+import { describe, it, expect } from 'vitest';
+import { addBarHtml, logHtml, cardLogButtonHtml, cardLogFormHtml } from '../../ui/logic/log-html.mjs';
+import { addUpdate } from '../../ui/logic/page-log.mjs';
+import { scrapHtml } from '../../ui/logic/scrap-html.mjs';
+import { cardHtml } from '../../ui/logic/card-html.mjs';
+import { icon } from '../../ui/logic/icons.mjs';
+
+const ID = '20261207-091200-abcd';
+const AT = new Date(Date.UTC(2026, 11, 7, 14, 12));
+const page = (text, over = {}) => ({ id: ID, kind: 'page', shelf: 'Apps', text, made: AT.toISOString(), changed: AT.toISOString(), became: [], files: [], ...over });
+let text = addUpdate('Plan\nWords', { words: 'Started as a note: Plan', app: true }, new Date(Date.UTC(2026, 11, 1)), 0);
+text = addUpdate(text, { words: 'First <sketch>', files: [`${ID}-1-sketch.jpg`, `${ID}-2-list.txt`] }, AT, 300);
+
+describe('addBarHtml', () => {
+  it('a box to type in, the clip with its hidden picker, the plus that keeps it, and room for picked files', () => {
+    const html = addBarHtml();
+    expect(html).toContain('<textarea id="log-words" class="log-words" rows="1" placeholder="Add an update"');
+    expect(html).toContain(`data-log="clip" aria-label="Add a photo or file to the update">${icon('attach', 18)}</button>`);
+    expect(html).toContain('<input type="file" class="log-file-pick" multiple hidden');
+    expect(html).toContain('<button type="submit" class="log-go" aria-label="Keep the update">');
+    expect(html).toContain('<span class="log-picked"></span>');
+  });
+});
+
+describe('logHtml', () => {
+  it('heads with the count, then the bar, then each update newest first', () => {
+    const html = logHtml(page(text));
+    expect(html).toContain('<h3 class="sh">Log · 1 update</h3>');
+    expect(html.indexOf('log-add')).toBeLessThan(html.indexOf('log-list'));
+    expect(html.indexOf('7 Dec · 9:12')).toBeLessThan(html.indexOf('1 Dec · 0:00'));
+  });
+  it('his update: date, words in a box he can change, photo whole, file as a chip, Remove', () => {
+    const html = logHtml(page(text));
+    expect(html).toContain('<p class="log-when">7 Dec · 9:12</p><textarea class="log-text" data-entry="0" rows="1" aria-label="Update from 7 Dec · 9:12" placeholder="No words">First &lt;sketch&gt;</textarea>');
+    expect(html).toContain(`<img data-file="${ID}-1-sketch.jpg" alt="sketch.jpg">`);
+    expect(html).toContain(`class="file-open log-file" data-file="${ID}-2-list.txt"`);
+    expect(html).toContain('data-log="drop" data-entry="0">Remove</button>');
+  });
+  it("the app's line sits on a solid dot, as words only, with no Remove", () => {
+    const html = logHtml(page(text));
+    expect(html).toContain('<li class="log-entry app"><p class="log-when">1 Dec · 0:00</p><p class="log-text">Started as a note: Plan</p></li>');
+  });
+  it('Remove pressed once reads Sure?', () => {
+    expect(logHtml(page(text), { armed: 0 })).toContain('data-log="drop" data-entry="0" data-armed="true">Sure?</button>');
+  });
+  it('an empty log: no updates, no list; nothing at all for nothing', () => {
+    const html = logHtml(page('Plan'));
+    expect(html).toContain('Log · 0 updates');
+    expect(html).not.toContain('log-list');
+    expect(logHtml(undefined)).toContain('Log · 0 updates');
+    expect(logHtml(page(addUpdate('', { words: 'a' }, AT, 0) + addUpdate('', { words: 'b' }, AT, 0).replace('## Log\n\n', '')))).toContain('Log · 2 updates');
+  });
+});
+
+describe('the log in the open page, and on its card', () => {
+  it('a page shows its writing and its log side by side; its box holds only the writing', () => {
+    const html = scrapHtml(page(text));
+    expect(html).toContain('<div class="page-cols"><div class="page-main">');
+    expect(html).toContain('<aside class="page-log" aria-label="Log">');
+    expect(html).toContain('id="words" placeholder="Write as much or as little as you like.">Plan\nWords</textarea>');
+    expect(html).toContain('<span>2 words</span>');
+    expect(scrapHtml(page(text), { reading: true })).toContain('<p>Words</p>');
+    expect(scrapHtml(page(text), { reading: true })).not.toContain('Started as a note</p>');
+  });
+  it('a note has no log', () => {
+    expect(scrapHtml({ ...page('x'), kind: 'note' })).not.toContain('page-log');
+  });
+  it("the page's card: its writing, its count of updates, and the ring plus", () => {
+    const html = cardHtml(page(text), AT.getTime());
+    expect(html).toContain('Page · 1 update');
+    expect(html).not.toContain('Started as a note');
+    expect(html).toContain(`<button type="button" class="card-log-add" data-log-add="${ID}" aria-label="Add an update to this page">`);
+    expect(cardHtml(page('Plan\nWords'), AT.getTime())).toContain('Page · 2 words');
+    expect(cardHtml(page(addUpdate('a', { words: 'x' }, AT, 0)), AT.getTime())).toContain('Page · 1 update');
+    expect(cardHtml(page(addUpdate('a', { words: 'x' }, AT, 0) + '\n### 2026-12-08 10:00 (+00:00)\ny'), AT.getTime())).toContain('Page · 2 updates');
+  });
+  it('only a page has the ring plus; its line has the clip and a hidden picker', () => {
+    expect(cardLogButtonHtml({ id: ID, kind: 'note' })).toBe('');
+    expect(cardLogButtonHtml(undefined)).toBe('');
+    expect(cardLogFormHtml()).toContain('class="card-log-words" rows="1" placeholder="Add an update"');
+    expect(cardLogFormHtml()).toContain('data-card-log="clip"');
+    expect(cardLogFormHtml()).toContain('class="card-log-pick" multiple hidden');
+  });
+});

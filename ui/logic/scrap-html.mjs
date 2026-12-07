@@ -12,6 +12,8 @@ import { wordCount } from './wall-html.mjs';
 import { noteFilesHtml } from './attachments.mjs';
 import { captionFieldHtml } from './captions.mjs';
 import { MOST_TITLE } from './titles.mjs';
+import { wordsOfPage } from './page-log.mjs';
+import { logHtml } from './log-html.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -22,7 +24,7 @@ const short = (label) => label.replace(/^(A|An) /, '').replace(/^./, (c) => c.to
 // The small words beside the big dot.
 export function aboutLines(scrap) {
   const points = pointsOf(scrap.text).length;
-  const words = scrap.kind === 'page' ? `${wordCount(scrap.text)} words`
+  const words = scrap.kind === 'page' ? `${wordCount(wordsOfPage(scrap.text))} words`
     : scrap.kind === 'list' && tally(scrap.text) ? `${tally(scrap.text)} done`
       : scrap.kind === 'points' && points ? `${points} ${points === 1 ? 'point' : 'points'}` : '';
   return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${isClosed(scrap) ? ', archived' : ''}`, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
@@ -65,7 +67,8 @@ export function checklistHtml(scrap, { doneOpen = false } = {}) {
   return `<div class="items"><ul class="checklist">${todo.map(row).join('')}${more}</ul>${folded}</div>`;
 }
 
-const box = (scrap) => `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.text)}</textarea>`;
+// A page's box holds only his writing; its log is drawn beside it (ui/logic/log-html.mjs).
+const box = (scrap) => `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.kind === 'page' ? wordsOfPage(scrap.text) : scrap.text)}</textarea>`;
 
 // A page being written: the plain writing tools over the words (ui/logic/write-tools.mjs), as quiet words, not icons.
 export const toolsHtml = () => `<div class="write-tools" role="toolbar" aria-label="Writing tools" aria-controls="words">${TOOLS.map((t) => `<button type="button" class="write-tool" data-tool="${t.id}">${t.name}</button>`).join('')}</div>`;
@@ -84,7 +87,7 @@ export function wordsHtml(scrap, view = {}) {
   const { reading = false } = view;
   const title = `<h2 class="scrap-title">${esc(shownTitle(scrap) || 'Empty scrap')}</h2>`;
   // Read as a page: with his own title, every line is the page; without, the first line is its title.
-  if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(scrap.title ? scrap.text : bodyOf(scrap.text)) || '<p>Nothing written under the title yet.</p>'}</div>`;
+  if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(scrap.title ? wordsOfPage(scrap.text) : bodyOf(wordsOfPage(scrap.text))) || '<p>Nothing written under the title yet.</p>'}</div>`;
   const own = titleBoxHtml(scrap);
   if (scrap.kind === 'list') return `${own}${scrap.title ? '' : title}${checklistHtml(scrap, view)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
   return scrap.kind === 'page' ? `${own}${toolsHtml()}${box(scrap)}` : `${own}${box(scrap)}`;
@@ -133,6 +136,9 @@ export function filedHtml(scrap) {
   return lines.length ? `<div class="filed"><h3 class="sh">Where it went</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>` : '';
 }
 
+// A page's writing and its log: one under the other on the phone, side by side on the Mac (ui/styles/log.css).
 export function scrapHtml(scrap, view = {}) {
-  return `${headHtml(scrap, { open: view.open === 'move' })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap)}${filedHtml(scrap)}${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}</div>${actionsHtml(scrap, view)}`;
+  const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
+  const main = scrap.kind === 'page' ? `<div class="page-cols"><div class="page-main">${writing}</div>${logHtml(scrap, { armed: view.logArmed })}</div>` : writing;
+  return `${headHtml(scrap, { open: view.open === 'move' })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap)}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }

@@ -18,6 +18,11 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **Titles.** After the plus a popup asks for a title (his pick, 2026-12-07); Return with the box empty, No title or
   Escape keep it without one. The title is kept in the header (`title:`, `ui/logic/titles.mjs`), his words stay below as
   he wrote them, and the open note has a box at the top to change it. Untitled notes are called by their first line.
+- **A page's log.** Beside a page's writing on the Mac (under it on the phone): dated updates, newest first, each with
+  words, photos and files (`ui/logic/page-log.mjs`, kept under `## Log` at the end of the page as `### 2026-12-07 09:12
+  (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
+  be changed in place and Remove takes two presses. Grow writes "Started as a note" and a picked phase writes "Next
+  phase" (marked `· STKRS`, not counted). The card says "Page · 4 updates"; its small ring plus adds one from the wall.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
 - **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
   nothing more: it only marks it), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring

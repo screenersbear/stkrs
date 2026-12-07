@@ -1,7 +1,7 @@
 // Photos and files picked for a note (ui/logic/attachments.mjs says how they are named and kept). A photo is drawn
 // smaller as a JPEG first; anything else goes as it is. The store keeps the bytes: the engine on the Mac, the phone's
 // own storage on the phone, and either way they sync to the private repo with the notes.
-import { checkFile, fitSize, storedName, withFile } from '../logic/attachments.mjs';
+import { checkFile, fitSize, nextNumber, storedName, withFile } from '../logic/attachments.mjs';
 
 async function shrink(file) {
   const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -20,6 +20,28 @@ async function prepare(file) {
     try { return { blob: await shrink(file), asJpeg: true }; } catch { /* kept as it is */ }
   }
   return { blob: file, asJpeg: false };
+}
+
+// Photos and files for a page's log update (ui/pages/page-log.js): kept like any attachment, but named in the log, not
+// in the note's header. taken: the names already used on the note (its files and its log's), so numbers never clash.
+// Gives the stored names.
+export async function storeFiles(scrap, files, store, say, taken = []) {
+  const names = [];
+  let number = nextNumber({ files: [...(scrap.files ?? []), ...taken] });
+  for (const file of files ?? []) {
+    try {
+      const { blob, asJpeg } = await prepare(file);
+      const ok = checkFile({ size: blob.size, name: file.name });
+      if (!ok.ok) { say(ok.why); continue; }
+      const name = storedName(scrap, file.name, { asJpeg, number });
+      await store.putFile(name, blob);
+      names.push(name);
+      number += 1;
+    } catch (error) {
+      say(error.message);
+    }
+  }
+  return names;
 }
 
 // The note with the picked files added. say(why) tells him about any file left out (empty, too big, too many).
