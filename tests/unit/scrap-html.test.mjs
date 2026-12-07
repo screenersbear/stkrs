@@ -14,7 +14,7 @@ describe('one scrap', () => {
   });
   it('the small words beside the big dot', () => {
     expect(aboutLines(mk(1, { kind: 'list', pinned: true, from: 'phone', text: 'a\n- [x] b\n- [ ] c' }))).toEqual(['A checklist, pinned', '1 of 2 done', 'From your phone', '1 December']);
-    expect(aboutLines(mk(1, { kind: 'page', text: 'a b c', from: 'keep', movedOn: '2026-12-02T00:00:00.000Z' }))).toEqual(['A page, moved on', '3 words', 'From Google Keep', '1 December']);
+    expect(aboutLines(mk(1, { kind: 'page', text: 'a b c', from: 'keep', movedOn: '2026-12-02T00:00:00.000Z' }))).toEqual(['A page, archived', '3 words', 'From Google Keep', '1 December']);
     expect(aboutLines(mk(1, { archived: '2026-12-06T12:00:00.000Z' }))[0]).toMatch(/, archived$/);
     expect(aboutLines(mk(1))[0]).not.toContain('archived');
     expect(aboutLines(mk(1, { kind: 'list', text: 'no items' }))).toEqual(['A checklist', 'From your Mac', '1 December']);
@@ -102,21 +102,18 @@ describe('one scrap', () => {
     expect(html).toContain('<span>Client job</span>');
     expect(html).toContain('<span>Full page</span>');
     expect(html).toContain('data-became="zine" aria-pressed="true"');
-    expect(html).toContain('value="Job &lt;42&gt;"');
+    expect(html).not.toContain('Job &lt;42&gt;'); // where it went shows under "Where it went", not in a box here
     expect(html.match(/class="stop"/g)).toHaveLength(8);
     expect(becameHtml(mk(1, { kind: 'page' }))).toContain('<span>This page</span>');
     expect(becameHtml(mk(1))).toContain('<span>This line</span>');
     expect(becameHtml(mk(1, { pinned: true }))).not.toContain('class="hair"');
   });
-  it('the next phase: its heading, and the where-it-lives box only once a phase is picked or a place is written', () => {
+  // One way to close (Starky, 2026-12-07): picking a phase only marks it; there is no "Where is it now?" box.
+  it('the next phase: its heading, and no box for where it is now', () => {
     expect(becameHtml(mk(1))).toContain('<h3 class="sh">Next phase for this idea</h3>');
     expect(becameHtml(mk(1))).not.toContain('became-note');
     expect(becameHtml(mk(1, { became: ['shoot'] }))).not.toContain('became-note');
-    const asked = becameHtml(mk(1, { became: ['shoot'] }), { ask: true });
-    expect(asked).toContain('placeholder="Where is it now? A link, a file or a date"');
-    expect(asked).toContain('value=""');
-    expect(becameHtml(mk(1, { becameNote: 'reel.mov' }))).toContain('value="reel.mov"');
-    expect(becameHtml(mk(1), { ask: false })).not.toContain('<form');
+    expect(becameHtml(mk(1, { becameNote: 'reel.mov' }))).not.toContain('<form');
   });
   it('move: the shelves as dots, his own shelf included, and the rules can take it back', () => {
     const own = moveHtml(mk(1, { shelf: 'Zines', sortedBy: 'you' }));
@@ -129,25 +126,26 @@ describe('one scrap', () => {
     expect(app).not.toContain('Zines');
     expect(moveHtml(mk(1, { shelf: '' }))).toContain('data-shelf="Ideas" aria-pressed="true"');
   });
-  it('the ring buttons: pin, grow or read, move, done or back, bin twice', () => {
+  it('the ring buttons: pin, grow or read, attach, move, archive or restore, bin twice (no Done)', () => {
     const a = actionsHtml(mk(1));
     expect(a).toContain('data-act="pin" aria-label="Pin" data-on="false"');
     expect(actionsHtml(mk(1, { pinned: true }))).toContain('data-act="pin" aria-label="Unpin" data-on="true"');
     expect(a).toContain('data-act="grow" aria-label="Grow"');
     expect(a).toContain('data-act="move" aria-label="Move" aria-expanded="false"');
-    expect(a).toContain('data-act="moved" aria-label="Done"');
+    expect(a).not.toContain('data-act="moved"');
     expect(a).toContain('data-act="bin" aria-label="Bin">');
     expect(actionsHtml(mk(1, { pinned: true }))).toContain('aria-label="Unpin"');
     expect(actionsHtml(mk(1, { kind: 'page' }))).toContain('data-act="read" aria-label="Read"');
     expect(actionsHtml(mk(1, { kind: 'page' }), { reading: true })).toContain('data-act="read" aria-label="Write"');
-    expect(actionsHtml(mk(1, { movedOn: '2026-12-01T00:00:00.000Z' }))).toContain('data-act="back" aria-label="Back"');
+    expect(actionsHtml(mk(1, { movedOn: '2026-12-01T00:00:00.000Z' }))).toContain('data-act="restore" aria-label="Restore"'); // checked off before
+    expect(actionsHtml(mk(1, { movedOn: '2026-12-01T00:00:00.000Z' }))).not.toContain('data-act="back"');
     expect(a).toContain('data-act="archive" aria-label="Archive"');
     expect(a).not.toContain('data-act="restore"');
     const put = actionsHtml(mk(1, { archived: '2026-12-06T12:00:00.000Z' }));
     expect(put).toContain(`data-act="restore" aria-label="Restore">${icon('undo')}</button><span class="sh">Restore</span>`);
     expect(a).toContain(`data-act="archive" aria-label="Archive">${icon('archive')}</button><span class="sh">Archive</span>`);
     expect(put).not.toContain('data-act="archive"');
-    expect(a.indexOf('data-act="moved"')).toBeLessThan(a.indexOf('data-act="archive"'));
+    expect(a.indexOf('data-act="move"')).toBeLessThan(a.indexOf('data-act="archive"'));
     expect(a.indexOf('data-act="archive"')).toBeLessThan(a.indexOf('data-act="bin"'));
     expect(actionsHtml(mk(1), { armed: true })).toContain('aria-label="Sure?" data-armed="true"');
     expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Grow">'); // Grow asks in a popup now
@@ -161,7 +159,7 @@ describe('one scrap', () => {
     expect(s).not.toContain('stkrs/scraps/');
     expect(s.indexOf('Next phase for this idea')).toBeLessThan(s.indexOf('<textarea'));
     expect(s.indexOf('scrap-top')).toBeLessThan(s.indexOf('Next phase for this idea'));
-    expect(scrapHtml(mk(1, { became: ['post'] }), { askWhere: true })).toContain('id="became-note"');
+    expect(scrapHtml(mk(1, { became: ['post'] }), { askWhere: true })).not.toContain('id="became-note"');
     expect(s).not.toContain('id="became-note"');
     expect(s).not.toContain('move-panel');
     expect(scrapHtml(mk(1), { open: 'move' })).toContain('move-panel');
@@ -184,9 +182,9 @@ describe('the folded done items and the next phase, exactly', () => {
     expect(list).toContain('</ul></details></div>');
     expect(list).toContain('<li class="more">');
   });
-  it('a picked phase is a full dot; the where box keeps with the done ring', () => {
-    const html = becameHtml(mk(1, { became: ['shoot'] }), { ask: true });
+  it('a picked phase is a full dot, and nothing more is asked', () => {
+    const html = becameHtml(mk(1, { became: ['shoot'] }));
     expect(html).toContain(`data-became="shoot" aria-pressed="true"><span class="pad">${dotSvg({ color: dotColor('Video'), cut: 'full' }, 20)}</span>`);
-    expect(html).toContain(`aria-label="Keep where it lives">${icon('done', 18)}</button></form>`);
+    expect(html).not.toContain(icon('done', 18));
   });
 });

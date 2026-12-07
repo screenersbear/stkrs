@@ -9,7 +9,7 @@ const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
 
-test('on the Mac: jot, open, became a video, check off, see the route', async ({ page, baseURL }) => {
+test('on the Mac: jot, open, became a video, archive it saying where it went, see the route', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   await page.locator('#capture-text').fill('Chef portraits at the market\nbefore the stalls open');
@@ -22,11 +22,15 @@ test('on the Mac: jot, open, became a video, check off, see the route', async ({
   await card.click();
   await page.locator('[data-became="video"]').click();
   await expect(page.locator('[data-became="video"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#became-note')).toBeFocused(); // picking a phase asks where it lives now
-  await page.locator('#became-note').fill('reel cut, Dec');
-  await page.locator('#became-note').press('Enter');
-  await expect(page.locator('#toast')).toContainText('Kept where it lives now.');
-  await page.locator('[data-act="moved"]').click();
+  await expect(page.locator('#became-note')).toHaveCount(0); // picking a phase only marks it (Starky, 2026-12-07)
+  await expect(page.locator('.sheet [data-act="moved"]')).toHaveCount(0); // no Done: Archive is the one way to close
+  await page.locator('.sheet [data-act="archive"]').click();
+  await expect(page.locator('.ask [data-choice="video"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.ask [data-choice="post"]').click();
+  await page.locator('#ask-text').fill('reel cut, Dec');
+  await page.locator('#ask-text').press('Enter');
+  await expect(page.locator('#toast')).toContainText('Archived.');
+  await expect(card).toHaveCount(0);
   await page.locator('.tab[data-view="routes"]').click();
   await expect(page.locator('#view-routes')).toContainText('Chef portraits at the market');
   expect(problems).toEqual([]);

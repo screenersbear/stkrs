@@ -1,8 +1,9 @@
 // The popup in the middle of the screen (ui/logic/ask-html.mjs): asks one thing and waits. Gives a Promise of
-// { ok, text }: ok when he pressed the yes button (or Command/Control-Return in the box, or Return in a one-line
-// box), text what he typed.
+// { ok, text, picked, files }: ok when he pressed the yes button (or Command/Control-Return in the box, or Return in a
+// one-line box), text what he typed, picked the ids of the rings he ticked, files the photos and files he added.
 // Escape, Not now or a press beside it answer no. It sits over everything, the open note too.
 import { askHtml } from '../logic/ask-html.mjs';
+import { pickedHtml } from '../logic/attachments.mjs';
 
 // onShow(el) runs once the popup is on screen (to put a photo in it).
 export function ask(options, { onShow } = {}) {
@@ -13,12 +14,17 @@ export function ask(options, { onShow } = {}) {
     document.body.append(back);
     onShow?.(back);
     const box = back.querySelector('#ask-text');
+    const filePick = back.querySelector('.ask-file-pick');
+    const chips = back.querySelector('.ask-chips');
+    let files = [];
+    const showChips = () => { chips.innerHTML = pickedHtml(files); };
     const before = document.activeElement;
     const done = (ok) => {
       document.removeEventListener('keydown', onKey, true);
+      const picked = [...back.querySelectorAll('[data-choice][aria-pressed="true"]')].map((el) => el.dataset.choice);
       back.remove();
       before?.focus?.({ preventScroll: true });
-      answer({ ok, text: box ? box.value.trim() : '' });
+      answer({ ok, text: box ? box.value.trim() : '', picked, files });
     };
     // Caught before the open note sees it, so Escape closes only the popup.
     function onKey(event) {
@@ -27,13 +33,21 @@ export function ask(options, { onShow } = {}) {
       if (event.key === 'Enter' && (event.metaKey || event.ctrlKey || oneLine)) { event.preventDefault(); done(true); }
     }
     document.addEventListener('keydown', onKey, true);
+    filePick?.addEventListener('change', () => { files = [...files, ...filePick.files]; filePick.value = ''; showChips(); });
     back.addEventListener('click', (event) => {
       if (event.target === back) return done(false);
+      const ring = event.target.closest('[data-choice]');
+      if (ring) return ring.setAttribute('aria-pressed', String(ring.getAttribute('aria-pressed') !== 'true'));
+      if (event.target.closest('[data-ask-file]')) return filePick.click();
+      const off = event.target.closest('[data-unpick]');
+      if (off) { files = files.filter((_, i) => i !== Number(off.dataset.unpick)); return showChips(); }
       const hit = event.target.closest('[data-ask]');
       if (hit) done(hit.dataset.ask === 'yes');
       return undefined;
     });
-    (box ?? back.querySelector('[data-ask="yes"]')).focus();
-    if (box) box.setSelectionRange(box.value.length, box.value.length);
+    // With rings to tick, the first ring has the focus (so the phone's keyboard does not cover them); otherwise the box.
+    const first = back.querySelector('[data-choice]') ?? box ?? back.querySelector('[data-ask="yes"]');
+    first.focus();
+    if (first === box) box.setSelectionRange(box.value.length, box.value.length);
   });
 }

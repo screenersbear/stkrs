@@ -18,6 +18,11 @@ export function lessonsFor(before, after, at) {
     notes.push({ v: 1, at, kind: 'lesson', id: `moved:${after.id}`, topic: 'notes',
       text: after.became.length ? `He checked off a scrap from ${shelfWords(after.shelf)} once it moved on.` : `He checked off a scrap from ${shelfWords(after.shelf)} without it becoming anything.` });
   }
+  // Archive is the one way to close since 7 December 2026: what it became is said there.
+  if (after.archived && !before?.archived) {
+    notes.push({ v: 1, at, kind: 'lesson', id: `archived:${after.id}`, topic: 'notes',
+      text: after.became.length ? `He archived a scrap from ${shelfWords(after.shelf)} once it became something.` : `He archived a scrap from ${shelfWords(after.shelf)} without it becoming anything.` });
+  }
   return notes;
 }
 

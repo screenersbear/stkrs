@@ -17,17 +17,17 @@ test('archive a note, find it in the archive from Options, and restore it', asyn
   await expect(card).toHaveCount(0);
 
   await page.locator('#settings-btn').click();
-  await expect(page.locator('.sheet')).toContainText('1 note put away, kept in your files.');
+  await expect(page.locator('.sheet')).toContainText('3 notes put away, kept in your files.'); // with the two made-up notes checked off before
   await page.locator('.sheet [data-act="archive"]').click();
   await expect(page.locator('#view-wall .wall-note')).toContainText('The archive');
-  await expect(page.locator('#view-wall .card')).toHaveCount(1);
+  await expect(page.locator('#view-wall .card')).toHaveCount(3);
   await expect(card).toHaveCount(1);
 
   await card.locator('.card-open').click();
   await page.locator('.sheet [data-act="restore"]').click();
   await expect(page.locator('.sheet [data-act="archive"]')).toBeVisible();
   await page.locator('.sheet [data-act="close"]').first().click();
-  await expect(page.locator('#view-wall')).toContainText('Nothing in the archive yet.');
+  await expect(card).toHaveCount(0); // out of the archive
   await page.locator('#view-wall .wall-note [data-filter=""]').click();
   await expect(page.locator('#view-wall .wall-note')).toHaveCount(0);
   await expect(card).toHaveCount(1);
@@ -50,7 +50,7 @@ test('archive with a filing note: kept in the archive and after Restore; Not now
   await page.locator('.sheet [data-act="archive"]').click();
   const popup = page.locator('.ask');
   await expect(popup).toContainText('Archive this note?');
-  await expect(page.locator('#ask-text')).toBeFocused();
+  await expect(popup.locator('[data-choice]').first()).toBeFocused(); // the rings first, so the phone's keyboard stays down
   await page.locator('#ask-text').fill('Made-up reason: the shoot happened');
   await popup.locator('[data-ask="yes"]').click();
   await expect(card).toHaveCount(0);
@@ -81,4 +81,48 @@ test('Bin: the first press turns it to Sure?, with no line at the bottom; the se
   await expect(page.locator('#toast')).not.toContainText('Press again');
   await page.locator('.sheet [data-act="bin"]').click();
   await expect(card).toHaveCount(0);
+});
+
+// One way to close (Starky, 2026-12-07, handoff item 8C): Archive asks what it became, where it went and for a file;
+// a note checked off with the old Done button is in the archive and Routes, and Restore brings it back.
+const sheetFile = { name: 'made-up call sheet.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up call sheet\n') };
+for (const where of ['/', '/?phone']) {
+  test(`${where}: Archive keeps what it became, where it went and a file; Routes shows it`, async ({ page }) => {
+    await page.goto(where);
+    await page.locator('#capture-text').fill('A made-up idea that became a post');
+    await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+    const card = page.locator('#view-wall .card', { hasText: 'A made-up idea that became a post' });
+    await card.locator('.card-open').click();
+    await page.locator('.sheet [data-act="archive"]').click();
+    const popup = page.locator('.ask');
+    await expect(popup.locator('.ask-sh')).toHaveText(['What did it become?', 'Where did it go?']);
+    await popup.locator('[data-choice="post"]').click();
+    await expect(popup.locator('[data-choice="post"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#ask-text').fill('Made-up: on the site');
+    await popup.locator('.ask-file-pick').setInputFiles([sheetFile]);
+    await expect(popup.locator('.picked')).toHaveText(['made-up call sheet.txt×']);
+    await popup.locator('[data-ask="yes"]').click();
+    await expect(card).toHaveCount(0);
+    await page.locator('.tab[data-view="routes"]').click();
+    await page.locator('#view-routes .route-row', { hasText: 'A made-up idea that became a post' }).click();
+    await expect(page.locator('.sheet [data-became="post"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.sheet .filed')).toContainText('Made-up: on the site');
+    await expect(page.locator('.sheet .note-file .file-open')).toHaveText('made-up-call-sheet.txt');
+    await expect(page.locator('.sheet [data-act="restore"]')).toBeVisible();
+  });
+}
+
+test('a note checked off before is in Routes and the archive, and Restore puts it back on the wall', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.tab[data-view="routes"]').click();
+  const old = page.locator('#view-routes .route-row', { hasText: 'Casting: need two actors' });
+  await expect(old).toHaveCount(1);
+  await old.click();
+  await expect(page.locator('.sheet [data-act="moved"]')).toHaveCount(0);
+  await page.locator('.sheet [data-act="restore"]').click();
+  await expect(page.locator('#toast')).toContainText('Back on the wall.');
+  await page.locator('.sheet [data-act="close"]').first().click();
+  await page.locator('.tab[data-view="wall"]').click();
+  await expect(page.locator('#view-wall .card', { hasText: 'Casting: need two actors' })).toHaveCount(1);
 });

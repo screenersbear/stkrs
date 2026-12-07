@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BECAME, addBecame, archive, becameLine, bringBack, dropBecame, isKnown, labelOf, moveOn, unarchive } from '../../ui/logic/became.mjs';
+import { BECAME, addBecame, archive, becameFrom, becameLine, closedAt, dropBecame, isClosed, isKnown, labelOf, unarchive } from '../../ui/logic/became.mjs';
 import { edited, newId, newScrap } from '../../ui/logic/ids.mjs';
 import { mergeCopies } from '../../ui/logic/merge.mjs';
 import { isId, tidy } from '../../ui/logic/scrap-format.mjs';
@@ -27,10 +27,26 @@ describe('became', () => {
     expect(dropBecame(a, 'shoot', T)).toBe(a);
     expect(addBecame(a, null, T)).toBe(a);
   });
-  it('checks off and brings back', () => {
-    const m = moveOn({ ...base, pinned: true }, T);
-    expect(m).toMatchObject({ movedOn: T, pinned: false, changed: T });
-    expect(bringBack(m, T).movedOn).toBe('');
+  // One way to close (Starky, 2026-12-07): the Done button is gone; notes it checked off count as archived.
+  it('a note is closed when archived or checked off with the old Done button', () => {
+    expect(isClosed({ ...base, archived: T })).toBe(true);
+    expect(isClosed({ ...base, movedOn: T })).toBe(true);
+    expect(isClosed(base)).toBe(false);
+    expect(isClosed(undefined)).toBe(false);
+  });
+  it('closedAt is when it was archived, else when it was checked off, else empty', () => {
+    expect(closedAt({ ...base, archived: T, movedOn: '2026-11-01T00:00:00.000Z' })).toBe(T);
+    expect(closedAt({ ...base, movedOn: T })).toBe(T);
+    expect(closedAt(base)).toBe('');
+    expect(closedAt(null)).toBe('');
+  });
+  it('becameFrom puts the ticked rings in their order, his own words after, with no repeats', () => {
+    expect(becameFrom(['post', 'zine', 'shoot', 'post'])).toEqual(['shoot', 'post', 'zine']);
+    expect(becameFrom(['Zine', 'mural'])).toEqual(['zine', 'mural']);
+    expect(becameFrom([])).toEqual([]);
+    expect(becameFrom(undefined)).toEqual([]);
+    expect(becameFrom(['', '  ', null])).toEqual([]);
+    expect(becameFrom(Array.from({ length: 12 }, (_, i) => `w${i}`))).toHaveLength(8);
   });
   it('archives (off the wall, unpinned) and restores, keeping everything else', () => {
     const a = archive({ ...base, pinned: true, became: ['video'] }, T);
@@ -39,6 +55,14 @@ describe('became', () => {
     expect(back).toMatchObject({ archived: '', changed: '2026-12-07T09:00:00.000Z', pinned: false, became: ['video'] });
     expect(unarchive(base, T).archived).toBe('');
     expect(archive({ ...base, movedOn: T }, T).movedOn).toBe(T);
+  });
+  it('archives with where it went and what it became, as answered in the popup', () => {
+    const a = archive({ ...base, became: ['video'] }, T, 'On the site', ['post', 'shoot']);
+    expect(a).toMatchObject({ filedNote: 'On the site', became: ['shoot', 'post'] });
+    expect(archive({ ...base, became: ['video'] }, T, '', []).became).toEqual([]);
+  });
+  it('restoring an old checked-off note puts it back on the wall', () => {
+    expect(unarchive({ ...base, movedOn: T }, T)).toMatchObject({ movedOn: '', archived: '' });
   });
   it('says what it became', () => {
     expect(becameLine(base)).toBe('');

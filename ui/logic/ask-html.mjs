@@ -2,17 +2,35 @@
 // center of the screen"): a question, a few plain words, sometimes a box for his own words, and two buttons. The yes
 // button says what it does. Pure strings; ui/components/ask.js shows it and waits for the answer.
 import { escapeHtml as esc } from './markdown.mjs';
+import { icon } from './icons.mjs';
+
+// A ring to tick in the popup: a hairline ring, a full dot once picked (ui/styles/ask.css fills it).
+const RING = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/></svg>';
+
+// choices: { heading, items: [{ id, label, on }] }: rings to tick, none, one or several (Archive's "What did it
+// become?"). color: the full dot's colour.
+export function choicesHtml(choices, color = 'currentColor') {
+  if (!choices?.items?.length) return '';
+  const one = (c) => `<button type="button" class="ask-ring" data-choice="${esc(c.id)}" aria-pressed="${!!c.on}">${RING}<span>${esc(c.label)}</span></button>`;
+  return `<h3 class="ask-sh" id="ask-choices">${esc(choices.heading ?? '')}</h3><div class="ask-rings" role="group" aria-labelledby="ask-choices" style="--ring: ${esc(color)}">${choices.items.map(one).join('')}</div>`;
+}
+
+// file: { label }: a chip to add a photo or a file, kept with the note (ui/components/ask.js reads the picker).
+export const fileRowHtml = (file) => (file
+  ? `<div class="ask-file-row"><button type="button" class="ask-file" data-ask-file>${icon('attach', 18)}<span>${esc(file.label ?? 'Add a file')}</span></button><input type="file" class="ask-file-pick" multiple hidden aria-hidden="true" tabindex="-1"><span class="ask-chips"></span></div>`
+  : '');
 
 // field: { label, value, placeholder, most, oneLine } adds a box for his words, at most `most` letters (500 unless
 // said). A oneLine box answers yes on Return.
-// photo: a stored file name, shown above the words (ui/components/attach.js puts the picture in).
-export function askHtml({ title = '', words = '', field = null, photo = '', yes = 'Yes', no = 'Not now' } = {}) {
+// field.heading shows the box's question over it. photo: a stored file name, shown above the words
+// (ui/components/attach.js puts the picture in). choices and file: see above.
+export function askHtml({ title = '', words = '', field = null, photo = '', choices = null, color, file = null, yes = 'Yes', no = 'Not now' } = {}) {
   const most = Math.max(1, Math.min(500, Math.round(Number(field?.most) || 500)));
   const box = field
-    ? `<label class="visually-hidden" for="ask-text">${esc(field.label ?? 'Your words')}</label><textarea id="ask-text" class="ask-text" rows="${field.oneLine ? 2 : 3}" maxlength="${most}"${field.oneLine ? ' data-one-line=""' : ''} placeholder="${esc(field.placeholder ?? '')}">${esc(field.value ?? '')}</textarea>`
+    ? `<label class="${field.heading ? 'ask-sh' : 'visually-hidden'}" for="ask-text">${esc(field.heading ?? field.label ?? 'Your words')}</label><textarea id="ask-text" class="ask-text" rows="${field.oneLine ? 2 : 3}" maxlength="${most}"${field.oneLine ? ' data-one-line=""' : ''} placeholder="${esc(field.placeholder ?? '')}">${esc(field.value ?? '')}</textarea>`
     : '';
   const picture = photo ? `<img class="ask-photo" data-file="${esc(photo)}" alt="">` : '';
   return `<div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">${picture}<h2 class="ask-title" id="ask-title">${esc(title)}</h2>`
-    + `${words ? `<p class="ask-words">${esc(words)}</p>` : ''}${box}`
+    + `${words ? `<p class="ask-words">${esc(words)}</p>` : ''}${choicesHtml(choices, color)}${box}${fileRowHtml(file)}`
     + `<div class="ask-buttons"><button type="button" class="text-btn" data-ask="no">${esc(no)}</button><button type="button" class="ask-yes" data-ask="yes">${esc(yes)}</button></div></div>`;
 }

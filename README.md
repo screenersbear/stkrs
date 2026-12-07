@@ -20,19 +20,23 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   he wrote them, and the open note has a box at the top to change it. Untitled notes are called by their first line.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
 - **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
-  where it lives now), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
-  buttons: Pin, Grow (Read on a page), Attach, Move, Done, Archive (Restore when archived), Bin (press twice).
+  nothing more: it only marks it), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
+  buttons: Pin, Grow (Read on a page), Attach, Move, Archive (Restore when archived), Bin (press twice). There is no
+  Done button since 2026-12-07: Archive is the one way to close.
 - **Photos and files.** The paperclip on the jot bar, or Attach in an open note, adds a photo or any file (20 MB at
   most; a photo is made a 2000px JPEG first). The note lists them in its header (`files:`), and they sit beside the notes
   in the private repo's `stkrs/files/` (on the Mac, `~/Documents/STKRS/stkrs/files`). Never in this public repo.
   A photo added to a note that already has words is offered a caption, one line under it on the card and in the note
   (a header line of its own, `caption_2:` for the second file; `ui/logic/captions.mjs`).
-- **The archive.** Archive takes a note off the wall and keeps its file (`archived:` in its header). Options shows how
-  many are put away and opens the archive on the wall, until Back to the wall. Archive first asks, in a popup in the
-  middle of the screen, for a note to file it with (`filed_note:`); it stays with the note after Restore.
+- **The archive, the one way to close** (handoff item 8C). Archive takes a note off the wall and keeps its file
+  (`archived:` in its header). Its popup asks, all optional: "What did it become?" (the rings, written to `became:`),
+  "Where did it go?" (one line, written to `filed_note:`) and "Add a file" (kept like any attachment, `files:`). The
+  open note shows the answer under "Where it went", with an old note's `became_note:` (the retired "Where is it now?"
+  box) as written. Notes checked off with the old Done button (`moved_on:`) count as archived. Options shows how many
+  are put away and opens the archive on the wall, until Back to the wall. Restore brings any of them back.
 - **Asking first.** Anything that needs a yes asks in a popup in the middle of the screen (Grow, Archive, a photo's caption). Bin turns to
   Sure? on the first press and throws the note away on the second, with no line at the bottom.
-- **Routes.** Each shelf's moved-on dots, one line from each shelf to each ring its notes went to, and the latest few.
+- **Routes.** Each shelf's archived dots (with the ones checked off before), one line from each shelf to each ring its notes went to, and the latest few.
 - **Sorting.** Plain word rules (`ui/logic/sort.mjs`), no AI. A shelf picked by you or by Mother is never moved again.
 
 ## Where the notes live (and where they never go)

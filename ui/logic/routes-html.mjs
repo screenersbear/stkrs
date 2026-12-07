@@ -1,10 +1,12 @@
-// ROUTES (Dots): where the scraps that moved on went. Each shelf's moved-on dots sit in a row at the left; one 1px line
-// runs from the end of the row to each ring on the right that its notes went to (Starky, 2026-12-06: a line for every
-// note was a tangle), with the count in the ring and its name over it, clear of the lines coming in from below.
-// Then "12 moved on since 1 November" and the latest few as rows. Pure: the map's numbers, then its HTML.
+// ROUTES (Dots): where the archived notes went, by what they became (Starky, 2026-12-07: Archive is the one way to
+// close; the notes checked off with the old Done button are here too). Each shelf's archived dots sit in a row at the
+// left; one 1px line runs from the end of the row to each ring on the right that its notes went to (Starky,
+// 2026-12-06: a line for every note was a tangle), with the count in the ring and its name over it, clear of the lines
+// coming in from below.
+// Then "12 archived since 1 November" and the latest few as rows. Pure: the map's numbers, then its HTML.
 import { escapeHtml as esc } from './markdown.mjs';
 import { shownTitle } from './words.mjs';
-import { BECAME, labelOf } from './became.mjs';
+import { BECAME, closedAt, isClosed, labelOf } from './became.mjs';
 import { ALL_SHELVES } from './sort.mjs';
 import { dotColor, dotShapes, dotSvg, ringSvg, cutOf } from './dots.mjs';
 
@@ -19,13 +21,13 @@ const TOP = 40;
 const MOST = 11; // dots in one row before the rest are counted in words
 
 const short = (what) => labelOf(what).replace(/^(A|An) /, '').replace(/^./, (c) => c.toUpperCase());
-// Where a scrap went: the first thing it became, or simply done.
+// Where a scrap went: the first thing it became, or simply put away.
 export const endOf = (scrap) => scrap.became?.[0] || 'done';
-const endLabel = (end) => (end === 'done' ? 'Done' : short(end));
+const endLabel = (end) => (end === 'done' ? 'Put away' : short(end));
 
 // The map's numbers: { height, rows: [{ shelf, y, more, dots: [{ id, x, color, cut, end }] }], ends: [{ end, label, y, count }] }.
 export function routeMap(scraps) {
-  const moved = scraps.filter((s) => s.movedOn).sort((a, b) => a.movedOn.localeCompare(b.movedOn));
+  const moved = scraps.filter(isClosed).sort((a, b) => closedAt(a).localeCompare(closedAt(b)));
   const shelfRank = (s) => (ALL_SHELVES.includes(s) ? ALL_SHELVES.indexOf(s) : ALL_SHELVES.length);
   const shelves = [...new Set(moved.map((s) => s.shelf || 'Ideas'))].sort((a, b) => shelfRank(a) - shelfRank(b) || a.localeCompare(b));
   const endRank = (e) => (e === 'done' ? BECAME.length + 1 : BECAME.findIndex((b) => b.id === e) + 1 || BECAME.length);
@@ -56,11 +58,11 @@ export function routeSvg(map) {
 const dayOf = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
 export function routesHtml(scraps) {
-  const moved = (scraps ?? []).filter((s) => s.movedOn).sort((a, b) => b.movedOn.localeCompare(a.movedOn));
-  if (!moved.length) return '<p class="wall-empty">Nothing has moved on yet. Open a scrap, say what it became, and press Done. Its route shows up here.</p>';
-  const first = moved[moved.length - 1].movedOn;
+  const moved = (scraps ?? []).filter(isClosed).sort((a, b) => closedAt(b).localeCompare(closedAt(a)));
+  if (!moved.length) return '<p class="wall-empty">Nothing archived yet. Open a note, press Archive and say what it became. Its route shows up here.</p>';
+  const first = closedAt(moved[moved.length - 1]);
   const row = (s) => `<button type="button" class="row route-row" data-id="${esc(s.id)}" aria-label="${esc(`${shownTitle(s) || 'Empty scrap'}, ${endLabel(endOf(s)).toLowerCase()}`)}">${dotSvg({ color: dotColor(s.shelf), cut: cutOf(s.kind) }, 18)}<span class="link"></span>${ringSvg(18)}<span class="t">${esc(shownTitle(s) || 'Empty scrap')}</span><span class="m">${esc(endLabel(endOf(s)).toLowerCase())}</span></button>`;
   return `<div class="route-wrap">${routeSvg(routeMap(scraps))}</div>
-    <p class="route-sum"><b>${moved.length} moved on</b> since ${esc(dayOf(first))}</p>
+    <p class="route-sum"><b>${moved.length} archived</b> since ${esc(dayOf(first))}</p>
     <h3 class="sh">Latest</h3>${moved.slice(0, 8).map(row).join('')}`;
 }

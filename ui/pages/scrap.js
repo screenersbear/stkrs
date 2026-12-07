@@ -10,7 +10,8 @@ import { edited } from '../logic/ids.mjs';
 import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/words.mjs';
 import { addItemAfter, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
-import { addBecame, archive, bringBack, dropBecame, labelOf, moveOn, unarchive } from '../logic/became.mjs';
+import { addBecame, archive, BECAME, dropBecame, labelOf, unarchive } from '../logic/became.mjs';
+import { dotColor } from '../logic/dots.mjs';
 import { applyTool } from '../logic/write-tools.mjs';
 import { grownPage } from '../logic/grow.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
@@ -123,14 +124,6 @@ export function openScrap(id, ctx) {
     if (event.target.matches?.('.item-words[data-add]')) addFrom(event.target);
   });
 
-  sheet.el.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const form = event.target;
-    const value = form.querySelector('input').value.trim();
-    await flush();
-    if (form.dataset.own === 'note') return keep({ ...scrap, becameNote: value, changed: iso() }, value ? 'Kept where it lives now.' : 'Cleared.');
-  });
-
   // The folded done items stay open or closed as he left them while the sheet is drawn again.
   // Attach: the picked photos and files join the note (made ready and kept by ui/components/attach.js).
   sheet.el.addEventListener('change', async (event) => {
@@ -204,11 +197,8 @@ export function openScrap(id, ctx) {
     if (hit.dataset.became) {
       const what = hit.dataset.became;
       const had = scrap.became.includes(what);
-      // Picking a phase opens the box for where it lives now, cursor in it (he can leave it empty).
-      view.askWhere = !had;
-      await keep(had ? dropBecame(scrap, what, iso()) : addBecame(scrap, what, iso()), had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
-      if (!had) sheet.el.querySelector('#became-note')?.focus();
-      return undefined;
+      // Picking a phase only marks it (Starky, 2026-12-07): where it went is asked when he archives it.
+      return keep(had ? dropBecame(scrap, what, iso()) : addBecame(scrap, what, iso()), had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
     }
     if (act === 'close') return sheet.close();
     if (act === 'attach') return sheet.el.querySelector('.file-pick')?.click();
@@ -231,17 +221,21 @@ export function openScrap(id, ctx) {
       const undo = async () => { await ctx.remove(page.id); ctx.open(note); };
       return toast('A new page, beside the note.', false, { label: 'Undo', run: undo });
     }
-    if (act === 'moved') { await keep(moveOn(scrap, iso()), 'Done. It lives on in Routes.'); return sheet.close(); }
-    if (act === 'back') return keep(bringBack(scrap, iso()), 'Back on the wall.');
     if (act === 'archive') {
-      // Asks for a note to file it with (Starky, 2026-12-07); he can leave the box empty.
-      const put = await ask({ title: 'Archive this note?', words: 'Leave a note with it if you like: what it did, or why you are putting it away. It stays with the note, even if you bring it back.',
-        field: { label: 'A note to file it with', value: scrap.filedNote, placeholder: 'What it did, or why it is put away' }, yes: 'Archive', no: 'Not now' });
+      // The one way to close (Starky, 2026-12-07, handoff item 8C): what it became, where it went, and a file. Nothing
+      // in it is needed; it all stays with the note, even if he brings it back.
+      const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => ({ id: w, label: labelOf(w), on: true }));
+      const put = await ask({ title: 'Archive this note?', color: dotColor(scrap.shelf),
+        choices: { heading: 'What did it become?', items: [...BECAME.map((b) => ({ id: b.id, label: labelOf(b.id), on: scrap.became.includes(b.id) })), ...theirs] },
+        field: { heading: 'Where did it go?', label: 'Where did it go?', value: scrap.filedNote || scrap.becameNote, placeholder: 'A link, a place, a date, or why it is put away', oneLine: true },
+        file: { label: 'Add a file' }, yes: 'Archive', no: 'Not now' });
       if (!put.ok) return undefined;
-      await keep(archive(scrap, iso(), put.text), 'Archived. Find it in Options, under Archive.');
+      let next = scrap;
+      if (put.files.length) next = await attachTo(next, put.files, ctx.store(), iso(), (why) => toast(why, true));
+      await keep(archive(next, iso(), put.text, put.picked), 'Archived. It shows in Routes, and in Options under Archive.');
       return sheet.close();
     }
-    if (act === 'restore') return keep(unarchive(scrap, iso()), scrap.movedOn ? 'Out of the archive, back in Routes.' : 'Back on the wall.');
+    if (act === 'restore') return keep(unarchive(scrap, iso()), 'Back on the wall.');
     if (act === 'bin') {
       if (!view.armed) { view.armed = true; return paint(); } // Sure? on the red bin says it; no line at the bottom
       sheet.close();
