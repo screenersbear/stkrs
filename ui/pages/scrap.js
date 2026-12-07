@@ -15,11 +15,13 @@ import { applyTool } from '../logic/write-tools.mjs';
 import { grownPage } from '../logic/grow.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
 import { attachTo, showFiles } from '../components/attach.js';
+import { ask } from '../components/ask.js';
 
-// What Grow will do, said before it does it: a new page beside this note, with its words. The note stays as it is.
+// What Grow will do, asked in the popup before it does it: a new page beside this note, with its words. The note
+// stays as it is.
 const growWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
-  ? 'Grow makes a page beside this note for long writing. Every item comes with it, as a line. Press again to grow it.'
-  : 'Grow makes a page beside this note for long writing, with its words. Press again to grow it.');
+  ? 'It makes a page beside this note for long writing. Every item comes with it, as a line. The note stays as it is.'
+  : 'It makes a page beside this note for long writing, with its words. The note stays as it is.');
 
 export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
@@ -146,7 +148,6 @@ export function openScrap(id, ctx) {
     await flush();
     const act = hit.dataset.act;
     if (act !== 'bin') view.armed = false;
-    if (act !== 'grow') view.growing = false;
     if (hit.dataset.tick !== undefined) return keep({ ...scrap, text: toggleItem(scrap.text, Number(hit.dataset.tick)), changed: iso() });
     if (act === 'move' || act === 'kind') { view.open = view.open === act ? '' : act; return paint(); }
     if (hit.dataset.kind) {
@@ -177,10 +178,8 @@ export function openScrap(id, ctx) {
     if (act === 'pin') return keep({ ...scrap, pinned: !scrap.pinned, changed: iso() }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top of its shelf.');
     if (act === 'read') { view.reading = !view.reading; return paint(); }
     if (act === 'grow') {
-      if (!view.growing) { view.growing = true; paint(); return toast(growWords(scrap)); }
-      view.growing = false;
-      paint();
-      await flush();
+      const sure = await ask({ title: 'Grow this note into a page?', words: growWords(scrap), yes: 'Grow it', no: 'Not now' });
+      if (!sure.ok) return undefined;
       const page = grownPage(scrap, ctx.all(), { date: ctx.now() });
       try { await ctx.save(page); } catch (error) { return toast(error.message, true); }
       const note = scrap.id;
@@ -191,10 +190,17 @@ export function openScrap(id, ctx) {
     }
     if (act === 'moved') { await keep(moveOn(scrap, iso()), 'Done. It lives on in Routes.'); return sheet.close(); }
     if (act === 'back') return keep(bringBack(scrap, iso()), 'Back on the wall.');
-    if (act === 'archive') { await keep(archive(scrap, iso()), 'Archived. Find it in Options, under Archive.'); return sheet.close(); }
+    if (act === 'archive') {
+      // Asks for a note to file it with (Starky, 2026-12-07); he can leave the box empty.
+      const put = await ask({ title: 'Archive this note?', words: 'Leave a note with it if you like: what it did, or why you are putting it away. It stays with the note, even if you bring it back.',
+        field: { label: 'A note to file it with', value: scrap.filedNote, placeholder: 'What it did, or why it is put away' }, yes: 'Archive', no: 'Not now' });
+      if (!put.ok) return undefined;
+      await keep(archive(scrap, iso(), put.text), 'Archived. Find it in Options, under Archive.');
+      return sheet.close();
+    }
     if (act === 'restore') return keep(unarchive(scrap, iso()), scrap.movedOn ? 'Out of the archive, back in Routes.' : 'Back on the wall.');
     if (act === 'bin') {
-      if (!view.armed) { view.armed = true; paint(); return toast('Press again to throw it away for good.'); }
+      if (!view.armed) { view.armed = true; return paint(); } // Sure? on the red bin says it; no line at the bottom
       sheet.close();
       await ctx.remove(scrap.id);
       return toast('Thrown away.');

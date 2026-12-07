@@ -12,7 +12,7 @@ async function jot(page, text) {
 async function grow(page, words) {
   await page.locator('#view-wall .card:not([data-grew])', { hasText: words }).locator('.card-open').click();
   await page.locator('.sheet [data-act="grow"]').click();
-  await page.locator('.sheet [data-act="grow"]').click();
+  await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('.sheet .about b')).toHaveText('A page');
   await page.locator('.sheet [data-act="close"]').click();
   await expect(page.locator('.sheet')).toHaveCount(0);

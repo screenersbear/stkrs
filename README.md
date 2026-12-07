@@ -22,7 +22,10 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   most; a photo is made a 2000px JPEG first). The note lists them in its header (`files:`), and they sit beside the notes
   in the private repo's `stkrs/files/` (on the Mac, `~/Documents/STKRS/stkrs/files`). Never in this public repo.
 - **The archive.** Archive takes a note off the wall and keeps its file (`archived:` in its header). Options shows how
-  many are put away and opens the archive on the wall, until Back to the wall.
+  many are put away and opens the archive on the wall, until Back to the wall. Archive first asks, in a popup in the
+  middle of the screen, for a note to file it with (`filed_note:`); it stays with the note after Restore.
+- **Asking first.** Anything that needs a yes asks in a popup in the middle of the screen (Grow, Archive). Bin turns to
+  Sure? on the first press and throws the note away on the second, with no line at the bottom.
 - **Routes.** Each shelf's moved-on dots, one line from each shelf to each ring its notes went to, and the latest few.
 - **Sorting.** Plain word rules (`ui/logic/sort.mjs`), no AI. A shelf picked by you or by Mother is never moved again.
 

@@ -61,8 +61,8 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
     await page.locator('#capture-text').fill(jot);
     await page.locator('#capture .capture-go').click();
     await page.locator('#view-wall .card', { hasText: text.split('\n')[0] }).locator('.card-open').click();
-    await page.locator('[data-act="grow"]').click(); // asks first
-    await page.locator('[data-act="grow"]').click();
+    await page.locator('[data-act="grow"]').click(); // asks first, in the popup
+    await page.locator('.ask [data-ask="yes"]').click();
     await expect(page.locator('.sheet .about b')).toHaveText('A page');
     await expect(page.locator('.sheet #words')).toHaveValue(text);
     await page.locator('[data-act="close"]').click();
@@ -71,8 +71,8 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   await page.locator('#capture-text').fill('Grow checklist test\n○ tape');
   await page.locator('#capture .capture-go').click();
   await page.locator('#view-wall .card', { hasText: 'Grow checklist test' }).locator('.card-open').click();
-  await page.locator('[data-act="grow"]').click(); // asks first
-  await page.locator('[data-act="grow"]').click();
+  await page.locator('[data-act="grow"]').click(); // asks first, in the popup
+  await page.locator('.ask [data-ask="yes"]').click();
   const words = page.locator('.sheet #words');
   await expect(words).toHaveValue('Grow checklist test\n- [ ] tape');
   await words.evaluate((el) => el.setSelectionRange(el.value.length, el.value.length));

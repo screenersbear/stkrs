@@ -1,0 +1,11 @@
+/* The popup in the middle of the screen (ui/components/ask.js): white paper, 1px ink, 10px corners like the cards,
+   over a soft wash of the page. No shadow. */
+.ask-back { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(49, 61, 69, .35); }
+.ask { width: min(420px, 100%); padding: 22px 22px 16px; border: 1px solid var(--ink); border-radius: 10px; background: var(--white); color: var(--ink); }
+.ask-title { margin: 0; font: 700 calc(19px + var(--plus))/1.25 var(--sans); }
+.ask-words { margin: 10px 0 0; font-size: calc(15px + var(--plus)); line-height: 1.4; }
+.ask-text { display: block; width: 100%; margin: 14px 0 0; padding: 10px 12px; border: 1px solid var(--ink); border-radius: 8px; resize: vertical; font: 400 calc(16px + var(--plus))/1.35 var(--sans); color: var(--ink); background: var(--white); }
+.ask-text:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ask-buttons { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 16px; }
+.ask-buttons .text-btn { min-height: 44px; padding: 0 6px; }
+.ask-yes { min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--chartreuse); color: var(--ink); font: 700 calc(14px + var(--plus)) var(--sans); letter-spacing: .06em; }

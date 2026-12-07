@@ -8,7 +8,7 @@ export const wordsOf = (query) => fold(query).split(/\s+/).filter(Boolean);
 export function matches(scrap, query) {
   const words = wordsOf(query);
   if (!words.length) return true;
-  const hay = fold(`${scrap.text} ${scrap.shelf} ${scrap.became.join(' ')} ${scrap.becameNote}`);
+  const hay = fold(`${scrap.text} ${scrap.shelf} ${scrap.became.join(' ')} ${scrap.becameNote} ${scrap.filedNote ?? ''}`);
   return words.every((w) => hay.includes(w));
 }
 
