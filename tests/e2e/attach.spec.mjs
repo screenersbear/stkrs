@@ -33,6 +33,7 @@ for (const where of ['/', '/?phone']) {
     await expect(page.locator('#jot-picked .picked')).toHaveCount(1);
     await page.locator('#capture-text').fill('Made-up light test');
     await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
     await expect(page.locator('#jot-picked .picked')).toHaveCount(0);
     const card = page.locator('#view-wall .card', { hasText: 'Made-up light test' });
     const img = card.locator('img.card-photo');
@@ -50,6 +51,7 @@ for (const where of ['/', '/?phone']) {
     await page.goto(where);
     await page.locator('#capture-text').fill('Made-up shoot plan');
     await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
     await page.locator('#view-wall .card', { hasText: 'Made-up shoot plan' }).locator('.card-open').click();
     await expect(page.locator('.sheet [data-act="attach"]')).toHaveAttribute('aria-label', 'Attach');
     await page.locator('.sheet .file-pick').setInputFiles([sheet]);
@@ -69,6 +71,7 @@ test('a note of only a photo is kept, and called Photo', async ({ page }) => {
   await page.goto('/');
   await page.locator('#jot-file').setInputFiles([photo]);
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await expect(page.locator('#view-wall .card .card-open', { hasText: /^Photo$/ })).toHaveCount(1);
 });
 
@@ -80,6 +83,7 @@ for (const where of ['/?phone', '/']) {
     await page.goto(where);
     await page.locator('#jot-file').setInputFiles([photo]);
     await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
     await page.locator('#view-wall .card .card-open', { hasText: /^Photo$/ }).click();
     const words = await page.locator('.sheet #words').boundingBox();
     const shown = await page.locator('.sheet .note-files').boundingBox();
@@ -97,6 +101,7 @@ test('nothing typed and nothing picked: nothing is kept', async ({ page }) => {
   await expect(page.locator('#view-wall .card').first()).toBeVisible(); // the wall has drawn before counting
   const before = await page.locator('#view-wall .card').count();
   await page.locator('#capture .capture-go').click();
+  await expect(page.locator('.ask')).toHaveCount(0); // nothing to keep, so no title is asked for
   await expect(page.locator('#view-wall .card')).toHaveCount(before);
 });
 

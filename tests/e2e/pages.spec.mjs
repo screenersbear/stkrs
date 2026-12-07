@@ -60,6 +60,7 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   for (const [jot, text] of kinds) {
     await page.locator('#capture-text').fill(jot);
     await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
     await page.locator('#view-wall .card', { hasText: text.split('\n')[0] }).locator('.card-open').click();
     await page.locator('[data-act="grow"]').click(); // asks first, in the popup
     await page.locator('.ask [data-ask="yes"]').click();
@@ -70,6 +71,7 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   await page.locator('#capture .jot-list').click();
   await page.locator('#capture-text').fill('Grow checklist test\n○ tape');
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await page.locator('#view-wall .card', { hasText: 'Grow checklist test' }).locator('.card-open').click();
   await page.locator('[data-act="grow"]').click(); // asks first, in the popup
   await page.locator('.ask [data-ask="yes"]').click();

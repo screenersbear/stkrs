@@ -24,6 +24,7 @@ test('the Checklist switch on the bar still switches, and the + still keeps', as
   await page.locator('#capture .jot-list').click();
   await page.locator('#capture-text').fill('Edge tap note');
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await expect(page.locator('#view-wall .card', { hasText: 'Edge tap note' })).toBeVisible();
 });
 

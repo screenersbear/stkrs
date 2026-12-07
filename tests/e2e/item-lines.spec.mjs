@@ -6,6 +6,7 @@ async function openChecklist(page, words) {
   await page.locator('#capture .jot-list').click();
   await page.locator('#capture-text').fill(words);
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await page.locator('#view-wall .card', { hasText: words.split('\n')[0] }).first().locator('.card-open').click();
 }
 

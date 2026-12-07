@@ -13,7 +13,9 @@ export function titleOf(text, most = 80) {
 
 // The title a card or an open note shows. A checklist that starts with a thing to tick has no title line, so it is
 // called "Checklist" rather than showing its first item twice.
+// A title he wrote himself (ui/logic/titles.mjs) comes first.
 export function shownTitle(scrap) {
+  if (scrap?.title) return scrap.title;
   const text = String(scrap?.text ?? '');
   const first = text.trimStart().split('\n')[0];
   if (scrap?.kind === 'list' && ITEM.test(first)) return 'Checklist';

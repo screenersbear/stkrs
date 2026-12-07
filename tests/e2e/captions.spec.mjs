@@ -26,6 +26,7 @@ for (const where of ['/', '/?phone']) {
     await page.goto(where);
     await page.locator('#capture-text').fill('Made-up pier shoot');
     await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
     const card = page.locator('#view-wall .card', { hasText: 'Made-up pier shoot' });
     await card.locator('.card-open').click();
     await page.locator('.sheet .file-pick').setInputFiles([photo]);
@@ -61,6 +62,7 @@ test('Not now leaves the photo without a caption, and a note of only a photo is 
   await page.goto('/');
   await page.locator('#capture-text').fill('Made-up roll notes');
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await page.locator('#view-wall .card', { hasText: 'Made-up roll notes' }).locator('.card-open').click();
   await page.locator('.sheet .file-pick').setInputFiles([photo]);
   await page.locator('.ask [data-ask="no"]').click();
@@ -69,6 +71,7 @@ test('Not now leaves the photo without a caption, and a note of only a photo is 
   await page.locator('.sheet [data-act="close"]').click();
   await page.locator('#jot-file').setInputFiles([photo]);
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   const only = page.locator('#view-wall .card').filter({ has: page.locator('.card-title', { hasText: /^Photo$/ }) }).first();
   await only.locator('.card-open').click();
   await expect(page.locator('.sheet .note-file.is-photo')).toHaveCount(1);

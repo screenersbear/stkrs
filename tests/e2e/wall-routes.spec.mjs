@@ -6,6 +6,7 @@ import { test, expect } from '@playwright/test';
 async function jot(page, text) {
   await page.locator('#capture-text').fill(text);
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await expect(page.locator('#view-wall .card', { hasText: text }).first()).toBeVisible();
 }
 

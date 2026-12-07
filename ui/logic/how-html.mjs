@@ -7,7 +7,8 @@ import { dotSvg, INK, ringSvg } from './dots.mjs';
 
 // Each: what it is, what to do, and the dot drawn beside it (cut: as in ui/logic/dots.mjs, or 'hair' for a plain ring).
 export const HOW = Object.freeze([
-  { name: 'Jot', cut: 'full', words: 'Type anything on the green bar and keep it. STKRS puts it on a shelf by its words. Turn on Checklist first and each line becomes something to tick.' },
+  { name: 'Jot', cut: 'full', words: 'Type anything on the green bar and keep it. STKRS puts it on a shelf by its words. Turn on Checklist first and each line becomes something to tick. After the plus you can give it a title, or press Return to skip.' },
+  { name: 'Title and shelf', cut: 'ring', words: 'Open a note to change its title at the top, or to give it one. Tap the shelf name above it to put the note on another shelf.' },
   { name: 'The big dot', cut: 'ring', words: 'Open a note and tap the big dot at its top to change what kind it is: a line, points, a checklist or a page. The words stay.' },
   { name: 'Tick', cut: 'half', words: 'Tick items right on the card or in the note. Done ones fold away under the list; tap "done" to see them.' },
   { name: 'Move', cut: 'hair', words: 'Drag a card to where you want it. On the phone, press and hold it first. Pin keeps a note at the top.' },

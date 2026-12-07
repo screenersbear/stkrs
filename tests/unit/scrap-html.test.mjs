@@ -8,8 +8,8 @@ const mk = (n, extra = {}) => tidy({ id: `20261202-1400${String(n).padStart(2, '
 
 describe('one scrap', () => {
   it('the head: back and its shelf', () => {
-    expect(headHtml(mk(1))).toContain('<span class="sh">Video</span>');
-    expect(headHtml(mk(1, { shelf: '' }))).toContain('<span class="sh">Ideas</span>');
+    expect(headHtml(mk(1))).toContain('<span>Video</span>'); // in the button that opens Move
+    expect(headHtml(mk(1, { shelf: '' }))).toContain('<span>Ideas</span>');
     expect(headHtml(mk(1))).toContain('data-act="close" aria-label="Back to the wall"');
   });
   it('the small words beside the big dot', () => {

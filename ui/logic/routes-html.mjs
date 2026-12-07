@@ -3,7 +3,7 @@
 // note was a tangle), with the count in the ring and its name over it, clear of the lines coming in from below.
 // Then "12 moved on since 1 November" and the latest few as rows. Pure: the map's numbers, then its HTML.
 import { escapeHtml as esc } from './markdown.mjs';
-import { titleOf } from './words.mjs';
+import { shownTitle } from './words.mjs';
 import { BECAME, labelOf } from './became.mjs';
 import { ALL_SHELVES } from './sort.mjs';
 import { dotColor, dotShapes, dotSvg, ringSvg, cutOf } from './dots.mjs';
@@ -59,7 +59,7 @@ export function routesHtml(scraps) {
   const moved = (scraps ?? []).filter((s) => s.movedOn).sort((a, b) => b.movedOn.localeCompare(a.movedOn));
   if (!moved.length) return '<p class="wall-empty">Nothing has moved on yet. Open a scrap, say what it became, and press Done. Its route shows up here.</p>';
   const first = moved[moved.length - 1].movedOn;
-  const row = (s) => `<button type="button" class="row route-row" data-id="${esc(s.id)}" aria-label="${esc(`${titleOf(s.text) || 'Empty scrap'}, ${endLabel(endOf(s)).toLowerCase()}`)}">${dotSvg({ color: dotColor(s.shelf), cut: cutOf(s.kind) }, 18)}<span class="link"></span>${ringSvg(18)}<span class="t">${esc(titleOf(s.text) || 'Empty scrap')}</span><span class="m">${esc(endLabel(endOf(s)).toLowerCase())}</span></button>`;
+  const row = (s) => `<button type="button" class="row route-row" data-id="${esc(s.id)}" aria-label="${esc(`${shownTitle(s) || 'Empty scrap'}, ${endLabel(endOf(s)).toLowerCase()}`)}">${dotSvg({ color: dotColor(s.shelf), cut: cutOf(s.kind) }, 18)}<span class="link"></span>${ringSvg(18)}<span class="t">${esc(shownTitle(s) || 'Empty scrap')}</span><span class="m">${esc(endLabel(endOf(s)).toLowerCase())}</span></button>`;
   return `<div class="route-wrap">${routeSvg(routeMap(scraps))}</div>
     <p class="route-sum"><b>${moved.length} moved on</b> since ${esc(dayOf(first))}</p>
     <h3 class="sh">Latest</h3>${moved.slice(0, 8).map(row).join('')}`;

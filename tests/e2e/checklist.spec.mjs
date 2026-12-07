@@ -7,6 +7,7 @@ test('ticked items fold away: under the list in a closed "done" group, off the c
   await page.goto('/');
   await page.locator('#capture-text').fill('Gaffer kit\n- [ ] tape\n- [ ] clamps\n- [ ] sandbags');
   await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   const card = page.locator('#view-wall .card', { hasText: 'Gaffer kit' });
   await card.locator('.card-open').click();
   const sheet = page.locator('.sheet');

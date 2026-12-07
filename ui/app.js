@@ -15,6 +15,8 @@ import { openHowFirstTime } from './pages/how.js';
 import { showTextSize } from './components/text-size.js';
 import { attachTo, showFiles } from './components/attach.js';
 import { newScrap } from './logic/ids.mjs';
+import { ask } from './components/ask.js';
+import { MOST_TITLE, withTitle } from './logic/titles.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { placesAfterMove, shifted } from './logic/order.mjs';
@@ -124,6 +126,11 @@ async function keep(text, { list = false, files = [] } = {}) {
   let scrap = newScrap(words, { date: new Date(), from: state.mode === 'phone' ? 'phone' : 'mac', kind: list ? 'list' : '' });
   if (files.length) scrap = await attachTo(scrap, files, state.store, scrap.made, (why) => toast(why, true));
   if (!scrap.text.trim() && !scrap.files?.length) return; // every file was left out, and there were no words
+  // After the plus, a title if he wants one (Starky, 2026-12-07, his pick). Return on an empty box, No title or
+  // Escape keep the sticker without one: nothing he wrote is ever lost here.
+  const named = await ask({ title: 'Add a title?', words: 'Return with the box empty keeps it without one.',
+    field: { label: 'Title', placeholder: 'A title for this sticker', most: MOST_TITLE, oneLine: true }, yes: 'Add title', no: 'No title' });
+  if (named.ok && named.text) scrap = withTitle(scrap, named.text, scrap.made);
   try {
     await ctx.save(scrap);
     toast(`Kept, on ${scrap.shelf}.`);

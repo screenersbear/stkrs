@@ -7,7 +7,7 @@ import { toast } from '../components/toast.js';
 import { checklistHtml, scrapHtml, topHtml } from '../logic/scrap-html.mjs';
 import { KIND_WORDS, CUTS } from '../logic/dots.mjs';
 import { edited } from '../logic/ids.mjs';
-import { toggleItem, titleOf, asChecklist, wordsForKind } from '../logic/words.mjs';
+import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/words.mjs';
 import { addItemAfter, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
 import { addBecame, archive, bringBack, dropBecame, labelOf, moveOn, unarchive } from '../logic/became.mjs';
@@ -15,6 +15,7 @@ import { applyTool } from '../logic/write-tools.mjs';
 import { grownPage } from '../logic/grow.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
 import { MOST_CAPTION, photosToCaption, withCaption } from '../logic/captions.mjs';
+import { withTitle } from '../logic/titles.mjs';
 import { attachTo, showFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 
@@ -29,7 +30,7 @@ export function openScrap(id, ctx) {
   if (!scrap) return null;
   const view = { reading: !ctx.typeNow && scrap.kind === 'page' && scrap.text.length > 0, open: '', armed: false };
   let typing = null;
-  const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: titleOf(scrap.text) || 'Scrap', onClose: () => { flush(); ctx.onClose?.(); } });
+  const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', onClose: () => { flush(); ctx.onClose?.(); } });
   const iso = () => ctx.now().toISOString();
 
   // A page's words grow with what is written, so the whole page scrolls as one (never a small box inside it). So do
@@ -42,7 +43,7 @@ export function openScrap(id, ctx) {
   };
   // A checklist item wraps onto as many lines as its words need, so it never runs off the screen (Starky, 2026-12-07).
   const sizeItem = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
-  const sizeItems = () => sheet.el.querySelectorAll('.item-words, .file-caption').forEach(sizeItem);
+  const sizeItems = () => sheet.el.querySelectorAll('.item-words, .file-caption, .title-words').forEach(sizeItem);
   const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
     scrap = next;
@@ -69,7 +70,7 @@ export function openScrap(id, ctx) {
   }
 
   sheet.el.addEventListener('input', (event) => {
-    if (event.target.matches?.('.item-words, .file-caption')) sizeItem(event.target);
+    if (event.target.matches?.('.item-words, .file-caption, .title-words')) sizeItem(event.target);
     const item = event.target.closest('.item-words[data-line]');
     if (event.target.id !== 'words' && !item) return;
     const before = typing?.text ?? scrap.text;
@@ -96,8 +97,8 @@ export function openScrap(id, ctx) {
     focusItem(-1);
   };
   sheet.el.addEventListener('keydown', async (event) => {
-    // A caption is one line: Return keeps it (by leaving the box).
-    if (event.target.matches?.('.file-caption') && event.key === 'Enter' && !event.isComposing) { event.preventDefault(); return event.target.blur(); }
+    // A caption or a title is one line: Return keeps it (by leaving the box).
+    if (event.target.matches?.('.file-caption, .title-words') && event.key === 'Enter' && !event.isComposing) { event.preventDefault(); return event.target.blur(); }
     const field = event.target.closest('.item-words');
     if (!field || event.isComposing) return;
     // Shift-Return goes to the next line in the same item, as everywhere (Starky, 2026-12-07); Return makes a new item.
@@ -142,6 +143,15 @@ export function openScrap(id, ctx) {
       try { await ctx.save(scrap); toast(event.target.value.trim() ? 'Caption kept.' : 'Caption taken off.'); } catch (error) { toast(error.message, true); }
       return;
     }
+    // His own title keeps the same way (Starky, 2026-12-07).
+    if (event.target.matches('.title-words')) {
+      await flush();
+      const next = withTitle(scrap, event.target.value, iso());
+      if (next === scrap) return;
+      scrap = next;
+      try { await ctx.save(scrap); toast(scrap.title ? 'Title kept.' : 'Title taken off.'); } catch (error) { toast(error.message, true); }
+      return;
+    }
     if (!event.target.matches('.file-pick')) return;
     const files = [...event.target.files];
     if (!files.length) return;
@@ -177,7 +187,12 @@ export function openScrap(id, ctx) {
     const act = hit.dataset.act;
     if (act !== 'bin') view.armed = false;
     if (hit.dataset.tick !== undefined) return keep({ ...scrap, text: toggleItem(scrap.text, Number(hit.dataset.tick)), changed: iso() });
-    if (act === 'move' || act === 'kind') { view.open = view.open === act ? '' : act; return paint(); }
+    if (act === 'move' || act === 'kind') {
+      view.open = view.open === act ? '' : act;
+      paint();
+      // The shelves show at the top of the note, so bring them into view (Move is at the bottom).
+      return view.open === 'move' ? sheet.el.querySelector('.move-panel')?.scrollIntoView?.({ block: 'nearest' }) : undefined;
+    }
     if (hit.dataset.kind) {
       const kind = hit.dataset.kind;
       view.open = '';

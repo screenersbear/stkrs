@@ -27,7 +27,7 @@ export function isPlain(scrap) {
 
 // The size a note's card title starts at: 'xl', 'l', 'm', or '' for the normal title.
 export function typeSizeOf(scrap) {
-  if (!isPlain(scrap)) return '';
+  if (!isPlain(scrap) || scrap.title) return ''; // his own title is set as a title, with his words under it
   const letters = lettersOf(scrap.text);
   if (!letters) return '';
   return TYPE_STEPS.find((step) => letters <= step.most)?.size ?? '';
