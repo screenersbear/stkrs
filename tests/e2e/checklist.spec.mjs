@@ -10,21 +10,21 @@ test('ticked items fold away: under the list in a closed "done" group, off the c
   const card = page.locator('#view-wall .card', { hasText: 'Gaffer kit' });
   await card.locator('.card-open').click();
   const sheet = page.locator('.sheet');
-  await sheet.locator('.checklist li', { has: page.locator('input[value="clamps"]') }).locator('.tick').click();
+  await sheet.locator('.checklist li', { has: page.locator('textarea:text-is("clamps")') }).locator('.tick').click();
   const group = sheet.locator('details.ticked');
   await expect(group.locator('summary')).toHaveText('1 done');
   await expect(group).not.toHaveAttribute('open', '');
-  await expect(sheet.locator('input[value="clamps"]')).toBeHidden();
+  await expect(sheet.locator('textarea:text-is("clamps")')).toBeHidden();
   await expect(sheet.locator('.items > .checklist .item-words[data-line]')).toHaveCount(2);
   await expect(card.locator('.card-items .item')).toHaveCount(2);
   await expect(card.locator('.card-foot > span').first()).toHaveText('1 of 3 done');
   await group.locator('summary').click();
-  await expect(sheet.locator('input[value="clamps"]')).toBeVisible();
-  await sheet.locator('.checklist li', { has: page.locator('input[value="tape"]') }).locator('.tick').click();
+  await expect(sheet.locator('textarea:text-is("clamps")')).toBeVisible();
+  await sheet.locator('.checklist li', { has: page.locator('textarea:text-is("tape")') }).locator('.tick').click();
   await expect(group.locator('summary')).toHaveText('2 done');
   await expect(sheet.locator('details.ticked')).toHaveAttribute('open', ''); // stays open as he left it
-  await sheet.locator('details.ticked li', { has: page.locator('input[value="clamps"]') }).locator('.tick').click();
-  await expect(sheet.locator('.items > .checklist input[value="clamps"]')).toBeVisible();
+  await sheet.locator('details.ticked li', { has: page.locator('textarea:text-is("clamps")') }).locator('.tick').click();
+  await expect(sheet.locator('.items > .checklist textarea:text-is("clamps")')).toBeVisible();
   await expect(card.locator('.card-foot > span').first()).toHaveText('1 of 3 done');
   await page.locator('[data-act="close"]').click();
   expect(problems).toEqual([]);

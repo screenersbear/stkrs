@@ -47,18 +47,19 @@ describe('one scrap', () => {
     expect(list).toContain('data-tick="2" aria-pressed="true" aria-label="Not done: usage"');
     expect(list).toContain('<li class="done">');
     expect(list.indexOf('ask &lt;tax&gt;')).toBeLessThan(list.indexOf('<li class="more">'));
-    expect(list.indexOf('<li class="more">')).toBeLessThan(list.indexOf('value="usage"'));
+    expect(list.indexOf('<li class="more">')).toBeLessThan(list.indexOf('>usage</textarea>'));
     expect(list).toContain('stroke="#A1062A" stroke-width="1.5"');
     expect(list).toContain('r="9" fill="#A1062A"');
     expect(checklistHtml(mk(1, { text: 'none' }))).toBe('');
   });
   it('each item\'s words are a field to type in, and the last row adds one more', () => {
     const list = checklistHtml(mk(1, { kind: 'list', text: 'T\n- [ ] ask <tax>\n- [ ] ' }));
-    expect(list).toContain('<input class="item-words" data-line="1" value="ask &lt;tax&gt;" aria-label="Item" enterkeyhint="next">');
-    expect(list).toContain('data-line="2" value=""');
+    // A box that wraps onto more lines (Starky, 2026-12-07), so a long item never runs off the screen.
+    expect(list).toContain('<textarea class="item-words" data-line="1" rows="1" aria-label="Item" enterkeyhint="next">ask &lt;tax&gt;</textarea>');
+    expect(list).toContain('data-line="2" rows="1" aria-label="Item" enterkeyhint="next"></textarea>');
     expect(list).toContain('aria-label="Done: empty item"');
     expect(list).toContain('<li class="more">');
-    expect(list).toContain('<input class="item-words" data-add placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></li></ul>');
+    expect(list).toContain('<textarea class="item-words" data-add rows="1" placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></textarea></li></ul>');
     expect(list.match(/<li/g)).toHaveLength(3);
   });
   it('done items fold into a closed group under the list, "N done", open only when he left it open', () => {

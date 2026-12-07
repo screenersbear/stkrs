@@ -39,7 +39,10 @@ export function openScrap(id, ctx) {
     const grows = scrap.kind === 'page' || scrap.files.length > 0;
     if (box && grows && box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + 2}px`;
   };
-  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); showFiles(sheet.el, ctx.store?.()); };
+  // A checklist item wraps onto as many lines as its words need, so it never runs off the screen (Starky, 2026-12-07).
+  const sizeItem = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
+  const sizeItems = () => sheet.el.querySelectorAll('.item-words').forEach(sizeItem);
+  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
     scrap = next;
     paint();
@@ -65,6 +68,7 @@ export function openScrap(id, ctx) {
   }
 
   sheet.el.addEventListener('input', (event) => {
+    if (event.target.matches?.('.item-words')) sizeItem(event.target);
     const item = event.target.closest('.item-words[data-line]');
     if (event.target.id !== 'words' && !item) return;
     const before = typing?.text ?? scrap.text;
@@ -93,6 +97,8 @@ export function openScrap(id, ctx) {
   sheet.el.addEventListener('keydown', async (event) => {
     const field = event.target.closest('.item-words');
     if (!field || event.isComposing) return;
+    // Shift-Return goes to the next line in the same item, as everywhere (Starky, 2026-12-07); Return makes a new item.
+    if (event.key === 'Enter' && event.shiftKey) return undefined;
     if (event.key === 'Enter') {
       event.preventDefault();
       if (field.dataset.add !== undefined) return addFrom(field);
@@ -210,6 +216,7 @@ export function openScrap(id, ctx) {
   });
 
   fit();
+  sizeItems();
   showFiles(sheet.el, ctx.store?.());
   // A typed list ("- milk") becomes tickable the first time it is opened as a list.
   if (scrap.kind === 'list' && asChecklist(scrap.text) !== scrap.text) keep({ ...scrap, text: asChecklist(scrap.text), changed: iso() });

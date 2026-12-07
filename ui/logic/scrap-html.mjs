@@ -50,8 +50,8 @@ export function checklistHtml(scrap, { doneOpen = false } = {}) {
   const items = itemsOf(scrap.text);
   if (!items.length) return '';
   const color = dotColor(scrap.shelf);
-  const row = (i) => `<li class="${i.done ? 'done' : ''}"><button type="button" class="tick" data-tick="${i.index}" aria-pressed="${i.done}" aria-label="${i.done ? 'Not done' : 'Done'}: ${esc(i.text) || 'empty item'}">${i.done ? dotSvg({ color, cut: 'full' }, 18) : ringSvg(18, color, 1.5)}</button><input class="item-words" data-line="${i.index}" value="${esc(i.text)}" aria-label="Item" enterkeyhint="next"></li>`;
-  const more = `<li class="more">${ringSvg(18, '#55616A', 1)}<input class="item-words" data-add placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></li>`;
+  const row = (i) => `<li class="${i.done ? 'done' : ''}"><button type="button" class="tick" data-tick="${i.index}" aria-pressed="${i.done}" aria-label="${i.done ? 'Not done' : 'Done'}: ${esc(i.text) || 'empty item'}">${i.done ? dotSvg({ color, cut: 'full' }, 18) : ringSvg(18, color, 1.5)}</button><textarea class="item-words" data-line="${i.index}" rows="1" aria-label="Item" enterkeyhint="next">${esc(i.text)}</textarea></li>`;
+  const more = `<li class="more">${ringSvg(18, '#55616A', 1)}<textarea class="item-words" data-add rows="1" placeholder="Add an item" aria-label="Add an item" enterkeyhint="next"></textarea></li>`;
   const { todo, done } = splitItems(scrap.text);
   // Ticked items fold into a closed group under the list; a press on "3 done" opens it (doneOpen keeps it open).
   const folded = done.length ? `<details class="ticked"${doneOpen ? ' open' : ''}><summary>${done.length} done</summary><ul class="checklist">${done.map(row).join('')}</ul></details>` : '';

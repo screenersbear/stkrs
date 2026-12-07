@@ -117,10 +117,10 @@ test('dots: pressing a checklist on the wall opens it and ticks nothing; it tick
   await row.locator('.card-items .item', { hasText: 'fan' }).click();
   await expect(page.locator('.sheet')).toBeVisible();
   await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
-  await page.locator('.sheet .checklist li', { has: page.locator('input[value="fan"]') }).locator('.tick').click();
+  await page.locator('.sheet .checklist li', { has: page.locator('textarea:text-is("fan")') }).locator('.tick').click();
   await expect(row.locator('.card-foot > span').first()).toHaveText('1 of 2 done');
   await expect(row.locator('.card-items .item', { hasText: 'fan' })).toHaveCount(0); // done: it leaves the card
-  const fluid = page.locator('.sheet .checklist li', { has: page.locator('input[value="fluid"]') }).locator('.tick');
+  const fluid = page.locator('.sheet .checklist li', { has: page.locator('textarea:text-is("fluid")') }).locator('.tick');
   await fluid.click();
   await expect(fluid).toHaveAttribute('aria-pressed', 'true');
   await expect(row.locator('.card-foot > span').first()).toHaveText('2 of 2 done');

@@ -138,3 +138,4 @@ html.dragging .wall-routes { display: none; }
 .card-grown { position: absolute; top: -1px; right: -1px; width: 44px; height: 44px; padding: 0; display: flex; justify-content: flex-end; align-items: flex-start; color: var(--ink); }
 .card-grown svg { display: block; }
 .card-grown .cut { fill: var(--paper); }
+.card-items .item span { white-space: pre-line; } /* an item with more than one line (Shift-Return) keeps them */
