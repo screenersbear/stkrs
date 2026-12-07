@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAC_GAP, MAC_RING, PHONE_MIN, PHONE_RING, clusterOf, fillPath, halftoneHtml, halftoneOf, lineOf, phoneRowOf, ringFillSvg, ringsHtml,
-  ringsOf, ringWords, shelfRowsHtml, shelvesShown,
+  WAVE, ringsOf, ringWords, shelfRowsHtml, shelvesShown,
 } from '../../ui/logic/rings.mjs';
 import { OWN_SHELF } from '../../ui/logic/dots.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -19,19 +19,43 @@ describe('which rings', () => {
     const list = [mk(1, { shelf: 'Zines' }), mk(2, { shelf: 'Books', movedOn: '2026-12-02T00:00:00.000Z' }), mk(3, { shelf: '' }), mk(4, { shelf: 'Zines' })];
     expect(shelvesShown(list)).toEqual([...SEVEN, 'Books', 'Zines']);
   });
-  it('each ring\'s count and share of the loose notes; moved-on notes are not loose', () => {
+  it('each ring\'s count of the loose notes; moved-on notes are not loose', () => {
     const list = [mk(1), mk(2), mk(3), mk(4, { shelf: 'Ideas' }), mk(5, { shelf: 'Video', movedOn: '2026-12-02T00:00:00.000Z' })];
     const rings = ringsOf(list);
     expect(rings).toHaveLength(7);
-    expect(rings[5]).toEqual({ shelf: 'Lists & errands', count: 3, share: 0.75, color: '#F6CF3A' });
-    expect(rings[6]).toMatchObject({ shelf: 'Ideas', count: 1, share: 0.25 });
-    expect(rings[2]).toMatchObject({ shelf: 'Video', count: 0, share: 0 });
-    expect(ringsOf([]).every((r) => r.count === 0 && r.share === 0)).toBe(true);
-    expect(ringsOf([mk(1, { shelf: 'Zines' })])[7]).toMatchObject({ shelf: 'Zines', share: 1, color: OWN_SHELF });
+    expect(rings[5]).toEqual({ shelf: 'Lists & errands', count: 3, fill: WAVE[5], color: '#F6CF3A' });
+    expect(rings[6]).toMatchObject({ shelf: 'Ideas', count: 1 });
+    expect(rings[2]).toMatchObject({ shelf: 'Video', count: 0 });
+    expect(ringsOf([]).every((r) => r.count === 0)).toBe(true);
+    expect(ringsOf([mk(1, { shelf: 'Zines' })])[7]).toMatchObject({ shelf: 'Zines', count: 1, color: OWN_SHELF });
   });
   it('archived notes are not loose either', () => {
     const rings = ringsOf([mk(1), mk(2, { archived: '2026-12-06T12:00:00.000Z' })]);
-    expect(rings[5]).toMatchObject({ count: 1, share: 1 });
+    expect(rings[5]).toMatchObject({ count: 1 });
+  });
+  // Starky, 2026-12-07: with so many shelves a ring never filled much, so the fills are now set for the look, a wave
+  // that rises to the middle ring and falls again, whatever the counts.
+  it('the fills are a set wave: low at the ends, fullest in the middle, the same both ways', () => {
+    expect(WAVE).toHaveLength(7);
+    expect(WAVE).toEqual([...WAVE].reverse());
+    expect(Math.max(...WAVE)).toBe(WAVE[3]);
+    for (let i = 1; i <= 3; i += 1) expect(WAVE[i]).toBeGreaterThan(WAVE[i - 1]);
+    expect(WAVE.every((f) => f > 0 && f < 1)).toBe(true);
+  });
+  it('the fills never follow the counts: empty, all on one shelf, or none at all', () => {
+    const fills = (list) => ringsOf(list).slice(0, 7).map((r) => r.fill);
+    expect(fills([])).toEqual(WAVE);
+    expect(fills(many(40, 'Video'))).toEqual(WAVE);
+    expect(fills(undefined)).toEqual(WAVE);
+  });
+  it('an added shelf carries the wave on from the start', () => {
+    const rings = ringsOf([mk(1, { shelf: 'Zines' }), mk(2, { shelf: 'Books' })]);
+    expect(rings.map((r) => r.fill)).toEqual([...WAVE, WAVE[0], WAVE[1]]);
+  });
+  it('the ring buttons and the shelf rows draw the wave fill', () => {
+    const html = ringsHtml([], { phone: true });
+    expect(html.match(/<path d=/g)).toHaveLength(7);
+    expect(shelfRowsHtml([]).match(/<path d=/g)).toHaveLength(7);
   });
   it('a ring says its shelf in plain words and how many of the loose notes it holds', () => {
     expect(ringWords({ shelf: 'Lists & errands', count: 3 }, 4)).toBe('Lists and errands, 3 of 4 loose');
@@ -135,10 +159,10 @@ describe('the rings as buttons', () => {
     expect(html).not.toContain('aria-pressed="true"');
     expect(ringsHtml([...list, mk(9, { shelf: 'Zines' })], { phone: true })).toContain('--per-row:8;--ring:40px');
   });
-  it('nothing loose: every ring empty, saying 0 of 0', () => {
+  it('nothing loose: every ring keeps its set fill, saying 0 of 0', () => {
     const html = ringsHtml([]);
     expect(html).toContain('aria-label="Video, 0 of 0 loose"');
-    expect(html).not.toContain('<path');
+    expect(html.match(/<path d=/g)).toHaveLength(7);
   });
 });
 

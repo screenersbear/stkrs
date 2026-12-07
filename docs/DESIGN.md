@@ -33,8 +33,9 @@ behind the cards, a big dot cropped at each card's corner.
 
 - One ring per shelf, always all of them, in his order (Clients & calls, Shoots & looks, Video, Writing, Apps, Lists &
   errands, Ideas), then any shelf he or Mother added, A to Z, in slate. No total number anywhere.
-- A ring is outlined in its shelf's colour (about 4.5% of its width, never under 3px) and filled flat from the bottom by
-  that shelf's share of the loose notes: 3 of 4 is three-quarters full. An empty shelf is the outline only.
+- A ring is outlined in its shelf's colour (about 4.5% of its width, never under 3px) and filled flat from the bottom to a
+  set level, a wave for the look (Starky, 2026-12-07): 30, 45, 60, 75, 60, 45, 30% across his seven, fullest in the
+  middle row of the Mac's cluster; an added shelf starts the wave again. The fills never follow the counts.
 - Each ring is a button: it shows only that shelf, and again shows all. It says "Lists and errands, 3 of 4 loose".
 - Mac: a centred cluster at the top of the left column, 98px rings 6px apart in rows of 2, 3, 2 (more shelves add rows
   of up to 3, each row as close under the last as it can sit without touching). Under it the shelf list: every shelf,

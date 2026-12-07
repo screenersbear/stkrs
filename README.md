@@ -9,7 +9,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **The dots.** The colour is the shelf (Clients & calls crimson, Shoots & looks tangerine, Video cobalt, Writing green,
   Apps ink, Lists & errands mango, Ideas teal). The cut is the kind: a line is a full dot, points a ring with a dot in it,
   a checklist a half dot, a page a thick ring. A pinned scrap has one ink hairline through it. The shelf's name is always written beside it too.
-- **The wall.** On top, one ring per shelf, filled from the bottom by that shelf's share of the loose notes (press one to
+- **The wall.** On top, one ring per shelf, each filled to a set level in a wave, for the look (press one to
   see only that shelf). Then the green jot bar ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
   and every line, the first too, gets a ring and becomes a thing to tick, Command-Return keeps it; bullets make points),
   then every note as a whole card (Pinned, then Loose), packed into columns like Keep, and the key to the dots. A
