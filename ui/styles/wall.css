@@ -122,10 +122,10 @@ html.mac .middle .cards { margin-bottom: 4px; }
 html.dragging, html.dragging * { cursor: grabbing !important; }
 
 /* Routes on the wall (ui/logic/wall-routes.mjs): a dotted ink line from a note to the page that grew from it, through
-   the gaps only, with a 7px ink dot where it meets each card. The gaps are wide enough for it: 22px on the phone,
-   30px on the Mac. Not tappable; hidden while a card is being dragged and drawn again where it lands. */
-:root { --route-gap: 14px; }
-html.mac { --route-gap: 18px; }
+   the gaps only, with a 7px ink dot where it meets each card. The gaps are kept tight (Starky, 2026-12-07:
+   "still a lot of space in between stickers"): 8px on the phone, 10px on the Mac; the line keeps 1px off a card. Not tappable; hidden while a card is being dragged and drawn again where it lands. */
+:root { --route-gap: 8px; }
+html.mac { --route-gap: 10px; }
 .view.wall { position: relative; }
 .wall-routes { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .wall-routes .route-lines path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; stroke-linejoin: round; }

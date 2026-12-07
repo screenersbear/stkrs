@@ -1,6 +1,6 @@
 // ROUTES ON THE WALL (Starky, 2026-12-06): when a note has grown a page and both are on the wall, a dotted ink line
-// joins them through the gaps only, with an ink dot on each card's edge, level with its shelf dot. Gaps are 14px on
-// the phone and 18px on the Mac. Lines are drawn again after a drag or a filter, and can't be pressed.
+// joins them through the gaps only, with an ink dot on each card's edge, level with its shelf dot. Gaps are 8px on
+// the phone and 10px on the Mac (Starky, 2026-12-07: still too much space between them). Lines are drawn again after a drag or a filter, and can't be pressed.
 import { test, expect } from '@playwright/test';
 
 async function jot(page, text) {
@@ -55,7 +55,7 @@ test('the phone: a note and its page side by side, joined edge to edge through t
   expect([route.first.y, route.last.y].sort()).toEqual(expect.arrayContaining([expect.closeTo(ys[0], 0), expect.closeTo(ys[1], 0)]));
   await expect(page.locator('.wall-routes circle')).toHaveCount(2);
   await expect(page.locator('.wall-routes')).toHaveCSS('pointer-events', 'none');
-  await expect(page.locator('.cards').first()).toHaveCSS('column-gap', '14px');
+  await expect(page.locator('.cards').first()).toHaveCSS('column-gap', '8px');
   await expect(page.locator('.wall-routes path')).toHaveCSS('stroke-dasharray', '1px, 5px');
 });
 
@@ -71,11 +71,11 @@ test('the phone: one under the other and far apart, never over a card', async ({
   for (const r of routes) expect(r.over).toBe(false);
 });
 
-test('the Mac: 18px gaps, and the lines are drawn again after a filter and a drag', async ({ page }) => {
+test('the Mac: 10px gaps, and the lines are drawn again after a filter and a drag', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
-  await expect(page.locator('.cards').first()).toHaveCSS('column-gap', '18px');
+  await expect(page.locator('.cards').first()).toHaveCSS('column-gap', '10px');
   await grow(page, 'Portrait series');
   expect(await measure(page)).toEqual([expect.objectContaining({ over: false })]);
   // Show only that shelf: both cards stay, and so does the line.
