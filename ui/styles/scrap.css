@@ -55,10 +55,18 @@ html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); l
 .edit .words { width: 100%; margin: 6px 0 0; min-height: 160px; }
 
 .sheet-body > .sh { margin: 30px var(--gut) 0; }
-.path { position: relative; display: flex; gap: 0; overflow-x: auto; margin: 6px 0 0; padding: 0 var(--gut) 4px 0; scrollbar-width: none; }
-.path::before { content: ""; position: absolute; left: 20px; right: 40px; top: 22px; height: 1px; background: var(--ink); }
+/* The rings wrap onto new lines rather than scrolling sideways (Starky, 2026-12-08). Each ring carries its own piece
+   of the hairline, so every line of rings has its own line, from its first ring to its last. */
+.path { position: relative; display: flex; flex-wrap: wrap; gap: 4px 0; margin: 6px 0 0; padding: 0 0 4px; }
+.stop::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 1px; background: var(--ink); }
+.stop:first-child::before { left: 50%; }
+.stop:last-child::before { right: 50%; }
+/* On the phone, four to a line, so each line of rings starts and ends on a ring. */
+html.phone .path { display: grid; grid-template-columns: repeat(4, 62px); }
+html.phone .stop:nth-child(4n + 1)::before { left: 50%; }
+html.phone .stop:nth-child(4n)::before { right: 50%; }
 .stop { position: relative; flex: none; width: 62px; min-height: 70px; padding: 12px 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font: 500 calc(11.5px + var(--plus))/calc(14px + var(--plus)) var(--sans); color: var(--grey); text-align: center; }
-.stop .pad { background: var(--paper); padding: 0 5px; }
+.stop .pad { position: relative; background: var(--paper); padding: 0 5px; }
 .stop.this, .stop[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
 .stop:hover:not(.this) { color: var(--ink); }
 .sheet-body > .line-form { margin: 6px var(--gut) 0; }
@@ -76,7 +84,6 @@ html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); l
 /* Seven buttons with Attach (2026-12-06): on a narrow screen they sit in two rows of four, so no word runs into the next. */
 @media (max-width: 520px) { .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; justify-items: center; } }
 html.mac .stop { width: 52px; font-size: calc(10.5px + var(--plus)); }
-html.mac .path::before { left: 16px; }
 
 /* A page being written: the plain writing tools as quiet capitals over the words; the words grow as he writes. */
 .write-tools { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 26px var(--gut) 0; }

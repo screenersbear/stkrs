@@ -33,3 +33,21 @@ for (const width of [320, 390]) {
     });
   }
 }
+
+// Next phase wraps onto a second line on the phone, four rings to a line, never scrolling sideways (Starky, 2026-12-08).
+for (const width of [320, 390]) {
+  test(`${width}px: the Next phase rings wrap, four to a line, with nothing out of sight`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/?phone');
+    await page.locator('#capture-text').fill('Made-up chef portraits');
+    await page.locator('#capture .capture-go').click();
+    await page.locator('.ask [data-ask="no"]').click();
+    await page.locator('#view-wall .card', { hasText: 'Made-up chef' }).locator('.card-open').click();
+    const path = page.locator('.sheet .path');
+    expect(await path.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+    const tops = await page.locator('.sheet .path .stop').evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops.slice(0, 4)).size).toBe(1);
+    expect(tops[4]).toBeGreaterThan(tops[0]);
+    for (const box of await page.locator('.sheet .path .stop').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right))) expect(box).toBeLessThanOrEqual(width);
+  });
+}
