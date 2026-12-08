@@ -42,7 +42,8 @@ test('a 2,000-word page: from the Mac to the phone and back with every word the 
   await expect(words).toHaveValue(text);
   // The words grow with the page: the sheet scrolls, never a little box inside it.
   expect(await words.evaluate((el) => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
-  await words.press('ControlOrMeta+End');
+  // The caret to the very end (Cmd+End does not move it in a Mac browser, so the words went in at the start).
+  await words.evaluate((el) => { el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
   await words.pressSequentially(' and more');
   await expect.poll(() => sent.length, { timeout: 10_000 }).toBeGreaterThan(0);
   const last = sent.at(-1);

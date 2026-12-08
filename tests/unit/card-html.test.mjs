@@ -67,7 +67,8 @@ describe('footOf: the small grey line', () => {
     expect(footOf(mk({ became: ['zine'] }), NOW)).toBe('to zine');
   });
   it('today, across midnight, and bad dates', () => {
-    expect(footOf(mk({ changed: '2026-12-02T01:00:00.000Z' }), NOW)).toBe('today');
+    // Local times, so it reads the same in any time zone (it failed on this Mac in New York, where 01:00 UTC is the day before).
+    expect(footOf(mk({ changed: new Date(2026, 11, 2, 1).toISOString() }), new Date(2026, 11, 2, 15).getTime())).toBe('today');
     expect(footOf(mk({ changed: '2026-12-01T23:00:00.000Z' }), Date.parse('2026-12-02T23:00:00'))).toBe('');
     expect(footOf({ ...mk(), changed: 'nope', became: undefined })).toBe('');
   });

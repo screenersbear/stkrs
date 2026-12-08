@@ -16,7 +16,7 @@
 //   filed_note: Shot in May      what he wrote when he archived it (stays after Restore), or empty
 //   became: video, newsletter   what it turned into
 //   became_note: Dec reel
-//   from: phone                 phone, mac or keep
+//   from: phone                 phone, mac, keep, or mother (a note Mother wrote for him)
 //   place: 1764932400000        where he dragged it on the wall (a number, higher is nearer the top), or empty
 //   grew_from: 20261202-...     on a page Grow made: the id of the note it grew from (a dotted route joins the two
 //                               on the wall), or empty
@@ -38,7 +38,7 @@ import { captionLines, captionsFromHead, tidyCaptions } from './captions.mjs';
 
 export const KINDS = ['note', 'points', 'list', 'page', 'project'];
 export const SORTERS = ['app', 'mother', 'you'];
-export const FROMS = ['phone', 'mac', 'keep'];
+export const FROMS = ['phone', 'mac', 'keep', 'mother']; // mother: a new note Mother wrote when he asked her (docs/MOTHER.md)
 // In his one private sync repository (rounds-data), STKRS keeps its scraps in their own folder (Starky, 2026-12-03).
 export const FOLDER = 'stkrs/scraps';
 const ID = /^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$/;

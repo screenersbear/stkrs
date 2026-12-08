@@ -33,6 +33,15 @@ the top; empty when he never moved it), and `grew_from:`, which on a page made b
 
 Building that reading on Mother's side is a separate change in shakusky-brain; it is noted in her handoff.
 
+## Notes Mother writes for him (Dec 8, Mother's Build 106)
+
+When Starky asks her in her chat ("put my recent shoot concepts into a note in STKRS"), Mother adds one new scrap: a
+`kind: points` note of his own words, each point with where it came from, ending with a line saying she wrote it and
+from what. Its header says `from: mother` and `sorted_by: mother`, with every header line STKRS writes, so STKRS reads
+and writes it back unchanged. The card shows "by Mother", and the open note "Written by Mother". She only ever adds a
+new file (an id never used, named "<its title> <id>.md"), written whole; she never changes, moves or deletes one of
+his. Nothing from texts, DMs, contracts or other private things goes in.
+
 ## Scanned notebooks
 
 A scanned page goes to Mother as usual. When she turns it into text she can drop it in `scraps/` as a new file (any id
