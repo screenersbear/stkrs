@@ -152,3 +152,44 @@ test('on the phone the project head takes the top bar', async ({ page }) => {
   await page.locator('[data-proj="back"]').click();
   await expect(page.locator('.win-bar .tabs')).toBeVisible();
 });
+
+// Starky, 2026-12-08: "the other one keeps moving away and it's really hard to put something in the project". A finger
+// comes in slowly over a card's edge; the card it is heading for must stay put, and take it.
+test('a slow drag onto a card: the card stays still under it and the signal shows', async ({ page }, info) => {
+  test.skip(info.project.name === 'iphone', 'the mouse is the Mac; the held touch is covered by drag.spec');
+  await page.goto('/');
+  const held = page.locator('#view-wall .card:not(.project-card)', { hasText: 'gaffer tape' });
+  const under = page.locator('#view-wall .card:not(.project-card)', { hasText: 'Call with Nadia' });
+  const from = await held.boundingBox();
+  await page.mouse.move(from.x + 30, from.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 36, from.y + 16);
+  const target = await under.boundingBox();
+  // In over the right edge, slowly, with a short stop there as a hand makes, then on to the middle.
+  await page.mouse.move(target.x + target.width - 8, target.y + target.height / 2, { steps: 12 });
+  await page.waitForTimeout(200);
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 12 });
+  expect(await under.boundingBox()).toEqual(target); // it did not slide away
+  await expect(under.locator('.bunch-label')).toHaveText('Make a project');
+  await page.mouse.up();
+  await expect(page.locator('#view-wall .project-card .project-foot > span').first()).toHaveText('2 stickers');
+});
+
+test('a card dragged onto the edge of another and let go still only reorders', async ({ page }, info) => {
+  test.skip(info.project.name === 'iphone', 'the mouse is the Mac; the held touch is covered by drag.spec');
+  await page.goto('/');
+  const held = page.locator('#view-wall .card:not(.project-card)', { hasText: 'gaffer tape' });
+  const under = page.locator('#view-wall .card:not(.project-card)', { hasText: 'Call with Nadia' });
+  const from = await held.boundingBox();
+  await page.mouse.move(from.x + 30, from.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 36, from.y + 16);
+  const target = await under.boundingBox();
+  await page.mouse.move(target.x + 6, target.y + 6, { steps: 10 });
+  await page.waitForTimeout(800);
+  await expect(page.locator('.bunch-label')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(page.locator('#view-wall .project-card')).toHaveCount(0);
+  const ids = await page.locator('#view-wall .card-group[aria-label="Loose"] .card').evaluateAll((all) => all.map((c) => c.textContent));
+  expect(ids.findIndex((t) => t.includes('gaffer tape'))).toBeLessThan(ids.findIndex((t) => t.includes('Call with Nadia')) + 2);
+});

@@ -28,7 +28,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   with a thin second edge behind it. Its stickers leave the main wall and keep their shelf, kind, pin and order. Opening
   it shows the same wall on the project's light colour, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
-  "Add to this project". Made by holding one card over the middle of another for 0.6s (the signal shows; let go), by
+  "Add to this project". Made by holding one card over another for about half a second (the card stays still under it; the signal shows; let go), by
   Move's "Start a project from this", or by Options' New project. In the files: the project is its own note file
   (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
   `project: <its id>`. A note whose project is gone shows on the main wall again.
