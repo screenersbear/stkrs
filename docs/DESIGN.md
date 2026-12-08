@@ -123,9 +123,10 @@ behind the cards, a big dot cropped at each card's corner.
    takes the top bar's place; on the Mac it sits over the jot bar. The wall below is the project's light colour (Mint
    #E9F3EA, Butter #FBF3D0, Mist #E8EEF4, Peach #FBE9DD, Lilac #EEEAF4), down to the bottom of the phone. Settings is a
    sheet at the foot of the phone and a popup on the Mac; the chosen swatch has a 3px ink ring and its name in bold ink.
-   Drag to bunch: held still 0.6s over a card's middle, that card gets the second edge, a 6px chartreuse block around
-   it and a small chartreuse "Make a project" (or "Add to <name>") label; over a card's edges the cards make room as
-   before (after 0.12s, or at once on letting go).
+   Drag to bunch: 0.45s over most of a card (all but a thin band at its edges; Starky, 2026-12-08: the card used to slide
+   away), that card stays still and gets the second edge, a 6px chartreuse block around
+   it and a small chartreuse "Make a project" (or "Add to <name>") label; over a card's edges the cards make room
+   only after a 0.45s pause on that band (or at once on letting go there), so cards passed over never move.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The jot bar has a paperclip (no ring) before Checklist; picked files wait under the bar as white pills with an

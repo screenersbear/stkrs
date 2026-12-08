@@ -4,8 +4,8 @@
 // out of its way (0.2s, calm, no bounce; none with reduced motion) and it floats on a chartreuse block. On letting go,
 // onMove gets the group's ids in their new order; ui/logic/order.mjs works out the one place that changes.
 // DRAG TO BUNCH (handoff 8A; Starky, 2026-12-07: "like dragging one app onto another on an iPhone"). Reordering stays
-// the default: over a card's edges the others slide out of the way, as before. Held still over the middle of another
-// card for 0.6s, the cards stop sliding and that card shows the signal: the project's second edge behind it, the
+// the default: paused over a card's edge, the others slide out of the way. Over the middle of another card for 0.45s,
+// that card shows the signal (the card under the finger never moves away from it): the project's second edge behind it, the
 // chartreuse block around it and a small label, "Make a project" (or "Add to <name>" over a project card). Let go
 // then and onBunch(heldId, underId) makes the project; move away first and the signal goes.
 import { shortestColumn } from '../logic/card-html.mjs';
@@ -14,9 +14,8 @@ import { bunchWords } from '../logic/project-html.mjs';
 const HOLD_MS = 250;
 const START_PX = 5;
 const EDGE_PX = 60;
-const SLIDE_MS = 120; // over a card's edge this long, the cards make room (at once when let go there)
-const BUNCH_MS = 600; // held still over a card's middle this long, the signal shows
-const STILL_PX = 10;
+const SLIDE_MS = 450; // over a card's edge this long, the cards make room (at once when let go there)
+const BUNCH_MS = 450; // over a card's middle this long, the signal shows (Starky, 2026-12-08: quicker, steadier)
 const calm = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Puts the cards, in this order, back into the box's columns (each into the shortest), sliding each from where it was.
@@ -38,10 +37,10 @@ export function repack(box, cards) {
 
 const idsOf = (cards) => cards.map((c) => c.dataset.id);
 
-// The middle of a card: away from its edges, where a held card waits to bunch.
+// The middle of a card: most of it, away from a thin band at its edges, where a held card waits to bunch.
 function inMiddle(card, x, y) {
   const r = card.getBoundingClientRect();
-  return x > r.left + r.width * 0.2 && x < r.right - r.width * 0.2 && y > r.top + r.height * 0.25 && y < r.bottom - r.height * 0.25;
+  return x > r.left + r.width * 0.12 && x < r.right - r.width * 0.12 && y > r.top + r.height * 0.18 && y < r.bottom - r.height * 0.18;
 }
 
 // The scrolling part of the page the wall sits in: the wall itself under the pinned band, or (a narrow Mac window) the
@@ -121,21 +120,29 @@ export function wireDrag(el, ctx) {
     else if (y > edge.bottom - EDGE_PX) scroller.scrollTop += 10;
     const under = document.elementFromPoint(x, y)?.closest('.card');
     const other = under && under !== drag.card && under.closest('.cards') && el.contains(under) ? under : null;
-    // Over the middle of another card: the cards stay still, and after a pause the signal shows.
-    if (other && el.dragCtx.onBunch && !drag.card.dataset.project && inMiddle(other, x, y)) {
-      if (drag.signal === other) return;
-      const moved = drag.wait && Math.hypot(x - drag.wait.x, y - drag.wait.y) > STILL_PX;
-      if (drag.wait?.card === other && !moved) return;
+    const canBunch = other && el.dragCtx.onBunch && !drag.card.dataset.project;
+    // The card under the finger stays where it is (Starky, 2026-12-08: "the other one keeps moving away"). Its signal,
+    // once shown, stays while the finger is anywhere on it; leaving the card takes it off.
+    if (drag.signal && drag.signal !== other) stopWaiting();
+    if (canBunch && drag.signal === other) return;
+    // Over its middle: no room is made, and after a short pause the signal shows.
+    if (canBunch && inMiddle(other, x, y)) {
+      clearTimeout(drag.slide?.timer);
+      drag.slide = null;
+      if (drag.wait?.card === other) return;
       stopWaiting();
-      drag.wait = { card: other, x, y, timer: setTimeout(() => { if (drag?.wait?.card === other) showSignal(other); }, BUNCH_MS) };
+      drag.wait = { card: other, timer: setTimeout(() => { if (drag?.wait?.card === other) showSignal(other); }, BUNCH_MS) };
       return;
     }
-    if (drag.wait || drag.signal) stopWaiting();
+    if (drag.wait) stopWaiting();
     if (!other || other.closest('.cards') !== drag.box || other === drag.last) {
       if (!under) drag.last = null;
-      if (!other) { clearTimeout(drag.slide?.timer); drag.slide = null; }
+      // In a gap between cards a pending move is kept; over another card (or its own group's last) it is dropped.
+      if (other && other !== drag.slide?.card) { clearTimeout(drag.slide?.timer); drag.slide = null; }
       return;
     }
+    // Over its edge: the cards make room only after a real pause there, so a hand passing over cards on its way to
+    // one never sets them moving.
     if (drag.slide?.card === other) return;
     clearTimeout(drag.slide?.timer);
     drag.slide = { card: other, timer: setTimeout(() => { if (drag?.slide?.card === other) slideTo(other); }, SLIDE_MS) };
