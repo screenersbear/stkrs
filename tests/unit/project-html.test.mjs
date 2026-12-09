@@ -71,7 +71,8 @@ describe('projectRowHtml', () => {
     expect(projectRowHtml([], [])).toContain(`<div class="folders">${NEW_FOLDER}</div>`);
     expect(projectRowHtml(undefined, [])).toContain(NEW_FOLDER);
     expect(NEW_FOLDER).toContain('class="folder folder-new" data-new-project');
-    expect(NEW_FOLDER).toContain(`${icon('add')}</span><span>New project</span>`);
+    // Starky, 2026-12-09: "make the new project button just the + with the circle". The words are for VoiceOver only.
+    expect(NEW_FOLDER).toBe(`<button type="button" class="folder folder-new" data-new-project aria-label="New project"><span class="ring-btn" aria-hidden="true">${icon('add')}</span></button>`);
   });
   it('search words reach the folders', () => {
     expect(projectRowHtml([project({ title: 'Lounge' })], [], { query: 'lounge' })).toContain('<mark>Lounge</mark>');
@@ -159,7 +160,7 @@ describe('Options: Projects', () => {
     expect(projectsHtml([project(), sticker(1)])).toContain('1 project on the wall.');
     expect(projectsHtml([project(), tidy({ id: '20261207-150000-zine', kind: 'project' })])).toContain('2 projects on the wall.');
     expect(projectsHtml([])).toContain('A project holds stickers that belong together.');
-    expect(projectsHtml(undefined)).toContain('New project ends the Projects row at the top of the wall.');
+    expect(projectsHtml(undefined)).toContain('The + at the end of the Projects row, at the top of the wall, starts a new one.');
     expect(projectsHtml([])).not.toContain('data-act');
   });
 });

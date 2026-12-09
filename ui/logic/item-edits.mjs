@@ -29,6 +29,16 @@ export function addItemAfter(text, index) {
   return { text: all.join('\n'), index: at };
 }
 
+// A new empty item right above the item on line `index`, which moves down one (Starky, 2026-12-09: Return with the
+// caret before its first letter). It takes that item's indent. { text, index: the new item's line, or -1 }.
+export function addItemBefore(text, index) {
+  const all = lines(text);
+  const m = ITEM.exec(all[index]);
+  if (!m) return { text: String(text ?? ''), index: -1 };
+  all.splice(index, 0, `${m[1].match(/\s*/)[0]}- [ ] `);
+  return { text: all.join('\n'), index };
+}
+
 // A new item with these words at the end of the checklist (after its last item). { text, index }.
 export function appendItem(text, words) {
   const all = lines(text);

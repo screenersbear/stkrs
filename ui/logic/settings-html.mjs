@@ -23,7 +23,7 @@ const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, 
 export function projectsHtml(scraps) {
   const n = projectsOf(scraps).length;
   const words = n ? `${n} ${n === 1 ? 'project' : 'projects'} on the wall.` : 'A project holds stickers that belong together.';
-  return `<h3 class="sh">Projects</h3><p class="dim">${words} New project ends the Projects row at the top of the wall.</p>`;
+  return `<h3 class="sh">Projects</h3><p class="dim">${words} The + at the end of the Projects row, at the top of the wall, starts a new one.</p>`;
 }
 
 // The archive: how many notes are put away, and the way to see them (on the wall, until Back to the wall).

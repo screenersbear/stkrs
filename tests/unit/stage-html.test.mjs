@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { folderStageHtml, lifeHtml, shownStages, stageHeadHtml, stagePathHtml } from '../../ui/logic/stage-html.mjs';
+import { STAGE_HINT, folderStageHtml, lifeHtml, shownStages, stageHeadHtml, stagePathHtml } from '../../ui/logic/stage-html.mjs';
 import { addStage } from '../../ui/logic/stages.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
@@ -13,6 +13,7 @@ const three = addStage(addStage(P, 'Mockups', T(6)), 'Build <it>', T(8));
 const note = (id, d, more = {}) => ({ id, kind: 'note', shelf: 'Apps', title: '', text: `Made-up ${id.slice(-4)}`, made: T(d), changed: T(d), project: P.id, movedOn: '', archived: '', ...more });
 const DOT = '<i class="st-dot" aria-hidden="true"></i>';
 const NOW = '<i class="st-dot now" aria-hidden="true"></i>';
+const NEXT = `<button type="button" class="stage-next" data-stage-add><span class="ring-btn" aria-hidden="true">${icon('add', 16)}</span><span>Next stage</span></button>`;
 const ADD = `<button type="button" class="ring-btn stage-add" data-stage-add aria-label="New stage">${icon('add', 16)}</button>`;
 
 describe('shownStages', () => {
@@ -23,18 +24,32 @@ describe('shownStages', () => {
 
 describe('stagePathHtml', () => {
   it('the phone: one button with a dot per stage, the current named, then a dotted line and the plus', () => {
-    expect(stagePathHtml(three)).toBe(`<div class="stage-path"><button type="button" class="st-line" data-life aria-label="Life of the project: stage 3, Build &lt;it&gt;">${DOT}${DOT}${NOW}<b>Build &lt;it&gt;</b></button><span class="st-more" aria-hidden="true"></span>${ADD}</div>`);
+    expect(stagePathHtml(three)).toBe(`<div class="stage-path"><button type="button" class="st-line" data-life aria-label="Life of the project: stage 3, Build &lt;it&gt;">${DOT}${DOT}${NOW}<span class="st-name"><small class="sh" aria-hidden="true">Stages</small><b>Build &lt;it&gt;</b></span></button><span class="st-more" aria-hidden="true"></span>${ADD}</div>`);
   });
   it('the phone with no stages: Started and the plus', () => {
-    expect(stagePathHtml(P)).toContain(`data-life aria-label="Life of the project: stage 1, Started">${NOW}<b>Started</b></button>`);
+    expect(stagePathHtml(P)).toContain(`data-life aria-label="Life of the project: stage 1, Started">${NOW}<span class="st-name"><small class="sh" aria-hidden="true">Stages</small><b>Started</b></span></button>`);
+    expect(stagePathHtml(P)).not.toContain('stage-hint'); // the phone's bar has no room for the hint
   });
   it('the Mac: each stage its own button with its name and start day', () => {
     const html = stagePathHtml(three, { mac: true });
-    expect(html.startsWith('<div class="stage-path mac" role="group" aria-label="Stages">')).toBe(true);
+    expect(html.startsWith('<div class="stage-path mac" role="group" aria-label="Stages"><p class="sh stage-label" aria-hidden="true">Stages</p><div class="st-row">')).toBe(true);
     expect(html).toContain(`<button type="button" class="st" data-stage-pick="0" aria-label="Stage 1, Idea: show only it">${DOT}<b>Idea</b><small>21 Nov</small></button>`);
     expect(html).toContain(`data-stage-pick="2" aria-label="Stage 3, Build &lt;it&gt;, now: show only it">${NOW}<b>Build &lt;it&gt;</b><small>8 Dec</small></button>`);
-    expect(html.endsWith(`<span class="st-more" aria-hidden="true"></span>${ADD}</div>`)).toBe(true);
+    expect(html.endsWith(`<span class="st-more" aria-hidden="true"></span>${NEXT}</div></div>`)).toBe(true); // real stages: no hint
     expect(html.match(/class="st"/g)).toHaveLength(3);
+  });
+  // Starky, 2026-12-09: "not totally clear what this does". STAGES over it, Next stage written out, and a hint at first.
+  it('the Mac with only the first stage: the hint under the path', () => {
+    const html = stagePathHtml(P, { mac: true });
+    expect(html.endsWith(`${NEXT}</div><p class="stage-hint">${STAGE_HINT}</p></div>`)).toBe(true);
+    expect(STAGE_HINT).toBe('Mark when the project moves on. Press a stage to see only what came in then.');
+    expect(stagePathHtml({ ...P, stages: '' }, { mac: true })).toContain('stage-hint');
+    expect(stagePathHtml(undefined, { mac: true })).toContain('stage-hint');
+  });
+  it('Next stage is written out on the Mac only; the phone keeps the plus alone', () => {
+    expect(stagePathHtml(three, { mac: true })).toContain('<span>Next stage</span></button>');
+    expect(stagePathHtml(three)).not.toContain('Next stage');
+    expect(stagePathHtml(three)).toContain(ADD);
   });
 });
 

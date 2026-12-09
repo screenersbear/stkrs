@@ -9,7 +9,7 @@ import { checklistHtml, scrapHtml, topHtml } from '../logic/scrap-html.mjs';
 import { KIND_WORDS, CUTS } from '../logic/dots.mjs';
 import { edited } from '../logic/ids.mjs';
 import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/words.mjs';
-import { addItemAfter, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
+import { addItemAfter, addItemBefore, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
 import { addBecame, archive, BECAME, dropBecame, labelOf, shortLabel, unarchive } from '../logic/became.mjs';
 import { applyTool } from '../logic/write-tools.mjs';
@@ -121,7 +121,9 @@ export function openScrap(id, ctx) {
       event.preventDefault();
       if (field.dataset.add !== undefined) return addFrom(field);
       await flush();
-      const next = addItemAfter(scrap.text, Number(field.dataset.line));
+      // The caret before the first letter: the item moves down one and he types on the new one where it was.
+      const atStart = field.value && field.selectionStart === 0 && field.selectionEnd === 0;
+      const next = (atStart ? addItemBefore : addItemAfter)(scrap.text, Number(field.dataset.line));
       keep({ ...scrap, text: next.text, changed: iso() });
       return focusItem(next.index);
     }
