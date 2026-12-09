@@ -57,6 +57,6 @@ export const unarchive = (scrap, now) => ({ ...scrap, archived: '', movedOn: '',
 export function becameLine(scrap) {
   const names = scrap.became.map((w) => labelOf(w).replace(/^(A|An) /, (m) => m.toLowerCase()));
   if (!names.length) return '';
-  const joined = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  const joined = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   return `Became ${joined}`;
 }

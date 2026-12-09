@@ -109,7 +109,8 @@ export function tidy(raw) {
 
 // A header value as YAML reads it back unchanged (so the front matter is standard YAML, open in any notes app): plain
 // when that is safe, otherwise in double quotes (a JSON string is a YAML double-quoted string). quoted() undoes it.
-const PLAIN = /^[^\s\-?:,[\]{}#&*!|>'"%@`]([^:#]|:(?!\s)|#(?<!\s#))*$/;
+// No lookbehind (older Safari cannot read one): a space is never followed by #, a colon never by a space.
+const PLAIN = /^[^\s\-?:,[\]{}#&*!|>'"%@`]([^:#\s]|\s(?!#)|:(?!\s)|#)*$/;
 const KEYWORDS = /^(true|false|yes|no|on|off|null|~|y|n)$/i;
 export function yamlValue(value) {
   const v = String(value ?? '');

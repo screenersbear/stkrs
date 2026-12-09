@@ -28,4 +28,4 @@
 .ask-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 36px; padding-left: 12px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); font-size: calc(14px + var(--plus)); overflow-wrap: anywhere; }
 .ask-chip button { min-width: 36px; min-height: 36px; font-size: calc(16px + var(--plus)); color: var(--ink); }
 .ask-file { min-height: 44px; }
-.ask { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.ask { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }

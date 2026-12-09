@@ -79,7 +79,7 @@ html.mac .jot textarea { font-size: calc(18px + var(--plus)); }
 .sh.rule::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .35; }
 .cards { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--route-gap); margin: 0 var(--gut); align-items: start; }
 .card-col { display: flex; flex-direction: column; gap: var(--route-gap); min-width: 0; }
-.card { background: color-mix(in srgb, var(--shelf, #fff) 13%, #fff); border: 1px solid var(--ink); border-radius: 10px; padding: 12px 12px 13px; cursor: pointer; overflow-wrap: anywhere; }
+.card { background: #fff; background: color-mix(in srgb, var(--shelf, #fff) 13%, #fff); border: 1px solid var(--ink); border-radius: 10px; padding: 12px 12px 13px; cursor: pointer; overflow-wrap: anywhere; }
 .card-top { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; font: 700 calc(12.5px + var(--plus)) var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
 .card-top .dot { overflow: visible; flex: none; }
 .card-top .card-by { margin-left: auto; letter-spacing: .04em; text-transform: none; font-weight: 600; } /* a note Mother wrote */
@@ -138,7 +138,7 @@ html.phone .rows, html.mac .middle.narrow .rows { grid-template-columns: minmax(
 .card-nearly .nearly-top .dot { flex: none; }
 .card-nearly .card-title { flex: 1; min-width: 0; }
 .nearly-foot { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; }
-.nearly-foot .bar { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; }
+.nearly-foot .bar { flex: 1; height: 3px; border-radius: 2px; background: #d6d8da; background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; }
 .nearly-foot .bar span { display: block; height: 100%; background: var(--ink); }
 
 /* A shelf picked (mockups 11, 12): its dot, "Shelf · 10 loose", its name big, and All shelves with a ring X. */

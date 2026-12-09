@@ -296,4 +296,4 @@ async function start() {
   openHowFirstTime();
 }
 
-start();
+if (!window.stkrsOld || import.meta.url.includes('/old/')) start(); // the copy for older Safari runs alone (index.html)
