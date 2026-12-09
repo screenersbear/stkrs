@@ -10,7 +10,7 @@ export const SITE = 'https://screenersbear.github.io/stkrs/';
 // then, or an old pairing link, still names it: it's read as the one repo now, and an old key that can't reach it
 // asks to pair again.
 const OLD_REPOS = Object.freeze({ 'screenersbear/bandwagon-scraps': DATA_REPO, 'screenersbear/stkrs-scraps': DATA_REPO });
-export const renamedRepo = (repo) => (Object.hasOwn(OLD_REPOS, repo) ? OLD_REPOS[repo] : repo);
+export const renamedRepo = (repo) => (Object.prototype.hasOwnProperty.call(OLD_REPOS, repo) ? OLD_REPOS[repo] : repo);
 
 const b64url = (text) => btoa(unescape(encodeURIComponent(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = (text) => decodeURIComponent(escape(atob(text.replace(/-/g, '+').replace(/_/g, '/'))));

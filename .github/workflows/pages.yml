@@ -1,12 +1,13 @@
 # Puts the phone version (the ui/ folder, and only that: code, no notes) on GitHub Pages at
 # https://screenersbear.github.io/stkrs/ whenever main changes. His scraps never pass through here: the phone
-# talks to his private rounds-data repo directly.
+# talks to his private rounds-data repo directly. The build also writes old/, a copy of the code and styles that Safari
+# 12 (iOS 12, his iPad mini 3) can read (tools/build-site.mjs); today's browsers never load it.
 name: Phone version on GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: ['ui/**', '.github/workflows/pages.yml']
+    paths: ['ui/**', '.github/workflows/pages.yml', 'tools/build-site.mjs', 'tools/old-safari-fixes.js', 'engine/logic/old-safari.mjs']
   workflow_dispatch:
 
 permissions:
@@ -24,12 +25,16 @@ jobs:
   # uploaded and GitHub had not listed it yet ("No artifacts named github-pages"), so every first try failed.
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tools/build-site.mjs site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
-        with: { path: ui }
+        with: { path: site }
 
   deploy:
     needs: build

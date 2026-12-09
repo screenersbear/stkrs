@@ -27,6 +27,23 @@
   <link rel="stylesheet" href="styles/projects.css">
   <link rel="stylesheet" href="styles/notebook.css">
   <link rel="stylesheet" href="styles/stages.css">
+  <!-- Older Safari (iOS 12, his iPad mini 3) cannot read this app's code. The phone site also carries a copy written
+       for it in old/ (tools/build-site.mjs); only a browser that cannot read today's code, or ?old, switches to it. -->
+  <script>
+    (function () {
+      var old = /[?&]old\b/.test(location.search);
+      try { new Function('a', 'return a?.b ?? 1'); } catch (e) { old = true; }
+      if (!old) return;
+      document.documentElement.className += ' old';
+      var links = document.querySelectorAll('link[rel="stylesheet"]');
+      for (var i = 0; i < links.length; i += 1) links[i].href = 'old/' + links[i].getAttribute('href');
+      window.stkrsOld = true;
+      var app = document.createElement('script');
+      app.type = 'module';
+      app.src = 'old/app.js';
+      document.head.appendChild(app);
+    })();
+  </script>
 </head>
 <body>
   <div class="win-frame" aria-hidden="true"></div>

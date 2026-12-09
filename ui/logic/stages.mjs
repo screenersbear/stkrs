@@ -22,7 +22,7 @@ export function addStage(project, name, now) {
   const stages = tidyStages(project?.stages);
   if (!project || !named) return project;
   const before = stages.length ? stages : [{ name: FIRST_STAGE, start: project.made }];
-  if (Date.parse(now) <= Date.parse(before.at(-1).start)) return project; // never two at the same moment
+  if (Date.parse(now) <= Date.parse(before[before.length - 1].start)) return project; // never two at the same moment
   return changedTo(project, [...before, { name: named, start: now }], now);
 }
 

@@ -20,7 +20,7 @@ html.mac[data-book="notebook"] #view-wall { overflow: hidden; }
 .notebook { padding: 14px var(--gut) 24px; }
 .notebook.mac { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; height: 100%; box-sizing: border-box; padding-bottom: 18px; }
 .nb-side { min-width: 0; }
-.notebook.mac .nb-side { overflow-y: auto; border: 1px solid var(--ink); border-radius: 10px; background: color-mix(in srgb, var(--white) 55%, transparent); padding: 4px 8px 12px; }
+.notebook.mac .nb-side { overflow-y: auto; border: 1px solid var(--ink); border-radius: 10px; background: transparent; background: color-mix(in srgb, var(--white) 55%, transparent); padding: 4px 8px 12px; }
 .nb-index > .sh { margin: 18px 8px 8px; }
 .nb-list { list-style: none; margin: 0; padding: 0; }
 .nb-page, .nb-sticker { display: flex; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; text-align: left; color: var(--ink); font: inherit; }

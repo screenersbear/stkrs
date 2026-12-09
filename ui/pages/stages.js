@@ -23,7 +23,7 @@ export async function newStage(project, ctx) {
     names: names.length ? { heading: 'Names you have used', items: names } : null, yes: 'Start stage', no: 'Not now' });
   if (!named.ok || !named.text) return;
   const next = addStage(project, named.text, iso(ctx));
-  if (next !== project) await saved(ctx, next, `Stage started: ${tidyStages(next.stages).at(-1).name}.`);
+  if (next !== project) await saved(ctx, next, `Stage started: ${tidyStages(next.stages).slice(-1)[0].name}.`);
 }
 
 // Life of the project, drawn into el. view: { mac, picked } and what pressing does: onPick(i or -1), onClose(),

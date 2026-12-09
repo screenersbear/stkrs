@@ -96,6 +96,10 @@ scrap goes up by itself, with nothing to tap, and the Mac has it within seconds.
 The same link works on an iPad: it pairs the same way, and on a screen that size it takes the Mac's look (shelves on
 the left in landscape), full screen.
 
+Older iPads work too, back to iOS 12 (an iPad mini 3): the Pages build also writes `old/`, a copy of the code and
+styles that Safari 12 can read (`tools/build-site.mjs`), and the page switches to it only where today's code cannot be
+read. Nothing in `ui/` may need a Safari newer than 15 (`tests/unit/old-safari.test.mjs`).
+
 ## How it is put together
 
 | Folder | What it holds |

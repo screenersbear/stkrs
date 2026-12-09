@@ -31,7 +31,7 @@ export function stagePathHtml(project, { mac = false } = {}) {
 // On the project's folder on the main wall: the same dots and the stage it is in, above the count.
 export function folderStageHtml(project) {
   const stages = shownStages(project);
-  return `<p class="folder-stage">${stages.map((_, i) => dot(i === stages.length - 1)).join('')}<span>${esc(stages.at(-1).name)}</span></p>`;
+  return `<p class="folder-stage">${stages.map((_, i) => dot(i === stages.length - 1)).join('')}<span>${esc(stages[stages.length - 1].name)}</span></p>`;
 }
 
 // Over a wall or a notebook that shows one stage only: "Stage 2 · 4 stickers", its name big, and All stages.
