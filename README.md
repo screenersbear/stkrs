@@ -13,7 +13,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   see only that shelf). Then the green jot bar ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
   and every line, the first too, gets a ring and becomes a thing to tick (Backspace never takes a ring; on an empty line it goes back up), Command-Return keeps it; bullets make points),
   then his projects as folders in their own row (New project always ends it), then "Loose · last 2 weeks" as whole
-  cards washed in their shelf colour (pinned first, then the most recently changed), packed into columns like Keep,
+  cards washed in their shelf colour (pinned first, then the most recently changed; the pin in each card's corner pins or unpins it without opening it), packed into columns like Keep,
   then "Earlier" as one-line rows, and the key to the dots. A long checklist that is nearly done (10 or more items, 90%
   ticked) is one line with a thin bar. Picking a shelf names it big above its notes, with All shelves to clear it.
   Nothing is dragged (Starky, 2026-12-08). A checklist ticks in the open note. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its

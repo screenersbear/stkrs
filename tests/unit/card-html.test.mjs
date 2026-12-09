@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOST_ITEMS, MOST_LETTERS, MOST_LINES, cardHtml, columnsFor, contentsOf, footOf, labelOfCard, numbersOf, openingOf, shortestColumn } from '../../ui/logic/card-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
+import { icon } from '../../ui/logic/icons.mjs';
 
 const NOW = Date.parse('2026-12-02T15:00:00Z');
 const mk = (extra = {}) => tidy({ id: '20261202-140001-aaaa', made: '2026-12-01T10:00:00.000Z', changed: '2026-12-02T14:59:30.000Z', shelf: 'Video', text: 'Reel\nmore words', ...extra });
@@ -122,7 +123,7 @@ describe('cardHtml: one card', () => {
     const card = cardHtml(mk({ text: '<b>Reel</b> & more\nsecond' }), NOW);
     expect(card.startsWith('<article class="card" data-id="20261202-140001-aaaa" data-shelf="Video" style="--shelf: #6B3FD9"><p class="card-top">')).toBe(true); // washed in its shelf colour (handoff 9A)
     expect(card).toContain('fill="#6B3FD9"');
-    expect(card).toContain('<span>Video</span></p>');
+    expect(card).toContain('<span>Video</span><button type="button" class="ring-btn card-pin"');
     expect(card).toContain('<h3 class="card-title" data-want="l" data-size="l"><button type="button" class="card-open" data-open="20261202-140001-aaaa" aria-label="&lt;b&gt;Reel&lt;/b&gt; &amp; more. a line, Video, today">&lt;b&gt;Reel&lt;/b&gt; &amp; more</button></h3>');
     expect(card).toContain('<p class="card-body">second</p>');
     expect(card.endsWith('<p class="card-foot"><span>today</span></p></article>')).toBe(true);
@@ -211,5 +212,21 @@ describe('only a checklist counts done items, only points count points', () => {
   });
   it('the items on a card follow one another', () => {
     expect(contentsOf(mk({ kind: 'list', text: 'T\n- [ ] a\n- [ ] b' }))).toContain('<span>a</span></li><li class="item">');
+  });
+});
+
+describe('pin from the card (Starky, 2026-12-09: "dont make the user have to open to unpin or pin")', () => {
+  it('a ring pin at the right of the shelf line, saying what a press does', () => {
+    const html = cardHtml(mk(), NOW);
+    expect(html).toContain(`<button type="button" class="ring-btn card-pin" data-pin="${mk().id}" data-on="false" aria-pressed="false" aria-label="Pin Reel">${icon('pin', 15)}</button></p>`);
+    expect(html.indexOf('card-pin')).toBeLessThan(html.indexOf('card-title'));
+  });
+  it('a pinned card: the pin is on, and a press unpins', () => {
+    const html = cardHtml(mk({ pinned: true }), NOW);
+    expect(html).toContain('data-on="true" aria-pressed="true" aria-label="Unpin Reel">');
+  });
+  it('an untitled empty note still names what it pins; the name is escaped', () => {
+    expect(cardHtml(mk({ text: '' }), NOW)).toContain('aria-label="Pin Empty scrap"');
+    expect(cardHtml(mk({ text: '<b>x</b>' }), NOW)).toContain('aria-label="Pin &lt;b&gt;x&lt;/b&gt;"');
   });
 });

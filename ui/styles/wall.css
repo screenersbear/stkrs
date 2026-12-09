@@ -168,3 +168,10 @@ html.mac { --route-gap: 10px; }
 .card-grown svg { display: block; }
 .card-grown .cut { fill: var(--paper); }
 .card-items .item span { white-space: pre-line; } /* an item with more than one line (Shift-Return) keeps them */
+
+/* The pin on a card (2026-12-09): a small ring at the right of the shelf line, chartreuse while pinned; a 44px press
+   area round it. It stays clear of a grown note's folded corner. */
+.card-top .card-pin { position: relative; flex: none; width: 28px; height: 28px; margin: -6px -4px -6px auto; }
+.card-top .card-by + .card-pin { margin-left: 8px; }
+.card-top .card-pin::after { content: ""; position: absolute; inset: -8px; }
+.card[data-grown] .card-top .card-pin { margin-right: 26px; }

@@ -80,7 +80,7 @@ function render() {
     showNotebook(project, only);
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: logFromWall,
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: logFromWall, onPin: pinFromWall,
       onNewProject: () => makeProject(projectCtx, enterProject) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
@@ -230,6 +230,13 @@ async function logFromWall(id, words, files) {
   const text = addUpdate(page.text, { words, files: names }, now);
   if (text === page.text) return;
   try { await ctx.save({ ...page, text, changed: now.toISOString() }); toast('Update kept.'); } catch (error) { toast(error.message, true); }
+}
+
+// The pin on a card: pins or unpins it where it is, without opening it.
+async function pinFromWall(id) {
+  const note = ctx.get(id);
+  if (!note) return;
+  try { await ctx.save({ ...note, pinned: !note.pinned, changed: new Date().toISOString() }); toast(note.pinned ? 'Unpinned.' : 'Pinned to the top.'); } catch (error) { toast(error.message, true); }
 }
 
 // The archive: the wall shows only the notes put away, until "Back to the wall".

@@ -66,7 +66,7 @@ describe('a note Mother wrote', () => {
   });
   it('says "by Mother" on its card, and "Written by Mother" when open', () => {
     const card = cardHtml(readScrap(HERS), Date.parse('2026-12-08T21:00:00Z'));
-    expect(card).toContain('<span>Ideas</span><span class="card-by">by Mother</span></p>');
+    expect(card).toContain('<span>Ideas</span><span class="card-by">by Mother</span><button type="button" class="ring-btn card-pin"');
     expect(card).toContain('Shoot concepts, the last three months. points, Ideas, by Mother');
     expect(aboutLines(readScrap(HERS))).toContain('Written by Mother');
     const his = cardHtml(readScrap(OLD), Date.parse('2026-12-08T21:00:00Z'));
