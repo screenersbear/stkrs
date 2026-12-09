@@ -1,0 +1,51 @@
+// THE IPAD (Starky, 2026-12-09: "I want to have this visible on my ipad but the look appears broken"). The phone site
+// on a tablet-sized screen takes the Mac's look, full screen, while keeping its notes like the phone. Made-up notes.
+import { test, expect } from '@playwright/test';
+import { watch } from './_helpers.mjs';
+
+const sizes = [
+  { name: 'landscape', viewport: { width: 1080, height: 810 }, side: true },
+  { name: 'portrait', viewport: { width: 810, height: 1080 }, side: false },
+];
+
+for (const size of sizes) {
+  test.describe(`iPad ${size.name}`, () => {
+    test.use({ viewport: size.viewport, screen: size.viewport, hasTouch: true });
+    test('the phone site takes the Mac look, and a note opens over the wall', async ({ page, baseURL }) => {
+      const problems = watch(page, new URL(baseURL).origin);
+      await page.goto('/?phone');
+      const html = page.locator('html');
+      await expect(html).toHaveClass(/\bmac\b/);
+      await expect(html).toHaveClass(/\btablet\b/);
+      await expect(html).not.toHaveClass(/\bphone\b/);
+      await expect(page.locator('.win-frame')).toBeHidden(); // full screen, no window edge
+      await expect(page.locator('#sync-line')).toBeHidden(); // the pairing line below says it once
+      await expect(page.locator('.side-shelves')).toBeVisible({ visible: size.side });
+      for (const words of ['Made-up: first thought', 'Made-up: second thought']) {
+        await page.locator('#capture-text').fill(words);
+        await page.locator('#capture .capture-go').click();
+        await page.locator('.ask [data-ask="no"]').click();
+      }
+      const cards = page.locator('#view-wall .card:not(.folder):not(.card-row)');
+      await expect(cards).toHaveCount(2);
+      const bar = await page.locator('.win-bar').boundingBox();
+      const pin = await page.locator('#search-btn').boundingBox();
+      expect(pin.height).toBeGreaterThanOrEqual(40); // big enough for a finger
+      expect(pin.y + pin.height).toBeLessThanOrEqual(bar.y + bar.height);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      expect(wide).toBe(true); // nothing spills off the side
+      await cards.first().locator('.card-top span').first().click();
+      await expect(page.locator('.sheet.show')).toBeVisible();
+      expect(problems).toEqual([]);
+    });
+  });
+}
+
+test.describe('a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } });
+  test('keeps the phone look', async ({ page }) => {
+    await page.goto('/?phone');
+    await expect(page.locator('html')).toHaveClass(/\bphone\b/);
+    await expect(page.locator('html')).not.toHaveClass(/\btablet\b/);
+  });
+});
