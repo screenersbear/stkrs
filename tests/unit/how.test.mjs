@@ -5,7 +5,7 @@ import { icon } from '../../ui/logic/icons.mjs';
 
 describe('how it works', () => {
   it('names each thing he can do, in plain words', () => {
-    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Move', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Next phase', 'Rings']);
+    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Next phase', 'Rings']);
     for (const h of HOW) expect(h.words.length).toBeGreaterThan(40);
     expect(Object.isFrozen(HOW)).toBe(true);
   });
@@ -31,7 +31,7 @@ describe('how it works', () => {
   });
   it('the words for each, in full', () => {
     expect(HOW.map((h) => h.words.split(' ').slice(0, 4).join(' '))).toEqual([
-      'Type anything on the', 'Open a note to', 'Open a note and', 'Tick items right on', 'Drag a card to', 'The paperclip on the', 'Archive is how a', 'Grow makes a page', 'A page keeps a', 'A project holds stickers', 'Tap what the idea', 'One ring for each',
+      'Type anything on the', 'Open a note to', 'Open a note and', 'Tick items right on', 'Pinned notes come first,', 'The paperclip on the', 'Archive is how a', 'Grow makes a page', 'A page keeps a', 'A project holds stickers', 'Tap what the idea', 'One ring for each',
     ]);
     expect(HOW.every((h) => /[.]$/.test(h.words))).toBe(true);
   });

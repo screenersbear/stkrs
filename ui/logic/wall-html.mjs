@@ -7,11 +7,12 @@ import { ALL_SHELVES, byNewest } from './sort.mjs';
 import { dotSvg } from './dots.mjs';
 import { cardHtml, numbersOf } from './card-html.mjs';
 import { halftoneHtml, ringFillSvg, ringsOf } from './rings.mjs';
-import { byPlace } from './order.mjs';
+import { byTouched, nearlyDone, projectRowOf, sectionsOf } from './wall-sections.mjs';
+import { nearlyHtml, rowHtml, shelfHeadHtml } from './row-html.mjs';
 import { onWall } from './scrap-format.mjs';
 import { grownPages } from './grow.mjs';
 import { isClosed } from './became.mjs';
-import { projectCardHtml } from './project-html.mjs';
+import { projectCardHtml, projectRowHtml } from './project-html.mjs';
 import { isProject } from './projects.mjs';
 
 // "5 min ago", "Yesterday", "Nov 28".
@@ -55,32 +56,55 @@ export function shelfListHtml(scraps, { s = 20 } = {}) {
   return `<ul class="shelf-list">${ringsOf(scraps).map(row).join('')}</ul>`;
 }
 
-// One group of cards under its small heading ("Pinned", "Loose"). wall.js packs them into columns.
-// A project shows as its own card (ui/logic/project-html.mjs). heading: the group's heading, when not its name.
-const oneCard = (s, now, more) => (isProject(s) ? projectCardHtml(s, more.all, more) : cardHtml(s, now, { ...more, no: more.numbers.get(s.id), grown: more.grown.get(s.id) }));
-const cardsHtml = (name, list, now, more, heading = name) => `<section class="card-group" aria-label="${name}"><h3 class="sh">${heading}</h3><div class="cards" data-group="${name.toLowerCase()}">${list.map((s) => oneCard(s, now, more)).join('')}</div></section>`;
+// One group of cards under its small heading ("Loose · last 2 weeks"). wall.js packs them into columns. A project shows
+// as its folder (ui/logic/project-html.mjs), a nearly finished checklist as one line (ui/logic/row-html.mjs).
+// heading: the group's heading, '' for none.
+function oneCard(s, now, more) {
+  if (isProject(s)) return projectCardHtml(s, more.all, more);
+  const nearly = nearlyDone(s);
+  return nearly ? nearlyHtml(s, nearly, more) : cardHtml(s, now, { ...more, no: more.numbers.get(s.id), grown: more.grown.get(s.id) });
+}
+const cardsHtml = (name, list, now, more, heading = name) => `<section class="card-group" aria-label="${name}">${heading ? `<h3 class="sh rule">${heading}</h3>` : ''}<div class="cards" data-group="${name.toLowerCase()}">${list.map((s) => oneCard(s, now, more)).join('')}</div></section>`;
 
-// The cards under the jot bar, in his order (ui/logic/order.mjs): a card he dragged stays where he put it. paired: false on a phone not paired yet. shelf: show only that shelf's cards.
-// query: the search words, on the highlighter in the cards. every: all his scraps, for the running numbers and the
-// halftone's colours (scraps may be only the ones a search found). archive: show only the archived notes instead
-// (with the ones checked off before 7 December 2026).
-// project: the project whose own wall this is (its cards are counted at the top, "6 stickers"). all: every scrap, for
-// the project cards to find what is inside them.
+// Older notes as one-line rows under "Earlier · 33": four across on the Mac, one on the phone (ui/styles/wall.css).
+const rowsHtml = (list, query) => `<section class="card-group earlier" aria-label="Earlier"><h3 class="sh rule">Earlier · ${list.length}</h3><div class="rows">${list.map((s) => rowHtml(s, { query })).join('')}</div></section>`;
+
+// The words when there is nothing to show.
+function emptyWords({ searching, project, archive, shelf }) {
+  if (searching) return 'Nothing matches that. Try fewer words.';
+  if (project) return 'Nothing in this project yet. Type above to add to it, or use Move in a note.';
+  if (archive) return 'Nothing in the archive yet. Open a note and press Archive to put it here.';
+  return shelf ? 'Nothing loose on this shelf.' : 'Nothing loose. Type a thought above; it finds its own shelf.';
+}
+
+// The wall under the jot bar (handoff item 9A). On the main wall: the Projects row (hidden while a shelf is picked),
+// then "Loose · last 2 weeks" as whole cards, pinned ones first, then "Earlier" as one-line rows. A picked shelf heads
+// the list with its name. Nothing is dragged: pinned first, then the most recently changed first.
+// paired: false on a phone not paired yet. shelf: show only that shelf's notes. query: the search words, on the
+// highlighter in the cards (a search, and the archive, show whole cards as before). every: all his scraps, for the
+// running numbers and the halftone's colours (scraps may be only the ones a search found). archive: show only the
+// archived notes instead (with the ones checked off before 7 December 2026). project: the project whose own wall this
+// is. all: every scrap, for the folders to find what is inside them.
 export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps, archive = false, project = null, all = every } = {}) {
   const shown = archive ? isClosed : onWall; // notes checked off with the old Done button are in the archive too
-  const live = (scraps ?? []).filter((s) => shown(s) && (!shelf || (!isProject(s) && (s.shelf || 'Ideas') === shelf))).sort(byPlace);
+  const live = (scraps ?? []).filter((s) => shown(s) && (!shelf || (!isProject(s) && (s.shelf || 'Ideas') === shelf))).sort(byTouched);
   const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="text-btn" data-pair>Pair it with your Mac</button></p>';
-  const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="text-btn" data-filter="">Back to the wall</button></p>'
-    : ''; // a shelf on its own has no line of its own: its ring, pressed again, shows them all (Starky, 2026-12-06)
-  if (!live.length) {
-    const empty = searching ? 'Nothing matches that. Try fewer words.' : project ? 'Nothing in this project yet. Type above to add to it, or drag a card onto it on the main wall.' : archive ? 'Nothing in the archive yet. Open a note and press Archive to put it here.' : shelf ? 'Nothing loose on this shelf.' : 'Nothing loose. Type a thought above; it finds its own shelf.';
-    return `${note}${only}<p class="wall-empty">${empty}</p>`;
-  }
-  const found = searching ? `<p class="wall-note">${live.length} ${live.length === 1 ? 'scrap matches' : 'scraps match'} what you typed.</p>` : '';
-  const pinned = live.filter((s) => s.pinned);
-  const loose = live.filter((s) => !s.pinned);
+  const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="text-btn" data-filter="">Back to the wall</button></p>' : '';
   const more = { query, numbers: numbersOf(all), grown: grownPages(all), all };
-  const stickers = `${loose.length + pinned.length} ${loose.length + pinned.length === 1 ? 'sticker' : 'stickers'}`;
-  const looseName = project ? stickers : archive ? 'Archived' : 'Loose';
-  return `${note}${only}${found}${pinned.length ? cardsHtml('Pinned', pinned, now, more) : ''}${loose.length ? cardsHtml(archive ? 'Archived' : 'Loose', loose, now, more, project && pinned.length ? 'Loose' : looseName) : ''}${keyHtml()}${halftoneHtml(every)}`;
+  const notes = live.filter((s) => !isProject(s));
+  const head = shelf && !searching && !archive ? shelfHeadHtml(shelf, notes.length) : '';
+  const row = !project && !shelf && !searching && !archive ? projectRowHtml(projectRowOf(live, all), all, { query }) : '';
+  const tail = `${keyHtml()}${halftoneHtml(every)}`;
+  if (searching || archive) {
+    if (!live.length) return `${note}${only}<p class="wall-empty">${emptyWords({ searching, archive })}</p>`;
+    const found = searching ? `<p class="wall-note">${live.length} ${live.length === 1 ? 'scrap matches' : 'scraps match'} what you typed.</p>` : '';
+    const pinned = live.filter((s) => s.pinned);
+    const loose = live.filter((s) => !s.pinned);
+    return `${note}${only}${found}${pinned.length ? cardsHtml('Pinned', pinned, now, more) : ''}${loose.length ? cardsHtml(archive ? 'Archived' : 'Loose', loose, now, more) : ''}${tail}`;
+  }
+  if (!notes.length) return `${note}${row}${head}<p class="wall-empty">${emptyWords({ project, shelf })}</p>`;
+  const { recent, earlier } = sectionsOf(notes, now);
+  const count = `${notes.length} ${notes.length === 1 ? 'sticker' : 'stickers'}`;
+  const heading = shelf ? '' : project ? `${count} · last 2 weeks` : 'Loose · last 2 weeks';
+  return `${note}${row}${head}${recent.length ? cardsHtml('Loose', recent, now, more, heading) : ''}${earlier.length ? rowsHtml(earlier, query) : ''}${tail}`;
 }

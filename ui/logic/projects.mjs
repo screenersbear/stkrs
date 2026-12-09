@@ -7,17 +7,19 @@
 import { newId } from './ids.mjs';
 import { onWall } from './scrap-format.mjs';
 import { shownTitle } from './words.mjs';
-import { placeOf, STEP } from './order.mjs';
+import { placeOf } from './order.mjs';
 import { tidyTitle } from './titles.mjs';
 
-// The wall colours, all light (handoff 8A). Mint unless he picks another.
+// The wall colours, all light (handoff 8A). Mint unless he picks another. folder: the deeper step its folder on the main
+// wall is filled with (handoff 9A): a colour mixed 30% into white, as Mint's is print green and Peach's tangerine.
 export const WALL_COLORS = Object.freeze([
-  { id: 'mint', name: 'Mint', hex: '#E9F3EA' },
-  { id: 'butter', name: 'Butter', hex: '#FBF3D0' },
-  { id: 'mist', name: 'Mist', hex: '#E8EEF4' },
-  { id: 'peach', name: 'Peach', hex: '#FBE9DD' },
-  { id: 'lilac', name: 'Lilac', hex: '#EEEAF4' },
+  { id: 'mint', name: 'Mint', hex: '#E9F3EA', folder: '#13803F' },
+  { id: 'butter', name: 'Butter', hex: '#FBF3D0', folder: '#F2B600' },
+  { id: 'mist', name: 'Mist', hex: '#E8EEF4', folder: '#0A4FD6' },
+  { id: 'peach', name: 'Peach', hex: '#FBE9DD', folder: '#FF8A3D' },
+  { id: 'lilac', name: 'Lilac', hex: '#EEEAF4', folder: '#6B3FD9' },
 ]);
+export const FOLDER_MIX = 30; // percent of the folder colour in white
 export const WALL_IDS = Object.freeze(WALL_COLORS.map((c) => c.id));
 export const MOST_DESCRIPTION = 500;
 
@@ -66,27 +68,10 @@ export function newProject(name, { date, random = Math.random, from = 'mac', pla
     pinned, movedOn: '', archived: '', became: [], becameNote: '', from, place, project: '', wallColor, files: [], captions: {}, text: '' };
 }
 
-// The place at the top of the main wall (above every card there now).
-export function topPlace(scraps) {
-  const loose = mainWallOf(scraps).filter((s) => onWall(s) && !s.pinned);
-  return loose.length ? Math.max(...loose.map(placeOf)) + STEP : null;
-}
-
 // The scrap put in a project (id) or taken out of one (''). Unchanged when it is already there.
 export function inProject(scrap, id, now) {
   if (!scrap || isProject(scrap) || (scrap.project || '') === (id || '')) return scrap;
   return { ...scrap, project: id || '', changed: now };
-}
-
-// One sticker dropped on another (drag to bunch, handoff 8A): the two become a project named after the one underneath,
-// its card where that note was. Gives the scraps to save: the project first, then both stickers. Nothing for a project
-// dropped on anything, or a sticker dropped on itself.
-export function bunch(under, held, { date, random = Math.random, from = 'mac' }) {
-  if (!under || !held || under.id === held.id || isProject(held)) return [];
-  const now = date.toISOString();
-  if (isProject(under)) return [inProject(held, under.id, now)].filter((s) => s !== held);
-  const project = newProject(shownTitle(under), { date, random, from, place: placeOf(under), pinned: under.pinned });
-  return [project, inProject(under, project.id, now), inProject(held, project.id, now)];
 }
 
 // "Start a project from this" (Move, in an open note): a project named after the note, its card where the note was,

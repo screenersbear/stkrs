@@ -1,38 +1,58 @@
-// PROJECTS, DRAWN (handoff item 8A; the 01 and 02 mockups of 2026-12-07). On the main wall a project is one white card
-// like the others: the word "Project" with a small stack mark, its name, its description, the count of its stickers and
-// a dot for each in its shelf's colour. A thin second edge behind it (hard and flat, ui/styles/projects.css) says it is
-// a stack. Inside, the band at the top shows a back button, "Project" and its name, and the settings button; the jot
-// bar reads "Add to this project". Pure strings; ui/pages/projects.js puts them on the page.
+// PROJECTS, DRAWN (handoff item 8A, the 01 and 02 mockups of 2026-12-07; as folders since item 9A, mockups 06, 07 and
+// 12 of 2026-12-08). On the main wall a project is a folder in the Projects row: a tab at its top left, the ink edge,
+// filled with a deeper step of its own wall colour, and straight on the colour (no white box) the word "Project", its
+// name in heavy type, its description (two lines at most), and the count in small mono ("5 stickers · 2 pages"); on the
+// Mac a dot per sticker in its shelf colour at the right of the count. A dashed folder, "New project", always ends the
+// row. Inside, the band at the top shows a back button, "Project" and its name, and the settings button; the jot bar
+// reads "Add to this project". Pure strings; ui/pages/projects.js puts them on the page.
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { dotColor, dotSvg, cutOf } from './dots.mjs';
 import { marked } from './highlight.mjs';
-import { descriptionOf, MOST_DESCRIPTION, nameOf, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
-import { byPlace } from './order.mjs';
+import { descriptionOf, FOLDER_MIX, MOST_DESCRIPTION, nameOf, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
+import { byTouched } from './wall-sections.mjs';
 import { MOST_TITLE } from './titles.mjs';
 
-export const MOST_DOTS = 12; // dots on a project card, then "+3"
-const MOST_WORDS = 140; // letters of its description on the card
+export const MOST_DOTS = 12; // dots on a project folder, then "+3"
+const MOST_WORDS = 140; // letters of its description on the folder
 
-// The small stack mark: two hairline squares, one behind the other.
+// The small stack mark beside a project in Move: two hairline squares, one behind the other.
 export const STACK = '<svg class="stack" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="4" y="1" width="9" height="9" rx="1.5"/><path d="M1 4v7.5A1.5 1.5 0 0 0 2.5 13H10"/></svg>';
 
 const cut = (text, most) => (text.length > most ? `${text.slice(0, most - 1).trimEnd()}…` : text);
-const count = (n) => `${n} ${n === 1 ? 'sticker' : 'stickers'}`;
+const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-// One project card on the main wall. scraps: all of them, to find its stickers. query: search words.
+// "5 stickers · 2 pages" ("0 stickers" when it is empty; no pages, no page count).
+export function folderCount(inside) {
+  const pages = (inside ?? []).filter((s) => s.kind === 'page').length;
+  return `${plural((inside ?? []).length, 'sticker')}${pages ? ` · ${plural(pages, 'page')}` : ''}`;
+}
+
+// The folder's fill: its wall colour's deeper step, mixed into white.
+export const folderFill = (project) => `color-mix(in srgb, ${wallColorOf(project).folder} ${FOLDER_MIX}%, #fff)`;
+
+// One project's folder on the main wall. scraps: all of them, to find its stickers. query: search words.
 export function projectCardHtml(project, scraps, { query = '' } = {}) {
-  const inside = stickersOf(scraps, project.id).sort(byPlace);
+  const inside = stickersOf(scraps, project.id).sort(byTouched);
   const name = nameOf(project);
   const words = cut(descriptionOf(project, scraps), MOST_WORDS);
   const dots = inside.slice(0, MOST_DOTS).map((s) => dotSvg({ color: dotColor(s.shelf), cut: cutOf(s.kind) }, 9)).join('');
   const more = inside.length > MOST_DOTS ? `<span class="more">+${inside.length - MOST_DOTS}</span>` : '';
-  const said = `Project: ${name}, ${count(inside.length)}${project.pinned ? ', pinned' : ''}`;
-  return `<article class="card project-card" data-id="${esc(project.id)}" data-project="true" style="--wall: ${wallColorOf(project).hex}">`
-    + `<p class="card-top">${STACK}<span>Project</span></p>`
-    + `<h3 class="card-title"><button type="button" class="card-open" data-open="${esc(project.id)}" aria-label="${esc(said)}">${marked(name, query)}</button></h3>`
-    + `${words ? `<p class="card-body">${marked(words, query)}</p>` : ''}`
-    + `<p class="card-foot project-foot"><span>${count(inside.length)}</span><span class="project-dots">${dots}${more}</span></p></article>`;
+  const said = `Project: ${name}, ${folderCount(inside)}${project.pinned ? ', pinned' : ''}`;
+  return `<article class="card folder" data-id="${esc(project.id)}" data-project="true" style="--folder: ${folderFill(project)}; --wall: ${wallColorOf(project).hex}">`
+    + '<p class="folder-cap">Project</p>'
+    + `<h3 class="folder-name"><button type="button" class="card-open" data-open="${esc(project.id)}" aria-label="${esc(said)}">${marked(name, query)}</button></h3>`
+    + `${words ? `<p class="folder-words">${marked(words, query)}</p>` : ''}`
+    + `<p class="folder-foot"><span>${folderCount(inside)}</span><span class="project-dots">${dots}${more}</span></p></article>`;
+}
+
+// The dashed folder that always ends the Projects row: it asks only for a name, then opens the empty project.
+export const NEW_FOLDER = `<button type="button" class="folder folder-new" data-new-project><span class="ring-btn" aria-hidden="true">${icon('add')}</span><span>New project</span></button>`;
+
+// The Projects row at the top of the main wall: a small caption with a hairline, the folders, then New project.
+// projects: in the row's order (ui/logic/wall-sections.mjs projectRowOf). scraps: every scrap.
+export function projectRowHtml(projects, scraps, { query = '' } = {}) {
+  return `<section class="project-row" aria-label="Projects"><h3 class="sh rule">Projects</h3><div class="folders">${(projects ?? []).map((p) => projectCardHtml(p, scraps, { query })).join('')}${NEW_FOLDER}</div></section>`;
 }
 
 // The band's head inside a project: back, "Project" over its name, settings.
@@ -55,10 +75,6 @@ export function projectSettingsHtml(project) {
     + '<button type="button" class="text-btn set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
     + '<div class="ask-buttons"><button type="button" class="ask-yes" data-set="save">Save</button><button type="button" class="text-btn" data-set="no">Not now</button></div></div>';
 }
-
-// The signal over a card while a held card waits on it (drag to bunch): "Make a project", or "Add to <name>" over a
-// project card.
-export const bunchWords = (under) => (under?.dataset?.project ? `Add to ${under.querySelector('.card-title')?.textContent ?? 'this project'}` : 'Make a project');
 
 // Move's projects, under its shelves (handoff 8A): "Start a project from this", each project to put it in, and, for a
 // sticker in one, the way back to the main wall. projects: his projects (ui/logic/projects.mjs).

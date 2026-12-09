@@ -55,8 +55,8 @@ behind the cards, a big dot cropped at each card's corner.
 
 - `#E2E600`, used like a highlighter: always a block behind ink words, never a line, never words on white, never a shelf
   colour. It sits behind the open tab's word (Wall or Routes), the shelf he filtered to (the row on the Mac; a small
-  block under the ring on the phone), the words he searched for inside the cards (`ui/logic/highlight.mjs`), and the card
-  he is dragging.
+  block under the ring on the phone), the words he searched for inside the cards (`ui/logic/highlight.mjs`). Nothing is
+  dragged since 2026-12-08.
 
 ## The frame
 
@@ -102,7 +102,7 @@ behind the cards, a big dot cropped at each card's corner.
    away). While both cards are on the wall a dotted ink line joins them: #313D45, 1.5px, round dots (dash 1, gap 5),
    with a 7px solid ink dot where it meets each card's side, level with the shelf dot. It runs only through the gaps
    between cards, with square corners, never over a card; when there is no way through, nothing is drawn. Drawn again,
-   without animation, after a drag, a filter, a search or a change of width; hidden while a card is being dragged; never
+   without animation, after a filter, a search or a change of width; never
    pressable. **Photos and files** (2026-12-06, `ui/styles/files.css`): a card shows its first photo in a fixed 4:3 box
    (6px corners, the faux white behind it while it loads, so the wall never jumps) and names its other files in one grey
    line with a thin ring; the open note shows every photo whole and every file as an underlined name, each with a quiet
@@ -116,28 +116,35 @@ behind the cards, a big dot cropped at each card's corner.
    hollow ring, its date in mono caps ("7 DEC · 9:12"), the words, photos whole and files as ink chips, then a quiet
    REMOVE (red Sure? on the first press). The app's own lines sit on a solid dot with no Remove. A page's card has a
    small ring plus in its bottom right corner that opens the same bar on the card.
-   **Projects** (handoff 8A, mockups 01 and 02, `ui/styles/projects.css`): a project card is a white card like the others
-   with "PROJECT" and a hairline stack mark at the top, its name as the title, its description in grey, then "6 stickers"
-   and a small dot per sticker in its shelf colour and cut; a second 1px ink edge sits 4-5px behind it (hard and flat).
+   **Projects** (handoff 8A, mockups 01 and 02; folders since 9A, mockups 06, 07 and 12, `ui/styles/projects.css`): on
+   the main wall projects leave the cards and sit in their own row under a small "PROJECTS" caption with a hairline. Each
+   is a folder: a tab at its top left (86 by 12), 10px corners, the 1px ink edge, filled with a deeper step of its wall
+   colour (Mint's is #13803F, Butter's #F2B600, Mist's #0A4FD6, Peach's #FF8A3D, Lilac's #6B3FD9, each 30% into white),
+   and straight on the colour "PROJECT", the name (800, 24px, as he typed it), the description (two lines at most) and
+   "5 STICKERS · 2 PAGES" in small mono; on the Mac one dot per sticker at the right of the count. Two across on the
+   phone; the row wraps; the most recently changed project first. A dashed folder with a ring plus, "New project",
+   always ends the row: it asks only for a name and opens the empty project. The row hides while a shelf is picked.
    Inside, the band stays faux white: on the phone the project head (back ring, "PROJECT" over the name, settings ring)
    takes the top bar's place; on the Mac it sits over the jot bar. The wall below is the project's light colour (Mint
    #E9F3EA, Butter #FBF3D0, Mist #E8EEF4, Peach #FBE9DD, Lilac #EEEAF4), down to the bottom of the phone. Settings is a
    sheet at the foot of the phone and a popup on the Mac; the chosen swatch has a 3px ink ring and its name in bold ink.
-   Drag to bunch: 0.45s over most of a card (all but a thin band at its edges; Starky, 2026-12-08: the card used to slide
-   away), that card stays still and gets the second edge, a 6px chartreuse block around
-   it and a small chartreuse "Make a project" (or "Add to <name>") label; over a card's edges the cards make room
-   only after a 0.45s pause on that band (or at once on letting go there), so cards passed over never move.
+   **The calmer wall** (handoff 9A, `ui/logic/wall-sections.mjs`, `ui/logic/row-html.mjs`): every card is washed in its
+   shelf colour (`color-mix(in srgb, <shelf> 13%, #fff)`; the ink edge, kind dot and shelf name stay). "LOOSE · LAST 2
+   WEEKS" holds notes made or changed in the last 14 days as whole cards, pinned ones always here and first; "EARLIER · N"
+   holds the rest as one-line rows (kind dot, first line cut to one line, the date in small mono, washed), four across on
+   the Mac (two in a narrower window), one on the phone. A checklist of 10 or more items with 90% or more ticked (not
+   all) is one line: dot, title, a 3px ink bar on a pale track, "3 TO GO". Big type only in Loose. A picked shelf heads
+   the list: a 30px dot, "SHELF · 10 LOOSE", the name (800, 24px phone, 28px Mac), and "ALL SHELVES" with a ring X; on
+   the phone the other rings fade to 28%. Nothing is dragged (Starky, 2026-12-08: "let's leave the dragging
+   altogether"): pinned first, then the most recently changed first.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The jot bar has a paperclip (no ring) before Checklist; picked files wait under the bar as white pills with an
    ink edge. With Attach the open note has seven buttons: on a narrow screen they sit in two rows of four. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
    round cards, ovals, cards overlapping, a wide pinned card, tilted cards.
-   **Moving cards** (`ui/pages/drag.js`, `ui/logic/order.mjs`): drag a card and the others slide out of its way (0.2s,
-   calm, no bounce, none with reduced motion) while it floats on a hard-edged chartreuse block. Mouse: it lifts after a
-   few pixels. Phone: press and hold a quarter second, so a swipe still scrolls. Keyboard: the arrow keys on a focused
-   card. Pinned cards move among the pinned, loose among the loose; with a shelf shown, only those cards. The order is
-   kept in each note's own `place:` line (only the moved card's changes, so it syncs as one change); a card never moved
-   sits by the moment it was made, so new notes land at the top and editing one never makes it jump.
+   **The order** (`ui/logic/wall-sections.mjs`): pinned first, then the most recently changed, so changing an old note
+   brings it back up. Dragging went on 2026-12-08; a note's old `place:` line stays readable in its file but no longer
+   decides anything on the wall.
 2. **Open scrap.** It opens over the wall (the whole screen on a phone, a 440px panel from the right on the Mac). A 96px
    dot (76px on the Mac) with small words beside it (kind, progress, where it came from, the date). Pressing the dot
    shows the four kinds, each with its dot and name, the one it is now in bold; picking one changes it (points to a

@@ -56,22 +56,52 @@ describe('the wall', () => {
     expect(shelfListHtml([], { s: 16 })).toContain('width="16"');
     expect(shelfListHtml(undefined).match(/<li>/g)).toHaveLength(7);
   });
-  it('the cards: pinned first, then loose, in his order (newest made first unless he moved one), the key at the foot', () => {
+  it('the cards: pinned first, then the most recently changed (handoff 9A: no more dragging), the key at the foot', () => {
     const wall = wallHtml([mk(1, { made: '2026-12-01T11:00:00.000Z' }), mk(2, { shelf: 'Writing', changed: '2026-12-02T14:59:00.000Z' }), mk(3, { pinned: true }), mk(4, { movedOn: '2026-12-01T00:00:00.000Z' })], { now: NOW });
-    expect(wall).toContain('<section class="card-group" aria-label="Pinned"><h3 class="sh">Pinned</h3><div class="cards" data-group="pinned">');
-    expect(wall).toContain('<div class="cards" data-group="loose">');
-    const moved = wallHtml([mk(1, { made: '2026-12-01T11:00:00.000Z' }), mk(2, { place: Date.parse('2026-12-01T12:00:00.000Z') })], { now: NOW });
-    expect(moved.indexOf('Reel 2')).toBeLessThan(moved.indexOf('Reel 1'));
-    expect(wall.indexOf('Pinned')).toBeLessThan(wall.indexOf('Loose'));
-    expect(wall.indexOf('Reel 3')).toBeLessThan(wall.indexOf('Loose'));
-    expect(wall.indexOf('Reel 1')).toBeLessThan(wall.indexOf('Reel 2'));
+    expect(wall).toContain('<section class="card-group" aria-label="Loose"><h3 class="sh rule">Loose · last 2 weeks</h3><div class="cards" data-group="loose">');
+    expect(wall).not.toContain('aria-label="Pinned"'); // pinned ones lead Loose, no heading of their own
+    expect(wall.indexOf('Reel 3')).toBeLessThan(wall.indexOf('Reel 1'));
+    expect(wall.indexOf('Reel 1')).toBeLessThan(wall.indexOf('Reel 2')); // changed at 14:59:30, Reel 2 at 14:59
+    const placed = wallHtml([mk(1, { made: '2026-12-01T11:00:00.000Z' }), mk(2, { place: Date.parse('2026-12-01T12:00:00.000Z') })], { now: NOW });
+    expect(placed.indexOf('Reel 1')).toBeLessThan(placed.indexOf('Reel 2')); // an old dragged place no longer counts
     expect(wall).not.toContain('Reel 4');
     expect(wall.match(/<article class="card"/g)).toHaveLength(3);
     expect(wall).not.toContain('<h3 class="sh">Video</h3>');
     expect(wall).toContain('class="key"');
     expect(wall).not.toContain('paired-note');
-    expect(wallHtml([mk(1)], { now: NOW })).not.toContain('Pinned');
-    expect(wallHtml([mk(1, { pinned: true })], { now: NOW })).not.toContain('Loose');
+    expect(wall.indexOf('class="project-row"')).toBeLessThan(wall.indexOf('Loose · last 2 weeks'));
+  });
+  it('older than two weeks: one-line rows under Earlier, never big; pinned ones stay in Loose; an edit brings one back up', () => {
+    const old = '2026-11-10T10:00:00.000Z';
+    const wall = wallHtml([mk(1), mk(2, { made: old, changed: old, shelf: 'Writing' }), mk(3, { made: old, changed: old, pinned: true })], { now: NOW });
+    expect(wall).toContain('<section class="card-group earlier" aria-label="Earlier"><h3 class="sh rule">Earlier · 1</h3><div class="rows">');
+    expect(wall).toContain('<article class="card card-row" data-id="20261202-140002-aaaa"');
+    expect(wall.indexOf('Reel 3')).toBeLessThan(wall.indexOf('Earlier'));
+    expect(wall.indexOf('Earlier')).toBeLessThan(wall.indexOf('Reel 2'));
+    const edited = wallHtml([mk(2, { made: old, changed: '2026-12-02T14:00:00.000Z' })], { now: NOW });
+    expect(edited).not.toContain('Earlier');
+    expect(wallHtml([mk(2, { made: old, changed: old })], { now: NOW })).not.toContain('Loose · last 2 weeks');
+  });
+  it('a checklist nearly done is one line; one not nearly done is a whole card', () => {
+    const items = (done, todo) => ['Kit', ...Array(done).fill('- [x] a'), ...Array(todo).fill('- [ ] b')].join('\n');
+    expect(wallHtml([mk(1, { kind: 'list', text: items(9, 1) })], { now: NOW })).toContain('class="card card-nearly"');
+    expect(wallHtml([mk(1, { kind: 'list', text: items(5, 5) })], { now: NOW })).not.toContain('card-nearly');
+  });
+  it('a search keeps whole cards: pinned ones under Pinned, a matching project as its folder', () => {
+    const project = tidy({ id: '20261202-150000-proj', kind: 'project', title: 'Reel zine', made: '2026-12-01T10:00:00.000Z' });
+    const found = wallHtml([mk(1, { pinned: true }), mk(2), project], { now: NOW, searching: true, query: 'reel' });
+    expect(found).toContain('<section class="card-group" aria-label="Pinned"><h3 class="sh rule">Pinned</h3>');
+    expect(found).toContain('class="card folder"');
+    expect(found).not.toContain('project-row');
+    expect(found).not.toContain('Earlier');
+    expect(wallHtml([mk(1, { pinned: true })], { now: NOW, searching: true, query: 'reel' })).not.toContain('aria-label="Loose"');
+  });
+  it('a shelf picked: its heading with the count and All shelves; no Projects row, no Loose heading', () => {
+    const wall = wallHtml([mk(1), mk(2, { shelf: 'Writing' })], { now: NOW, shelf: 'Video' });
+    expect(wall).toContain('<span class="sh">Shelf · 1 loose</span><b>Video</b>');
+    expect(wall).toContain('data-filter=""><span class="sh">All shelves</span>');
+    expect(wall).not.toContain('project-row');
+    expect(wall).not.toContain('Loose · last 2 weeks');
   });
   it('the halftone at the foot in the colours in use, running numbers and search marks from every scrap', () => {
     const every = [mk(1, { made: '2026-11-30T10:00:00.000Z', shelf: 'Ideas', text: 'Fog lights' }), mk(2, { text: 'Reel fog' }), mk(3, { shelf: 'Writing', movedOn: '2026-12-01T00:00:00.000Z' })];

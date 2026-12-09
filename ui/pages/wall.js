@@ -5,7 +5,6 @@ import { wallHtml } from '../logic/wall-html.mjs';
 import { halftoneHtml, ringsHtml, shelfRowsHtml } from '../logic/rings.mjs';
 import { columnsFor, shortestColumn } from '../logic/card-html.mjs';
 import { findIn } from '../logic/search.mjs';
-import { wireDrag } from './drag.js';
 import { fitTitle } from './fit-type.js';
 import { drawRoutes } from './wall-routes.js';
 
@@ -25,7 +24,7 @@ export function packCards(el, phone) {
       cols[shortestColumn(cols.map((c) => c.offsetHeight))].append(card);
       fitTitle(card); // in its column, so it is measured at its real width
     }
-    box.order = cards; // the order he sees, for dragging (ui/pages/drag.js)
+    box.order = cards; // the order he sees, kept for the next packing
   }
   drawRoutes(el); // the dotted lines from notes to the pages that grew from them
 }
@@ -42,8 +41,8 @@ export function renderSide(el, ctx) {
 }
 
 // ctx: { scraps (the ones this wall shows), all (every scrap), project (the one whose wall this is, or null), query,
-//   shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onMove(ids, id), onKey(ids, id, delta),
-//   onBunch(heldId, underId) (null where cards cannot be bunched: inside a project, the archive) }
+//   shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onLog(id, update), onNewProject() }.
+// Nothing on the wall is dragged (Starky, 2026-12-08: "let's leave the dragging altogether"): Move in a note does it.
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
   // Drawn again (a sync, a font, his text size), the wall stays where he scrolled to (Starky, 2026-12-07: it kept
@@ -52,9 +51,9 @@ export function renderWall(el, ctx) {
   el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, all: ctx.all ?? ctx.scraps, archive: ctx.archive, project: ctx.project });
   packCards(el, ctx.phone);
   el.scrollTop = kept;
-  wireDrag(el, { onMove: ctx.onMove, onKey: ctx.onKey, onBunch: ctx.onBunch });
   el.onclick = (event) => {
     if (event.target.closest('[data-pair]')) return ctx.onPair();
+    if (event.target.closest('[data-new-project]')) return ctx.onNewProject();
     const all = event.target.closest('[data-filter]');
     if (all) return ctx.onFilter(all.dataset.filter);
     const grown = event.target.closest('.card-grown'); // the folded corner opens the page the note grew

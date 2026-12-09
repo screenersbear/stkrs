@@ -8,7 +8,8 @@
 .mac-rings .ring-pick { position: absolute; width: 98px; height: 98px; }
 .phone-rings { display: grid; grid-template-columns: repeat(var(--per-row), minmax(0, var(--ring))); justify-content: space-between; row-gap: 14px; margin: 12px var(--gut) 0; }
 .phone-rings .ring-pick { position: relative; width: 100%; }
-/* The shelf shown now, on the phone: a small chartreuse block under its ring. */
+/* The shelf shown now, on the phone: a small chartreuse block under its ring, and the other rings fade (handoff 9A). */
+.phone-rings:has([aria-pressed="true"]) .ring-pick[aria-pressed="false"] { opacity: .28; }
 .phone-rings .ring-pick[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 22px; height: 7px; margin-left: -11px; border-radius: 2px; background: var(--chartreuse); }
 
 /* The halftone: dots 13px apart, strongest at the bottom and fading upward, in the colours of the shelves in use
@@ -70,11 +71,15 @@ html.mac .jot textarea { font-size: calc(18px + var(--plus)); }
 .shelf-list .m { margin-left: auto; font-size: calc(11.5px + var(--plus)); color: var(--grey); }
 .fig { font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 
-/* The cards: white, a 1px ink edge, 10px corners, packed into columns Keep-style (ui/pages/wall.js). */
-.card-group > .sh { margin: 18px var(--gut) 8px; }
+/* The cards: washed in their shelf colour (handoff 9A, Starky 2026-12-08: "it needs colors for sure"; 13% of it in
+   white), a 1px ink edge, 10px corners, packed into columns Keep-style (ui/pages/wall.js). The kind dot and the shelf
+   name stay, so colour is never the only signal. A section's caption runs on into a hairline. */
+.card-group > .sh, .project-row > .sh { margin: 18px var(--gut) 8px; }
+.sh.rule { display: flex; align-items: center; gap: 12px; }
+.sh.rule::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .35; }
 .cards { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--route-gap); margin: 0 var(--gut); align-items: start; }
 .card-col { display: flex; flex-direction: column; gap: var(--route-gap); min-width: 0; }
-.card { background: var(--white); border: 1px solid var(--ink); border-radius: 10px; padding: 12px 12px 13px; cursor: pointer; overflow-wrap: anywhere; }
+.card { background: color-mix(in srgb, var(--shelf, #fff) 13%, #fff); border: 1px solid var(--ink); border-radius: 10px; padding: 12px 12px 13px; cursor: pointer; overflow-wrap: anywhere; }
 .card-top { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; font: 700 calc(12.5px + var(--plus)) var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
 .card-top .dot { overflow: visible; flex: none; }
 .card-top .card-by { margin-left: auto; letter-spacing: .04em; text-transform: none; font-weight: 600; } /* a note Mother wrote */
@@ -116,22 +121,45 @@ html.mac .middle .cards { margin-bottom: 4px; }
 /* On the phone the halftone runs to the foot of the wall. */
 .view.wall:has(> .halftone) { padding-bottom: 0; }
 
-/* Moving a card (ui/pages/drag.js): the held card floats on a hard-edged chartreuse block; its slot stays open. */
+/* Nothing on the wall is dragged (handoff 9A); a long press still does not pop up the phone's own menu over a card. */
 .card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.card-held { visibility: hidden; }
-.card-ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; box-shadow: 6px 6px 0 var(--chartreuse); }
-html.dragging, html.dragging * { cursor: grabbing !important; }
+
+/* Under "Earlier" (handoff 9A): older notes as one-line rows, four across on the Mac, one on the phone, washed like the
+   cards. A checklist nearly done is one line too, with a thin bar and what is left. */
+.rows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--route-gap) 14px; margin: 0 var(--gut); }
+html.phone .rows, html.mac .middle.narrow .rows { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1100px) { html.mac .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; }
+.card-row .dot { flex: none; }
+.row-title { flex: 1; min-width: 0; margin: 0; font: 500 calc(16px + var(--plus))/1.3 var(--sans); }
+.row-title .card-open { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row-date { flex: none; white-space: nowrap; font: 500 calc(11.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.card-nearly .nearly-top { display: flex; align-items: center; gap: 10px; margin: 0; }
+.card-nearly .nearly-top .dot { flex: none; }
+.card-nearly .card-title { flex: 1; min-width: 0; }
+.nearly-foot { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; }
+.nearly-foot .bar { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; }
+.nearly-foot .bar span { display: block; height: 100%; background: var(--ink); }
+
+/* A shelf picked (mockups 11, 12): its dot, "Shelf · 10 loose", its name big, and All shelves with a ring X. */
+.shelf-head { display: flex; align-items: center; gap: 14px; margin: 18px var(--gut) 12px; }
+.shelf-head .dot { flex: none; }
+.shelf-head-name { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; }
+.shelf-head-name .sh { margin: 0; padding: 0; }
+.shelf-head-name b { font: 800 calc(24px + var(--plus))/1.15 var(--sans); }
+html.mac .shelf-head-name b { font-size: calc(28px + var(--plus)); }
+.shelf-head-clear { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ink); }
+.shelf-head-clear .sh { margin: 0; color: var(--ink); }
 
 /* Routes on the wall (ui/logic/wall-routes.mjs): a dotted ink line from a note to the page that grew from it, through
    the gaps only, with a 7px ink dot where it meets each card. The gaps are kept tight (Starky, 2026-12-07:
-   "still a lot of space in between stickers"): 8px on the phone, 10px on the Mac; the line keeps 1px off a card. Not tappable; hidden while a card is being dragged and drawn again where it lands. */
+   "still a lot of space in between stickers"): 8px on the phone, 10px on the Mac; the line keeps 1px off a card. Not tappable. */
 :root { --route-gap: 8px; }
 html.mac { --route-gap: 10px; }
 .view.wall { position: relative; }
 .wall-routes { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .wall-routes .route-lines path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; stroke-linejoin: round; }
 .wall-routes .route-ends circle { fill: var(--ink); }
-html.dragging .wall-routes { display: none; }
 
 /* A note that grew a page: its top right corner folded over in its shelf colour (ui/logic/card-html.mjs). The corner
    is a button that opens the page; the cut part is painted in the wall's paper. Starky, 2026-12-07. */

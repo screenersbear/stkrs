@@ -1,10 +1,10 @@
-// PROJECTS (handoff item 8A; the 01 and 02 mockups): a project card on the main wall, its own wall inside, made from
-// Move, from Options or by holding one card over another. Made-up notes only.
+// PROJECTS (handoff item 8A; the 01 and 02 mockups; folders since item 9A): a folder in the Projects row on the main
+// wall, its own wall inside, made from Move or from the New project folder. Nothing is dragged. Made-up notes only.
 import { test, expect } from '@playwright/test';
 import { watch } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
-const projectCard = (page) => page.locator('#view-wall .project-card');
+const projectCard = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 
 // Opens a note, presses Move and picks one of its project buttons.
 async function moveInto(page, words, into) {
@@ -14,14 +14,14 @@ async function moveInto(page, words, into) {
   await page.locator('.sheet [data-act="close"]').first().click();
 }
 
-test('Start a project from a note; typing inside adds to it; the main wall shows one card for it', async ({ page, baseURL }) => {
+test('Start a project from a note; typing inside adds to it; the main wall shows one folder for it', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   await moveInto(page, 'What if the hub had a lounge', 'new');
   await expect(card(page, 'Renew studio insurance')).toHaveCount(1);
-  await expect(page.locator('#view-wall .card:not(.project-card)', { hasText: 'What if the hub had a lounge' })).toHaveCount(0); // it left the main wall
-  await expect(projectCard(page).locator('.card-title')).toHaveText('What if the hub had a lounge where old ideas sit until they are ready');
-  await expect(projectCard(page).locator('.project-foot > span').first()).toHaveText('1 sticker');
+  await expect(page.locator('#view-wall .card:not(.folder)', { hasText: 'What if the hub had a lounge' })).toHaveCount(0); // it left the main wall
+  await expect(projectCard(page).locator('.folder-name')).toHaveText('What if the hub had a lounge where old ideas sit until they are ready');
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('1 sticker');
   await projectCard(page).locator('.card-open').click();
   await expect(page.locator('#project-head')).toBeVisible();
   await expect(page.locator('#project-head .project-name b')).toHaveText(/^What if the hub/);
@@ -31,9 +31,9 @@ test('Start a project from a note; typing inside adds to it; the main wall shows
   await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await expect(page.locator('#toast')).toContainText('Kept, in What if the hub');
   await expect(page.locator('#view-wall .card')).toHaveCount(2);
-  await expect(page.locator('#view-wall .card-group .sh').first()).toHaveText('2 stickers');
+  await expect(page.locator('#view-wall .card-group .sh').first()).toHaveText('2 stickers · last 2 weeks');
   await page.reload();
-  await expect(projectCard(page).locator('.project-foot > span').first()).toHaveText('2 stickers'); // kept, and back on the main wall
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('2 stickers'); // kept, and back on the main wall
   await expect(card(page, 'a sofa for old ideas')).toHaveCount(0);
   await projectCard(page).locator('.card-open').click();
   await page.locator('[data-proj="back"]').click();
@@ -46,7 +46,7 @@ test('Move puts a note in a project and back on the main wall; search finds note
   await page.goto('/');
   await moveInto(page, 'What if the hub had a lounge', 'new');
   await moveInto(page, 'Renew studio insurance'); // the first project in the list
-  await expect(projectCard(page).locator('.project-foot > span').first()).toHaveText('2 stickers');
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('2 stickers');
   await page.locator('#search-btn').click();
   await page.locator('#find-text').fill('insurance');
   await expect(card(page, 'Renew studio insurance')).toHaveCount(1); // a search looks inside projects too
@@ -56,21 +56,24 @@ test('Move puts a note in a project and back on the main wall; search finds note
   await expect(page.locator('#toast')).toContainText('Back on the main wall.');
   await page.locator('[data-proj="back"]').click();
   await expect(card(page, 'Renew studio insurance')).toHaveCount(1);
-  await expect(projectCard(page).locator('.project-foot > span').first()).toHaveText('1 sticker');
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('1 sticker');
 });
 
-test('New project in Options asks only for a name and puts its card at the top', async ({ page }) => {
+test('the New project folder ends the row, asks only for a name and opens the empty project', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#settings-btn').click();
-  await page.locator('.sheet [data-act="new-project"]').click();
+  const folders = page.locator('#view-wall .project-row .folders > *');
+  await expect(folders).toHaveCount(1); // no projects yet: New project is there on its own
+  await page.locator('#view-wall [data-new-project]').click();
   await expect(page.locator('.ask-title')).toHaveText('New project');
   await page.keyboard.type('Made-up zine');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#toast')).toContainText('Made a project: Made-up zine.');
-  await expect(page.locator('#view-wall .card-group[aria-label="Loose"] .card').first()).toHaveAttribute('data-project', 'true');
-  await expect(projectCard(page).locator('.project-foot > span').first()).toHaveText('0 stickers');
-  await projectCard(page).locator('.card-open').click();
+  await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up zine');
   await expect(page.locator('#view-wall .wall-empty')).toContainText('Nothing in this project yet.');
+  await page.locator('[data-proj="back"]').click();
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('0 stickers');
+  await expect(folders.last()).toHaveClass(/folder-new/); // it always ends the row
+  await page.locator('#settings-btn').click();
+  await expect(page.locator('.sheet [data-act="new-project"]')).toHaveCount(0); // no longer in Options
 });
 
 test('Settings: name, description and wall colour; putting the stickers back asks first and loses nothing', async ({ page }) => {
@@ -89,7 +92,7 @@ test('Settings: name, description and wall colour; putting the stickers back ask
   await page.locator('[data-proj="settings"]').click();
   await page.locator('[data-set="no"]').click(); // Not now changes nothing
   await page.locator('[data-proj="back"]').click();
-  await expect(projectCard(page).locator('.card-body')).toHaveText('Made-up: where ideas wait');
+  await expect(projectCard(page).locator('.folder-words')).toHaveText('Made-up: where ideas wait');
   await projectCard(page).locator('.card-open').click();
   await page.locator('[data-proj="settings"]').click();
   await page.locator('[data-set="scatter"]').click();
@@ -98,44 +101,6 @@ test('Settings: name, description and wall colour; putting the stickers back ask
   await expect(page.locator('#project-head')).toBeHidden();
   await expect(projectCard(page)).toHaveCount(0);
   await expect(card(page, 'What if the hub had a lounge')).toHaveCount(1);
-});
-
-test('hold a card over another to make a project; a quick drop only reorders; Undo puts them back', async ({ page }, info) => {
-  test.skip(info.project.name === 'iphone', 'the mouse is the Mac; the held touch is covered by drag.spec');
-  await page.goto('/');
-  // Two cards near the top, so the wall never scrolls under the pointer.
-  const held = page.locator('#view-wall .card:not(.project-card)', { hasText: 'gaffer tape' });
-  const under = page.locator('#view-wall .card:not(.project-card)', { hasText: 'Call with Nadia' });
-  const grab = async () => {
-    const from = await held.boundingBox();
-    await page.mouse.move(from.x + 30, from.y + 10);
-    await page.mouse.down();
-    await page.mouse.move(from.x + 36, from.y + 16);
-  };
-  const middle = async () => { const b = await under.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
-  await grab();
-  let [x, y] = await middle();
-  await page.mouse.move(x, y, { steps: 6 });
-  await page.mouse.up(); // let go at once: no signal, no project
-  await expect(projectCard(page)).toHaveCount(0);
-  await grab();
-  [x, y] = await middle();
-  await page.mouse.move(x, y, { steps: 6 });
-  await expect(under.locator('.bunch-label')).toHaveText('Make a project');
-  await page.mouse.move(x - 260, y, { steps: 4 }); // moving away takes the signal off
-  await expect(page.locator('.bunch-label')).toHaveCount(0);
-  await page.waitForTimeout(400); // the cards finish making room before the middle is measured again
-  [x, y] = await middle();
-  await page.mouse.move(x, y, { steps: 4 });
-  await expect(under.locator('.bunch-label')).toHaveText('Make a project');
-  await page.mouse.up();
-  await expect(projectCard(page).locator('.project-foot > span').first()).toHaveText('2 stickers');
-  await expect(page.locator('#toast')).toContainText('Made a project: Call with Nadia re: spring campaign.');
-  await expect(held).toHaveCount(0);
-  await page.locator('#toast .toast-act', { hasText: 'Undo' }).click();
-  await expect(projectCard(page)).toHaveCount(0);
-  await expect(held).toHaveCount(1);
-  await expect(under).toHaveCount(1);
 });
 
 test('on the phone the project head takes the top bar', async ({ page }) => {
@@ -153,43 +118,32 @@ test('on the phone the project head takes the top bar', async ({ page }) => {
   await expect(page.locator('.win-bar .tabs')).toBeVisible();
 });
 
-// Starky, 2026-12-08: "the other one keeps moving away and it's really hard to put something in the project". A finger
-// comes in slowly over a card's edge; the card it is heading for must stay put, and take it.
-test('a slow drag onto a card: the card stays still under it and the signal shows', async ({ page }, info) => {
-  test.skip(info.project.name === 'iphone', 'the mouse is the Mac; the held touch is covered by drag.spec');
-  await page.goto('/');
-  const held = page.locator('#view-wall .card:not(.project-card)', { hasText: 'gaffer tape' });
-  const under = page.locator('#view-wall .card:not(.project-card)', { hasText: 'Call with Nadia' });
-  const from = await held.boundingBox();
+// Starky, 2026-12-08: "let's leave the dragging altogether". A card held and moved over another stays where it was,
+// nothing is bunched, and the wall keeps its order.
+test('no card can be dragged: held over another and let go, nothing moves and no project is made', async ({ page }, info) => {
+  const phone = info.project.name === 'iphone';
+  await page.goto(phone ? '/?phone' : '/');
+  if (phone) {
+    for (const words of ['Made-up one', 'Made-up two']) {
+      await page.locator('#capture-text').fill(words);
+      await page.locator('#capture .capture-go').click();
+      await page.locator('.ask [data-ask="no"]').click();
+    }
+  }
+  const cards = page.locator('#view-wall .card-group[aria-label="Loose"] .card');
+  const order = () => cards.evaluateAll((all) => all.map((c) => c.dataset.id));
+  await expect(cards.nth(1)).toBeVisible();
+  await page.waitForTimeout(400); // the wall settles (its type fitted, the toast gone) before anything is measured
+  const before = await order();
+  const from = await cards.nth(0).boundingBox();
+  const to = await cards.nth(1).boundingBox();
   await page.mouse.move(from.x + 30, from.y + 10);
   await page.mouse.down();
-  await page.mouse.move(from.x + 36, from.y + 16);
-  const target = await under.boundingBox();
-  // In over the right edge, slowly, with a short stop there as a hand makes, then on to the middle.
-  await page.mouse.move(target.x + target.width - 8, target.y + target.height / 2, { steps: 12 });
-  await page.waitForTimeout(200);
-  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 12 });
-  expect(await under.boundingBox()).toEqual(target); // it did not slide away
-  await expect(under.locator('.bunch-label')).toHaveText('Make a project');
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+  await page.waitForTimeout(900); // longer than the old bunching pause
+  expect(await cards.nth(1).boundingBox()).toEqual(to);
+  await expect(page.locator('.card-ghost, .bunch-label, .bunch-on, .card-held')).toHaveCount(0);
   await page.mouse.up();
-  await expect(page.locator('#view-wall .project-card .project-foot > span').first()).toHaveText('2 stickers');
-});
-
-test('a card dragged onto the edge of another and let go still only reorders', async ({ page }, info) => {
-  test.skip(info.project.name === 'iphone', 'the mouse is the Mac; the held touch is covered by drag.spec');
-  await page.goto('/');
-  const held = page.locator('#view-wall .card:not(.project-card)', { hasText: 'gaffer tape' });
-  const under = page.locator('#view-wall .card:not(.project-card)', { hasText: 'Call with Nadia' });
-  const from = await held.boundingBox();
-  await page.mouse.move(from.x + 30, from.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(from.x + 36, from.y + 16);
-  const target = await under.boundingBox();
-  await page.mouse.move(target.x + 6, target.y + 6, { steps: 10 });
-  await page.waitForTimeout(800);
-  await expect(page.locator('.bunch-label')).toHaveCount(0);
-  await page.mouse.up();
-  await expect(page.locator('#view-wall .project-card')).toHaveCount(0);
-  const ids = await page.locator('#view-wall .card-group[aria-label="Loose"] .card').evaluateAll((all) => all.map((c) => c.textContent));
-  expect(ids.findIndex((t) => t.includes('gaffer tape'))).toBeLessThan(ids.findIndex((t) => t.includes('Call with Nadia')) + 2);
+  await expect(projectCard(page)).toHaveCount(0);
+  expect(await order()).toEqual(before);
 });

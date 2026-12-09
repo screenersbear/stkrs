@@ -1,11 +1,11 @@
 // PROJECTS, PRESSED (handoff item 8A; ui/logic/projects.mjs keeps them, ui/logic/project-html.mjs draws them).
 // Opening a project card shows its own wall: the same wall, on the project's light colour, with a back button, its
-// name and its settings in the band, and the jot bar reading "Add to this project". Making one: New project in
-// Options, "Start a project from this" in Move, or a card held over another card on the main wall.
+// name and its settings in the band, and the jot bar reading "Add to this project". Making one: the New project folder
+// at the end of the main wall's Projects row, or "Start a project from this" in Move. Nothing is dragged (handoff 9A).
 // ctx: { all() -> every scrap, save(scrap), remove(id), now() -> Date, from: 'phone' or 'mac', render() }
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
-import { bunch, inProject, isProject, nameOf, newProject, scatter, startFrom, topPlace, wallColorOf, withSettings } from '../logic/projects.mjs';
+import { inProject, isProject, nameOf, newProject, scatter, startFrom, wallColorOf, withSettings } from '../logic/projects.mjs';
 import { projectHeadHtml, projectSettingsHtml } from '../logic/project-html.mjs';
 import { MOST_TITLE } from '../logic/titles.mjs';
 
@@ -46,33 +46,14 @@ async function saveAll(list, ctx) {
   }
 }
 
-// Undo for a new project: its stickers go back where they were and the project file goes.
-const undoMade = (project, before, ctx) => async () => {
-  await saveAll(before.map((s) => ({ ...s, changed: ctx.now().toISOString() })), ctx);
-  await ctx.remove(project.id);
-};
-
-// A held card let go over another while the signal showed (ui/pages/drag.js): a new project, or one more in it.
-export async function bunchCards(heldId, underId, ctx) {
-  const all = ctx.all();
-  const held = all.find((s) => s.id === heldId);
-  const under = all.find((s) => s.id === underId);
-  const changed = bunch(under, held, { date: ctx.now(), from: ctx.from });
-  if (!changed.length || !(await saveAll(changed, ctx))) return;
-  if (isProject(under)) {
-    toast(`Added to ${nameOf(under)}.`, false, { label: 'Undo', run: () => saveAll([{ ...held, changed: ctx.now().toISOString() }], ctx) });
-    return;
-  }
-  toast(`Made a project: ${nameOf(changed[0])}.`, false, { label: 'Undo', run: undoMade(changed[0], [under, held], ctx) });
-}
-
-// New project (Options): asks only for a name, and puts its card at the top of the main wall.
-export async function makeProject(ctx) {
-  const named = await ask({ title: 'New project', words: 'Its card goes at the top of the wall. Drag stickers onto it, or use Move in a note.',
-    field: { label: 'Name', placeholder: 'A name for the project', most: MOST_TITLE, oneLine: true }, yes: 'Make it', no: 'Not now' });
+// New project (the dashed folder that ends the Projects row): asks only for a name, then opens the empty project, ready
+// for its first sticker (mockup 12). onOpen(id): shows the project's wall.
+export async function makeProject(ctx, onOpen) {
+  const named = await ask({ title: 'New project', words: 'Only a name. It opens empty, ready for its first sticker.',
+    field: { label: 'Name', placeholder: 'A name for the project', most: MOST_TITLE, oneLine: true }, yes: 'Start project', no: 'Not now' });
   if (!named.ok || !named.text) return;
-  const project = newProject(named.text, { date: ctx.now(), from: ctx.from, place: topPlace(ctx.all()) });
-  if (await saveAll([project], ctx)) toast(`Made a project: ${nameOf(project)}.`);
+  const project = newProject(named.text, { date: ctx.now(), from: ctx.from });
+  if (await saveAll([project], ctx)) onOpen(project.id);
 }
 
 // Move in an open note (data-into): a project's id puts it in, '' takes it back to the main wall, 'new' starts a

@@ -19,11 +19,11 @@ export function stepHtml(line, joined) {
 const keyBlock = `<button type="button" class="text-btn" data-act="how">How STKRS works</button><h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
 const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { s: 20 })}${projectsHtml(scraps)}${archiveHtml(scraps)}`;
 
-// Projects: how many there are, and New project, which asks only for a name and puts its card at the top of the wall.
+// Projects: how many there are. New project is the dashed folder at the end of the wall's Projects row (handoff 9A).
 export function projectsHtml(scraps) {
   const n = projectsOf(scraps).length;
-  const words = n ? `${n} ${n === 1 ? 'project' : 'projects'} on the wall.` : 'A project holds stickers that belong together. You can also drag one card onto another and hold it there.';
-  return `<h3 class="sh">Projects</h3><p class="dim">${words}</p><button type="button" class="text-btn" data-act="new-project">New project</button>`;
+  const words = n ? `${n} ${n === 1 ? 'project' : 'projects'} on the wall.` : 'A project holds stickers that belong together.';
+  return `<h3 class="sh">Projects</h3><p class="dim">${words} New project ends the Projects row at the top of the wall.</p>`;
 }
 
 // The archive: how many notes are put away, and the way to see them (on the wall, until Back to the wall).
