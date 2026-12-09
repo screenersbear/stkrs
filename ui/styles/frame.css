@@ -77,3 +77,13 @@ html.small .view.routes { display: none !important; }
   html.mac .wordmark, html.mac .sync-line { display: none; }
 }
 @media (max-width: 380px) { :root { --gut: 14px; } .tabs { gap: 8px; } .bar-end { gap: 8px; } }
+
+/* An iPad (Starky, 2026-12-09): the Mac's look, full screen with no window edge, a bar tall enough for a finger,
+   clear of the status bar when kept on the home screen. Its notes and sync stay the phone's, so no sync line up top. */
+html.tablet { --bar: 56px; }
+html.tablet .win-bar { padding-top: env(safe-area-inset-top); height: calc(var(--bar) + env(safe-area-inset-top)); }
+html.tablet main, html.tablet.full main { top: calc(var(--bar) + env(safe-area-inset-top)); }
+html.tablet .sync-line { display: none !important; }
+html.tablet .tab { min-height: 44px; }
+html.tablet .bar-end .ring-btn { width: 42px; height: 42px; }
+html.tablet .bar-end .ring-btn svg { width: 20px; height: 20px; }

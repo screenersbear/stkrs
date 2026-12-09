@@ -26,11 +26,12 @@ import { isProject, mainWallOf, nameOf, projectWallOf } from './logic/projects.m
 import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
 import { newStage, showLife, showStageHead } from './pages/stages.js';
 import { idsInStage } from './logic/stages.mjs';
+import { lookFor } from './logic/screen-look.mjs';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement;
-const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', open: '', shelf: '', archive: false, project: '', stage: -1, life: false };
+const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', stage: -1, life: false };
 let capture = null;
 const $ = (id) => document.getElementById(id);
 
@@ -89,14 +90,14 @@ function render() {
   if (only) showStageHead($('view-wall'), project, state.stage, stickers.length);
   paintLife(project);
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
-  renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.mode === 'phone' || innerWidth <= 900, onFilter: filter });
+  renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.look === 'phone' || innerWidth <= 900, onFilter: filter });
   $('sync-line').textContent = state.store.status();
 }
 
 // A project's notebook (handoff 9B). On the Mac a page opens docked at the right, and the newest page is opened there
 // the first time the notebook is shown; on the phone a page opens full screen.
 function showNotebook(project, only) {
-  const mac = state.mode !== 'phone';
+  const mac = state.look !== 'phone';
   const pane = renderNotebook($('view-wall'), { scraps: only ? state.scraps.filter((s) => isProject(s) || only.has(s.id)) : state.scraps, project, open: openNow()?.docked ? state.open : '', mac,
     onOpen: (id) => open(id, { typeNow: false, inside: mac ? pane : null }), onNewPage: () => newPage(project, pane) });
   showFiles($('view-wall'), state.store);
@@ -112,7 +113,7 @@ async function newPage(project, pane) {
     field: { label: 'Title', placeholder: 'A title for the page', most: MOST_TITLE, oneLine: true }, yes: 'Start page', no: 'Not now' });
   if (!named.ok || !named.text) return;
   const date = new Date();
-  const page = withTitle({ ...newScrap('', { date, from: 'mac', kind: 'page' }), kind: 'page', project: project.id }, named.text, date.toISOString());
+  const page = withTitle({ ...newScrap('', { date, from: projectCtx.from, kind: 'page' }), kind: 'page', project: project.id }, named.text, date.toISOString());
   try { await ctx.save(page); } catch (error) { toast(error.message, true); return; }
   open(page.id, { typeNow: true, inside: pane });
 }
@@ -124,7 +125,7 @@ function onStage(project, { life, add, pick }) {
   if (life) state.life = !state.life;
   if (pick !== undefined) {
     state.stage = pick === state.stage || Number.isNaN(pick) ? -1 : pick;
-    if (state.stage >= 0) state.life = state.mode !== 'phone';
+    if (state.stage >= 0) state.life = state.look !== 'phone';
   }
   render();
   $('view-wall').scrollTop = 0;
@@ -132,7 +133,7 @@ function onStage(project, { life, add, pick }) {
 }
 function paintLife(project) {
   const on = !!project && state.life;
-  const mac = state.mode !== 'phone';
+  const mac = state.look !== 'phone';
   root.toggleAttribute('data-life', on);
   $('life').hidden = !on;
   if (!mac && $('life').parentElement !== document.body) document.body.append($('life')); // over the band, the whole screen
@@ -248,10 +249,12 @@ async function start() {
   const picked = await pickStore();
   state.store = picked.store;
   state.mode = picked.mode;
-  root.classList.add(state.mode === 'phone' ? 'phone' : 'mac');
+  state.look = lookFor(state.mode, screen.width, screen.height, navigator.maxTouchPoints); // an iPad keeps notes like the phone, looks like the Mac
+  root.classList.add(state.look, ...(state.look === state.mode ? [] : ['full', 'tablet']));
+  root.dataset.mode = state.mode;
   showTextSize(state.mode);
   // The rings go in with the class, before the notes arrive, so nothing under them jumps once they do.
-  renderSide($('side'), { scraps: [], shelf: '', small: state.mode === 'phone' || innerWidth <= 900, onFilter: () => {} });
+  renderSide($('side'), { scraps: [], shelf: '', small: state.look === 'phone' || innerWidth <= 900, onFilter: () => {} });
   $('search-btn').innerHTML = icon('search');
   $('settings-btn').innerHTML = icon('options');
   capture = wireCapture({ form: $('capture'), onKeep: keep, returnKeeps: state.mode !== 'phone' });

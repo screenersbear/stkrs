@@ -63,6 +63,11 @@ behind the cards, a big dot cropped at each card's corner.
 - The Mac draws the page a size up (1.2 times, 1.35 on a screen wider than 2000 points; View > Bigger Text, Smaller
   Text, Usual Size change it and it is kept), because it is read from further back than a phone (`mac/TextSize.swift`).
 
+- **The iPad** (Starky, 2026-12-09): the phone site on a touch screen whose short side is 600px or more takes the Mac's
+  look, full screen with no window edge (`ui/logic/screen-look.mjs`): the shelves column in landscape, the rings row in
+  portrait, a note opening over the wall. A 56px bar with 42px ring buttons for a finger. Its notes and pairing stay the
+  phone's.
+
 - Paper `#FAFAF7`, ink `#313D45`, grey `#55616A` for small words. Figtree only (`ui/fonts`, served with the app).
 - STKRS in quiet capitals (800, tracked .18em). Wall / Routes in quiet capitals, the open one on a chartreuse block.
 - Ring buttons: 44px, a 1.5px ring, a thin line icon (`ui/logic/icons.mjs`), small capitals under them in the scrap.

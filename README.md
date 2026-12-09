@@ -93,6 +93,9 @@ Open https://screenersbear.github.io/stkrs/ and add it to the Home Screen. Pair 
 Make a phone key on GitHub, paste the key back, then scan the code with the phone (or open the link). After that every
 scrap goes up by itself, with nothing to tap, and the Mac has it within seconds.
 
+The same link works on an iPad: it pairs the same way, and on a screen that size it takes the Mac's look (shelves on
+the left in landscape), full screen.
+
 ## How it is put together
 
 | Folder | What it holds |

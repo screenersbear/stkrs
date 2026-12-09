@@ -212,7 +212,7 @@ export function openScrap(id, ctx) {
     }
     if (hit.dataset.into !== undefined) { // a project, back to the main wall, or a new project (handoff 8A)
       view.open = '';
-      const [next, said] = await moveToProject(scrap, hit.dataset.into, { all: ctx.all, save: ctx.save, now: ctx.now, from: document.documentElement.classList.contains('phone') ? 'phone' : 'mac' });
+      const [next, said] = await moveToProject(scrap, hit.dataset.into, { all: ctx.all, save: ctx.save, now: ctx.now, from: document.documentElement.dataset.mode === 'phone' ? 'phone' : 'mac' });
       return keep(next, said);
     }
     if (hit.dataset.shelf !== undefined) { view.open = ''; return keep(moveTo(scrap, hit.dataset.shelf), hit.dataset.shelf ? `Moved to ${hit.dataset.shelf}.` : 'STKRS sorts it again.'); }
