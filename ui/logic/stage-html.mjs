@@ -13,6 +13,12 @@ export const shownStages = (project) => {
 
 const dot = (now) => `<i class="st-dot${now ? ' now' : ''}" aria-hidden="true"></i>`;
 const ADD = `<button type="button" class="ring-btn stage-add" data-stage-add aria-label="New stage">${icon('add', 16)}</button>`;
+// The words that say what the path is (Starky, 2026-12-09: "not totally clear what this does"): a small STAGES over it,
+// "Next stage" beside the plus, and while there is only the first stage a grey line on how it works (the Mac; the
+// phone's bar has room only for the STAGES word).
+const NEXT = `<button type="button" class="stage-next" data-stage-add><span class="ring-btn" aria-hidden="true">${icon('add', 16)}</span><span>Next stage</span></button>`;
+export const STAGE_HINT = 'Mark when the project moves on. Press a stage to see only what came in then.';
+const hintOf = (project) => (tidyStages(project?.stages).length ? '' : `<p class="stage-hint">${STAGE_HINT}</p>`);
 
 // The path in the project's head. Phone: one button (it opens Life of the project): a dot per stage joined by a
 // hairline, the current one marked, its name beside it; then a dotted line to the ring plus. Mac: each stage its own
@@ -22,10 +28,10 @@ export function stagePathHtml(project, { mac = false } = {}) {
   const last = stages.length - 1;
   if (mac) {
     const one = (s, i) => `<button type="button" class="st" data-stage-pick="${i}" aria-label="${esc(`Stage ${i + 1}, ${s.name}${i === last ? ', now' : ''}: show only it`)}">${dot(i === last)}<b>${esc(s.name)}</b><small>${esc(dayOf(s.start))}</small></button>`;
-    return `<div class="stage-path mac" role="group" aria-label="Stages">${stages.map(one).join('')}<span class="st-more" aria-hidden="true"></span>${ADD}</div>`;
+    return `<div class="stage-path mac" role="group" aria-label="Stages"><p class="sh stage-label" aria-hidden="true">Stages</p><div class="st-row">${stages.map(one).join('')}<span class="st-more" aria-hidden="true"></span>${NEXT}</div>${hintOf(project)}</div>`;
   }
   const said = `Life of the project: stage ${stages.length}, ${stages[last].name}`;
-  return `<div class="stage-path"><button type="button" class="st-line" data-life aria-label="${esc(said)}">${stages.map((_, i) => dot(i === last)).join('')}<b>${esc(stages[last].name)}</b></button><span class="st-more" aria-hidden="true"></span>${ADD}</div>`;
+  return `<div class="stage-path"><button type="button" class="st-line" data-life aria-label="${esc(said)}">${stages.map((_, i) => dot(i === last)).join('')}<span class="st-name"><small class="sh" aria-hidden="true">Stages</small><b>${esc(stages[last].name)}</b></span></button><span class="st-more" aria-hidden="true"></span>${ADD}</div>`;
 }
 
 // On the project's folder on the main wall: the same dots and the stage it is in, above the count.

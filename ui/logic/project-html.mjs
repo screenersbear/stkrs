@@ -50,8 +50,8 @@ export function projectCardHtml(project, scraps, { query = '' } = {}) {
     + `<p class="folder-foot"><span>${shut}${folderCount(inside)}</span><span class="project-dots">${dots}${more}</span></p></article>`;
 }
 
-// The dashed folder that always ends the Projects row: it asks only for a name, then opens the empty project.
-export const NEW_FOLDER = `<button type="button" class="folder folder-new" data-new-project><span class="ring-btn" aria-hidden="true">${icon('add')}</span><span>New project</span></button>`;
+// The + in its ring that always ends the Projects row: it asks only for a name, then opens the empty project.
+export const NEW_FOLDER = `<button type="button" class="folder folder-new" data-new-project aria-label="New project"><span class="ring-btn" aria-hidden="true">${icon('add')}</span></button>`;
 
 // The Projects row at the top of the main wall: a small caption with a hairline, the folders, then New project.
 // projects: in the row's order (ui/logic/wall-sections.mjs projectRowOf). scraps: every scrap.

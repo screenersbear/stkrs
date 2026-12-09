@@ -32,7 +32,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   recently changed project first. Its stickers leave the main wall and keep their shelf, kind, pin and order. Opening
   it shows the same wall on the project's light colour, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
-  "Add to this project". Made by the dashed New project folder at the end of the row (it asks only for a name and
+  "Add to this project". Made by the ring plus at the end of the row (it asks only for a name and
   opens the empty project), or by Move's "Start a project from this". In the files: the project is its own note file
   (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
   `project: <its id>`. A note whose project is gone shows on the main wall again.

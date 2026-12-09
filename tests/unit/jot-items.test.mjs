@@ -81,3 +81,31 @@ describe('typing straight into a checklist', () => {
     expect(dropItem(LIST, 9)).toEqual({ text: LIST, index: -1 });
   });
 });
+
+// Starky, 2026-12-09: "if im on a list and I put the cursor in front of the first letter of a bullet point and hit
+// enter, move that current entry down an entry and let me type where I left the cursor".
+describe('newRingLine at the start of a ringed line', () => {
+  it('moves the line down and keeps the caret on a new empty ring where it was', () => {
+    expect(newRingLine('○ milk', 2)).toEqual({ value: '○ \n○ milk', caret: 2 });
+  });
+  it('does the same for a later line, leaving the lines above alone', () => {
+    expect(newRingLine('○ milk\n○ eggs', 9)).toEqual({ value: '○ milk\n○ \n○ eggs', caret: 9 });
+    expect(newRingLine('○ milk\n○ eggs', 2)).toEqual({ value: '○ \n○ milk\n○ eggs', caret: 2 });
+  });
+  it('treats a caret before or inside the ring as the start of the words', () => {
+    expect(newRingLine('○ milk', 0)).toEqual({ value: '○ \n○ milk', caret: 2 });
+    expect(newRingLine('○ milk\n○ eggs', 8)).toEqual({ value: '○ milk\n○ \n○ eggs', caret: 9 });
+  });
+  it('still makes a new line under an empty ringed line', () => {
+    expect(newRingLine('○ ', 2)).toEqual({ value: '○ \n○ ', caret: 5 });
+    expect(newRingLine('○ \n○ eggs', 2)).toEqual({ value: '○ \n○ \n○ eggs', caret: 5 });
+  });
+  it('looks only at the line the caret is on', () => {
+    expect(newRingLine('○ milk\n○ eggs', 5)).toEqual({ value: '○ mil\n○ k\n○ eggs', caret: 8 });
+    expect(newRingLine('Kit\n○ tape', 6)).toEqual({ value: 'Kit\n○ \n○ tape', caret: 6 });
+  });
+  it('still splits the words when the caret is after the first letter, or words are picked', () => {
+    expect(newRingLine('○ milk', 3)).toEqual({ value: '○ m\n○ ilk', caret: 6 });
+    expect(newRingLine('○ milk', 2, 4)).toEqual({ value: '○ \n○ lk', caret: 5 });
+  });
+});

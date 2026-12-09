@@ -127,8 +127,9 @@ behind the cards, a big dot cropped at each card's corner.
    colour (Mint's is #13803F, Butter's #F2B600, Mist's #0A4FD6, Peach's #FF8A3D, Lilac's #6B3FD9, each 30% into white),
    and straight on the colour "PROJECT", the name (800, 24px, as he typed it), the description (two lines at most) and
    "5 STICKERS · 2 PAGES" in small mono; on the Mac one dot per sticker at the right of the count. Two across on the
-   phone; the row wraps; the most recently changed project first. A dashed folder with a ring plus, "New project",
-   always ends the row: it asks only for a name and opens the empty project. The row hides while a shelf is picked.
+   phone; the row wraps; the most recently changed project first. Every folder is the same size (Starky, 2026-12-09):
+   the name takes two lines at most and the count sits at the foot. Only a ring plus (52px, no folder, no words; "New
+   project" for VoiceOver) always ends the row: it asks only for a name and opens the empty project. The row hides while a shelf is picked.
    Inside, the band stays faux white: on the phone the project head (back ring, "PROJECT" over the name, settings ring)
    takes the top bar's place; on the Mac it sits over the jot bar. The wall below is the project's light colour (Mint
    #E9F3EA, Butter #FBF3D0, Mist #E8EEF4, Peach #FBE9DD, Lilac #EEEAF4), down to the bottom of the phone. Settings is a
@@ -156,7 +157,9 @@ behind the cards, a big dot cropped at each card's corner.
    current one ringed in chartreuse with its name beside it, then a dotted line to a small ring plus; on the phone at
    the right of the Wall / Notebook row (pressing it opens Life), on the Mac at the right of the band, each stage a
    button with its name and start date under it (pressing one shows only it, with Life beside the wall). With none:
-   one dot, "Started". The folder shows the same dots and the stage it is in, above the count. New stage is the centre
+   one dot, "Started". So it reads at a glance (Starky, 2026-12-09): a small STAGES over the path, "Next stage" written
+   beside the Mac's plus, and on the Mac, while there is only the first stage, a grey line under it: "Mark when the
+   project moves on. Press a stage to see only what came in then." The folder shows the same dots and the stage it is in, above the count. New stage is the centre
    popup: one box, "Names you have used" as chips (only real ones), Start stage; the first one also turns the time
    before into stage 1, "Idea". What belongs to a stage is what was added while it was current (notes and pages by
    when they were made, page updates by theirs); nothing is written into the notes. Life of the project: a 300px

@@ -17,6 +17,13 @@ export function newRingLine(value, start, end = start) {
   const text = String(value ?? '');
   const from = Math.max(0, Math.min(text.length, Number(start) || 0));
   const to = Math.max(from, Math.min(text.length, Number(end) || 0));
+  // The caret before a ringed line's words (Starky, 2026-12-09): the line moves down, the caret stays on a new ring.
+  const lineStart = text.lastIndexOf('\n', from - 1) + 1;
+  const ring = RINGED.exec(text.slice(lineStart));
+  const lineEnd = text.indexOf('\n', lineStart) === -1 ? text.length : text.indexOf('\n', lineStart);
+  if (ring && from === to && from <= lineStart + ring[0].length && lineEnd > lineStart + ring[0].length) {
+    return { value: `${text.slice(0, lineStart)}${RING}\n${text.slice(lineStart)}`, caret: lineStart + RING.length };
+  }
   const next = `${text.slice(0, from)}\n${RING}${text.slice(to)}`;
   return { value: next, caret: from + 1 + RING.length };
 }

@@ -3,7 +3,7 @@
 // the extra lines sit under the item, indented two spaces, as markdown writes a longer list item.
 import { describe, expect, it } from 'vitest';
 import { itemsOf, splitItems, asChecklist, titleOf } from '../../ui/logic/words.mjs';
-import { addItemAfter, appendItem, dropItem, setItemText } from '../../ui/logic/item-edits.mjs';
+import { addItemAfter, addItemBefore, appendItem, dropItem, setItemText } from '../../ui/logic/item-edits.mjs';
 
 const LIST = 'Kit\n- [ ] gaffer tape\n  the black one\n  two rolls\n- [x] gels\n- [ ] batteries';
 
@@ -54,5 +54,24 @@ describe('editing an item with lines', () => {
   it('appendItem keeps lines too, and goes after the last item\'s lines', () => {
     expect(appendItem('- [ ] one\n  more', 'two\nthree')).toEqual({ text: '- [ ] one\n  more\n- [ ] two\n  three', index: 2 });
     expect(appendItem('', 'only')).toEqual({ text: '- [ ] only', index: 0 });
+  });
+});
+
+// Starky, 2026-12-09: Return with the caret before an item's first letter moves that item down and keeps him there.
+describe('addItemBefore', () => {
+  it('puts an empty item above the item, which moves down one', () => {
+    expect(addItemBefore('- [ ] milk\n- [ ] eggs', 1)).toEqual({ text: '- [ ] milk\n- [ ] \n- [ ] eggs', index: 1 });
+  });
+  it('works on the first item, under a title line', () => {
+    expect(addItemBefore('Kit\n- [x] tape', 1)).toEqual({ text: 'Kit\n- [ ] \n- [x] tape', index: 1 });
+    expect(addItemBefore('- [x] tape', 0)).toEqual({ text: '- [ ] \n- [x] tape', index: 0 });
+  });
+  it('keeps the indented item it goes above in the same shape', () => {
+    expect(addItemBefore('  - [ ] inner', 0)).toEqual({ text: '  - [ ] \n  - [ ] inner', index: 0 });
+  });
+  it('changes nothing when the line is not an item, or there is none', () => {
+    expect(addItemBefore('Kit\n- [ ] tape', 0)).toEqual({ text: 'Kit\n- [ ] tape', index: -1 });
+    expect(addItemBefore('- [ ] tape', 5)).toEqual({ text: '- [ ] tape', index: -1 });
+    expect(addItemBefore(undefined, 0)).toEqual({ text: '', index: -1 });
   });
 });
