@@ -37,6 +37,8 @@ export function ask(options, { onShow } = {}) {
       if (event.target === back) return done(false);
       const ring = event.target.closest('[data-choice]');
       if (ring) return ring.setAttribute('aria-pressed', String(ring.getAttribute('aria-pressed') !== 'true'));
+      const name = event.target.closest('[data-fill]');
+      if (name && box) { box.value = name.dataset.fill; return box.focus(); }
       if (event.target.closest('[data-ask-file]')) return filePick.click();
       const off = event.target.closest('[data-unpick]');
       if (off) { files = files.filter((_, i) => i !== Number(off.dataset.unpick)); return showChips(); }

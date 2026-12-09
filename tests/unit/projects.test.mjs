@@ -64,6 +64,11 @@ describe('which wall a note is on', () => {
     expect(mainWallOf([A, C]).map((s) => s.id)).toEqual([A.id, C.id]);
     expect(mainWallOf(undefined)).toEqual([]);
   });
+  it('an archived project keeps its stickers with it: they stay off the main wall', () => {
+    const shut = { ...project(), archived: NOW };
+    expect(mainWallOf([shut, A, B, C]).map((s) => s.id)).toEqual([P, C.id]);
+    expect(projectsOf([shut, C])).toEqual([]);
+  });
   it("a project's wall: its stickers, archived ones too; nothing for no id", () => {
     const gone = { ...A, archived: NOW };
     expect(projectWallOf([project(), gone, B, C], P).map((s) => s.id)).toEqual([A.id, B.id]);
@@ -156,6 +161,19 @@ describe('in the files', () => {
     expect(text).toContain('\nkind: project\ntitle: Summoning sickness\n');
     expect(text).toContain('\nproject:\nwall_color: peach\nfiles:');
     expect(readScrap(text)).toMatchObject({ kind: 'project', wallColor: 'peach', text: 'an app', project: '' });
+  });
+  it("a project's stages: one line after its colour, read back the same; none, no line", () => {
+    const stages = [{ name: 'Idea', start: '2026-11-21T09:00:00.000Z' }, { name: 'With Code', start: '2026-12-08T10:00:00.000Z' }];
+    const text = writeScrap(project({ wallColor: 'mint', stages }));
+    expect(text).toContain('\nwall_color: mint\nstages: Idea 2026-11-21T09:00:00.000Z; With Code 2026-12-08T10:00:00.000Z\nfiles:');
+    expect(readScrap(text).stages).toEqual(stages);
+    expect(writeScrap(project())).not.toContain('stages:');
+    expect(readScrap(writeScrap(project())).stages).toEqual([]);
+  });
+  it('only a project has stages, and odd ones are left out', () => {
+    expect(tidy({ id: A.id, stages: [{ name: 'Idea', start: '2026-11-21T09:00:00.000Z' }] }).stages).toEqual([]);
+    expect(tidy({ id: P, kind: 'project', stages: 'Idea soon; Shoot 2026-12-08T10:00:00.000Z' }).stages).toEqual([{ name: 'Shoot', start: '2026-12-08T10:00:00.000Z' }]);
+    expect(tidy({ id: P, kind: 'project' }).stages).toEqual([]);
   });
   it('an odd project or colour is left out', () => {
     expect(tidy({ id: A.id, project: '../evil' }).project).toBe('');

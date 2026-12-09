@@ -24,11 +24,13 @@ import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { isProject, mainWallOf, nameOf, projectWallOf } from './logic/projects.mjs';
 import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
+import { newStage, showLife, showStageHead } from './pages/stages.js';
+import { idsInStage } from './logic/stages.mjs';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement;
-const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', open: '', shelf: '', archive: false, project: '' };
+const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', open: '', shelf: '', archive: false, project: '', stage: -1, life: false };
 let capture = null;
 const $ = (id) => document.getElementById(id);
 
@@ -62,17 +64,20 @@ function render() {
   const project = state.view === 'wall' ? openProject() : null;
   if (!project) state.project = '';
   const book = project && !state.query ? bookView(project.id) : 'wall';
+  const only = project && state.stage >= 0 ? idsInStage(project, state.scraps, state.stage) : null; // one stage only (9C)
+  if (!only) state.stage = -1;
   if (book !== 'notebook' && openNow()?.docked) openNow().close(true); // the page docked in a notebook goes with it
-  showProject(project, { capture, view: book, onView: (v) => setBookView(project.id, v), onBack: () => enterProject(''), onSettings: (p) => openProjectSettings(p, projectCtx, () => enterProject('')) });
+  showProject(project, { capture, view: book, onView: (v) => setBookView(project.id, v), onBack: () => enterProject(''), onSettings: (p) => openProjectSettings(p, projectCtx, () => enterProject('')), onStage: (what) => onStage(project, what) });
   // What the wall shows: a project's own stickers, or the main wall (a search there, and the archive, take in the notes
   // inside projects too).
-  const shown = project ? projectWallOf(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
+  const all = project ? projectWallOf(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
+  const shown = only ? all.filter((s) => only.has(s.id)) : all;
   const stickers = shown.filter((s) => !isProject(s));
   $('view-wall').hidden = state.view !== 'wall';
   $('view-routes').hidden = state.view !== 'routes';
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
   if (book === 'notebook') {
-    showNotebook(project);
+    showNotebook(project, only);
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
       paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: logFromWall,
@@ -81,6 +86,8 @@ function render() {
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
   }
+  if (only) showStageHead($('view-wall'), project, state.stage, stickers.length);
+  paintLife(project);
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
   renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.mode === 'phone' || innerWidth <= 900, onFilter: filter });
   $('sync-line').textContent = state.store.status();
@@ -88,9 +95,9 @@ function render() {
 
 // A project's notebook (handoff 9B). On the Mac a page opens docked at the right, and the newest page is opened there
 // the first time the notebook is shown; on the phone a page opens full screen.
-function showNotebook(project) {
+function showNotebook(project, only) {
   const mac = state.mode !== 'phone';
-  const pane = renderNotebook($('view-wall'), { scraps: state.scraps, project, open: openNow()?.docked ? state.open : '', mac,
+  const pane = renderNotebook($('view-wall'), { scraps: only ? state.scraps.filter((s) => isProject(s) || only.has(s.id)) : state.scraps, project, open: openNow()?.docked ? state.open : '', mac,
     onOpen: (id) => open(id, { typeNow: false, inside: mac ? pane : null }), onNewPage: () => newPage(project, pane) });
   showFiles($('view-wall'), state.store);
   if (!mac || state.bookShown === project.id || openNow()) return;
@@ -108,6 +115,31 @@ async function newPage(project, pane) {
   const page = withTitle({ ...newScrap('', { date, from: 'mac', kind: 'page' }), kind: 'page', project: project.id }, named.text, date.toISOString());
   try { await ctx.save(page); } catch (error) { toast(error.message, true); return; }
   open(page.id, { typeNow: true, inside: pane });
+}
+
+// The stage path pressed (handoff 9C): Life of the project, New stage, or one stage only (pressed again: all stages).
+// On the Mac Life stays beside the wall while a stage is picked; on the phone it closes to show the wall.
+function onStage(project, { life, add, pick }) {
+  if (add) return newStage(project, projectCtx);
+  if (life) state.life = !state.life;
+  if (pick !== undefined) {
+    state.stage = pick === state.stage || Number.isNaN(pick) ? -1 : pick;
+    if (state.stage >= 0) state.life = state.mode !== 'phone';
+  }
+  render();
+  $('view-wall').scrollTop = 0;
+  return undefined;
+}
+function paintLife(project) {
+  const on = !!project && state.life;
+  const mac = state.mode !== 'phone';
+  root.toggleAttribute('data-life', on);
+  $('life').hidden = !on;
+  if (!mac && $('life').parentElement !== document.body) document.body.append($('life')); // over the band, the whole screen
+  if (!on) return;
+  showLife($('life'), project, { ...projectCtx, all: () => state.scraps }, { mac, picked: state.stage,
+    onPick: (i) => onStage(project, { pick: i }), onClose: () => { state.life = false; render(); },
+    onOpen: (id) => { if (!mac) state.life = false; open(id, { typeNow: false }); } });
 }
 
 async function reload() {
@@ -139,6 +171,8 @@ function enterProject(id) {
   state.project = id;
   state.bookShown = '';
   state.shelf = '';
+  state.stage = -1;
+  state.life = false;
   state.view = 'wall';
   render();
   $('view-wall').scrollTop = 0;
@@ -156,7 +190,7 @@ function open(id, { typeNow = false, inside = null } = {}) {
 // A card pressed on the Mac's wall opens with the cursor already in its words (Starky, 2026-12-03: "click on the
 // sticker itself and immediately start typing"). On the phone it opens to read, so the keyboard does not cover it.
 const openToType = (id) => open(id, { typeNow: state.mode !== 'phone' });
-const projectCtx = { all: () => state.scraps, save: (s) => ctx.save(s), remove: (id) => ctx.remove(id), now: () => new Date(), get from() { return state.mode === 'phone' ? 'phone' : 'mac'; } };
+const projectCtx = { all: () => state.scraps, save: (s) => ctx.save(s), remove: (id) => ctx.remove(id), now: () => new Date(), store: () => state.store, get from() { return state.mode === 'phone' ? 'phone' : 'mac'; } };
 
 // Only one shelf's cards (a shelf pressed in the left column), or every shelf (''). "Back to the wall" leaves the archive.
 function filter(shelf) {
@@ -236,6 +270,7 @@ async function start() {
   });
   $('find-text').addEventListener('input', (event) => { state.query = event.target.value; state.view = 'wall'; render(); });
   $('settings-btn').addEventListener('click', settings);
+  $('view-wall').addEventListener('click', (event) => { if (event.target.closest('.stage-head [data-stage-pick]')) onStage(openProject(), { pick: -1 }); });
   document.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'f') { event.preventDefault(); if ($('find').hidden) $('search-btn').click(); else $('find-text').focus(); }
     if ((event.metaKey || event.ctrlKey) && event.key === 'n') { event.preventDefault(); window.bwCapture?.(); capture.focus(); }

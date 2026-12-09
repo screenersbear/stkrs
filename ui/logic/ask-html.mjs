@@ -26,14 +26,21 @@ export const fileRowHtml = (file) => (file
 // said). A oneLine box answers yes on Return.
 // field.heading shows the box's question over it. photo: a stored file name, shown above the words
 // (ui/components/attach.js puts the picture in). choices and file: see above.
-export function askHtml({ title = '', words = '', field = null, photo = '', choices = null, color, file = null, yes = 'Yes', no = 'Not now' } = {}) {
+// names: { heading, items: [names] }: names to press under the box, each putting itself in it (New stage's "Names you
+// have used"). Only real names: no catch-all.
+export function namesHtml(names) {
+  if (!names?.items?.length) return '';
+  return `<h3 class="ask-sh" id="ask-names">${esc(names.heading ?? '')}</h3><div class="ask-names" role="group" aria-labelledby="ask-names">${names.items.map((n) => `<button type="button" class="ask-name" data-fill="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+}
+
+export function askHtml({ title = '', words = '', field = null, names = null, photo = '', choices = null, color, file = null, yes = 'Yes', no = 'Not now' } = {}) {
   const most = Math.max(1, Math.min(500, Math.round(Number(field?.most) || 500)));
   const box = field
     ? `<label class="${field.heading ? 'ask-sh' : 'visually-hidden'}" for="ask-text">${esc(field.heading ?? field.label ?? 'Your words')}</label><textarea id="ask-text" class="ask-text" rows="${field.oneLine ? 1 : 3}" maxlength="${most}"${field.oneLine ? ' data-one-line=""' : ''} placeholder="${esc(field.placeholder ?? '')}">${esc(field.value ?? '')}</textarea>`
     : '';
   const picture = photo ? `<img class="ask-photo" data-file="${esc(photo)}" alt="">` : '';
   return `<div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">${picture}<h2 class="ask-title" id="ask-title">${esc(title)}</h2>`
-    + `${words ? `<p class="ask-words">${esc(words)}</p>` : ''}${choicesHtml(choices, color)}${box}${fileRowHtml(file)}`
+    + `${words ? `<p class="ask-words">${esc(words)}</p>` : ''}${choicesHtml(choices, color)}${box}${namesHtml(names)}${fileRowHtml(file)}`
     + `<div class="ask-buttons"><button type="button" class="ask-yes" data-ask="yes">${esc(yes)}</button><button type="button" class="text-btn" data-ask="no">${esc(no)}</button></div></div>`;
 }
 

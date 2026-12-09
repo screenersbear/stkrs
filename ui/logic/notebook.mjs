@@ -43,7 +43,7 @@ export function viewSwitchHtml(view) {
 // The list: (on the Mac) a New page row on top, the pages, then the stickers. open: the page shown beside it now.
 export function notebookHtml(scraps, id, { open, mac = false } = {}) {
   const { pages, stickers } = notebookOf(scraps, id);
-  const title = (s) => esc(shownTitle(s) || 'Empty page');
+  const title = (s) => esc(shownTitle({ ...s, text: wordsOfPage(s.text) }) || 'Empty page'); // a page's writing, never its log
   const page = (s) => `<li><button type="button" class="nb-page${s.id === open ? ' open' : ''}" data-open="${esc(s.id)}"${s.id === open ? ' aria-current="true"' : ''}><b>${title(s)}</b><span class="nb-meta">${esc(pageMeta(s))}</span></button></li>`;
   const sticker = (s) => `<li><button type="button" class="nb-sticker" data-open="${esc(s.id)}"><span>${title(s)}</span><span class="nb-meta">${esc(shortDate(s))}</span></button></li>`;
   const add = mac ? `<button type="button" class="nb-new" data-new-page><span class="ring-btn" aria-hidden="true">${icon('add')}</span><span>New page</span></button>` : '';

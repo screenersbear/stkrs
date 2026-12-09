@@ -5,7 +5,7 @@ import { icon } from '../../ui/logic/icons.mjs';
 
 describe('how it works', () => {
   it('names each thing he can do, in plain words', () => {
-    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Next phase', 'Rings']);
+    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Next phase', 'Rings']);
     for (const h of HOW) expect(h.words.length).toBeGreaterThan(40);
     expect(Object.isFrozen(HOW)).toBe(true);
   });
@@ -19,7 +19,7 @@ describe('how it works', () => {
     expect(html).toContain(`aria-label="Back to the wall">${icon('back')}</button>`);
   });
   it('each thing has its own dot: the kind it is about, a plain ring for moving and the rings', () => {
-    expect(HOW.map((h) => h.cut)).toEqual(['full', 'ring', 'ring', 'half', 'hair', 'points', 'hair', 'ring', 'ring', 'hair', 'ring', 'full', 'hair']);
+    expect(HOW.map((h) => h.cut)).toEqual(['full', 'ring', 'ring', 'half', 'hair', 'points', 'hair', 'ring', 'ring', 'hair', 'ring', 'hair', 'full', 'hair']);
     const html = howHtml();
     for (const h of HOW) {
       const svg = h.cut === 'hair' ? ringSvg(20, INK, 1.5) : dotSvg({ color: INK, cut: h.cut }, 20);
@@ -31,7 +31,7 @@ describe('how it works', () => {
   });
   it('the words for each, in full', () => {
     expect(HOW.map((h) => h.words.split(' ').slice(0, 4).join(' '))).toEqual([
-      'Type anything on the', 'Open a note to', 'Open a note and', 'Tick items right on', 'Pinned notes come first,', 'The paperclip on the', 'Archive is how a', 'Grow makes a page', 'A page keeps a', 'A project holds stickers', 'Inside a project, the', 'Tap what the idea', 'One ring for each',
+      'Type anything on the', 'Open a note to', 'Open a note and', 'Tick items right on', 'Pinned notes come first,', 'The paperclip on the', 'Archive is how a', 'Grow makes a page', 'A page keeps a', 'A project holds stickers', 'Inside a project, the', 'A project can have', 'Tap what the idea', 'One ring for each',
     ]);
     expect(HOW.every((h) => /[.]$/.test(h.words))).toBe(true);
   });

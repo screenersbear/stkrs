@@ -1,0 +1,86 @@
+/* A PROJECT'S STAGES (handoff item 9C, mockups 09 and 10). One ink dot per stage joined by a hairline, the current one
+   ringed in chartreuse with its name beside it, then a dotted line to a ring plus. On the phone the path sits at the
+   right of the Wall / Notebook row; on the Mac at the right of the project's band, each stage with its name and date
+   under it. Life of the project is a panel at the right of the wall on the Mac (300px), the whole screen on the phone. */
+.st-dot { position: relative; display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+.st-dot.now { box-shadow: 0 0 0 4px var(--chartreuse); }
+.stage-path { display: flex; align-items: center; gap: 0; min-width: 0; }
+.st-line { display: flex; align-items: center; gap: 0; min-height: 44px; padding: 0 4px; color: var(--ink); font: 600 calc(14px + var(--plus)) var(--sans); }
+.st-line .st-dot + .st-dot { margin-left: 16px; }
+.st-line .st-dot + .st-dot::before { content: ""; position: absolute; right: 10px; top: 4.5px; width: 16px; border-top: 1px solid var(--ink); }
+.st-line b { margin-left: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32vw; }
+.st-more { flex: none; width: 18px; border-top: 1.5px dotted var(--ink); margin: 0 4px; }
+.stage-add.ring-btn { width: 30px; height: 30px; flex: none; }
+/* A 44px press area round the small plus. */
+.stage-add { position: relative; }
+.stage-add::after { content: ""; position: absolute; inset: -7px; }
+
+html.phone .project-head .stage-path { order: 4; flex: 1 1 0; min-width: 0; justify-content: flex-end; }
+html.phone .project-head .st-line { min-width: 0; }
+html.phone .project-head .st-line b { min-width: 0; max-width: none; }
+html.mac .project-head .stage-path { flex: none; margin: 0 16px 0 auto; align-items: flex-start; }
+.stage-path.mac .st { position: relative; display: grid; justify-items: start; gap: 2px; min-width: 96px; min-height: 44px; padding: 0 18px 0 0; text-align: left; color: var(--ink); }
+.stage-path.mac .st:not(:last-of-type)::after { content: ""; position: absolute; left: 10px; right: 0; top: 4.5px; border-top: 1px solid var(--ink); }
+.stage-path.mac .st b { margin-top: 8px; font: 600 calc(13.5px + var(--plus)) var(--sans); white-space: nowrap; }
+.stage-path.mac .st small { font: 500 calc(11px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.stage-path.mac .st-more { margin-top: 4px; }
+.stage-path.mac .stage-add { margin-top: -10px; }
+.stage-path.mac .st:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* On the folder: the dots and the stage it is in, above the count. */
+.folder-stage { display: flex; align-items: center; margin: 10px 0 0; font: 600 calc(13.5px + var(--plus)) var(--sans); color: var(--ink); }
+.folder-stage .st-dot + .st-dot { margin-left: 14px; }
+.folder-stage .st-dot + .st-dot::before { content: ""; position: absolute; right: 10px; top: 4.5px; width: 14px; border-top: 1px solid var(--ink); }
+.folder-stage span { margin-left: 12px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.folder.archived { opacity: .6; }
+
+/* Life of the project. */
+.life { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
+.life-top { display: flex; align-items: center; gap: 12px; }
+.life-stages { list-style: none; margin: 0; padding: 0; position: relative; }
+.life-stage { position: relative; padding: 0 0 22px 30px; }
+.life-stage::before { content: ""; position: absolute; left: 4.5px; top: 6px; bottom: -6px; border-left: 1px dotted var(--ink); }
+.life-stage:last-child::before { display: none; }
+.life-pick { display: flex; align-items: center; gap: 0; min-height: 28px; margin: 0; padding: 0; color: var(--ink); }
+.life-pick .st-dot { position: absolute; left: 0; top: 9px; }
+.life-pick[aria-pressed="true"] .sh { background: var(--chartreuse); color: var(--ink); padding: 2px 6px; border-radius: 4px; margin-left: -6px; }
+.life-name { display: block; margin: 0; padding: 0; font: 700 calc(19px + var(--plus))/1.2 var(--sans); color: var(--ink); text-align: left; }
+button.life-name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.life-span { margin: 4px 0 8px; font: 500 calc(11px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.life-things { list-style: none; margin: 0; padding: 0; }
+.life-thing button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0; text-align: left; color: var(--ink); font: 500 calc(14.5px + var(--plus)) var(--sans); }
+.life-thing button > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.life-thing small, .life-began small { flex: none; font: 500 calc(11px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.life-thing button:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.life-began { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; color: var(--grey); font-size: calc(14px + var(--plus)); }
+.life-remove { margin-top: 6px; color: var(--grey); }
+.life-remove[data-armed="true"] { color: var(--crimson, #A1062A); }
+.life-add { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; margin: 12px var(--gut) calc(12px + var(--safe-bottom, 0px)); padding: 8px 8px 8px 16px; border-radius: 10px; background: var(--chartreuse); color: var(--ink); font: 600 calc(17px + var(--plus)) var(--sans); flex: none; }
+
+/* The Mac: a 300px panel at the right of the wall, under the band. A narrow window lays it over the wall's right side. */
+#life { display: flex; flex-direction: column; min-height: 0; }
+#life[hidden] { display: none; }
+#life > .life { flex: 1; min-height: 0; }
+.life.mac { box-sizing: border-box; padding: 14px 18px; border: 1px solid var(--ink); border-radius: 10px; background: var(--white); overflow-y: auto; }
+.life.mac .life-top { justify-content: space-between; margin-bottom: 14px; }
+.life.mac .life-top .ring-btn { width: 34px; height: 34px; }
+@media (min-width: 901px) {
+  html.mac[data-life] .middle { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr); column-gap: 0; }
+  html.mac[data-life] .top-band { grid-column: 1 / -1; }
+  html.mac[data-life] #view-wall { grid-column: 1; grid-row: 2; }
+  html.mac[data-life] #life { grid-column: 2; grid-row: 2; min-height: 0; margin: 14px var(--gut) 18px 0; }
+}
+@media (max-width: 900px) {
+  html.mac #life .life.mac { position: fixed; top: calc(var(--bar) + 12px); right: 12px; bottom: 12px; width: 300px; z-index: 6; }
+}
+
+/* The phone: the whole screen, a back ring at the top, "Add a stage" pinned at the foot. */
+.life:not(.mac) { position: fixed; inset: 0; z-index: 20; padding-top: env(safe-area-inset-top); }
+.life:not(.mac) .life-top { padding: 14px var(--gut); background: var(--band, #F3F2EB); border-bottom: 1px solid var(--ink); }
+.life:not(.mac) .life-top .project-name { display: flex; flex-direction: column; margin: 0; }
+.life:not(.mac) .life-top .project-name b { font: 700 calc(19px + var(--plus)) var(--sans); }
+.life:not(.mac) .life-stages { flex: 1; overflow-y: auto; padding: 22px var(--gut) 10px; background: var(--project-wall, var(--paper)); }
+
+/* Names he has used, as chips under New stage's box. */
+.ask-names { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.ask-name { min-height: 36px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); color: var(--ink); font: 500 calc(14px + var(--plus)) var(--sans); }
