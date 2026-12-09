@@ -13,6 +13,7 @@ import { descriptionOf, FOLDER_MIX, MOST_DESCRIPTION, nameOf, stickersOf, WALL_C
 import { byTouched } from './wall-sections.mjs';
 import { MOST_TITLE } from './titles.mjs';
 import { viewSwitchHtml } from './notebook.mjs';
+import { folderStageHtml, stagePathHtml } from './stage-html.mjs';
 
 export const MOST_DOTS = 12; // dots on a project folder, then "+3"
 const MOST_WORDS = 140; // letters of its description on the folder
@@ -40,11 +41,13 @@ export function projectCardHtml(project, scraps, { query = '' } = {}) {
   const dots = inside.slice(0, MOST_DOTS).map((s) => dotSvg({ color: dotColor(s.shelf), cut: cutOf(s.kind) }, 9)).join('');
   const more = inside.length > MOST_DOTS ? `<span class="more">+${inside.length - MOST_DOTS}</span>` : '';
   const said = `Project: ${name}, ${folderCount(inside)}${project.pinned ? ', pinned' : ''}`;
-  return `<article class="card folder" data-id="${esc(project.id)}" data-project="true" style="--folder: ${folderFill(project)}; --wall: ${wallColorOf(project).hex}">`
+  const shut = project.archived ? 'Archived · ' : '';
+  return `<article class="card folder${project.archived ? ' archived' : ''}" data-id="${esc(project.id)}" data-project="true" style="--folder: ${folderFill(project)}; --wall: ${wallColorOf(project).hex}">`
     + '<p class="folder-cap">Project</p>'
     + `<h3 class="folder-name"><button type="button" class="card-open" data-open="${esc(project.id)}" aria-label="${esc(said)}">${marked(name, query)}</button></h3>`
     + `${words ? `<p class="folder-words">${marked(words, query)}</p>` : ''}`
-    + `<p class="folder-foot"><span>${folderCount(inside)}</span><span class="project-dots">${dots}${more}</span></p></article>`;
+    + folderStageHtml(project)
+    + `<p class="folder-foot"><span>${shut}${folderCount(inside)}</span><span class="project-dots">${dots}${more}</span></p></article>`;
 }
 
 // The dashed folder that always ends the Projects row: it asks only for a name, then opens the empty project.
@@ -57,10 +60,11 @@ export function projectRowHtml(projects, scraps, { query = '' } = {}) {
 }
 
 // The band's head inside a project: back, "Project" over its name, the Wall / Notebook switch (handoff 9B: beside the
-// name on the Mac, in a row of its own under it on the phone), settings. view: the one open now.
-export function projectHeadHtml(project, view = 'wall') {
+// name on the Mac, in a row of its own under it on the phone), its stages (9C: at the right of the band on the Mac, at
+// the right of the switch's row on the phone), settings. view: the one open now.
+export function projectHeadHtml(project, view = 'wall', { mac = false } = {}) {
   return `<button type="button" class="ring-btn" data-proj="back" aria-label="Back to the main wall">${icon('back')}</button>`
-    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>${viewSwitchHtml(view)}`
+    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>${viewSwitchHtml(view)}${stagePathHtml(project, { mac })}`
     + `<button type="button" class="ring-btn" data-proj="settings" aria-label="Project settings">${icon('options')}</button>`;
 }
 
@@ -75,6 +79,7 @@ export function projectSettingsHtml(project) {
     + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(project.text ?? '')}</textarea>`
     + `<h3 class="ask-sh" id="set-wall">Wall colour</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
     + '<button type="button" class="text-btn set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
+    + (project.archived ? '<button type="button" class="text-btn set-scatter" data-set="restore">Restore project</button>' : '<button type="button" class="text-btn set-scatter" data-set="archive">Archive project</button>')
     + '<div class="ask-buttons"><button type="button" class="ask-yes" data-set="save">Save</button><button type="button" class="text-btn" data-set="no">Not now</button></div></div>';
 }
 

@@ -3,6 +3,7 @@
 // name and its settings in the band, and the jot bar reading "Add to this project". Making one: the New project folder
 // at the end of the main wall's Projects row, or "Start a project from this" in Move. Nothing is dragged (handoff 9A).
 // ctx: { all() -> every scrap, save(scrap), remove(id), now() -> Date, from: 'phone' or 'mac', render() }
+import { archiveProject, restoreProject } from './stages.js';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { inProject, isProject, nameOf, newProject, scatter, startFrom, wallColorOf, withSettings } from '../logic/projects.mjs';
@@ -13,7 +14,8 @@ const root = document.documentElement;
 
 // The band and the wall for the project open now (null: the main wall). onBack, onSettings: its two buttons.
 // view: 'wall' or 'notebook'; onView(view): the switch pressed.
-export function showProject(project, { capture, onBack, onSettings, view = 'wall', onView = () => {} }) {
+// onStage({ life, add, pick }): the stage path pressed (9C): open Life, New stage, or one stage only (an index).
+export function showProject(project, { capture, onBack, onSettings, view = 'wall', onView = () => {}, onStage = () => {} }) {
   const head = document.getElementById('project-head');
   // On the phone the head takes the top bar's place (as drawn); on the Mac it sits over the jot bar.
   const home = root.classList.contains('phone') ? document.querySelector('.win-bar') : document.querySelector('.top-band');
@@ -23,10 +25,14 @@ export function showProject(project, { capture, onBack, onSettings, view = 'wall
     root.dataset.project = project.id;
     root.style.setProperty('--project-wall', wallColorOf(project).hex);
     root.dataset.book = view;
-    head.innerHTML = projectHeadHtml(project, view);
+    head.innerHTML = projectHeadHtml(project, view, { mac: !root.classList.contains('phone') });
     head.onclick = (event) => {
       const nb = event.target.closest('.nb-tab[data-nb]');
       if (nb) return onView(nb.dataset.nb);
+      if (event.target.closest('[data-life]')) return onStage({ life: true });
+      if (event.target.closest('[data-stage-add]')) return onStage({ add: true });
+      const pick = event.target.closest('[data-stage-pick]');
+      if (pick) return onStage({ pick: Number(pick.dataset.stagePick) });
       const hit = event.target.closest('[data-proj]');
       if (hit?.dataset.proj === 'back') onBack();
       if (hit?.dataset.proj === 'settings') onSettings(project);
@@ -116,6 +122,8 @@ export function openProjectSettings(project, ctx, onGone) {
     if (act === 'save') return save();
     if (act === 'no') return close();
     if (act === 'scatter') return putBack();
+    if (act === 'archive') { close(); return archiveProject(project, ctx, onGone); }
+    if (act === 'restore') { close(); return restoreProject(project, ctx); }
     return undefined;
   });
   panel.querySelector('#set-name').focus();

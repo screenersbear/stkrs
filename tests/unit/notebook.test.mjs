@@ -142,3 +142,10 @@ describe('the notebook, word for word', () => {
     expect(viewSwitchHtml('wall')).toBe('<div class="nb-switch" role="group" aria-label="Show the project as"><button type="button" class="nb-tab" data-nb="wall" aria-pressed="true">Wall</button><button type="button" class="nb-tab" data-nb="notebook" aria-pressed="false">Notebook</button></div>');
   });
 });
+
+describe('a page with only updates', () => {
+  it('is named Empty page, never by its Log heading', () => {
+    const text = addUpdate('', { words: 'made-up update' }, new Date('2026-12-08T10:00:00.000Z'), 0);
+    expect(notebookHtml([page(1, 3, { text })], P)).toContain('<b>Empty page</b>');
+  });
+});

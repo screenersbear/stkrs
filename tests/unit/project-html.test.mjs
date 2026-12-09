@@ -163,3 +163,29 @@ describe('Options: Projects', () => {
     expect(projectsHtml([])).not.toContain('data-act');
   });
 });
+
+describe('stages on the folder, in the head, and archiving (handoff 9C)', () => {
+  const stages = [{ name: 'Idea', start: '2026-12-07T15:00:00.000Z' }, { name: 'Mockups', start: '2026-12-08T10:00:00.000Z' }];
+  it('the folder shows its stage above the count', () => {
+    const html = projectCardHtml(project({ stages }), []);
+    expect(html.indexOf('<p class="folder-stage">')).toBeLessThan(html.indexOf('<p class="folder-foot">'));
+    expect(html).toContain('<span>Mockups</span></p>');
+    expect(projectCardHtml(project(), [])).toContain('<span>Started</span></p>');
+  });
+  it('an archived folder says so, and is marked', () => {
+    const html = projectCardHtml(project({ archived: '2026-12-09T10:00:00.000Z' }), []);
+    expect(html).toContain('<article class="card folder archived"');
+    expect(html).toContain('<p class="folder-foot"><span>Archived · 0 stickers</span>');
+    expect(projectCardHtml(project(), [])).toContain('<article class="card folder" ');
+  });
+  it('the head has the stage path after the switch, the Mac one stage by stage', () => {
+    expect(projectHeadHtml(project({ stages })).indexOf('stage-path')).toBeGreaterThan(projectHeadHtml(project({ stages })).indexOf('nb-switch'));
+    expect(projectHeadHtml(project({ stages }), 'wall', { mac: true })).toContain('<div class="stage-path mac"');
+    expect(projectHeadHtml(project({ stages }))).toContain('data-life');
+  });
+  it('settings offers Archive project, or Restore project once archived', () => {
+    expect(projectSettingsHtml(project())).toContain('<button type="button" class="text-btn set-scatter" data-set="archive">Archive project</button>');
+    expect(projectSettingsHtml(project())).not.toContain('Restore project');
+    expect(projectSettingsHtml(project({ archived: '2026-12-09T10:00:00.000Z' }))).toContain('data-set="restore">Restore project</button>');
+  });
+});

@@ -32,8 +32,9 @@ export function projectsOf(scraps) {
 }
 export const nameOf = (project) => project?.title || 'A project';
 
-// The ids of the projects there are, so a note pointing at one that is gone counts as loose.
-const liveIds = (scraps) => new Set(projectsOf(scraps).map((p) => p.id));
+// The ids of the projects there are, archived ones too (an archived project keeps its stickers with it, handoff 9C),
+// so a note pointing at one that is gone counts as loose.
+const liveIds = (scraps) => new Set((scraps ?? []).filter(isProject).map((p) => p.id));
 
 // The main wall's scraps: everything not inside a project (the project cards themselves included).
 export function mainWallOf(scraps) {
