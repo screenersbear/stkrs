@@ -2,13 +2,12 @@
 // Made-up notes only.
 import { describe, it, expect } from 'vitest';
 import { WALL_COLORS, WALL_IDS, MOST_DESCRIPTION, isProject, wallColorOf, projectsOf, nameOf, mainWallOf, projectWallOf, stickersOf,
-  descriptionOf, newProject, topPlace, inProject, bunch, startFrom, scatter, withSettings } from '../../ui/logic/projects.mjs';
+  descriptionOf, newProject, inProject, startFrom, scatter, withSettings, FOLDER_MIX } from '../../ui/logic/projects.mjs';
 import { readScrap, writeScrap, tidy } from '../../ui/logic/scrap-format.mjs';
 import { fileNameFor } from '../../ui/logic/file-names.mjs';
 import { kindOf } from '../../ui/logic/words.mjs';
 import { numbersOf } from '../../ui/logic/card-html.mjs';
 import { ringsOf } from '../../ui/logic/rings.mjs';
-import { STEP } from '../../ui/logic/order.mjs';
 
 const DATE = new Date(Date.UTC(2026, 11, 7, 15, 0));
 const NOW = DATE.toISOString();
@@ -24,7 +23,10 @@ const ALL = [project(), A, B, C];
 describe('the wall colours', () => {
   it('five light colours, Mint first', () => {
     expect(WALL_IDS).toEqual(['mint', 'butter', 'mist', 'peach', 'lilac']);
-    expect(WALL_COLORS[0]).toEqual({ id: 'mint', name: 'Mint', hex: '#E9F3EA' });
+    expect(WALL_COLORS[0]).toEqual({ id: 'mint', name: 'Mint', hex: '#E9F3EA', folder: '#13803F' });
+    expect(WALL_COLORS.find((c) => c.id === 'peach').folder).toBe('#FF8A3D'); // its folder's deeper step (handoff 9A)
+    expect(WALL_COLORS.every((c) => /^#[0-9A-F]{6}$/.test(c.folder))).toBe(true);
+    expect(FOLDER_MIX).toBe(30);
     expect(Object.isFrozen(WALL_COLORS)).toBe(true);
   });
   it("a project's colour, Mint for none, an unknown one, or nothing", () => {
@@ -85,7 +87,7 @@ describe('descriptionOf', () => {
   });
 });
 
-describe('newProject and topPlace', () => {
+describe('newProject', () => {
   it('a project file with a name, Mint, no shelf, sorted by him', () => {
     const p = newProject('  Made-up zine ', { date: DATE, random });
     expect(p).toMatchObject({ kind: 'project', title: 'Made-up zine', wallColor: 'mint', shelf: '', sortedBy: 'you', made: NOW, place: null, pinned: false, from: 'mac' });
@@ -93,12 +95,6 @@ describe('newProject and topPlace', () => {
   });
   it('an empty name is "A project"; place, pin, device and colour as told', () => {
     expect(newProject('', { date: DATE, random, place: 5, pinned: true, from: 'phone', wallColor: 'lilac' })).toMatchObject({ title: 'A project', place: 5, pinned: true, from: 'phone', wallColor: 'lilac' });
-  });
-  it('the top of the main wall is above every loose card there; nothing for an empty wall', () => {
-    const top = Math.max(Date.parse(C.made), Date.parse(NOW));
-    expect(topPlace(ALL)).toBe(top + STEP);
-    expect(topPlace([{ ...C, pinned: true }])).toBe(null);
-    expect(topPlace([])).toBe(null);
   });
 });
 
@@ -117,29 +113,6 @@ describe('in and out of a project', () => {
   it('putting the stickers back takes every one out, archived too', () => {
     expect(scatter([...ALL, { ...A, id: '20261201-100000-arch', archived: NOW }], P, NOW).map((s) => s.project)).toEqual(['', '', '']);
     expect(scatter(ALL, 'none', NOW)).toEqual([]);
-  });
-});
-
-describe('bunch (drag to bunch)', () => {
-  it('two notes become a project named after the one underneath, its card where that note was', () => {
-    const under = { ...C, place: 42, pinned: true };
-    const [p, u, h] = bunch(under, note('20261204-100000-hhhh'), { date: DATE, random });
-    expect(p).toMatchObject({ kind: 'project', title: 'Made-up 20261203-100000-cccc', place: 42, pinned: true });
-    expect(u.project).toBe(p.id);
-    expect(h.project).toBe(p.id);
-  });
-  it('dropped on a project card: only the held one changes, into it', () => {
-    expect(bunch(project(), C, { date: DATE, random })).toEqual([{ ...C, project: P, changed: NOW }]);
-    expect(bunch(project(), A, { date: DATE, random })).toEqual([]); // already in it
-  });
-  it('nothing for a project held, the same card, or a missing one', () => {
-    expect(bunch(C, project(), { date: DATE, random })).toEqual([]);
-    expect(bunch(C, C, { date: DATE, random })).toEqual([]);
-    expect(bunch(undefined, C, { date: DATE, random })).toEqual([]);
-    expect(bunch(C, undefined, { date: DATE, random })).toEqual([]);
-  });
-  it('a note never moved gives the project its place from when it was made', () => {
-    expect(bunch(C, B, { date: DATE, random })[0].place).toBe(Date.parse(C.made));
   });
 });
 

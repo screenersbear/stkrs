@@ -20,9 +20,8 @@ import { ask } from './components/ask.js';
 import { MOST_TITLE, withTitle } from './logic/titles.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
-import { placesAfterMove, shifted } from './logic/order.mjs';
 import { isProject, mainWallOf, nameOf, projectWallOf } from './logic/projects.mjs';
-import { bunchCards, makeProject, openProjectSettings, showProject } from './pages/projects.js';
+import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
@@ -58,8 +57,8 @@ function render() {
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
   if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onMove: move, onKey: moveByKey, onLog: logFromWall,
-      onBunch: project || state.archive ? null : (held, under) => bunchCards(held, under, projectCtx) });
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: logFromWall,
+      onNewProject: () => makeProject(projectCtx, enterProject) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
@@ -114,31 +113,6 @@ function open(id, { typeNow = false } = {}) {
 const openToType = (id) => open(id, { typeNow: state.mode !== 'phone' });
 const projectCtx = { all: () => state.scraps, save: (s) => ctx.save(s), remove: (id) => ctx.remove(id), now: () => new Date(), get from() { return state.mode === 'phone' ? 'phone' : 'mac'; } };
 
-// A card dragged to a new place: only the cards whose place changes are saved (usually just the one moved), and the
-// change syncs like any other. ids: its group's cards in their new order, as shown (with a shelf filter, only those).
-async function move(ids, id) {
-  const now = new Date().toISOString();
-  try {
-    for (const { id: at, place } of placesAfterMove(ids.map((x) => ctx.get(x)).filter(Boolean), id)) await ctx.save({ ...ctx.get(at), place, changed: now });
-  } catch (error) {
-    toast(error.message, true);
-  }
-}
-
-// An arrow key on a focused card moves it one place, and the focus stays on it. Presses wait their turn: each one
-// starts from the order the one before it left (quick presses used to start from the same order, and one was lost).
-let keyMoves = Promise.resolve();
-function moveByKey(ids, id, delta) {
-  keyMoves = keyMoves.then(async () => {
-    const box = document.querySelector(`#view-wall .card[data-id="${CSS.escape(id)}"]`)?.closest('.cards');
-    const now = box?.order ? box.order.map((c) => c.dataset.id) : ids;
-    const order = shifted(now, id, delta);
-    if (order.join('\n') !== now.join('\n')) await move(order, id);
-    document.querySelector(`#view-wall .card[data-id="${CSS.escape(id)}"] .card-open`)?.focus();
-  });
-  return keyMoves;
-}
-
 // Only one shelf's cards (a shelf pressed in the left column), or every shelf (''). "Back to the wall" leaves the archive.
 function filter(shelf) {
   state.shelf = shelf;
@@ -181,7 +155,7 @@ async function logFromWall(id, words, files) {
 // The archive: the wall shows only the notes put away, until "Back to the wall".
 function showArchive() { state.archive = true; state.shelf = ''; state.project = ''; state.view = 'wall'; render(); }
 
-function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive, onNewProject: () => { enterProject(''); makeProject(projectCtx); } }); }
+function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive }); }
 
 async function start() {
   const picked = await pickStore();

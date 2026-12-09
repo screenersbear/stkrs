@@ -18,8 +18,13 @@ const SAMPLES = [
   ['Renew studio insurance before the 15th', 8, { color: 'pink', sticker: 'oval' }],
   ['What if the hub had a lounge where old ideas sit until they are ready', 10, { color: 'orange', edge: 'dark' }],
   ['Casting: need two actors who can hold a silence, mid 30s', 12, { became: ['client job'], movedOn: true }],
+  ['Book list: photo books to look through again', 20, {}],
+  ['Lens hire: ask about the 35mm for the winter shoot', 40, {}],
+  ['Studio move\n- [x] boxes\n- [x] tape\n- [x] van\n- [x] keys\n- [x] lights\n- [x] stands\n- [x] backdrops\n- [x] cables\n- [x] desk\n- [ ] the plant', 1.5, {}],
 ];
 
+// base: the moment the demo counts back from. The demo engine starts from now, so the wall's last 2 weeks and Earlier
+// (handoff 9A) always hold the same notes.
 export function demoScraps(base = Date.UTC(2026, 11, 2, 15, 0, 0)) {
   let n = 0;
   const random = () => ((n += 0.137) % 1);
@@ -34,7 +39,7 @@ export function makeDemo() {
   const opened = [];
   const told = [];
   return {
-    store: makeMemoryStore(demoScraps()),
+    store: makeMemoryStore(demoScraps(Date.now())),
     sync: null,
     opener: async (what) => { opened.push(what); return true; },
     mother: { connected: () => true, introduce: () => true, tell: (notes) => { told.push(...notes); return notes.length; }, writeStatus: () => {} },

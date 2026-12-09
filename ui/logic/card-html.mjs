@@ -1,5 +1,5 @@
 // A NOTE AS A CARD ON THE WALL (Starky, 2026-12-02: "part of the appeal of google keep is that you could see most of a
-// note or all of it at a glance"). White, a 1px ink edge, 10px corners. Top to bottom: its dot and shelf name, the
+// note or all of it at a glance"). Washed in its shelf colour (handoff 9A), a 1px ink edge, 10px corners. Top to bottom: its dot and shelf name, the
 // title, the contents, one small grey line at the foot. A checklist shows what is left to do (ticking is done in the
 // open note); points show every bullet; a page shows its opening lines; a line shows its words. Very long notes are cut
 // and the foot says what is left. Pure strings and numbers; ui/pages/wall.js packs the cards into columns.
@@ -127,7 +127,7 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = 
   const hers = scrap.from === 'mother'; // a note Mother wrote for him says so on its card
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelf}${hers ? ', by Mother' : ''}${scrap.pinned ? ', pinned' : ''}${foot ? `, ${foot}` : ''}`;
   const grew = scrap.grewFrom ? ` data-grew="${esc(scrap.grewFrom)}"` : ''; // a dotted route joins it to its note
-  return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}"${grew}${grown ? ' data-grown="true"' : ''}>`
+  return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}" style="--shelf: ${dotColor(scrap.shelf)}"${grew}${grown ? ' data-grown="true"' : ''}>`
     + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span>${hers ? '<span class="card-by">by Mother</span>' : ''}</p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
     + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}${cardLogButtonHtml(scrap)}</article>`;

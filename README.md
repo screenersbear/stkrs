@@ -12,8 +12,11 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **The wall.** On top, one ring per shelf, each filled to a set level in a wave, for the look (press one to
   see only that shelf). Then the green jot bar ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
   and every line, the first too, gets a ring and becomes a thing to tick (Backspace never takes a ring; on an empty line it goes back up), Command-Return keeps it; bullets make points),
-  then every note as a whole card (Pinned, then Loose), packed into columns like Keep, and the key to the dots. A
-  checklist ticks right on its card. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
+  then his projects as folders in their own row (New project always ends it), then "Loose · last 2 weeks" as whole
+  cards washed in their shelf colour (pinned first, then the most recently changed), packed into columns like Keep,
+  then "Earlier" as one-line rows, and the key to the dots. A long checklist that is nearly done (10 or more items, 90%
+  ticked) is one line with a thin bar. Picking a shelf names it big above its notes, with All shelves to clear it.
+  Nothing is dragged (Starky, 2026-12-08). A checklist ticks in the open note. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
   cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green.
 - **Titles.** After the plus a popup asks for a title (his pick, 2026-12-07); Return with the box empty, No title or
   Escape keep it without one. The title is kept in the header (`title:`, `ui/logic/titles.mjs`), his words stay below as
@@ -24,12 +27,13 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   be changed in place and Remove takes two presses. Grow writes "Started as a note" and a picked phase writes "Next
   phase" (marked `· STKRS`, not counted). The card says "Page · 4 updates"; its small ring plus adds one from the wall.
 - **Projects.** A project holds stickers that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it
-  is one card: "Project", its name, its description (or the start of its first note), the count and a dot per sticker,
-  with a thin second edge behind it. Its stickers leave the main wall and keep their shelf, kind, pin and order. Opening
+  is a folder in the Projects row (handoff 9A), filled with a deeper step of its wall colour: "Project", its name, its
+  description (or the start of its first note), "5 stickers · 2 pages" and, on the Mac, a dot per sticker; the most
+  recently changed project first. Its stickers leave the main wall and keep their shelf, kind, pin and order. Opening
   it shows the same wall on the project's light colour, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
-  "Add to this project". Made by holding one card over another for about half a second (the card stays still under it; the signal shows; let go), by
-  Move's "Start a project from this", or by Options' New project. In the files: the project is its own note file
+  "Add to this project". Made by the dashed New project folder at the end of the row (it asks only for a name and
+  opens the empty project), or by Move's "Start a project from this". In the files: the project is its own note file
   (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
   `project: <its id>`. A note whose project is gone shows on the main wall again.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.

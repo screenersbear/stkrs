@@ -1,6 +1,6 @@
 // ROUTES ON THE WALL (Starky, 2026-12-06): when a note has grown a page and both are on the wall, a dotted ink line
 // joins them through the gaps only, with an ink dot on each card's edge, level with its shelf dot. Gaps are 8px on
-// the phone and 10px on the Mac (Starky, 2026-12-07: still too much space between them). Lines are drawn again after a drag or a filter, and can't be pressed.
+// the phone and 10px on the Mac (Starky, 2026-12-07: still too much space between them). Lines are drawn again after a filter or a change of width, and can't be pressed.
 import { test, expect } from '@playwright/test';
 
 async function jot(page, text) {
@@ -72,7 +72,7 @@ test('the phone: one under the other and far apart, never over a card', async ({
   for (const r of routes) expect(r.over).toBe(false);
 });
 
-test('the Mac: 10px gaps, and the lines are drawn again after a filter and a drag', async ({ page }) => {
+test('the Mac: 10px gaps, and the lines are drawn again after a filter and a change of width', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
@@ -89,12 +89,9 @@ test('the Mac: 10px gaps, and the lines are drawn again after a filter and a dra
   await expect(page.locator('#view-wall .wall-routes')).toHaveCount(0);
   await page.locator('#find-text').fill('');
   await expect(page.locator('#view-wall .wall-routes path')).toHaveCount(1);
-  // Move the page with the keyboard: the line follows it.
+  // A narrower window packs the cards again: the line follows them (nothing is dragged since 2026-12-08).
   const before = await measure(page);
-  const grown = page.locator('#view-wall .card[data-grew] .card-open');
-  await grown.focus();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
+  await page.setViewportSize({ width: 1500, height: 900 });
   await expect.poll(async () => JSON.stringify((await measure(page))[0]?.last)).not.toBe(JSON.stringify(before[0].last));
   expect((await measure(page))[0].over).toBe(false);
 });

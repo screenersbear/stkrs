@@ -1,5 +1,5 @@
 // Draws the dotted routes between notes and the pages that grew from them (ui/logic/wall-routes.mjs finds the way).
-// Runs each time the cards are packed: after a drag, a filter, a search or a change of width. No animation.
+// Runs each time the cards are packed: after a filter, a search or a change of width. No animation.
 import { routeFor, routesSvg } from '../logic/wall-routes.mjs';
 
 export function drawRoutes(el) {

@@ -28,8 +28,8 @@ STKRS never moves a scrap that Mother (or Starky) placed. The engine commits her
 the next beat. She should leave the words below `---` alone, and never send them off the Mac.
 She should also leave `project:` alone (the project a note is in: the id of another file in the folder, one with
 `kind: project`, whose title is the project's name and whose words are its description; it also has `wall_color:`).
-She should also leave `place:` alone: it is where Starky dragged the note on his wall (a number, higher is nearer
-the top; empty when he never moved it), and `grew_from:`, which on a page made by Grow names the note it grew from.
+She should also leave `place:` alone: it is where Starky once dragged the note on his wall (a number, higher is nearer
+the top; empty when he never moved it; the wall no longer sorts by it since dragging went on 2026-12-08), and `grew_from:`, which on a page made by Grow names the note it grew from.
 
 Building that reading on Mother's side is a separate change in shakusky-brain; it is noted in her handoff.
 

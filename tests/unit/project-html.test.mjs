@@ -1,6 +1,6 @@
-// PROJECTS, DRAWN (handoff item 8A; the 01 and 02 mockups). Made-up notes only.
+// PROJECTS, DRAWN (handoff item 8A; the 01 and 02 mockups; as folders since item 9A). Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { STACK, MOST_DOTS, projectCardHtml, projectHeadHtml, projectSettingsHtml, bunchWords, projectMoveHtml } from '../../ui/logic/project-html.mjs';
+import { STACK, MOST_DOTS, NEW_FOLDER, folderCount, folderFill, projectCardHtml, projectRowHtml, projectHeadHtml, projectSettingsHtml, projectMoveHtml } from '../../ui/logic/project-html.mjs';
 import { wallHtml } from '../../ui/logic/wall-html.mjs';
 import { moveHtml } from '../../ui/logic/scrap-html.mjs';
 import { projectsHtml } from '../../ui/logic/settings-html.mjs';
@@ -11,24 +11,25 @@ const P = '20261207-150000-proj';
 const project = (over = {}) => tidy({ id: P, kind: 'project', title: 'Summoning <sickness>', made: '2026-12-07T15:00:00.000Z', ...over });
 const sticker = (n, over = {}) => tidy({ id: `20261201-1000${String(n).padStart(2, '0')}-ab${String(n).padStart(2, '0')}`, made: `2026-12-01T10:00:${String(n).padStart(2, '0')}.000Z`, text: `Made-up ${n}`, shelf: 'Apps', project: P, ...over });
 
-describe('projectCardHtml', () => {
-  it('"Project" with the stack mark, the name, the start of its first note, the count and a dot per sticker', () => {
+describe('projectCardHtml (a folder)', () => {
+  it('"Project", the name, the start of its first note, the count and a dot per sticker, on its folder colour', () => {
     const html = projectCardHtml(project(), [project(), sticker(1, { shelf: 'Ideas', kind: 'list', text: '- [ ] gaffer tape' }), sticker(2)]);
-    expect(html).toContain(`<article class="card project-card" data-id="${P}" data-project="true" style="--wall: #E9F3EA">`);
-    expect(html).toContain(`<p class="card-top">${STACK}<span>Project</span></p>`);
-    expect(html).toContain(`data-open="${P}" aria-label="Project: Summoning &lt;sickness&gt;, 2 stickers">Summoning &lt;sickness&gt;</button>`);
-    expect(html).toContain('<p class="card-body">gaffer tape</p>');
-    expect(html).toContain('<span>2 stickers</span>');
+    expect(html).toContain(`<article class="card folder" data-id="${P}" data-project="true" style="--folder: color-mix(in srgb, #13803F 30%, #fff); --wall: #E9F3EA">`);
+    expect(html).toContain('<p class="folder-cap">Project</p>');
+    expect(html).toContain(`<h3 class="folder-name"><button type="button" class="card-open" data-open="${P}" aria-label="Project: Summoning &lt;sickness&gt;, 2 stickers">Summoning &lt;sickness&gt;</button></h3>`);
+    expect(html).toContain('<p class="folder-words">gaffer tape</p>');
+    expect(html).toContain('<p class="folder-foot"><span>2 stickers</span>');
+    expect(html).not.toContain(STACK); // the stack edge and mark went with the folders
     expect(html.match(/<svg class="dot"/g)).toHaveLength(2);
   });
-  it('his description, cut on the card; one sticker; a pinned project says so', () => {
+  it('his description, cut on the folder; one sticker; a pinned project says so', () => {
     const html = projectCardHtml(project({ text: 'x'.repeat(200), pinned: true }), [sticker(1)]);
-    expect(html).toContain(`<p class="card-body">${'x'.repeat(139)}…</p>`);
+    expect(html).toContain(`<p class="folder-words">${'x'.repeat(139)}…</p>`);
     expect(html).toContain('<span>1 sticker</span>');
     expect(html).toContain(', 1 sticker, pinned"');
   });
   it('an empty project: no words, no dots; many stickers: the dots stop and say how many more', () => {
-    expect(projectCardHtml(project(), [])).not.toContain('card-body');
+    expect(projectCardHtml(project(), [])).not.toContain('folder-words');
     expect(projectCardHtml(project(), [])).toContain('<span>0 stickers</span><span class="project-dots"></span>');
     const many = Array.from({ length: MOST_DOTS + 3 }, (_, i) => sticker(i + 1));
     const html = projectCardHtml(project({ text: 'x' }), many);
@@ -37,6 +38,43 @@ describe('projectCardHtml', () => {
   });
   it('search words sit on the highlighter', () => {
     expect(projectCardHtml(project({ title: 'Lounge' }), [], { query: 'lounge' })).toContain('<mark>Lounge</mark>');
+  });
+});
+
+describe('folderCount and folderFill', () => {
+  it('stickers, then pages when there are some', () => {
+    expect(folderCount([sticker(1), sticker(2, { kind: 'page' }), sticker(3, { kind: 'page' })])).toBe('3 stickers · 2 pages');
+    expect(folderCount([sticker(1, { kind: 'page' })])).toBe('1 sticker · 1 page');
+    expect(folderCount([sticker(1)])).toBe('1 sticker');
+  });
+  it('none or nothing: 0 stickers', () => {
+    expect(folderCount([])).toBe('0 stickers');
+    expect(folderCount(undefined)).toBe('0 stickers');
+  });
+  it("its wall colour's deeper step, 30% into white; Mint for an unknown colour", () => {
+    expect(folderFill(project({ wallColor: 'peach' }))).toBe('color-mix(in srgb, #FF8A3D 30%, #fff)');
+    expect(folderFill(project({ wallColor: 'lilac' }))).toBe('color-mix(in srgb, #6B3FD9 30%, #fff)');
+    expect(folderFill(project({ wallColor: 'teal' }))).toBe('color-mix(in srgb, #13803F 30%, #fff)');
+    expect(folderFill(undefined)).toBe('color-mix(in srgb, #13803F 30%, #fff)');
+  });
+});
+
+describe('projectRowHtml', () => {
+  it('the caption with its hairline, the folders in the order given, then New project', () => {
+    const other = tidy({ id: '20261207-150000-zine', kind: 'project', title: 'Zine' });
+    const html = projectRowHtml([other, project()], [other, project()]);
+    expect(html).toContain('<section class="project-row" aria-label="Projects"><h3 class="sh rule">Projects</h3><div class="folders">');
+    expect(html.indexOf('Zine')).toBeLessThan(html.indexOf('Summoning'));
+    expect(html.endsWith(`${NEW_FOLDER}</div></section>`)).toBe(true);
+  });
+  it('no projects yet: New project is still there, on its own', () => {
+    expect(projectRowHtml([], [])).toContain(`<div class="folders">${NEW_FOLDER}</div>`);
+    expect(projectRowHtml(undefined, [])).toContain(NEW_FOLDER);
+    expect(NEW_FOLDER).toContain('class="folder folder-new" data-new-project');
+    expect(NEW_FOLDER).toContain(`${icon('add')}</span><span>New project</span>`);
+  });
+  it('search words reach the folders', () => {
+    expect(projectRowHtml([project({ title: 'Lounge' })], [], { query: 'lounge' })).toContain('<mark>Lounge</mark>');
   });
 });
 
@@ -62,15 +100,6 @@ describe('projectSettingsHtml', () => {
   });
   it('a project with no description shows an empty box', () => {
     expect(projectSettingsHtml({ id: P, kind: 'project' })).toContain('placeholder="What it is about"></textarea>');
-  });
-});
-
-describe('bunchWords', () => {
-  it('"Make a project" over a note, "Add to <name>" over a project card', () => {
-    expect(bunchWords({ dataset: {} })).toBe('Make a project');
-    expect(bunchWords({ dataset: { project: 'true' }, querySelector: () => ({ textContent: 'Lounge' }) })).toBe('Add to Lounge');
-    expect(bunchWords({ dataset: { project: 'true' }, querySelector: () => null })).toBe('Add to this project');
-    expect(bunchWords(undefined)).toBe('Make a project');
   });
 });
 
@@ -102,29 +131,35 @@ describe('projectMoveHtml (Move)', () => {
 });
 
 describe('the walls', () => {
-  it('the main wall draws a project as its card', () => {
-    const html = wallHtml([project(), sticker(1, { project: '' })], { all: [project(), sticker(1, { project: '' }), sticker(2)] });
-    expect(html).toContain('class="card project-card"');
+  const NOW = Date.parse('2026-12-08T12:00:00.000Z');
+  it('the main wall draws its projects as folders in their own row, above Loose', () => {
+    const html = wallHtml([project(), sticker(1, { project: '' })], { all: [project(), sticker(1, { project: '' }), sticker(2)], now: NOW });
+    expect(html).toContain('class="card folder"');
     expect(html).toContain('<span>1 sticker</span>');
+    expect(html.indexOf('class="project-row"')).toBeLessThan(html.indexOf('Loose · last 2 weeks'));
+    expect(html.match(/class="card folder"/g)).toHaveLength(1); // not again among the cards
   });
-  it('a shelf on its own leaves the project cards out', () => {
-    expect(wallHtml([project(), sticker(1, { project: '' })], { shelf: 'Apps' })).not.toContain('project-card');
+  it('a shelf on its own leaves the Projects row out', () => {
+    const html = wallHtml([project(), sticker(1, { project: '' })], { shelf: 'Apps', now: NOW });
+    expect(html).not.toContain('project-row');
+    expect(html).not.toContain('card folder');
   });
-  it("a project's own wall: its stickers counted at the top; Pinned and Loose when some are pinned; empty words", () => {
-    expect(wallHtml([sticker(1), sticker(2)], { project: project() })).toContain('<h3 class="sh">2 stickers</h3>');
-    expect(wallHtml([sticker(1)], { project: project() })).toContain('<h3 class="sh">1 sticker</h3>');
-    const both = wallHtml([sticker(1, { pinned: true }), sticker(2)], { project: project() });
-    expect(both).toContain('<h3 class="sh">Pinned</h3>');
-    expect(both).toContain('<h3 class="sh">Loose</h3>');
-    expect(wallHtml([], { project: project() })).toContain('Nothing in this project yet.');
+  it("a project's own wall: no Projects row, its stickers counted at the top, pinned first; empty words", () => {
+    expect(wallHtml([sticker(1), sticker(2)], { project: project(), now: NOW })).toContain('<h3 class="sh rule">2 stickers · last 2 weeks</h3>');
+    expect(wallHtml([sticker(1)], { project: project(), now: NOW })).toContain('<h3 class="sh rule">1 sticker · last 2 weeks</h3>');
+    const both = wallHtml([sticker(1, { pinned: true }), sticker(2)], { project: project(), now: NOW });
+    expect(both).not.toContain('project-row');
+    expect(both.indexOf('Made-up 1')).toBeLessThan(both.indexOf('Made-up 2'));
+    expect(wallHtml([], { project: project(), now: NOW })).toContain('Nothing in this project yet. Type above to add to it, or use Move in a note.');
   });
 });
 
 describe('Options: Projects', () => {
-  it('how many, and New project', () => {
+  it('how many, and where New project is now', () => {
     expect(projectsHtml([project(), sticker(1)])).toContain('1 project on the wall.');
     expect(projectsHtml([project(), tidy({ id: '20261207-150000-zine', kind: 'project' })])).toContain('2 projects on the wall.');
-    expect(projectsHtml([])).toContain('drag one card onto another');
-    expect(projectsHtml(undefined)).toContain('data-act="new-project">New project</button>');
+    expect(projectsHtml([])).toContain('A project holds stickers that belong together.');
+    expect(projectsHtml(undefined)).toContain('New project ends the Projects row at the top of the wall.');
+    expect(projectsHtml([])).not.toContain('data-act');
   });
 });

@@ -135,7 +135,7 @@ test('dots: pressing a checklist on the wall opens it and ticks nothing; it tick
   await expect(row.locator('.card-foot > span').first()).toHaveText('2 of 2 done');
   await page.locator('[data-act="pin"]').click();
   await expect(row.locator('.card-top .hair')).toHaveCount(1);
-  await expect(page.locator('.card-group[aria-label="Pinned"] .card', { hasText: 'Smoke machine list' })).toHaveCount(1);
+  await expect(page.locator('.card-group[aria-label="Loose"] .card').first()).toContainText('Smoke machine list'); // pinned ones lead
   await page.locator('.acts [data-act="move"]').click();
   await page.locator('.sheet [data-shelf="Video"]').click();
   await expect(page.locator('.sheet-head .sh')).toHaveText('Video');
@@ -272,7 +272,7 @@ test('how it works: opens from Options, says what each thing does, and Got it cl
   await page.locator('#settings-btn').click();
   await page.locator('[data-act="how"]').click();
   const how = page.locator('.sheet[aria-label="How it works"]');
-  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Move', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Next phase', 'Rings']);
+  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Next phase', 'Rings']);
   await expect(page.locator('.sheet[aria-label="Options"]')).toHaveCount(0);
   await how.locator('.text-btn', { hasText: 'Got it' }).click();
   await expect(page.locator('.sheet')).toHaveCount(0);

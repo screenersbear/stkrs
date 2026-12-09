@@ -58,7 +58,7 @@ describe('footOf: the small grey line', () => {
   it('a page Grow made says so, and its card names the note it grew from', () => {
     const page = mk({ kind: 'page', text: 'One two', grewFrom: '20261202-140000-n0te' });
     expect(footOf(page, NOW)).toBe('Page · grew from a note');
-    expect(cardHtml(page, NOW)).toContain('data-shelf="Video" data-grew="20261202-140000-n0te">');
+    expect(cardHtml(page, NOW)).toContain('data-shelf="Video" style="--shelf: #6B3FD9" data-grew="20261202-140000-n0te">');
     expect(cardHtml(mk({ kind: 'page', text: 'x' }), NOW)).not.toContain('data-grew');
   });
   it('a checklist or points with nothing in them fall back to what it became, or today', () => {
@@ -120,7 +120,7 @@ describe('contentsOf: what the card shows', () => {
 describe('cardHtml: one card', () => {
   it('its dot and shelf, the title as the button that opens it, the contents, the foot', () => {
     const card = cardHtml(mk({ text: '<b>Reel</b> & more\nsecond' }), NOW);
-    expect(card.startsWith('<article class="card" data-id="20261202-140001-aaaa" data-shelf="Video"><p class="card-top">')).toBe(true);
+    expect(card.startsWith('<article class="card" data-id="20261202-140001-aaaa" data-shelf="Video" style="--shelf: #6B3FD9"><p class="card-top">')).toBe(true); // washed in its shelf colour (handoff 9A)
     expect(card).toContain('fill="#6B3FD9"');
     expect(card).toContain('<span>Video</span></p>');
     expect(card).toContain('<h3 class="card-title" data-want="l" data-size="l"><button type="button" class="card-open" data-open="20261202-140001-aaaa" aria-label="&lt;b&gt;Reel&lt;/b&gt; &amp; more. a line, Video, today">&lt;b&gt;Reel&lt;/b&gt; &amp; more</button></h3>');
