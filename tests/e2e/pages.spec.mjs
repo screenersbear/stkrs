@@ -70,23 +70,23 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
     await page.locator('[data-act="close"]').click();
   }
   await page.locator('#capture .jot-list').click();
-  await page.locator('#capture-text').fill('Grow checklist test\n○ tape');
+  await page.locator('#capture-text').fill('○ Grow checklist test\n○ tape'); // every line has its ring, the first too
   await page.locator('#capture .capture-go').click();
   await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   await page.locator('#view-wall .card', { hasText: 'Grow checklist test' }).locator('.card-open').click();
   await page.locator('[data-act="grow"]').click(); // asks first, in the popup
   await page.locator('.ask [data-ask="yes"]').click();
   const words = page.locator('.sheet #words');
-  await expect(words).toHaveValue('Grow checklist test\n- [ ] tape');
+  await expect(words).toHaveValue('- [ ] Grow checklist test\n- [ ] tape');
   await words.evaluate((el) => el.setSelectionRange(el.value.length, el.value.length));
   await page.locator('.write-tool[data-tool="heading"]').click();
-  await expect(words).toHaveValue('Grow checklist test\n## tape');
+  await expect(words).toHaveValue('- [ ] Grow checklist test\n## tape');
   await page.locator('.write-tool[data-tool="checkbox"]').click();
-  await expect(words).toHaveValue('Grow checklist test\n- [ ] tape');
-  await words.evaluate((el) => el.setSelectionRange(0, 4));
+  await expect(words).toHaveValue('- [ ] Grow checklist test\n- [ ] tape');
+  await words.evaluate((el) => el.setSelectionRange(6, 10));
   await page.locator('.write-tool[data-tool="bold"]').click();
   await page.locator('.write-tool[data-tool="italic"]').click();
-  await expect(words).toHaveValue('***Grow*** checklist test\n- [ ] tape');
+  await expect(words).toHaveValue('- [ ] ***Grow*** checklist test\n- [ ] tape');
   await expect(words).toBeFocused();
   expect(problems).toEqual([]);
 });

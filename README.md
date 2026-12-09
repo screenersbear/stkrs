@@ -11,7 +11,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   a checklist a half dot, a page a thick ring. A pinned scrap has one ink hairline through it. The shelf's name is always written beside it too.
 - **The wall.** On top, one ring per shelf, each filled to a set level in a wave, for the look (press one to
   see only that shelf). Then the green jot bar ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
-  and every line, the first too, gets a ring and becomes a thing to tick, Command-Return keeps it; bullets make points),
+  and every line, the first too, gets a ring and becomes a thing to tick (Backspace never takes a ring; on an empty line it goes back up), Command-Return keeps it; bullets make points),
   then every note as a whole card (Pinned, then Loose), packed into columns like Keep, and the key to the dots. A
   checklist ticks right on its card. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
   cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green.
