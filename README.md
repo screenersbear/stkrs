@@ -43,7 +43,8 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   becomes Idea). Pressing the path opens Life of the project, each stage with its dates and what was added during it;
   a stage pressed shows only what came in then. Archive project, in its settings, puts it away whole, with Undo.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
-- **A scrap.** Its big dot (press it to change the kind), "Next phase for this idea" as a path of rings (picking one asks
+- **A scrap.** One quiet line at the top: a small dot (press it to change the kind) and what it is, where it came
+  from and when. "Next phase" folded to one small line that opens a path of rings (picking one asks
   nothing more: it only marks it), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
   buttons: Pin, Grow (Read on a page), Attach, Move, Archive (Restore when archived), Bin (press twice). There is no
   Done button since 2026-12-07: Archive is the one way to close.

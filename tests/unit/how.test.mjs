@@ -5,7 +5,7 @@ import { icon } from '../../ui/logic/icons.mjs';
 
 describe('how it works', () => {
   it('names each thing he can do, in plain words', () => {
-    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Next phase', 'Rings']);
+    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Next phase', 'Rings']);
     for (const h of HOW) expect(h.words.length).toBeGreaterThan(40);
     expect(Object.isFrozen(HOW)).toBe(true);
   });
@@ -13,7 +13,7 @@ describe('how it works', () => {
     const html = howHtml();
     expect(html).toContain('<span class="sh">How it works</span>');
     expect(html.match(/<li>/g)).toHaveLength(HOW.length);
-    expect(html).toContain('<b>The big dot</b>Open a note and tap the big dot');
+    expect(html).toContain('<b>The dot</b>Open a note and tap the small dot');
     expect(html).toContain('stroke-width="1.5"');
     expect(html).toContain('data-act="close">Got it</button>');
     expect(html).toContain(`aria-label="Back to the wall">${icon('back')}</button>`);

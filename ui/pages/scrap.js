@@ -198,7 +198,7 @@ export function openScrap(id, ctx) {
     const act = hit.dataset.act;
     if (act !== 'bin') view.armed = false;
     if (hit.dataset.tick !== undefined) return keep({ ...scrap, text: toggleItem(scrap.text, Number(hit.dataset.tick)), changed: iso() });
-    if (act === 'move' || act === 'kind') {
+    if (act === 'move' || act === 'kind' || act === 'phase') {
       view.open = view.open === act ? '' : act;
       view.projects = projectsOf(ctx.all());
       paint();
@@ -277,8 +277,9 @@ export function openScrap(id, ctx) {
   showFiles(sheet.el, ctx.store?.());
   // A typed list ("- milk") becomes tickable the first time it is opened as a list.
   if (scrap.kind === 'list' && asChecklist(scrap.text) !== scrap.text) keep({ ...scrap, text: asChecklist(scrap.text), changed: iso() });
-  // Pressed on the wall: ready to type at once, at the end of the words (or in Add an item on a checklist).
-  if (ctx.typeNow) {
+  // Pressed on the wall: ready to type at once, at the end of the words. A checklist opens at its top, with nothing
+  // picked (Starky, 2026-12-09: "always open to the top of a list, not the bottom"; Add an item is at its foot).
+  if (ctx.typeNow && scrap.kind !== 'list') {
     const box = sheet.el.querySelector('.item-words[data-add]') || sheet.el.querySelector('#words');
     if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
   }

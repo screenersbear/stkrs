@@ -178,10 +178,12 @@ behind the cards, a big dot cropped at each card's corner.
    **The order** (`ui/logic/wall-sections.mjs`): pinned first, then the most recently changed, so changing an old note
    brings it back up. Dragging went on 2026-12-08; a note's old `place:` line stays readable in its file but no longer
    decides anything on the wall.
-2. **Open scrap.** It opens over the wall (the whole screen on a phone, a 440px panel from the right on the Mac). A 96px
-   dot (76px on the Mac) with small words beside it (kind, progress, where it came from, the date). Pressing the dot
+2. **Open scrap.** It opens over the wall (the whole screen on a phone, a 440px panel from the right on the Mac). Its top is
+   quiet so the writing shows at once (Starky, 2026-12-09): one line, a 22px dot then small grey words (kind, progress,
+   where it came from, the date, with dots between), and under it "NEXT PHASE" folded to one small line naming the
+   picks ("Not yet") that opens the path of rings. The writing is 19px (items too), the title 23px on the Mac. Pressing the dot
    shows the four kinds, each with its dot and name, the one it is now in bold; picking one changes it (points to a
-   checklist adds empty ticks, a checklist to points drops them, the words stay). A card pressed on the Mac opens with the cursor already in its words (in Add an item on a checklist), ready to type.
+   checklist adds empty ticks, a checklist to points drops them, the words stay). A card pressed on the Mac opens with the cursor already in its words, ready to type; a checklist opens at its top with nothing picked (Starky, 2026-12-09).
    The title 26px 600, a checklist's items as fields to type straight into (Return adds an item under it, Backspace in
    an empty one takes it away, "Edit it all as text" for the rest), each with its dot (a thin ring to do, a full dot done and struck through), "What it
    became" as a hairline path (this scrap's dot, then a ring per answer from `ui/logic/became.mjs`, the chosen ones full

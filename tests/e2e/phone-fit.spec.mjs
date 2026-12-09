@@ -43,6 +43,7 @@ for (const width of [320, 390]) {
     await page.locator('#capture .capture-go').click();
     await page.locator('.ask [data-ask="no"]').click();
     await page.locator('#view-wall .card', { hasText: 'Made-up chef' }).locator('.card-open').click();
+    await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
     const path = page.locator('.sheet .path');
     expect(await path.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
     const tops = await page.locator('.sheet .path .stop').evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().top)));

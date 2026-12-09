@@ -9,7 +9,7 @@ import { dotSvg, INK, ringSvg } from './dots.mjs';
 export const HOW = Object.freeze([
   { name: 'Jot', cut: 'full', words: 'Type anything on the green bar and keep it. STKRS puts it on a shelf by its words. Turn on Checklist first and each line becomes something to tick. After the plus you can give it a title, or press Return to skip.' },
   { name: 'Title and shelf', cut: 'ring', words: 'Open a note to change its title at the top, or to give it one. Tap the shelf name above it to put the note on another shelf.' },
-  { name: 'The big dot', cut: 'ring', words: 'Open a note and tap the big dot at its top to change what kind it is: a line, points, a checklist or a page. The words stay.' },
+  { name: 'The dot', cut: 'ring', words: 'Open a note and tap the small dot at its top to change what kind it is: a line, points, a checklist or a page. The words stay.' },
   { name: 'Tick', cut: 'half', words: 'Tick items right on the card or in the note. Done ones fold away under the list; tap "done" to see them.' },
   { name: 'Order', cut: 'hair', words: 'Pinned notes come first, then the newest. Notes from the last two weeks show whole; older ones wait as one line under Earlier, and changing one brings it back up. Pin keeps a note at the top: press the pin in the corner of any card, no need to open it.' },
   { name: 'Attach', cut: 'points', words: 'The paperclip on the green bar, or Attach in an open note, adds a photo or any file. Photos are made smaller to keep things light; everything stays in your own notes, never anywhere public.' },

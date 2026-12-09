@@ -1,4 +1,4 @@
-/* One scrap, open: the whole screen on a phone, a panel over the wall from the right on the Mac. The big dot with small words beside it, "Next phase for this idea" as a hairline path of
+/* One scrap, open: the whole screen on a phone, a panel over the wall from the right on the Mac. A small dot with small words beside it on one line, "Next phase" folded, opening a hairline path of
    rings, and the ring buttons along the bottom. */
 .sheet-back { position: fixed; inset: 0; background: rgba(49, 61, 69, .28); z-index: 20; opacity: 0; transition: opacity 180ms var(--ease); }
 .sheet-back.show { opacity: 1; }
@@ -20,16 +20,22 @@ html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); bord
 html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
 .sheet-body { flex: 1; overflow: auto; overscroll-behavior: none; padding-bottom: 28px; }
 
-.scrap-top { display: flex; align-items: flex-end; gap: 22px; padding: 30px var(--gut) 0 44px; }
-.big-dot { padding: 0; display: block; border-radius: 50%; }
-.big-dot svg { width: 96px; height: 96px; }
-html.mac .scrap-top { padding: 22px var(--gut) 0 40px; gap: 20px; }
-html.mac .big-dot svg { width: 76px; height: 76px; }
-.about { margin: 0; padding-bottom: 2px; display: flex; flex-direction: column; font-size: calc(11.5px + var(--plus)); line-height: 16px; }
-.about .dim { color: var(--grey); }
+.scrap-top { display: flex; align-items: center; gap: 10px; padding: 8px var(--gut) 0; }
+/* The small dot still opens the kinds: a finger-sized place to press around it. */
+.big-dot { position: relative; flex: none; padding: 0; display: block; border-radius: 50%; }
+.big-dot::after { content: ""; position: absolute; inset: -11px; }
+.big-dot svg { display: block; width: 22px; height: 22px; }
+.about { margin: 0; min-width: 0; color: var(--grey); font-size: calc(12px + var(--plus) / 2); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.about b { font-weight: 600; }
+/* Next phase folded to one small line (Starky, 2026-12-09); pressed, the path of rings opens under it. */
+.phase-line { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 2px var(--gut) 0; padding: 0; color: var(--grey); text-align: left; }
+.phase-line .sh { margin: 0; }
+.phase-picked { min-width: 0; font-size: calc(12px + var(--plus) / 2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phase-line[aria-expanded="true"] .shelf-mark { transform: rotate(180deg); }
+.phase-line:hover { color: var(--ink); }
 .scrap-title { margin: 40px var(--gut) 14px; font: 600 calc(26px + var(--plus))/calc(31px + var(--plus)) var(--sans); overflow-wrap: anywhere; }
 html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); line-height: 27px; }
-.words { display: block; width: calc(100% - 2 * var(--gut)); margin: 34px var(--gut) 0; min-height: 30vh; border: 0; resize: vertical; background: transparent; font: 400 calc(16px + var(--plus))/calc(25px + var(--plus)) var(--sans); padding: 0; }
+.words { display: block; width: calc(100% - 2 * var(--gut)); margin: 18px var(--gut) 0; min-height: 30vh; border: 0; resize: vertical; background: transparent; font: 400 calc(19px + var(--plus))/calc(29px + var(--plus)) var(--sans); padding: 0; }
 .words:focus { outline: none; }
 .page-read { margin: 0 var(--gut); font-size: calc(16px + var(--plus)); line-height: 25px; max-width: 34em; }
 .page-read p { margin: 0 0 14px; }
@@ -41,7 +47,7 @@ html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); l
 .checklist li { display: flex; align-items: flex-start; gap: 12px; padding: 0 var(--gut); }
 .checklist .tick { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -13px; }
 .checklist .more svg { flex: none; margin: 13px 13px 0 0; }
-.item-words { flex: 1; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid transparent; background: none; padding: calc((44px - (22px + var(--plus))) / 2) 0; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 calc(16px + var(--plus))/calc(22px + var(--plus)) var(--sans); color: var(--ink); }
+.item-words { flex: 1; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid transparent; background: none; padding: calc((44px - (26px + var(--plus))) / 2) 0; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 calc(19px + var(--plus))/calc(26px + var(--plus)) var(--sans); color: var(--ink); }
 .item-words:focus { outline: none; border-bottom-color: var(--ink); }
 .item-words::placeholder { color: var(--grey); opacity: 1; }
 .checklist .done .item-words { color: var(--grey); text-decoration: line-through; }
@@ -92,8 +98,8 @@ html.mac .stop { width: 52px; font-size: calc(10.5px + var(--plus)); }
 .write-tools + .words { margin-top: 10px; overflow: hidden; resize: none; }
 /* His own title at the top of the words (ui/logic/titles.mjs): set like the note's title, no border, an ink line while
    he types, "Add a title" in grey when there is none. */
-.title-words { display: block; width: calc(100% - 2 * var(--gut)); margin: 30px var(--gut) 4px; min-height: 44px; padding: 6px 0; border: 0; border-bottom: 1px solid transparent; background: none; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: 600 calc(24px + var(--plus))/calc(30px + var(--plus)) var(--sans); color: var(--ink); }
-html.mac .title-words { margin-top: 26px; font-size: calc(21px + var(--plus)); line-height: calc(27px + var(--plus)); }
+.title-words { display: block; width: calc(100% - 2 * var(--gut)); margin: 10px var(--gut) 4px; min-height: 44px; padding: 6px 0; border: 0; border-bottom: 1px solid transparent; background: none; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: 600 calc(24px + var(--plus))/calc(30px + var(--plus)) var(--sans); color: var(--ink); }
+html.mac .title-words { margin-top: 10px; font-size: calc(23px + var(--plus)); line-height: calc(29px + var(--plus)); }
 .title-words:focus { outline: none; border-bottom-color: var(--ink); }
 .title-words::placeholder { color: var(--grey); opacity: 1; font-weight: 400; }
 .title-words + .scrap-title { margin-top: 10px; }

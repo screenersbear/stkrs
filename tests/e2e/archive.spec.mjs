@@ -106,6 +106,8 @@ for (const where of ['/', '/?phone']) {
     await expect(card).toHaveCount(0);
     await page.locator('.tab[data-view="routes"]').click();
     await page.locator('#view-routes .route-row', { hasText: 'A made-up idea that became a post' }).click();
+    await expect(page.locator('.sheet .phase-picked')).toHaveText('Post');
+    await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
     await expect(page.locator('.sheet [data-became="post"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.sheet .filed')).toContainText('Made-up: on the site');
     await expect(page.locator('.sheet .note-file .file-open')).toHaveText('made-up-call-sheet.txt');

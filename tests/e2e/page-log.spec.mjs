@@ -83,6 +83,7 @@ test('Grow starts the log with where the page came from; a picked phase writes a
   await expect(app.locator('.log-text')).toHaveText('Started as a note: Made-up mood board idea');
   await expect(app.locator('[data-log="drop"]')).toHaveCount(0);
   await expect(page.locator('.sheet .page-log .sh')).toHaveText('Log · 0 updates');
+  await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('.sheet [data-became="newsletter"]').click();
   await expect(page.locator('.sheet .log-entry.app').first().locator('.log-text')).toHaveText(/^Next phase: /);
 });
