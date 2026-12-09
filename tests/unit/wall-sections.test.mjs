@@ -1,6 +1,6 @@
 // THE CALMER WALL (handoff item 9A): two weeks, then Earlier; nearly finished checklists; the projects row. Made-up notes.
 import { describe, it, expect } from 'vitest';
-import { RECENT_DAYS, NEARLY_ITEMS, NEARLY_SHARE, lastTouched, isRecent, byTouched, nearlyDone, sectionsOf, projectTouched, projectRowOf } from '../../ui/logic/wall-sections.mjs';
+import { RECENT_DAYS, NEARLY_ITEMS, NEARLY_SHARE, lastTouched, isRecent, byTouched, byNewest, nearlyDone, sectionsOf, projectTouched, projectRowOf } from '../../ui/logic/wall-sections.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 
 const NOW = Date.parse('2026-12-08T12:00:00.000Z');
@@ -39,6 +39,23 @@ describe('isRecent (the last 2 weeks)', () => {
     expect(isRecent(mk(0, { made: ago(200) }), NOW)).toBe(true);
     expect(isRecent({}, NOW)).toBe(false);
     expect(typeof isRecent(mk(1))).toBe('boolean'); // the clock's own now
+  });
+});
+
+describe('byNewest', () => {
+  it('the most recently changed first, pinned or not', () => {
+    const order = [mk(3), mk(1), mk(5, { pinned: true }), mk(2)].sort(byNewest).map((s) => s.id.slice(13, 15));
+    expect(order).toEqual(['01', '02', '03', '05']);
+  });
+  it('the same moment falls back to the id', () => {
+    const a = { ...mk(1), id: 'b' };
+    const b = { ...mk(1), id: 'a' };
+    expect([a, b].sort(byNewest).map((s) => s.id)).toEqual(['a', 'b']);
+    expect([b, a].sort(byNewest).map((s) => s.id)).toEqual(['a', 'b']);
+    expect(byNewest(a, a)).toBe(0);
+  });
+  it('a note with no dates goes last', () => {
+    expect([{ id: 'x' }, mk(4)].sort(byNewest).map((s) => s.id)).toEqual([mk(4).id, 'x']);
   });
 });
 

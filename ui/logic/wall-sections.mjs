@@ -21,7 +21,9 @@ export function lastTouched(scrap) {
 export const isRecent = (scrap, now = Date.now()) => now - lastTouched(scrap) < RECENT_DAYS * DAY;
 
 // The wall's order: pinned first, then the most recently changed first, then by id so it never flickers.
-export const byTouched = (a, b) => Number(!!b.pinned) - Number(!!a.pinned) || lastTouched(b) - lastTouched(a) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+// Most recently changed first, pins or not (a project's notebook lists them so); then by id, so the order never wavers.
+export const byNewest = (a, b) => lastTouched(b) - lastTouched(a) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+export const byTouched = (a, b) => Number(!!b.pinned) - Number(!!a.pinned) || byNewest(a, b);
 
 // A checklist with at least 10 items and 90% or more ticked, but not all: { left, share } (share: how much is done,
 // 0 to 1), else null.

@@ -1,7 +1,8 @@
 // One scrap, open. Typing saves by itself (a moment after he stops); every press answers with a toast.
 // A checklist's items are typed straight into (Return adds one under it, Backspace in an empty one takes it away).
 // ctx: { get(id), all() -> every scrap, save(scrap) -> Promise, remove(id) -> Promise, now() -> Date, open(id): open
-// another scrap in its place, onClose(), typeNow: put the cursor in the words straight away }
+// another scrap in its place, onClose(), typeNow: put the cursor in the words straight away, inside: an element to dock
+// it in (the notebook's page column on the Mac) }
 import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { checklistHtml, scrapHtml, topHtml } from '../logic/scrap-html.mjs';
@@ -32,9 +33,10 @@ export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
   if (!scrap) return null;
   // projects: his projects, for Move (read each time Move opens, so a new one is there).
-  const view = { reading: !ctx.typeNow && scrap.kind === 'page' && scrap.text.length > 0, open: '', armed: false, logArmed: -1, projects: [] };
+  const view = { reading: !ctx.typeNow && scrap.kind === 'page' && scrap.text.length > 0, open: '', armed: false, logArmed: -1, projects: [],
+    projectName: projectsOf(ctx.all()).find((p) => p.id === scrap.project)?.title ?? '' }; // its project, named over the shelf
   let typing = null;
-  const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', onClose: () => { flush(); ctx.onClose?.(); } });
+  const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
   const iso = () => ctx.now().toISOString();
 
   // A page's words grow with what is written, so the whole page scrolls as one (never a small box inside it). So do
@@ -48,7 +50,13 @@ export function openScrap(id, ctx) {
   // A checklist item wraps onto as many lines as its words need, so it never runs off the screen (Starky, 2026-12-07).
   const sizeItem = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
   const sizeItems = () => sheet.el.querySelectorAll('.item-words, .file-caption, .title-words, .log-text, .log-words').forEach(sizeItem);
-  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
+  // A page in a project keeps "Add an update" pinned at the bottom of its sheet (handoff 9B): the bar moves out of the
+  // log to just under the writing. Its presses are wired on the whole sheet, so they still reach it.
+  const barBelow = () => {
+    const bar = scrap.project ? sheet.el.querySelector('.page-log .log-add') : null;
+    if (bar) sheet.el.querySelector('.sheet-body').after(bar);
+  };
+  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); barBelow(); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
     scrap = next;
     paint();
@@ -261,6 +269,7 @@ export function openScrap(id, ctx) {
     }
   });
 
+  barBelow();
   fit();
   sizeItems();
   showFiles(sheet.el, ctx.store?.());
