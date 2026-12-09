@@ -1,4 +1,4 @@
-// ONE SCRAP, OPEN (Dots): its big dot with a few small words beside it (a press on the dot opens the four kinds),
+// ONE SCRAP, OPEN (Dots): a small dot with a few small words beside it on one line (a press on the dot opens the four kinds),
 // "Next phase for this idea" as a hairline path of rings, the title, the words (a checklist's items are dots: a thin
 // ring to do, a full dot done), and a row of ring buttons along the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
 import { projectMoveHtml } from './project-html.mjs';
@@ -6,7 +6,7 @@ import { escapeHtml as esc, pageHtml } from './markdown.mjs';
 import { TOOLS } from './write-tools.mjs';
 import { itemsOf, pointsOf, shownTitle, splitItems, tally } from './words.mjs';
 import { ALL_SHELVES, placedBy } from './sort.mjs';
-import { BECAME, isClosed, labelOf } from './became.mjs';
+import { BECAME, isClosed, labelOf, shortLabel } from './became.mjs';
 import { icon } from './icons.mjs';
 import { dotColor, dotSvg, KINDS_SHOWN, lookOfScrap, ringSvg } from './dots.mjs';
 import { wordCount } from './wall-html.mjs';
@@ -22,7 +22,7 @@ const FROM = { phone: 'From your phone', mac: 'From your Mac', keep: 'From Googl
 const dayOf = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const short = (label) => label.replace(/^(A|An) /, '').replace(/^./, (c) => c.toUpperCase());
 
-// The small words beside the big dot.
+// The small words beside the dot.
 export function aboutLines(scrap) {
   const points = pointsOf(scrap.text).length;
   const words = scrap.kind === 'page' ? `${wordCount(wordsOfPage(scrap.text))} words`
@@ -44,11 +44,13 @@ export function headHtml(scrap, { open = false, project = '' } = {}) {
 // A small hairline chevron after the shelf's name, so it reads as something to press.
 const SHELF_MARK = '<svg class="shelf-mark" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-// The big dot is a button: it opens the four kinds (open: true while they show).
+// One quiet line over the writing (Starky, 2026-12-09: "the stuff at the top is too distracting ... show more of your
+// note so you can get to typing"): a small dot that opens the four kinds (open: true while they show), then what it
+// is, where it came from and when, in small grey words.
 export function topHtml(scrap, { open = false } = {}) {
   const [first, ...rest] = aboutLines(scrap);
-  return `<div class="scrap-top"><button type="button" class="big-dot" data-act="kind" aria-expanded="${open}" aria-label="Change what kind of note it is: now ${esc(KIND[scrap.kind].toLowerCase())}">${dotSvg(lookOfScrap(scrap), 96)}</button>
-    <p class="about"><b>${esc(first)}</b>${rest.map((line, i) => `<span${i ? ' class="dim"' : ''}>${esc(line)}</span>`).join('')}</p></div>`;
+  return `<div class="scrap-top"><button type="button" class="big-dot" data-act="kind" aria-expanded="${open}" aria-label="Change what kind of note it is: now ${esc(KIND[scrap.kind].toLowerCase())}">${dotSvg(lookOfScrap(scrap), 22)}</button>
+    <p class="about"><b>${esc(first)}</b>${rest.map((line) => `<span> · ${esc(line)}</span>`).join('')}</p></div>`;
 }
 
 // The four kinds, each with its dot and its name; the one it is now in bold. Picking one changes it.
@@ -100,14 +102,18 @@ export function wordsHtml(scrap, view = {}) {
 // The next phase for this idea (Starky, 2026-12-06; it was "What it became"): this scrap's dot at the left, then every
 // phase as a ring on one hairline. A chosen one is a full dot in the scrap's colour with its name in bold. Picking one
 // only marks it (Starky, 2026-12-07): where it went is asked once, when he archives it.
-export function becameHtml(scrap) {
+// Folded to one small line until pressed (Starky, 2026-12-09), naming the phases picked so far. open: true shows the path.
+export function becameHtml(scrap, { open = false } = {}) {
   const color = dotColor(scrap.shelf);
   const stop = (id, label) => {
     const on = scrap.became.includes(id);
     return `<button type="button" class="stop" data-became="${esc(id)}" aria-pressed="${on}"><span class="pad">${on ? dotSvg({ color, cut: 'full' }, 20) : ringSvg(20)}</span><span>${esc(label)}</span></button>`;
   };
   const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => stop(w, labelOf(w)));
-  return `<h3 class="sh">Next phase for this idea</h3><div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
+  const picked = scrap.became.map((w) => shortLabel(w)).join(', ');
+  const fold = `<button type="button" class="phase-line" data-act="phase" aria-expanded="${open}"><span class="sh">Next phase</span><span class="phase-picked">${esc(picked || 'Not yet')}</span>${SHELF_MARK}</button>`;
+  if (!open) return fold;
+  return `${fold}<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
 }
 
 // Move: the shelves as dots. The rules can take it back unless they placed it.
@@ -144,5 +150,5 @@ export function filedHtml(scrap) {
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
   const main = scrap.kind === 'page' ? `<div class="page-cols"><div class="page-main">${writing}</div>${logHtml(scrap, { armed: view.logArmed })}</div>` : writing;
-  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap)}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase' })}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }

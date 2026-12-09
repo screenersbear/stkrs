@@ -20,6 +20,7 @@ test('on the Mac: jot, open, became a video, archive it saying where it went, se
   await expect(card).toHaveAttribute('data-shelf', 'Shoots & looks');
   await expect(card.locator('.card-body')).toHaveText('before the stalls open');
   await card.click();
+  await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('[data-became="video"]').click();
   await expect(page.locator('[data-became="video"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#became-note')).toHaveCount(0); // picking a phase only marks it (Starky, 2026-12-07)
@@ -207,7 +208,8 @@ test('a checklist is typed straight into: a card opens ready, Return adds an ite
   await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 2 done'); // Lens bag is a thing to tick too
   await card.locator('.card-open').click();
   const add = page.locator('.sheet .item-words[data-add]');
-  await expect(add).toBeFocused();
+  await expect(add).not.toBeFocused(); // a checklist opens at its top with nothing picked (Starky, 2026-12-09)
+  await add.click();
   await page.keyboard.type('85mm');
   await page.keyboard.press('Enter');
   await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(3);
@@ -272,7 +274,7 @@ test('how it works: opens from Options, says what each thing does, and Got it cl
   await page.locator('#settings-btn').click();
   await page.locator('[data-act="how"]').click();
   const how = page.locator('.sheet[aria-label="How it works"]');
-  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'Title and shelf', 'The big dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Next phase', 'Rings']);
+  await expect(how.locator('.how-list b')).toHaveText(['Jot', 'Title and shelf', 'The dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Next phase', 'Rings']);
   await expect(page.locator('.sheet[aria-label="Options"]')).toHaveCount(0);
   await how.locator('.text-btn', { hasText: 'Got it' }).click();
   await expect(page.locator('.sheet')).toHaveCount(0);

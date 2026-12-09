@@ -59,7 +59,7 @@ describe('the log in the open page, and on its card', () => {
     expect(html).toContain('<div class="page-cols"><div class="page-main">');
     expect(html).toContain('<aside class="page-log" aria-label="Log">');
     expect(html).toContain('id="words" placeholder="Write as much or as little as you like.">Plan\nWords</textarea>');
-    expect(html).toContain('<span>2 words</span>');
+    expect(html).toContain('<span> · 2 words</span>');
     expect(scrapHtml(page(text), { reading: true })).toContain('<p>Words</p>');
     expect(scrapHtml(page(text), { reading: true })).not.toContain('Started as a note</p>');
   });
