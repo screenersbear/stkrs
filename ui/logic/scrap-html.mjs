@@ -33,10 +33,13 @@ export function aboutLines(scrap) {
 
 // The shelf's name at the top is a button: it opens Move, the shelves to put it on (Starky, 2026-12-07: "an ability
 // to change the shelf a sticker is on if it got mislabeled"). open: true while they show.
-export function headHtml(scrap, { open = false } = {}) {
+// project: the name of the project it is in, as a small caption over the shelf (handoff 9B), or ''.
+export function headHtml(scrap, { open = false, project = '' } = {}) {
   const shelf = scrap.shelf || 'Ideas';
+  const shelfBtn = `<button type="button" class="sh shelf-btn" data-act="move" aria-expanded="${open}" aria-label="Shelf: ${esc(shelf)}. Change the shelf">${dotSvg({ color: dotColor(shelf), cut: 'full' }, 10)}<span>${esc(shelf)}</span>${SHELF_MARK}</button>`;
+  const middle = project ? `<span class="head-where"><span class="head-project">${esc(project)}</span>${shelfBtn}</span>` : shelfBtn;
   return `<div class="sheet-head"><button type="button" class="ring-btn" data-act="close" aria-label="Back to the wall">${icon('back')}</button>
-    <button type="button" class="sh shelf-btn" data-act="move" aria-expanded="${open}" aria-label="Shelf: ${esc(shelf)}. Change the shelf">${dotSvg({ color: dotColor(shelf), cut: 'full' }, 10)}<span>${esc(shelf)}</span>${SHELF_MARK}</button><span class="ring-space"></span></div>`;
+    ${middle}<span class="ring-space"></span></div>`;
 }
 // A small hairline chevron after the shelf's name, so it reads as something to press.
 const SHELF_MARK = '<svg class="shelf-mark" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -141,5 +144,5 @@ export function filedHtml(scrap) {
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
   const main = scrap.kind === 'page' ? `<div class="page-cols"><div class="page-main">${writing}</div>${logHtml(scrap, { armed: view.logArmed })}</div>` : writing;
-  return `${headHtml(scrap, { open: view.open === 'move' })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap)}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap)}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }

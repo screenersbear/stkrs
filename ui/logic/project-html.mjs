@@ -12,6 +12,7 @@ import { marked } from './highlight.mjs';
 import { descriptionOf, FOLDER_MIX, MOST_DESCRIPTION, nameOf, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
 import { byTouched } from './wall-sections.mjs';
 import { MOST_TITLE } from './titles.mjs';
+import { viewSwitchHtml } from './notebook.mjs';
 
 export const MOST_DOTS = 12; // dots on a project folder, then "+3"
 const MOST_WORDS = 140; // letters of its description on the folder
@@ -55,10 +56,11 @@ export function projectRowHtml(projects, scraps, { query = '' } = {}) {
   return `<section class="project-row" aria-label="Projects"><h3 class="sh rule">Projects</h3><div class="folders">${(projects ?? []).map((p) => projectCardHtml(p, scraps, { query })).join('')}${NEW_FOLDER}</div></section>`;
 }
 
-// The band's head inside a project: back, "Project" over its name, settings.
-export function projectHeadHtml(project) {
+// The band's head inside a project: back, "Project" over its name, the Wall / Notebook switch (handoff 9B: beside the
+// name on the Mac, in a row of its own under it on the phone), settings. view: the one open now.
+export function projectHeadHtml(project, view = 'wall') {
   return `<button type="button" class="ring-btn" data-proj="back" aria-label="Back to the main wall">${icon('back')}</button>`
-    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>`
+    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>${viewSwitchHtml(view)}`
     + `<button type="button" class="ring-btn" data-proj="settings" aria-label="Project settings">${icon('options')}</button>`;
 }
 

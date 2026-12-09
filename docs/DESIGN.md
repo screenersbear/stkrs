@@ -137,6 +137,15 @@ behind the cards, a big dot cropped at each card's corner.
    the list: a 30px dot, "SHELF · 10 LOOSE", the name (800, 24px phone, 28px Mac), and "ALL SHELVES" with a ring X; on
    the phone the other rings fade to 28%. Nothing is dragged (Starky, 2026-12-08: "let's leave the dragging
    altogether"): pinned first, then the most recently changed first.
+   **The notebook** (handoff 9B, mockups 04 and 08, `ui/logic/notebook.mjs`, `ui/pages/notebook.js`,
+   `ui/styles/notebook.css`): inside a project a Wall / Notebook switch (two small caps words in an ink-edged box, the
+   open one on chartreuse) sits beside the name on the Mac and in a row under it on the phone; the choice is kept per
+   project on that device. The notebook lists "PAGES" (title, then "38 WORDS · 2 UPDATES · 7 DEC" in small mono), most
+   recently changed first, then "STICKERS · NOT PAGES YET" as one-line rows. On the Mac the list is a 290px ink-edged
+   column with a New page row on top (it asks only for a title), and the open page is a white ink-edged sheet docked
+   beside it (no dimmed wall), the first page opened on entry; the jot bar hides. On the phone the rings hide, the jot
+   bar reads "New page" and makes pages, and a page opens full screen. Any note in a project names it in small caps
+   over its shelf, and a page in a project keeps "Add an update" pinned under its writing.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The jot bar has a paperclip (no ring) before Checklist; picked files wait under the bar as white pills with an

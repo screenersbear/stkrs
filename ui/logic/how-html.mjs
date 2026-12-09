@@ -17,6 +17,7 @@ export const HOW = Object.freeze([
   { name: 'Grow', cut: 'ring', words: 'Grow makes a page beside any note, with its words, room for long writing and a few plain tools: headings, bullets, checkboxes, bold and italic. The note stays, and a dotted line on the wall joins the two.' },
   { name: 'Log', cut: 'ring', words: 'A page keeps a log beside its writing: type an update, add a photo or file with the clip, and press Return. Each one is dated, newest first. The small plus on a page\'s card adds one from the wall.' },
   { name: 'Projects', cut: 'hair', words: 'A project holds stickers that belong together, as a folder at the top of the wall. Press New project at the end of that row, or use Move in a note to start one or put a note in one. Inside, the jot bar adds to the project.' },
+  { name: 'Notebook', cut: 'ring', words: 'Inside a project, the switch at the top shows it as a wall of stickers or as a notebook: its pages in a list, with the stickers that are not pages yet under them. It remembers which you chose for each project. On the Mac the page opens beside the list and New page starts one; on the phone the jot bar starts a page.' },
   { name: 'Next phase', cut: 'full', words: 'Tap what the idea is turning into, like a shoot or a post. It only marks it; Archive asks the rest when you close it.' },
   { name: 'Rings', cut: 'hair', words: 'One ring for each shelf. Tap a ring to see only its notes; tap it again to see them all.' },
 ]);

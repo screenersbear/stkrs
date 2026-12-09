@@ -6,9 +6,11 @@ import { makePhoneStore, pairFromAddress } from './data/phone-store.js';
 import { makeWindowBar } from './components/window-bar.js';
 import { wireCapture } from './components/capture.js';
 import { toast } from './components/toast.js';
-import { sheetOpen } from './components/sheet.js';
+import { openNow, sheetOpen } from './components/sheet.js';
 import { renderSide, renderWall } from './pages/wall.js';
 import { renderRoutes } from './pages/routes.js';
+import { renderNotebook } from './pages/notebook.js';
+import { viewKey, viewOf } from './logic/notebook.mjs';
 import { openScrap } from './pages/scrap.js';
 import { openSettings } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
@@ -43,11 +45,25 @@ async function pickStore() {
 // The project open now (its own wall), or null for the main wall.
 const openProject = () => (state.project ? state.scraps.find((s) => s.id === state.project && isProject(s)) ?? null : null);
 
+// The view he left a project in on this device (handoff 9B): its Wall or its Notebook. Kept in the page's own storage,
+// which may be missing (a private window): then it is the Wall.
+function bookView(id) {
+  try { return viewOf(localStorage.getItem(viewKey(id))); } catch { return 'wall'; }
+}
+function setBookView(id, view) {
+  try { localStorage.setItem(viewKey(id), viewOf(view)); } catch { /* the view is only a convenience */ }
+  state.bookShown = '';
+  render();
+  $('view-wall').scrollTop = 0;
+}
+
 function render() {
   root.dataset.view = state.view;
   const project = state.view === 'wall' ? openProject() : null;
   if (!project) state.project = '';
-  showProject(project, { capture, onBack: () => enterProject(''), onSettings: (p) => openProjectSettings(p, projectCtx, () => enterProject('')) });
+  const book = project && !state.query ? bookView(project.id) : 'wall';
+  if (book !== 'notebook' && openNow()?.docked) openNow().close(true); // the page docked in a notebook goes with it
+  showProject(project, { capture, view: book, onView: (v) => setBookView(project.id, v), onBack: () => enterProject(''), onSettings: (p) => openProjectSettings(p, projectCtx, () => enterProject('')) });
   // What the wall shows: a project's own stickers, or the main wall (a search there, and the archive, take in the notes
   // inside projects too).
   const shown = project ? projectWallOf(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
@@ -55,7 +71,9 @@ function render() {
   $('view-wall').hidden = state.view !== 'wall';
   $('view-routes').hidden = state.view !== 'routes';
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
-  if (state.view === 'wall') {
+  if (book === 'notebook') {
+    showNotebook(project);
+  } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
       paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: logFromWall,
       onNewProject: () => makeProject(projectCtx, enterProject) });
@@ -66,6 +84,30 @@ function render() {
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
   renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.mode === 'phone' || innerWidth <= 900, onFilter: filter });
   $('sync-line').textContent = state.store.status();
+}
+
+// A project's notebook (handoff 9B). On the Mac a page opens docked at the right, and the newest page is opened there
+// the first time the notebook is shown; on the phone a page opens full screen.
+function showNotebook(project) {
+  const mac = state.mode !== 'phone';
+  const pane = renderNotebook($('view-wall'), { scraps: state.scraps, project, open: openNow()?.docked ? state.open : '', mac,
+    onOpen: (id) => open(id, { typeNow: false, inside: mac ? pane : null }), onNewPage: () => newPage(project, pane) });
+  showFiles($('view-wall'), state.store);
+  if (!mac || state.bookShown === project.id || openNow()) return;
+  state.bookShown = project.id;
+  const first = $('view-wall').querySelector('.nb-page');
+  if (first) open(first.dataset.open, { inside: pane });
+}
+
+// New page (the Mac's notebook): asks only for a title, then opens the empty page beside the list, ready to write.
+async function newPage(project, pane) {
+  const named = await ask({ title: 'New page', words: 'Only a title. It opens empty, ready to write.',
+    field: { label: 'Title', placeholder: 'A title for the page', most: MOST_TITLE, oneLine: true }, yes: 'Start page', no: 'Not now' });
+  if (!named.ok || !named.text) return;
+  const date = new Date();
+  const page = withTitle({ ...newScrap('', { date, from: 'mac', kind: 'page' }), kind: 'page', project: project.id }, named.text, date.toISOString());
+  try { await ctx.save(page); } catch (error) { toast(error.message, true); return; }
+  open(page.id, { typeNow: true, inside: pane });
 }
 
 async function reload() {
@@ -95,6 +137,7 @@ const ctx = {
 // A project's own wall (an id), or back to the main wall (''). The wall starts at its top.
 function enterProject(id) {
   state.project = id;
+  state.bookShown = '';
   state.shelf = '';
   state.view = 'wall';
   render();
@@ -102,10 +145,12 @@ function enterProject(id) {
 }
 
 // One scrap open, over the wall (on the Mac too, since the cards came in). A project card opens the project's wall.
-function open(id, { typeNow = false } = {}) {
+// inside: the notebook's page column, to open it docked there (the Mac's notebook).
+function open(id, { typeNow = false, inside = null } = {}) {
   if (isProject(ctx.get(id))) return enterProject(id);
   state.open = id;
-  openScrap(id, { ...ctx, typeNow, open: (other) => open(other, { typeNow: state.mode !== 'phone' }), onClose: () => { if (state.open === id) { state.open = ''; render(); } } });
+  openScrap(id, { ...ctx, typeNow, inside, open: (other) => open(other, { typeNow: state.mode !== 'phone', inside }), onClose: () => { if (state.open === id) { state.open = ''; render(); } } });
+  if (inside) render(); // the list marks the page open now
 }
 
 // A card pressed on the Mac's wall opens with the cursor already in its words (Starky, 2026-12-03: "click on the
@@ -133,6 +178,7 @@ async function keep(text, { list = false, files = [] } = {}) {
   if (named.ok && named.text) scrap = withTitle(scrap, named.text, scrap.made);
   const project = openProject(); // typed on a project's wall: it lands in the project
   if (project) scrap = { ...scrap, project: project.id };
+  if (project && bookView(project.id) === 'notebook') scrap = { ...scrap, kind: 'page' }; // "New page" in its notebook
   try {
     await ctx.save(scrap);
     toast(project ? `Kept, in ${nameOf(project)}.` : `Kept, on ${scrap.shelf}.`);

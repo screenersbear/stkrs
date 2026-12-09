@@ -12,7 +12,8 @@ import { MOST_TITLE } from '../logic/titles.mjs';
 const root = document.documentElement;
 
 // The band and the wall for the project open now (null: the main wall). onBack, onSettings: its two buttons.
-export function showProject(project, { capture, onBack, onSettings }) {
+// view: 'wall' or 'notebook'; onView(view): the switch pressed.
+export function showProject(project, { capture, onBack, onSettings, view = 'wall', onView = () => {} }) {
   const head = document.getElementById('project-head');
   // On the phone the head takes the top bar's place (as drawn); on the Mac it sits over the jot bar.
   const home = root.classList.contains('phone') ? document.querySelector('.win-bar') : document.querySelector('.top-band');
@@ -21,18 +22,23 @@ export function showProject(project, { capture, onBack, onSettings }) {
   if (project) {
     root.dataset.project = project.id;
     root.style.setProperty('--project-wall', wallColorOf(project).hex);
-    head.innerHTML = projectHeadHtml(project);
+    root.dataset.book = view;
+    head.innerHTML = projectHeadHtml(project, view);
     head.onclick = (event) => {
+      const nb = event.target.closest('.nb-tab[data-nb]');
+      if (nb) return onView(nb.dataset.nb);
       const hit = event.target.closest('[data-proj]');
       if (hit?.dataset.proj === 'back') onBack();
       if (hit?.dataset.proj === 'settings') onSettings(project);
+      return undefined;
     };
   } else {
     delete root.dataset.project;
+    delete root.dataset.book;
     root.style.removeProperty('--project-wall');
     head.innerHTML = '';
   }
-  capture.setHint(project ? 'Add to this project' : '');
+  capture.setHint(!project ? '' : view === 'notebook' ? 'New page' : 'Add to this project');
 }
 
 // Saves each scrap in turn; gives false (and says why) when one could not be saved.
