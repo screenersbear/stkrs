@@ -51,3 +51,29 @@ for (const width of [320, 390]) {
     });
   }
 }
+
+// Starky, 2026-12-09: "make it when you select checklist in typing box that you cant delete the bullet point itself".
+test('with Checklist on, Backspace never takes a ring; on an empty line it goes back up', async ({ page }) => {
+  await page.goto('/');
+  const box = page.locator('#capture-text');
+  await page.locator('#capture .jot-list').click();
+  await expect(box).toHaveValue('○ ');
+  await box.press('Backspace');
+  await box.press('Backspace');
+  await expect(box).toHaveValue('○ '); // the first ring stays
+  await box.pressSequentially('milk');
+  await box.press('Enter');
+  await expect(box).toHaveValue('○ milk\n○ ');
+  await box.press('Backspace'); // an empty line: it goes, back to the end of milk
+  await expect(box).toHaveValue('○ milk');
+  await box.press('Enter');
+  await box.pressSequentially('eggs');
+  for (let i = 0; i < 4; i += 1) await box.press('Backspace'); // the word goes, its ring stays
+  await expect(box).toHaveValue('○ milk\n○ ');
+  await box.press('Backspace');
+  await box.press('Backspace');
+  await expect(box).toHaveValue('○ mil');
+  await box.press('Shift+Home');
+  await box.press('Backspace'); // a whole line picked and taken: its ring comes back
+  await expect(box).toHaveValue('○ ');
+});

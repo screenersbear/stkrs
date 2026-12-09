@@ -6,7 +6,7 @@
 // ink block that blinks like an old terminal (Starky, 2026-12-06), in place of a question.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
-import { newRingLine, ringed } from '../logic/jot.mjs';
+import { backInRing, keepRings, newRingLine, ringed } from '../logic/jot.mjs';
 import { pickedHtml } from '../logic/attachments.mjs';
 
 const HINTS = { off: '', on: 'One thing per line' }; // off: the words an empty bar shows ('' for the blinking block)
@@ -67,8 +67,19 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
     event.preventDefault();
     box.focus();
   });
-  box.addEventListener('input', grow);
+  // With Checklist on, the rings stay (Starky, 2026-12-09): Backspace never takes one, and a cut or a paste that
+  // left a line without one puts it back.
+  const show = (next) => { box.value = next.value; box.setSelectionRange(next.caret, next.caret); grow(); };
+  box.addEventListener('input', () => {
+    if (isList() && box.value !== ringed(box.value, true)) show(keepRings(box.value, box.selectionStart));
+    grow();
+  });
   box.addEventListener('keydown', (event) => {
+    if (event.key === 'Backspace' && isList() && !event.isComposing) {
+      const next = backInRing(box.value, box.selectionStart, box.selectionEnd);
+      if (next) { event.preventDefault(); show(next); }
+      return;
+    }
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
     if (event.metaKey || event.ctrlKey || (returnKeeps && !isList())) { event.preventDefault(); keep(); return; }
     if (!isList()) return;
