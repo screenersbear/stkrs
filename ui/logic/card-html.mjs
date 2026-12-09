@@ -13,6 +13,7 @@ import { cardFilesHtml } from './attachments.mjs';
 import { captionOf } from './captions.mjs';
 import { updateCount, wordsOfPage } from './page-log.mjs';
 import { cardLogButtonHtml } from './log-html.mjs';
+import { icon } from './icons.mjs';
 
 export const MOST_ITEMS = 6; // a checklist or points show this many, then "and 9 more" (12 until 2026-12-06: long cards ran on)
 export const MOST_LINES = 5; // a page or a line shows this many lines of words
@@ -114,6 +115,10 @@ export function grownMarkHtml(scrap, page = '') {
     + `<path d="M0 0V26H26Z" fill="${dotColor(scrap.shelf)}" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button>`;
 }
 
+// The pin at the right of a card's shelf line (Starky, 2026-12-09: "dont make the user have to open to unpin or pin"):
+// a small ring, on chartreuse while pinned, and a press pins or unpins without opening the note.
+export const cardPinHtml = (scrap, title) => `<button type="button" class="ring-btn card-pin" data-pin="${esc(scrap.id)}" data-on="${!!scrap.pinned}" aria-pressed="${!!scrap.pinned}" aria-label="${scrap.pinned ? 'Unpin' : 'Pin'} ${esc(title)}">${icon('pin', 15)}</button>`;
+
 // One card. The title is the button that opens the note; a press anywhere else on the card opens it too.
 // no: its running number (the Mac shows the label; the phone hides it, where it would wrap). query: search words.
 // grown: the id of the page this note grew, for the folded corner.
@@ -128,7 +133,7 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = 
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelf}${hers ? ', by Mother' : ''}${scrap.pinned ? ', pinned' : ''}${foot ? `, ${foot}` : ''}`;
   const grew = scrap.grewFrom ? ` data-grew="${esc(scrap.grewFrom)}"` : ''; // a dotted route joins it to its note
   return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}" style="--shelf: ${dotColor(scrap.shelf)}"${grew}${grown ? ' data-grown="true"' : ''}>`
-    + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span>${hers ? '<span class="card-by">by Mother</span>' : ''}</p>`
+    + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span>${hers ? '<span class="card-by">by Mother</span>' : ''}${cardPinHtml(scrap, title)}</p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
     + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}${cardLogButtonHtml(scrap)}</article>`;
 }

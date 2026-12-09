@@ -84,7 +84,7 @@ behind the cards, a big dot cropped at each card's corner.
    without it make points). While Checklist is on, every line after the title shows a ring as he types ("○ milk"); the rings
    become boxes when it is kept. Then **whole notes as cards** (Starky, 2026-12-02), "Pinned" first, then "Loose", under small
    grey capital headings, never shelf headings. A card: white `#FFFFFF`, a 1px ink edge, 10px corners, 12px padding, 14px
-   gaps on the phone and 18px on the Mac (room for the routes, and no more: Starky, 2026-12-06), no shadow, tint or tilt. Top to bottom: a 14px dot (with its hairline if pinned) and the shelf name in small grey
+   gaps on the phone and 18px on the Mac (room for the routes, and no more: Starky, 2026-12-06), no shadow, tint or tilt. Top to bottom: a 14px dot (with its hairline if pinned) and the shelf name in small grey (a small pin ring sits at the right of this line, filled when pinned: one press pins or unpins without opening the card, Starky 2026-12-09)
    capitals, the title 14.5px 600, the contents, a small grey foot. A checklist shows every item and its dots tick right
    on the wall; points show every bullet; a page shows its opening lines; a line shows its words. Past 12 items or 8
    lines a card is cut and the foot says "and 9 more". Cards pack Keep-style into the shortest column (`ui/pages/wall.js`):
