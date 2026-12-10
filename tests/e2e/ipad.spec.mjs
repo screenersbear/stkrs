@@ -13,6 +13,8 @@ for (const size of sizes) {
     test.use({ viewport: size.viewport, screen: size.viewport, hasTouch: true });
     test('the phone site takes the Mac look, and a note opens over the wall', async ({ page, baseURL }) => {
       const problems = watch(page, new URL(baseURL).origin);
+      // A real iPad reads 5 fingers; Playwright's WebKit on Linux reads 0 even with touch on, so CI read a computer.
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }));
       await page.goto('/?phone');
       const html = page.locator('html');
       await expect(html).toHaveClass(/\bmac\b/);
