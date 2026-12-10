@@ -62,7 +62,7 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
     box.focus();
   });
   // A tap anywhere on the bar that is not one of its buttons starts typing, so its edges count too (Starky, 2026-12-06).
-  form.addEventListener('pointerdown', (event) => {
+  form.addEventListener(window.PointerEvent ? 'pointerdown' : 'touchstart', (event) => { // iOS 12 has touches, no pointers
     if (event.target === box || event.target.closest('button')) return;
     event.preventDefault();
     box.focus();

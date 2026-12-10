@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gapOf, addFlexGaps, withFixesFirst, oldPathOf, splitValues, expandInset, oneMoreStepUp } from '../../engine/logic/old-safari.mjs';
+import { gapOf, addFlexGaps, oldEntry, oldPathOf, splitValues, expandInset, oneMoreStepUp } from '../../engine/logic/old-safari.mjs';
 
 describe('gapOf', () => {
   it('reads one gap for both ways', () => {
@@ -51,13 +51,17 @@ describe('addFlexGaps', () => {
   });
 });
 
-describe('withFixesFirst', () => {
-  it('puts the fixes import first', () => {
-    expect(withFixesFirst("import { a } from './a.js';")).toBe("import './old-safari-fixes.js';\nimport { a } from './a.js';");
+describe('oldEntry', () => {
+  it('loads the fixes first, then the app', () => {
+    expect(oldEntry()).toBe("import '../tools/old-safari-fixes.js';\nimport './app.js';\n");
   });
-  it('still loads the fixes for an empty file', () => {
-    expect(withFixesFirst('')).toBe("import './old-safari-fixes.js';\n");
-    expect(withFixesFirst(undefined)).toBe("import './old-safari-fixes.js';\n");
+  it('takes another place for the fixes', () => {
+    expect(oldEntry('./fixes.js')).toBe("import './fixes.js';\nimport './app.js';\n");
+  });
+  it('falls back to the usual place for nothing', () => {
+    expect(oldEntry(undefined)).toBe("import '../tools/old-safari-fixes.js';\nimport './app.js';\n");
+    expect(oldEntry(null)).toBe(oldEntry());
+    expect(oldEntry('')).toBe(oldEntry());
   });
 });
 

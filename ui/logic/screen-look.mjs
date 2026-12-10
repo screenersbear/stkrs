@@ -13,3 +13,11 @@ export function lookFor(mode, width, height, touches) {
   const side = Math.min(Number(width) || 0, Number(height) || 0);
   return side >= TABLET_SIDE ? 'mac' : 'phone';
 }
+
+// How many fingers the screen reads (nav: navigator, win: window). iOS 12 has no navigator.maxTouchPoints (Safari 13
+// added it), so his iPad mini 3 read as a computer: where the count is missing, touch events mean one finger at least.
+export function touchesOf(nav, win) {
+  const count = nav?.maxTouchPoints;
+  if (typeof count === 'number') return count;
+  return win && 'ontouchstart' in win ? 1 : 0;
+}
