@@ -58,6 +58,12 @@ describe('grownPage', () => {
     expect(page).toMatchObject({ pinned: false, became: [], becameNote: '', movedOn: '', archived: '' });
   });
   it('lands beside the note', () => expect(page.place).toBe(Date.parse(note.made)));
+  it('stays in the note’s project, so it shows in that project’s notebook (Starky, 2026-12-10)', () => {
+    const inside = at(5, { text: 'Shot list', project: '20261207-090000-pppp' });
+    expect(grownPage(inside, [inside], { date: DATE, offset: 0 }).project).toBe('20261207-090000-pppp');
+  });
+  it('a note on the main wall grows a page on the main wall', () => expect(page.project).toBe(''));
+  it('a note with no project field grows a page with none', () => expect(grownPage(at(6, { project: undefined, text: 'z' }), [], { date: DATE, offset: 0 }).project).toBe(''));
   it('an empty note gives a page with no writing, only its first log line', () => {
     const empty = grownPage(at(2, { text: '' }), [], { date: DATE, offset: 0 });
     expect(wordsOfPage(empty.text)).toBe('');

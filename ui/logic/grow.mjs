@@ -18,7 +18,7 @@ export function placeBeside(scraps, note) {
   return below ? (placeOf(note) + placeOf(below)) / 2 : placeOf(note) - STEP;
 }
 
-// The new page for a note. date: a Date (the page's made time). random: for its id, as in ui/logic/ids.mjs. Its log
+// The new page for a note, in the same project as the note (or on the main wall with it). date: a Date (the page's made time). random: for its id, as in ui/logic/ids.mjs. Its log
 // starts with "Started as a note: <its title>", dated when the note was made (handoff item 8B). offset: the clock's
 // minutes from UTC (the device's own unless told).
 export function grownPage(note, scraps, { date, random = Math.random, offset } = {}) {
@@ -28,7 +28,7 @@ export function grownPage(note, scraps, { date, random = Math.random, offset } =
   return {
     id: newId(date, random), made: at, changed: at, kind: 'page', shelf: note.shelf, sortedBy: note.sortedBy,
     pinned: false, movedOn: '', archived: '', became: [], becameNote: '', from: note.from, text: started,
-    place: placeBeside(scraps, note), grewFrom: note.id,
+    place: placeBeside(scraps, note), grewFrom: note.id, project: note.project || '', // in the note's project, so it shows in its notebook
   };
 }
 
