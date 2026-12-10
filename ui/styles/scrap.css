@@ -15,6 +15,12 @@ html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); bord
 @media (min-width: 901px) {
   html.mac .sheet { width: 440px; }
 }
+/* An iPad: a note opens over the whole screen, like the phone (Starky, 2026-12-10: at the side, a scroll moved the
+   wall behind it). The wall holds still while it is open. A page docked in a notebook stays docked. */
+html.tablet .sheet:not(.docked) { top: 0; right: 0; bottom: 0; left: 0; width: auto !important; border-left: 0; border-radius: 0; }
+html.tablet .sheet-back { display: none; }
+html.tablet .sheet-body { min-height: 0; -webkit-overflow-scrolling: touch; }
+html.tablet.sheet-open:not(.sheet-docked) body, html.tablet.sheet-open:not(.sheet-docked) .view { overflow: hidden; }
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px var(--gut) 0; min-height: 62px; flex: none; }
 .sheet-head .sh { flex: 1; text-align: center; font-size: calc(11px + var(--plus)); color: var(--ink); }
 html.mac .sheet-head { min-height: 56px; padding-top: 10px; }

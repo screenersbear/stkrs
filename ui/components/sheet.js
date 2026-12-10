@@ -17,6 +17,7 @@ export function openSheet({ html, wide = false, label = 'Scrap', onClose = () =>
   el.innerHTML = html;
   if (inside) root.append(el); else root.append(back, el);
   document.documentElement.classList.add('sheet-open');
+  document.documentElement.classList.toggle('sheet-docked', !!inside); // an iPad holds the wall still only for a full one
   requestAnimationFrame(() => { back.classList.add('show'); el.classList.add('show'); });
   let closed = false;
   const onKey = (event) => { if (event.key === 'Escape') close(); };
@@ -24,7 +25,7 @@ export function openSheet({ html, wide = false, label = 'Scrap', onClose = () =>
     if (closed) return;
     closed = true;
     document.removeEventListener('keydown', onKey);
-    if (current === sheet) { current = null; document.documentElement.classList.remove('sheet-open'); }
+    if (current === sheet) { current = null; document.documentElement.classList.remove('sheet-open', 'sheet-docked'); }
     back.classList.remove('show');
     el.classList.remove('show');
     const gone = () => { back.remove(); el.remove(); };
