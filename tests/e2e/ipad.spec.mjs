@@ -38,6 +38,18 @@ for (const size of sizes) {
       expect(wide).toBe(true); // nothing spills off the side
       await cards.first().locator('.card-top span').first().click();
       await expect(page.locator('.sheet.show')).toBeVisible();
+      // A note opens over the whole screen, like the phone (Starky, 2026-12-10: at the side, a scroll moved the wall).
+      await page.waitForTimeout(250);
+      const sheet = await page.locator('.sheet.show').boundingBox();
+      expect(sheet.x).toBe(0);
+      expect(sheet.y).toBe(0);
+      expect(sheet.width).toBe(size.viewport.width);
+      expect(sheet.height).toBe(size.viewport.height);
+      await expect(page.locator('.sheet-back')).toBeHidden();
+      expect(await page.locator('#view-wall').evaluate((el) => getComputedStyle(el).overflowY)).toBe('hidden'); // the wall stays put
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.sheet')).toHaveCount(0);
+      expect(await page.locator('#view-wall').evaluate((el) => getComputedStyle(el).overflowY)).not.toBe('hidden');
       expect(problems).toEqual([]);
     });
   });
