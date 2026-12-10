@@ -55,9 +55,10 @@ export function oneMoreStepUp(css) {
   return String(css ?? '').replace(/url\(\s*(['"]?)\.\.\//g, 'url($1../../');
 }
 
-// The fixes load before anything else in the old copy, so the app finds what it uses.
-export function withFixesFirst(appJs) {
-  return `import './old-safari-fixes.js';\n${String(appJs ?? '')}`;
+// The old copy's code is one plain script (old/app.js), not modules: iOS 12 never started the app as modules (Starky,
+// 2026-12-10, still a bare page). This is what the bundle starts from, read from ui/: the fixes first, then the app.
+export function oldEntry(fixes) {
+  return `import '${String(fixes || '../tools/old-safari-fixes.js')}';\nimport './app.js';\n`;
 }
 
 // Where a file of the site goes in the old copy, or null when it is not copied (only code and styles are).

@@ -38,10 +38,26 @@
       var links = document.querySelectorAll('link[rel="stylesheet"]');
       for (var i = 0; i < links.length; i += 1) links[i].href = 'old/' + links[i].getAttribute('href');
       window.stkrsOld = true;
-      var app = document.createElement('script');
-      app.type = 'module';
-      app.src = 'old/app.js';
-      document.head.appendChild(app);
+      // If the copy still trips, say what on the page (iOS 12 has no console to look in), so he can send a picture.
+      var said = false;
+      var say = function (why) {
+        if (said || document.querySelector('.ring-btn svg')) return;
+        said = true;
+        var box = document.createElement('p');
+        box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:99;margin:0;padding:12px 14px;background:#fff;border:1px solid #313D45;border-radius:10px;font:15px/1.4 sans-serif;color:#313D45';
+        box.textContent = 'STKRS could not start on this iPad: ' + why;
+        document.body.appendChild(box);
+      };
+      window.addEventListener('error', function (e) { // today's app.js always trips here; only the copy's own count
+        if (String(e.filename || '').indexOf('/old/') >= 0) say(e.message || 'something in old/app.js');
+      });
+      // The copy is one plain script, run once the page is in (as modules, iOS 12 never started it).
+      document.addEventListener('DOMContentLoaded', function () {
+        var app = document.createElement('script');
+        app.src = 'old/app.js';
+        app.onerror = function () { say('old/app.js did not load'); };
+        document.body.appendChild(app);
+      });
     })();
   </script>
 </head>

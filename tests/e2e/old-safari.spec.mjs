@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Script } from 'node:vm';
 import { watch } from './_helpers.mjs';
 
 let site = '';
@@ -38,7 +39,8 @@ test('the old copy runs the wall: notes kept once, a card opens, the pin pins', 
   const cards = page.locator('#view-wall .card:not(.folder):not(.card-row)');
   await expect(cards).toHaveCount(2); // kept once each: only the old copy is running
   expect(loaded).toContain('/old/app.js');
-  expect(loaded).toContain('/old/old-safari-fixes.js');
+  expect(loaded.filter((p) => p.startsWith('/old/') && p.endsWith('.js'))).toEqual(['/old/app.js']); // one plain script
+  expect(await page.locator('script[src="old/app.js"]').getAttribute('type')).toBeNull();
   const sheets = await page.evaluate(() => [...document.styleSheets].map((s) => new URL(s.href).pathname).filter((p) => p.endsWith('.css')));
   expect(sheets.length).toBeGreaterThan(5);
   expect(sheets.filter((p) => !p.startsWith('/old/styles/'))).toEqual([]); // every style in use is the copy's
@@ -62,12 +64,38 @@ test('today\'s browsers never load the old copy', async ({ page }) => {
 
 test('the old copy holds no code newer than Safari 12 can read', () => {
   const app = readFileSync(join(site, 'old/app.js'), 'utf8');
-  expect(app.startsWith("import './old-safari-fixes.js';")).toBe(true);
-  for (const file of ['old/app.js', 'old/logic/stages.mjs', 'old/data/idb.js', 'old/logic/words.mjs']) {
-    const code = readFileSync(join(site, file), 'utf8');
-    expect(code).not.toMatch(/\?\.[a-zA-Z_$[(]|\?\?/);
-  }
+  expect(() => new Script(app)).not.toThrow(); // a plain script: no import, export or import.meta
+  expect(app).not.toMatch(/\bimport\s*\(|import\.meta/);
+  expect(app).not.toMatch(/\?\.[a-zA-Z_$[(]|\?\?/);
+  expect(app.indexOf('tools/old-safari-fixes.js')).toBeLessThan(app.indexOf('// ui/app.js')); // the fixes come first
+  expect(app.indexOf('tools/old-safari-fixes.js')).toBeGreaterThan(0);
   const frame = readFileSync(join(site, 'old/styles/frame.css'), 'utf8');
   expect(frame).not.toMatch(/(^|[;{\s])inset\s*:/);
   expect(readFileSync(join(site, 'old/styles/base.css'), 'utf8')).toContain('../../fonts/');
+});
+
+// What iOS 12 (his iPad mini 3) lacks, taken away from today's browser: no navigator.maxTouchPoints, no pointer events.
+// The iPad must still read as a touch screen and get the Mac look, and the app must start (icons, rings, the wall).
+test('an iPad on iOS 12 starts the old copy with the Mac look', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 768, height: 1024 }, screen: { width: 768, height: 1024 }, hasTouch: true, baseURL });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => undefined });
+    delete window.PointerEvent;
+    delete Element.prototype.replaceChildren;
+  });
+  const problems = watch(page, new URL(baseURL).origin);
+  await serveOld(page);
+  await page.goto('/?phone&old');
+  await expect(page.locator('html')).toHaveClass(/\bmac\b/);
+  await expect(page.locator('html')).toHaveClass(/\btablet\b/);
+  await expect(page.locator('#search-btn svg')).toBeVisible();
+  await expect(page.locator('#side .ring').first()).toBeVisible();
+  await page.locator('#capture-text').fill('Made-up: from the old iPad');
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+  await expect(page.locator('#view-wall .card:not(.folder):not(.card-row)')).toHaveCount(1);
+  await expect(page.locator('text=could not start')).toHaveCount(0);
+  expect(problems).toEqual([]);
+  await context.close();
 });

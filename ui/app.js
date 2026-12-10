@@ -26,7 +26,7 @@ import { isProject, mainWallOf, nameOf, projectWallOf } from './logic/projects.m
 import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
 import { newStage, showLife, showStageHead } from './pages/stages.js';
 import { idsInStage } from './logic/stages.mjs';
-import { lookFor } from './logic/screen-look.mjs';
+import { lookFor, touchesOf } from './logic/screen-look.mjs';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
@@ -249,7 +249,7 @@ async function start() {
   const picked = await pickStore();
   state.store = picked.store;
   state.mode = picked.mode;
-  state.look = lookFor(state.mode, screen.width, screen.height, navigator.maxTouchPoints); // an iPad keeps notes like the phone, looks like the Mac
+  state.look = lookFor(state.mode, screen.width, screen.height, touchesOf(navigator, window)); // an iPad keeps notes like the phone, looks like the Mac
   root.classList.add(state.look, ...(state.look === state.mode ? [] : ['full', 'tablet']));
   root.dataset.mode = state.mode;
   showTextSize(state.mode);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { lookFor, TABLET_SIDE } from '../../ui/logic/screen-look.mjs';
+import { lookFor, touchesOf, TABLET_SIDE } from '../../ui/logic/screen-look.mjs';
 
 describe('lookFor', () => {
   it('gives the Mac app the Mac look at any size', () => {
@@ -32,5 +32,29 @@ describe('lookFor', () => {
     expect(lookFor('phone', 'wide', 'tall', 5)).toBe('phone');
     expect(lookFor('phone', 0, 0, 5)).toBe('phone');
     expect(lookFor('phone', -800, 1000, 5)).toBe('phone');
+  });
+});
+
+// iOS 12 (his iPad mini 3) has no navigator.maxTouchPoints (Safari 13 added it): the iPad read as a computer and got
+// the phone look stretched wide. Where the count is missing, a screen that takes touches still counts as touch.
+describe('touchesOf', () => {
+  it('reads the count where the browser gives one', () => {
+    expect(touchesOf({ maxTouchPoints: 5 }, {})).toBe(5);
+    expect(touchesOf({ maxTouchPoints: 0 }, { ontouchstart: null })).toBe(0);
+  });
+  it('counts one touch on an old Safari that only has touch events', () => {
+    expect(touchesOf({}, { ontouchstart: null })).toBe(1);
+    expect(touchesOf({ maxTouchPoints: undefined }, { ontouchstart: undefined })).toBe(1);
+  });
+  it('counts none with no count and no touch events', () => {
+    expect(touchesOf({}, {})).toBe(0);
+    expect(touchesOf({ maxTouchPoints: 'many' }, {})).toBe(0);
+  });
+  it('counts none for nothing', () => {
+    expect(touchesOf(undefined, undefined)).toBe(0);
+    expect(touchesOf(null, null)).toBe(0);
+  });
+  it('gives the old iPad mini the Mac look', () => {
+    expect(lookFor('phone', 768, 1024, touchesOf({}, { ontouchstart: null }))).toBe('mac');
   });
 });
