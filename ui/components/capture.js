@@ -6,6 +6,7 @@
 // ink block that blinks like an old terminal (Starky, 2026-12-06), in place of a question.
 // The Page switch (Starky, 2026-12-12: "sometimes it's just meant to start that way") keeps it as a page from the first
 // word, with no note to grow it from: Return starts a new line, Command-Return or the + keeps it. Only one switch is on.
+// Once on, the switch reads STKRS with a full dot (Starky, 2026-12-12), so the same button takes it back to a note.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
 import { backInRing, keepRings, newRingLine, ringed } from '../logic/jot.mjs';
@@ -19,14 +20,19 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
   form.querySelector('.capture-go').innerHTML = icon('add');
   const page = form.querySelector('.jot-page');
   list.innerHTML = `${dotSvg({ color: INK, cut: 'half' }, 14)}<span>Checklist</span>`;
-  page.innerHTML = `${dotSvg({ color: INK, cut: 'ring' }, 14)}<span>Page</span>`;
+  // Off it offers a page (thick ring); on it offers the way back to a plain note (STKRS, full dot).
+  const drawPage = (on) => {
+    page.setAttribute('aria-pressed', String(on));
+    page.setAttribute('aria-label', on ? 'Back to a note' : 'Make it a page');
+    page.innerHTML = on ? `${dotSvg({ color: INK, cut: 'full' }, 14)}<span>STKRS</span>` : `${dotSvg({ color: INK, cut: 'ring' }, 14)}<span>Page</span>`;
+  };
   const isList = () => list.getAttribute('aria-pressed') === 'true';
   const isPage = () => page.getAttribute('aria-pressed') === 'true';
   // The block shows while nothing is typed and the Checklist hint is not showing.
   const blink = () => { form.classList.toggle('empty', !box.value && !isList() && !isPage()); form.classList.toggle('hinted', !!HINTS.off); };
   const setList = (on) => {
     list.setAttribute('aria-pressed', String(on));
-    if (on) page.setAttribute('aria-pressed', 'false');
+    if (on && isPage()) drawPage(false);
     box.placeholder = on ? HINTS.on : isPage() ? HINTS.page : HINTS.off;
     box.setAttribute('enterkeyhint', returnKeeps && !on && !isPage() ? 'done' : 'enter');
     blink();
@@ -55,12 +61,13 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
     box.value = '';
     picked = [];
     showPicked();
-    page.setAttribute('aria-pressed', 'false');
+    drawPage(false);
     setList(false);
     grow();
     await onKeep(text, { list: asList, page: asPage, files });
     box.focus();
   };
+  drawPage(false);
   setList(false);
   grow(); // the bar starts at the height it keeps once typing begins, so the band never jumps
   list.addEventListener('click', () => {
@@ -72,7 +79,7 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
   page.addEventListener('click', () => {
     const on = !isPage();
     if (isList()) box.value = ringed(box.value, false); // a page has no rings
-    page.setAttribute('aria-pressed', String(on));
+    drawPage(on);
     setList(false);
     grow();
     box.focus();
