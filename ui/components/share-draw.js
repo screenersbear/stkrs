@@ -3,7 +3,7 @@
 // (blocks, lines, pages) is ui/logic/share-layout.mjs.
 import { blocksOf, fitInside, fitLines, paginate, wrapLines } from '../logic/share-layout.mjs';
 import { dotColor, INK, PAPER } from '../logic/dots.mjs';
-import { dayWords } from '../logic/share-note.mjs';
+import { dayWords, stripOf } from '../logic/share-note.mjs';
 
 const GREY = '#6B7780';
 const FONT = 'Figtree, -apple-system, "Helvetica Neue", Arial, sans-serif';
@@ -107,6 +107,29 @@ function photoInto(ctx, img, x, y, w, h, r) {
   ctx.restore();
 }
 
+// The strip of update photos on the card: square frames 24px apart, the last one darkened with "+3" when more were
+// left out, and each frame's day under it in small grey words.
+async function drawStrip(ctx, strip, store, x, y, size) {
+  for (const [i, f] of strip.frames.entries()) {
+    const img = await pictureOf(store, f.name);
+    const left = x + i * (size + 24);
+    if (img) photoInto(ctx, img, left, y, size, size, 12);
+    else { ctx.fillStyle = PAPER; roundRect(ctx, left, y, size, size, 12); ctx.fill(); }
+    if (strip.more && i === strip.frames.length - 1) {
+      ctx.fillStyle = 'rgba(49, 61, 69, .55)';
+      roundRect(ctx, left, y, size, size, 12);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = font(56, 700);
+      const more = `+${strip.more}`;
+      ctx.fillText(more, left + (size - ctx.measureText(more).width) / 2, y + size / 2 - 30);
+    }
+    ctx.fillStyle = GREY;
+    ctx.font = font(24, 600);
+    ctx.fillText(f.when, left, y + size + 14);
+  }
+}
+
 // THE CARD: one picture. A photo at the top when the note has one, the title, as many words as fit, and at the foot
 // STKRS and the day.
 export async function drawCard(note, store) {
@@ -133,6 +156,11 @@ export async function drawCard(note, store) {
     y += h + 44;
   }
   const foot = H - pad * 2 - 26;
+  // The update photos (a page's log), as a strip of square frames over the foot, each with its day under it.
+  const strip = stripOf(note.updates);
+  const frame = Math.floor((inner - 2 * 24) / 3);
+  const stripTop = foot - 44 - (frame + 40);
+  const bottom = strip.frames.length ? stripTop - 20 : foot - 40;
   const plainTitle = !note.words && !img;
   const titleSize = plainTitle ? 84 : 60;
   ctx.font = font(titleSize, 700);
@@ -141,7 +169,7 @@ export async function drawCard(note, store) {
   ctx.fillStyle = INK;
   titleLines.forEach((line) => { ctx.fillText(line, x, y); y += titleSize * 1.15; });
   y += 28;
-  const room = foot - 40 - y;
+  const room = bottom - y;
   // Short words are set bigger, so a short note fills its card; longer ones at 38px, cut with … when they run over.
   const big = rowsOf(note, inner, 48, ctx);
   const rows = big.reduce((sum, row) => sum + row.height, 0) <= room ? big : rowsOf(note, inner, 38, ctx);
@@ -150,6 +178,7 @@ export async function drawCard(note, store) {
   for (const row of rows) { if (used + row.height > room) break; shown.push(row); used += row.height; }
   for (const row of shown) { row.draw(ctx, x, y); y += row.height; }
   if (shown.length < rows.length) { ctx.fillStyle = GREY; ctx.font = font(38); ctx.fillText('…', x, y - 12); }
+  await drawStrip(ctx, strip, store, x, stripTop, frame);
   ctx.fillStyle = GREY;
   ctx.font = font(26, 700);
   ctx.fillText('STKRS', x, foot);
@@ -157,6 +186,36 @@ export async function drawCard(note, store) {
   const day = dayWords(note.day);
   ctx.fillText(day, x + inner - ctx.measureText(day).width, foot);
   return canvas;
+}
+
+// The PDF's updates (a page's log entries with photos), newest first under a small UPDATES heading: each one's day,
+// its words, then its photos, two side by side at the same height (one alone takes the whole width).
+async function updateRows(note, store, inner, tallest, measureCtx) {
+  if (!note.updates?.length) return [];
+  const rows = [{ height: 110, draw: (c, x, y) => {
+    c.font = font(22, 700); c.fillStyle = GREY;
+    c.strokeStyle = '#D9D9D2'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 30); c.lineTo(x + inner, y + 30); c.stroke();
+    c.fillText('U P D A T E S', x, y + 60);
+  } }];
+  for (const u of note.updates) {
+    rows.push({ height: 54, draw: (c, x, y) => { c.font = font(26, 700); c.fillStyle = INK; c.fillText(u.when, x, y + 10); } });
+    measureCtx.font = font(28);
+    for (const line of u.words ? wrapLines(u.words, inner, (t) => measureCtx.measureText(t).width) : []) {
+      rows.push({ height: 42, draw: (c, x, y) => { c.font = font(28); c.fillStyle = INK; c.fillText(line, x, y); } });
+    }
+    const imgs = (await Promise.all(u.photos.map((name) => pictureOf(store, name)))).filter(Boolean);
+    for (let i = 0; i < imgs.length; i += 2) {
+      const pair = imgs.slice(i, i + 2);
+      const box = pair.length === 1 ? inner : (inner - 30) / 2;
+      const height = Math.min(...pair.map((img) => fitInside(img.naturalWidth, img.naturalHeight, box, pair.length === 1 ? tallest : 640).height));
+      rows.push({ height: height + 30, draw: (c, x, y) => pair.forEach((img, j) => {
+        const w = pair.length === 1 ? fitInside(img.naturalWidth, img.naturalHeight, inner, height).width : box;
+        photoInto(c, img, x + j * (box + 30), y + 14, w, height, 10);
+      }) });
+    }
+    rows.push({ height: 30, gap: true, draw: () => {} });
+  }
+  return rows;
 }
 
 // THE PDF'S PAGES: A4 at 150 dots an inch. The shelf, the title and the day at the top of the first page, then the
@@ -186,6 +245,7 @@ export async function drawPages(note, store) {
       wrapLines(photo.caption, inner, (t) => measureCtx.measureText(t).width).forEach((line) => rows.push({ height: 40, draw: (c, x, y) => { c.font = font(26); c.fillStyle = GREY; c.fillText(line, x, y); } }));
     }
   }
+  rows.push(...(await updateRows(note, store, inner, H - m * 2 - 200, measureCtx)));
   const pages = paginate(rows, H - m * 2 - 60);
   return pages.map((page, i) => {
     const { canvas, ctx } = canvasOf(W, H);

@@ -2,13 +2,13 @@
 // basically a jpeg, or a link"). Made-up notes only.
 import { describe, it, expect } from 'vitest';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
-import { dayWords, isShareName, sharedNote, shareFileName, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
+import { dayWords, isShareName, photoUpdates, sharedNote, shareFileName, stripOf, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
 import { MOST_LINK, codeOfHash, fitsInLink, fromBase64Url, linkOf, noteOfPayload, payloadOf, toBase64Url } from '../../ui/logic/share-link.mjs';
 import { blocksOf, fitInside, fitLines, paginate, plainInline, wrapLines } from '../../ui/logic/share-layout.mjs';
 import { A4, pdfOf } from '../../ui/logic/pdf-bytes.mjs';
 import { GOES, READY, SHARE_WAYS, readHtml } from '../../ui/logic/share-html.mjs';
 import { askHtml, picksHtml } from '../../ui/logic/ask-html.mjs';
-import { headHtml } from '../../ui/logic/scrap-html.mjs';
+import { actionsHtml, headHtml } from '../../ui/logic/scrap-html.mjs';
 import { freeName } from '../../engine/logic/free-name.mjs';
 
 const ID = '20261212-101500-abcd';
@@ -43,14 +43,44 @@ describe('wordsUnderTitle', () => {
 describe('sharedNote', () => {
   it('carries the title, words, kind, shelf, day and photos with captions', () => {
     const got = sharedNote(scrap({ shelf: 'Shoots & looks', files: [PIER, PDF], captions: { [PIER]: 'At the pier' } }));
-    expect(got).toEqual({ title: 'Made-up beach shoot', words: 'Bring the long lens', kind: 'note', shelf: 'Shoots & looks', day: '2026-12-12', photos: [{ name: PIER, caption: 'At the pier' }] });
+    expect(got).toEqual({ title: 'Made-up beach shoot', words: 'Bring the long lens', kind: 'note', shelf: 'Shoots & looks', day: '2026-12-12', photos: [{ name: PIER, caption: 'At the pier' }], updates: [] });
   });
   it('fills in what is missing', () => {
-    expect(sharedNote({ text: '', kind: 'odd', made: 'whenever' })).toEqual({ title: 'A note', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [] });
+    expect(sharedNote({ text: '', kind: 'odd', made: 'whenever' })).toEqual({ title: 'A note', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [], updates: [] });
     expect(sharedNote(undefined).title).toBe('A note');
   });
   it('gives a photo with no caption an empty one', () => {
     expect(sharedNote(scrap({ files: [PIER] })).photos).toEqual([{ name: PIER, caption: '' }]);
+  });
+});
+
+describe('the update photos (a page\'s log)', () => {
+  const B1 = `${ID}-3-board.jpg`;
+  const B2 = `${ID}-4-board-2.png`;
+  const B3 = `${ID}-5-light.jpg`;
+  const B4 = `${ID}-6-wall.jpg`;
+  const text = ['A long page', 'The writing', '', '## Log', '',
+    '### 2026-12-11 18:30 (-05:00)', 'Second pass at the board.', `![b](../files/${B3})`, `![c](../files/${B4})`, '',
+    '### 2026-12-10 09:12 (-05:00)', `![a](../files/${B1})`, `![a2](../files/${B2})`, `[sheet](../files/${PDF})`, '',
+    '### 2026-12-09 09:00 (-05:00)', 'Only words here', '',
+    '### 2026-12-08 08:00 (-05:00) · STKRS', `![x](../files/${PIER})`].join('\n');
+  const page = scrap({ kind: 'page', text });
+  it('keeps only his updates with photos, newest first, with their day and words', () => {
+    expect(photoUpdates(page)).toEqual([
+      { when: '11 Dec · 18:30', words: 'Second pass at the board.', photos: [B3, B4] },
+      { when: '10 Dec · 9:12', words: '', photos: [B1, B2] },
+    ]);
+    expect(sharedNote(page).updates).toHaveLength(2);
+    expect(sharedNote(page).words).toBe('The writing');
+  });
+  it('is none for a note without a log, or nothing', () => {
+    expect(photoUpdates(scrap())).toEqual([]);
+    expect(photoUpdates(undefined)).toEqual([]);
+  });
+  it('puts the newest three on the strip, oldest first, and counts the rest', () => {
+    expect(stripOf(photoUpdates(page))).toEqual({ frames: [{ name: B2, when: '10 Dec' }, { name: B3, when: '11 Dec' }, { name: B4, when: '11 Dec' }], more: 1 });
+    expect(stripOf(photoUpdates(page), 5).more).toBe(0);
+    expect(stripOf(undefined)).toEqual({ frames: [], more: 0 });
   });
 });
 
@@ -95,7 +125,7 @@ describe('the link', () => {
     expect(noteOfPayload('{"v":1,"t":"x","w":4}')).toBe(null);
   });
   it('tidies an odd kind, shelf or day', () => {
-    expect(noteOfPayload('{"v":1,"t":"x","w":"","k":"odd","s":5,"d":"soon"}')).toEqual({ title: 'x', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [] });
+    expect(noteOfPayload('{"v":1,"t":"x","w":"","k":"odd","s":5,"d":"soon"}')).toEqual({ title: 'x', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [], updates: [] });
   });
   it('writes bytes as base64url and reads them back', () => {
     const bytes = Uint8Array.from([0, 251, 255, 62, 63, 10]);
@@ -262,8 +292,9 @@ describe('the share popup and the read-only copy', () => {
   it('shows a picture made just now above the title', () => {
     expect(askHtml({ title: 'Ready', picture: 'blob:abc' })).toContain('<img class="ask-photo ask-picture" src="blob:abc"');
   });
-  it('puts the share ring at the top of an open note', () => {
-    expect(headHtml(scrap())).toContain('data-act="share"');
+  it('puts Share in the row of buttons at the bottom, not at the top (his ask)', () => {
+    expect(actionsHtml(scrap())).toContain('data-act="share" aria-label="Share"');
+    expect(headHtml(scrap())).not.toContain('data-act="share"');
   });
   it('shows the shared note read only, escaped', () => {
     const html = readHtml({ title: '<b>Pier</b>', words: '- [ ] tripod', kind: 'list', shelf: 'Shoots', day: '2026-12-12', photos: [] });
