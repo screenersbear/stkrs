@@ -66,7 +66,7 @@ describe('a scrap\'s look', () => {
 
 describe('line icons', () => {
   it('each icon is one even line on a 24 grid; an unknown one is the plus', () => {
-    expect(ICON_IDS).toEqual(['search', 'options', 'add', 'back', 'pin', 'grow', 'write', 'move', 'done', 'undo', 'archive', 'attach', 'close', 'bin']);
+    expect(ICON_IDS).toEqual(['search', 'options', 'add', 'back', 'pin', 'grow', 'write', 'move', 'done', 'undo', 'archive', 'attach', 'close', 'share', 'bin']);
     expect(icon('search')).toBe('<svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><line x1="15" y1="15" x2="19.5" y2="19.5"/></svg>');
     expect(icon('nope')).toBe(icon('add'));
     expect(icon('done', 18)).toContain('width="18" height="18"');

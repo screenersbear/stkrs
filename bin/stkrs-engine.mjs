@@ -29,13 +29,14 @@ if (demo) {
   const { isClone } = await import('../engine/io/git.mjs');
   const { makeMother } = await import('../engine/io/mother.mjs');
   const { makeOpener } = await import('../engine/io/opener.mjs');
+  const { makeShareOut } = await import('../engine/io/share-out.mjs');
   const { checkKeyOnGitHub } = await import('../engine/app.mjs');
   const { notesFolder } = await import('../engine/logic/folders.mjs');
   const notes = flag('notes', notesFolder(homedir(), existsSync));
   const store = makeFolderStore(notes);
   const syncs = existsSync(join(notes, '.git')) && (await isClone(notes));
   if (!syncs) log(`${notes} is not a copy of the sync repo yet: scraps stay on this Mac until Setup makes it one.`);
-  parts = { store, sync: syncs ? makeGitSync({ dir: notes, store, log, onSynced: () => app?.noteStatus() }) : null, mother: makeMother(), opener: makeOpener(notes), checkKey: checkKeyOnGitHub };
+  parts = { store, sync: syncs ? makeGitSync({ dir: notes, store, log, onSynced: () => app?.noteStatus() }) : null, mother: makeMother(), opener: makeOpener(notes), shareOut: makeShareOut(), checkKey: checkKeyOnGitHub };
 }
 app = makeApp({ ...parts, demo, log });
 let routesFor;

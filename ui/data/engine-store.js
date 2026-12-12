@@ -28,6 +28,8 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a) } = 
     },
     // A photo shown in the page can't send the key in a header, so it rides in the address (this Mac only).
     fileUrl: async (name) => `./api/file?name=${encodeURIComponent(name)}&k=${encodeURIComponent(key)}`,
+    // A shared PDF or card (ui/components/share.js): kept in Downloads on this Mac and opened, where the Mac's own Share is.
+    async shareOut(name, blob) { return call('POST', './api/share-out', { name, data: await blobToBase64(blob) }); },
     async open(what) { return call('POST', './api/open', { what }); },
     async pair(keyText) { return call('POST', './api/pair', { key: keyText }); },
     async lookNow() { return call('POST', './api/look', {}); },

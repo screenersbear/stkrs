@@ -42,6 +42,7 @@ export function makeDemo() {
     store: makeMemoryStore(demoScraps(Date.now())),
     sync: null,
     opener: async (what) => { opened.push(what); return true; },
+    shareOut: async (name) => { opened.push(`share:${name}`); return true; }, // nothing is written or opened
     mother: { connected: () => true, introduce: () => true, tell: (notes) => { told.push(...notes); return notes.length; }, writeStatus: () => {} },
     checkKey: async (key) => (key.includes('bad') ? { ok: false, why: 'GitHub turned that key down.' } : { ok: looksLikeKey(key) }),
     opened, told,
