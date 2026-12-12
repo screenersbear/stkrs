@@ -95,6 +95,9 @@ html.phone .stop:nth-child(4n)::before { right: 50%; }
 
 .move-panel, .kind-panel { margin: 26px var(--gut) 0; }
 .kind-picks { list-style: none; margin: 4px 0 0; padding: 0; }
+.start-project { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0 0 22px; padding: 4px 20px 4px 6px; border: 1.5px solid var(--ink); border-radius: 30px; background: var(--white); color: var(--ink); font: 700 calc(16px + var(--plus)) var(--sans); }
+.start-project:hover { background: var(--ink); color: var(--paper); }
+.start-project:hover .ring-btn { border-color: var(--paper); color: var(--paper); }
 .move-panel .dim { margin: 4px 0 6px; font-size: calc(13px + var(--plus)); }
 .shelf-picks { list-style: none; margin: 0; padding: 0; }
 .pick { width: 100%; display: flex; gap: 14px; align-items: center; min-height: 40px; font: 500 calc(15px + var(--plus)) var(--sans); text-align: left; }

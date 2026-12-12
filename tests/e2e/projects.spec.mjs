@@ -6,13 +6,25 @@ import { watch } from './_helpers.mjs';
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 const projectCard = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 
-// Opens a note, presses Move and picks one of its project buttons.
+// Opens a note, presses Move and picks one of its project buttons (no into: the first project in the list).
 async function moveInto(page, words, into) {
   await card(page, words).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
-  await page.locator(`.sheet [data-into${into === undefined ? '' : `="${into}"`}]`).first().click();
+  await page.locator(into === undefined ? '.sheet .pick[data-into]' : `.sheet [data-into="${into}"]`).first().click();
   await page.locator('.sheet [data-act="close"]').first().click();
 }
+
+test('Move opens with Start a project from this as a button, above the shelves', async ({ page }) => {
+  await page.goto('/');
+  await card(page, 'What if the hub had a lounge').locator('.card-open').click();
+  await page.locator('.sheet .acts [data-act="move"]').click();
+  const start = page.locator('.sheet .move-panel > :first-child');
+  await expect(start).toHaveClass('start-project');
+  await expect(start).toHaveText('Start a project from this');
+  const [b, s] = [await start.boundingBox(), await page.locator('.sheet .move-panel h3').first().boundingBox()];
+  expect(b.y).toBeLessThan(s.y);
+  expect(b.height).toBeGreaterThanOrEqual(44);
+});
 
 test('Start a project from a note; typing inside adds to it; the main wall shows one folder for it', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
