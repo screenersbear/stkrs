@@ -38,6 +38,16 @@ export function logHtml(scrap, { project = false } = {}) {
     + `${entries.length ? `<ol class="log-list">${entries.map((e, i) => entryHtml(e, i)).join('')}</ol>` : ''}</aside>`;
 }
 
+// Writing / Log: two tabs at the top of an open page where the log would sit under the writing (the phone, a small
+// Mac window, a notebook's dock), so the log is one press away, never a scroll to the bottom (Starky, 2026-12-12).
+// tab: the one shown, 'words' (the default) or 'log'.
+export function pageTabsHtml(scrap, tab = 'words') {
+  const on = tab === 'log' ? 'log' : 'words';
+  const n = updateCount(scrap?.text);
+  const one = (id, word) => `<button type="button" class="nb-tab" data-page-tab="${id}" aria-pressed="${id === on}">${word}</button>`;
+  return `<div class="nb-switch page-tabs" role="group" aria-label="Show the page's">${one('words', 'Writing')}${one('log', n ? `Log · ${n}` : 'Log')}</div>`;
+}
+
 // On a page's card on the wall (Starky said yes, 2026-12-07): a small ring plus at its bottom right, and, once pressed,
 // a small "Add an update" line right there with the clip, without opening the page.
 export const cardLogButtonHtml = (scrap) => (scrap?.kind === 'page'

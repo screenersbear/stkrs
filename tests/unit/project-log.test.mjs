@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { startStage, addStage } from '../../ui/logic/stages.mjs';
 import { addUpdate, entriesOf } from '../../ui/logic/page-log.mjs';
 import { descriptionOf, ownDescription, withSettings, MOST_DESCRIPTION } from '../../ui/logic/projects.mjs';
-import { addBarHtml, logHtml } from '../../ui/logic/log-html.mjs';
+import { addBarHtml, logHtml, pageTabsHtml } from '../../ui/logic/log-html.mjs';
+import { scrapHtml } from '../../ui/logic/scrap-html.mjs';
 import { viewSwitchHtml } from '../../ui/logic/notebook.mjs';
 import { projectHeadHtml, projectSettingsHtml } from '../../ui/logic/project-html.mjs';
 
@@ -91,5 +92,24 @@ describe('the Log tab', () => {
   it('the phone\'s project head has it, the Mac\'s does not', () => {
     expect(projectHeadHtml(project(), 'log')).toContain('data-nb="log" aria-pressed="true"');
     expect(projectHeadHtml(project(), 'wall', { mac: true })).not.toContain('data-nb="log"');
+  });
+});
+
+describe('Writing / Log tabs on a page', () => {
+  const page = (text) => ({ id: '20261212-090000-page', kind: 'page', shelf: 'Writing', title: '', text, made: T(1).toISOString(), changed: T(1).toISOString(), became: [], files: [], captions: {}, movedOn: '', archived: '', project: '' });
+  it('Writing is shown unless Log is asked for; Log counts its updates', () => {
+    const html = pageTabsHtml(page(logged('Words')));
+    expect(html).toContain('<div class="nb-switch page-tabs" role="group" aria-label="Show the page\'s">');
+    expect(html).toContain('data-page-tab="words" aria-pressed="true">Writing</button>');
+    expect(html).toContain('data-page-tab="log" aria-pressed="false">Log · 1</button>');
+    expect(pageTabsHtml(page(''), 'log')).toContain('data-page-tab="log" aria-pressed="true">Log</button>');
+    expect(pageTabsHtml(null, 'nonsense')).toContain('data-page-tab="words" aria-pressed="true"');
+  });
+  it('an open page carries them above its columns, which know the tab', () => {
+    const html = scrapHtml(page('Words'), { tab: 'log' });
+    expect(html.indexOf('page-tabs')).toBeLessThan(html.indexOf('page-cols'));
+    expect(html).toContain('<div class="page-cols on-log">');
+    expect(scrapHtml(page('Words'))).toContain('<div class="page-cols">');
+    expect(scrapHtml({ ...page('Words'), kind: 'note' })).not.toContain('page-tabs');
   });
 });

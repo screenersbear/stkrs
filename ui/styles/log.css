@@ -3,6 +3,18 @@
    view. The bar is solid chartreuse with two ink rings (clip, plus). Each update sits on a hairline timeline: a ring for
    his, a solid dot for the app's; its date in small mono capitals. No shadows. */
 .page-cols { display: block; }
+/* Writing / Log tabs at the top of a page, only where the log would sit under the writing (Starky, 2026-12-12): one
+   shows at a time. */
+.nb-switch.page-tabs { display: none; margin: 18px var(--gut) 0; }
+html.phone .nb-switch.page-tabs, .sheet.docked .nb-switch.page-tabs { display: inline-flex; }
+html.phone .page-cols:not(.on-log) > .page-log, html.phone .page-cols.on-log > .page-main,
+.sheet.docked .page-cols:not(.on-log) > .page-log, .sheet.docked .page-cols.on-log > .page-main { display: none; }
+html.phone .page-cols.on-log > .page-log, .sheet.docked .page-cols.on-log > .page-log { margin-top: 18px; }
+@media (max-width: 900px) {
+  html.mac .nb-switch.page-tabs { display: inline-flex; }
+  html.mac .page-cols:not(.on-log) > .page-log, html.mac .page-cols.on-log > .page-main { display: none; }
+  html.mac .page-cols.on-log > .page-log { margin-top: 18px; }
+}
 .page-log { margin: 30px var(--gut) 0; }
 .page-log > .sh { margin: 0 0 10px; }
 .log-add { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 54px; padding: 6px 8px 6px 14px; border-radius: 10px; background: var(--chartreuse); }
@@ -63,7 +75,8 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 /* On a page's card: a small ring plus at the bottom right (a 44px press), and the "Add an update" line it opens. */
 .card-log-add { position: absolute; right: 4px; bottom: 4px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); }
 .card-log-add svg { box-sizing: content-box; width: 16px; height: 16px; padding: 5px; border: 1px solid var(--ink); border-radius: 50%; background: var(--white); }
-.card:has(.card-log-add) { position: relative; } /* the plus sits in its own card's corner */
+.card:has(.card-log-add) { position: relative; }
+.card:has(.card-log) .card-log-add { display: none; } /* once the line is open its own plus keeps it; the ring plus covered it */ /* the plus sits in its own card's corner */
 .card:has(.card-log-add) .card-foot { padding-right: 40px; }
 .card-log { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 4px 4px 10px; border-radius: 8px; background: var(--chartreuse); }
 .card-log-words { flex: 1; min-width: 0; min-height: 36px; padding: 7px 0; border: 0; background: none; resize: none; font: 500 calc(14px + var(--plus)) var(--sans); color: var(--ink); }
