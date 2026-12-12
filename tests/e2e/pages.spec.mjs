@@ -8,6 +8,8 @@ import { watch } from './_helpers.mjs';
 const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
+// A page is written as it looks (ui/components/page-words.js); its value is still the page's markdown.
+const valueOf = (words) => words.evaluate((el) => el.value);
 
 const longPage = () => `# Manifesto\n${Array.from({ length: 230 }, (_, i) => `${i % 25 === 0 ? `## Part ${i / 25 + 1}\n` : ''}Line ${i}: photographs should feel like *moments* from **stories** already unfolding.`).join('\n')}\n\n- [ ] send it`;
 
@@ -36,14 +38,15 @@ test('a 2,000-word page: from the Mac to the phone and back with every word the 
   await expect(card).toBeVisible({ timeout: 10_000 });
   await expect(card).toHaveAttribute('data-shelf', 'Writing: long');
   await card.locator('.card-open').click();
-  await expect(page.locator('.sheet .page-read h3').first()).toHaveText('Part 1');
-  await page.locator('[data-act="read"]').click();
+  // Opened on the phone, it is already set as it looks (no read mode, Starky 2026-12-12): headings big, no marks.
+  await expect(page.locator('.sheet #words .ln[data-kind="h2"]').first()).toHaveText('Part 1');
+  await expect(page.locator('[data-act="read"]')).toHaveCount(0);
   const words = page.locator('.sheet #words');
-  await expect(words).toHaveValue(text);
+  await expect.poll(() => valueOf(words)).toBe(text);
   // The words grow with the page: the sheet scrolls, never a little box inside it.
   expect(await words.evaluate((el) => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
   // The caret to the very end (Cmd+End does not move it in a Mac browser, so the words went in at the start).
-  await words.evaluate((el) => { el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  await words.evaluate((el) => el.toEnd());
   await words.pressSequentially(' and more');
   await expect.poll(() => sent.length, { timeout: 10_000 }).toBeGreaterThan(0);
   const last = sent.at(-1);
@@ -66,7 +69,7 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
     await page.locator('[data-act="grow"]').click(); // asks first, in the popup
     await page.locator('.ask [data-ask="yes"]').click();
     await expect(page.locator('.sheet .about b')).toHaveText('A page');
-    await expect(page.locator('.sheet #words')).toHaveValue(text);
+    await expect.poll(() => valueOf(page.locator('.sheet #words'))).toBe(text);
     await page.locator('[data-act="close"]').click();
   }
   await page.locator('#capture .jot-list').click();
@@ -77,16 +80,22 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   await page.locator('[data-act="grow"]').click(); // asks first, in the popup
   await page.locator('.ask [data-ask="yes"]').click();
   const words = page.locator('.sheet #words');
-  await expect(words).toHaveValue('- [ ] Grow checklist test\n- [ ] tape');
-  await words.evaluate((el) => el.setSelectionRange(el.value.length, el.value.length));
+  await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n- [ ] tape');
+  await words.evaluate((el) => el.toEnd());
   await page.locator('.write-tool[data-tool="heading"]').click();
-  await expect(words).toHaveValue('- [ ] Grow checklist test\n## tape');
+  await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n## tape');
   await page.locator('.write-tool[data-tool="checkbox"]').click();
-  await expect(words).toHaveValue('- [ ] Grow checklist test\n- [ ] tape');
-  await words.evaluate((el) => el.setSelectionRange(6, 10));
+  await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n- [ ] tape');
+  await words.evaluate((el) => { // "Grow" picked
+    const range = document.createRange();
+    range.setStart(el.firstChild.firstChild, 0);
+    range.setEnd(el.firstChild.firstChild, 4);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+  });
   await page.locator('.write-tool[data-tool="bold"]').click();
   await page.locator('.write-tool[data-tool="italic"]').click();
-  await expect(words).toHaveValue('- [ ] ***Grow*** checklist test\n- [ ] tape');
+  await expect.poll(() => valueOf(words)).toBe('- [ ] ***Grow*** checklist test\n- [ ] tape');
   await expect(words).toBeFocused();
   expect(problems).toEqual([]);
 });

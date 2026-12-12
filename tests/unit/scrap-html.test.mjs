@@ -92,9 +92,10 @@ describe('one scrap', () => {
     expect(list).toContain('<h2 class="scrap-title">Kit</h2>');
     expect(list).toContain('<details class="edit"><summary>Edit it all as text</summary>');
     const page = mk(1, { kind: 'page', text: '\n# Manifesto\n\nOne **line**.' });
-    expect(wordsHtml(page, { reading: true })).toBe('<h2 class="scrap-title">Manifesto</h2><div class="page-read"><p>One <strong>line</strong>.</p></div>');
-    expect(wordsHtml(mk(1, { kind: 'page', text: 'Only a title' }), { reading: true })).toContain('Nothing written under the title yet.');
-    expect(wordsHtml(page, { reading: false })).toContain('<textarea');
+    // A page is always written as it looks (no read mode): heading and bold shown, the marks kept in the lines.
+    expect(wordsHtml(page)).toContain('<div class="ln" data-kind="h1" data-mark="# ">Manifesto</div><div class="ln" data-kind="p" data-mark=""><br></div><div class="ln" data-kind="p" data-mark="">One <b>line</b>.</div>');
+    expect(wordsHtml(page, { reading: true })).toBe(wordsHtml(page));
+    expect(wordsHtml(page)).not.toContain('<textarea class="words"');
     expect(wordsHtml(mk(1, { kind: 'list', text: '' }))).toContain('Empty scrap');
   });
   it('what it became: this scrap, then a ring for each answer, the chosen ones full and bold', () => {
@@ -159,8 +160,8 @@ describe('one scrap', () => {
     expect(a).not.toContain('data-act="moved"');
     expect(a).toContain('data-act="bin" aria-label="Bin">');
     expect(actionsHtml(mk(1, { pinned: true }))).toContain('aria-label="Unpin"');
-    expect(actionsHtml(mk(1, { kind: 'page' }))).toContain('data-act="read" aria-label="Read"');
-    expect(actionsHtml(mk(1, { kind: 'page' }), { reading: true })).toContain('data-act="read" aria-label="Write"');
+    expect(actionsHtml(mk(1, { kind: 'page' }))).not.toContain('data-act="read"'); // no read mode
+    expect(actionsHtml(mk(1, { kind: 'page' }))).not.toContain('data-act="grow"'); // already a page
     expect(actionsHtml(mk(1, { movedOn: '2026-12-01T00:00:00.000Z' }))).toContain('data-act="restore" aria-label="Restore"'); // checked off before
     expect(actionsHtml(mk(1, { movedOn: '2026-12-01T00:00:00.000Z' }))).not.toContain('data-act="back"');
     expect(a).toContain('data-act="archive" aria-label="Archive"');
@@ -174,7 +175,7 @@ describe('one scrap', () => {
     expect(actionsHtml(mk(1), { armed: true })).toContain('aria-label="Sure?" data-armed="true"');
     expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Grow">'); // Grow asks in a popup now
     expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="bin" aria-label="Bin">');
-    expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="read" aria-label="Read"');
+    expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="pin"');
     expect(actionsHtml(mk(1), { open: 'move' })).toContain('aria-expanded="true"');
   });
   it('the whole sheet', () => {

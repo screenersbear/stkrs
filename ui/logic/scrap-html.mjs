@@ -2,8 +2,9 @@
 // "Next phase for this idea" as a hairline path of rings, the title, the words (a checklist's items are dots: a thin
 // ring to do, a full dot done), and a row of ring buttons along the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
 import { projectMoveHtml } from './project-html.mjs';
-import { escapeHtml as esc, pageHtml } from './markdown.mjs';
+import { escapeHtml as esc } from './markdown.mjs';
 import { TOOLS } from './write-tools.mjs';
+import { editorHtml } from './page-lines.mjs';
 import { itemsOf, pointsOf, shownTitle, splitItems, tally } from './words.mjs';
 import { ALL_SHELVES, placedBy } from './sort.mjs';
 import { BECAME, isClosed, labelOf, shortLabel } from './became.mjs';
@@ -74,26 +75,22 @@ export function checklistHtml(scrap, { doneOpen = false } = {}) {
 }
 
 // A page's box holds only his writing; its log is drawn beside it (ui/logic/log-html.mjs).
-const box = (scrap) => `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.kind === 'page' ? wordsOfPage(scrap.text) : scrap.text)}</textarea>`;
+// A page is written as it looks (ui/components/page-words.js): headings big, bullets and boxes drawn, no marks shown.
+const box = (scrap) => (scrap.kind === 'page'
+  ? `<page-words class="words page-words" id="words" contenteditable="true" role="textbox" aria-multiline="true" aria-label="The words" data-empty="Write as much or as little as you like.">${editorHtml(wordsOfPage(scrap.text))}</page-words>`
+  : `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.text)}</textarea>`);
 
 // A page being written: the plain writing tools over the words (ui/logic/write-tools.mjs), as quiet words, not icons.
 export const toolsHtml = () => `<div class="write-tools" role="toolbar" aria-label="Writing tools" aria-controls="words">${TOOLS.map((t) => `<button type="button" class="write-tool" data-tool="${t.id}">${t.name}</button>`).join('')}</div>`;
-
-// The words after the title, set as a page.
-const bodyOf = (text) => {
-  const lines = text.split('\n');
-  return lines.slice(lines.findIndex((l) => l.trim()) + 1).join('\n');
-};
 
 // His own title, in a box at the top of the words (Starky, 2026-12-07: "an ability to edit it later"). Kept as he
 // leaves it; Return keeps it too.
 export const titleBoxHtml = (scrap) => `<textarea class="title-words" id="title-words" rows="1" maxlength="${MOST_TITLE}" placeholder="Add a title" aria-label="Title" enterkeyhint="done">${esc(scrap.title ?? '')}</textarea>`;
 
+// A page has no separate read mode (Starky, 2026-12-12: "all formatting should always be visible"): it is always
+// written as it looks.
 export function wordsHtml(scrap, view = {}) {
-  const { reading = false } = view;
   const title = `<h2 class="scrap-title">${esc(shownTitle(scrap) || 'Empty scrap')}</h2>`;
-  // Read as a page: with his own title, every line is the page; without, the first line is its title.
-  if (scrap.kind === 'page' && reading) return `${title}<div class="page-read">${pageHtml(scrap.title ? wordsOfPage(scrap.text) : bodyOf(wordsOfPage(scrap.text))) || '<p>Nothing written under the title yet.</p>'}</div>`;
   const own = titleBoxHtml(scrap);
   if (scrap.kind === 'list') return `${own}${scrap.title ? '' : title}${checklistHtml(scrap, view)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
   return scrap.kind === 'page' ? `${own}${toolsHtml()}${box(scrap)}` : `${own}${box(scrap)}`;
@@ -129,8 +126,8 @@ const act = (id, iconId, word, extra = '') => `<div class="act"><button type="bu
 
 // Grow asks first, in a popup in the middle of the screen (ui/components/ask.js); Bin turns to Sure? on the first
 // press and throws it away on the second, with no line at the bottom (Starky, 2026-12-07).
-export function actionsHtml(scrap, { reading = false, armed = false, open = '' } = {}) {
-  const grow = scrap.kind === 'page' ? act('read', reading ? 'write' : 'grow', reading ? 'Write' : 'Read') : act('grow', 'grow', 'Grow');
+export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
+  const grow = scrap.kind === 'page' ? '' : act('grow', 'grow', 'Grow'); // a page is already grown, and has no read mode
   // Archive is the one way to close (Starky, 2026-12-07; there is no Done button): off the wall and kept. An archived
   // note, or one checked off before, offers Restore instead.
   const put = isClosed(scrap) ? act('restore', 'undo', 'Restore') : act('archive', 'archive', 'Archive');

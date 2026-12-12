@@ -4,25 +4,31 @@
 // points): every line, the first too, is one thing to do, drawn with a ring as he types ("○ milk").
 // While it is on, Return starts a new ringed line and Command-Return (or the +) keeps it. Empty, the bar shows a thick
 // ink block that blinks like an old terminal (Starky, 2026-12-06), in place of a question.
+// The Page switch (Starky, 2026-12-12: "sometimes it's just meant to start that way") keeps it as a page from the first
+// word, with no note to grow it from: Return starts a new line, Command-Return or the + keeps it. Only one switch is on.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
 import { backInRing, keepRings, newRingLine, ringed } from '../logic/jot.mjs';
 import { pickedHtml } from '../logic/attachments.mjs';
 
-const HINTS = { off: '', on: 'One thing per line' }; // off: the words an empty bar shows ('' for the blinking block)
+const HINTS = { off: '', on: 'One thing per line', page: 'Start a page' }; // off: the words an empty bar shows ('' for the blinking block)
 
 export function wireCapture({ form, onKeep, returnKeeps = true }) {
   const box = form.querySelector('textarea');
   const list = form.querySelector('.jot-list');
   form.querySelector('.capture-go').innerHTML = icon('add');
+  const page = form.querySelector('.jot-page');
   list.innerHTML = `${dotSvg({ color: INK, cut: 'half' }, 14)}<span>Checklist</span>`;
+  page.innerHTML = `${dotSvg({ color: INK, cut: 'ring' }, 14)}<span>Page</span>`;
   const isList = () => list.getAttribute('aria-pressed') === 'true';
+  const isPage = () => page.getAttribute('aria-pressed') === 'true';
   // The block shows while nothing is typed and the Checklist hint is not showing.
-  const blink = () => { form.classList.toggle('empty', !box.value && !isList()); form.classList.toggle('hinted', !!HINTS.off); };
+  const blink = () => { form.classList.toggle('empty', !box.value && !isList() && !isPage()); form.classList.toggle('hinted', !!HINTS.off); };
   const setList = (on) => {
     list.setAttribute('aria-pressed', String(on));
-    box.placeholder = on ? HINTS.on : HINTS.off;
-    box.setAttribute('enterkeyhint', returnKeeps && !on ? 'done' : 'enter');
+    if (on) page.setAttribute('aria-pressed', 'false');
+    box.placeholder = on ? HINTS.on : isPage() ? HINTS.page : HINTS.off;
+    box.setAttribute('enterkeyhint', returnKeeps && !on && !isPage() ? 'done' : 'enter');
     blink();
   };
   const grow = () => { box.style.height = 'auto'; box.style.height = `${Math.min(box.scrollHeight + 4, innerHeight * 0.4)}px`; blink(); };
@@ -45,12 +51,14 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
     const files = picked;
     if (!text.replace(/○/g, '').trim() && !files.length) { box.focus(); return; } // nothing but rings: nothing to keep
     const asList = isList();
+    const asPage = isPage();
     box.value = '';
     picked = [];
     showPicked();
+    page.setAttribute('aria-pressed', 'false');
     setList(false);
     grow();
-    await onKeep(text, { list: asList, files });
+    await onKeep(text, { list: asList, page: asPage, files });
     box.focus();
   };
   setList(false);
@@ -58,6 +66,14 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
   list.addEventListener('click', () => {
     setList(!isList());
     box.value = ringed(box.value, isList());
+    grow();
+    box.focus();
+  });
+  page.addEventListener('click', () => {
+    const on = !isPage();
+    if (isList()) box.value = ringed(box.value, false); // a page has no rings
+    page.setAttribute('aria-pressed', String(on));
+    setList(false);
     grow();
     box.focus();
   });
@@ -81,7 +97,7 @@ export function wireCapture({ form, onKeep, returnKeeps = true }) {
       return;
     }
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
-    if (event.metaKey || event.ctrlKey || (returnKeeps && !isList())) { event.preventDefault(); keep(); return; }
+    if (event.metaKey || event.ctrlKey || (returnKeeps && !isList() && !isPage())) { event.preventDefault(); keep(); return; }
     if (!isList()) return;
     event.preventDefault();
     const next = newRingLine(box.value, box.selectionStart, box.selectionEnd);
