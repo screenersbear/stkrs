@@ -1,12 +1,15 @@
-// STKRS' marks.
+// STKRS' mark in Dots (the same drawing as ui/icon.svg): three overlapping dots on paper, printed over each other like
+// inks (multiply), the middle one cut like a list (a thin ring with its left half filled).
 //   Menu bar: a template picture (it follows the menu bar's light or dark text): a full dot and a list's half dot side
 //   by side. A small dot appears above them when sync has trouble, so the state never rests on colour.
-//   App icon (the same drawing as ui/icon.svg): the seven shelf rings in the wall's 2-3-2 cluster, each filled flat to the
-//   wave (30/45/60/75/60/45/30%), on paper with no edge (Starky's pick, 2026-12-12; replaced icon D's three dots).
+//   App icon: the three dots (paper, ink, violet) on the jot bar's green (icon D, Starky 2026-12-06).
 import AppKit
 
 enum Glyph {
     static let paper = NSColor(srgbRed: 0.980, green: 0.980, blue: 0.969, alpha: 1)
+    static let chartreuse = NSColor(srgbRed: 0.886, green: 0.902, blue: 0.0, alpha: 1)   // #E2E600, the jot bar
+    static let ink = NSColor(srgbRed: 0.192, green: 0.239, blue: 0.271, alpha: 1)        // #313D45
+    static let violet = NSColor(srgbRed: 0.420, green: 0.247, blue: 0.851, alpha: 1)     // #6B3FD9
 
     // A circle of radius r around (x, y), in a box whose units run 0 to 64 with y going down (as in the SVG).
     static func circle(_ box: NSRect, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat) -> NSBezierPath {
@@ -48,48 +51,22 @@ enum Glyph {
         return image
     }
 
-    // The seven shelf rings of the app icon, in the 64 box (y down, as in the SVG): colour, centre, fill.
-    struct Ring { let color: NSColor; let x: CGFloat; let y: CGFloat; let fill: CGFloat }
-    static let ringSize: CGFloat = 16.4
-    static let ringLine: CGFloat = 1.25
-    static let rings: [Ring] = {
-        let hex: [UInt32] = [0xA1062A, 0xFF8A3D, 0x6B3FD9, 0x13803F, 0x313D45, 0xF6CF3A, 0x57BDA2]
-        let wave: [CGFloat] = [0.3, 0.45, 0.6, 0.75, 0.6, 0.45, 0.3]
-        let size = Glyph.ringSize
-        let step: CGFloat = size + 1.0
-        let rowDrop: CGFloat = step * CGFloat(3).squareRoot() / 2
-        let top: CGFloat = (64 - size - 2 * rowDrop) / 2 + size / 2
-        var centres: [(CGFloat, CGFloat)] = []
-        for (row, count) in [2, 3, 2].enumerated() {
-            for i in 0..<count { centres.append((32 + (CGFloat(i) - CGFloat(count - 1) / 2) * step, top + CGFloat(row) * rowDrop)) }
-        }
-        return (0..<7).map { (i: Int) -> Ring in
-            let c = hex[i]
-            let color = NSColor(srgbRed: CGFloat((c >> 16) & 0xFF) / 255, green: CGFloat((c >> 8) & 0xFF) / 255, blue: CGFloat(c & 0xFF) / 255, alpha: 1)
-            return Ring(color: color, x: centres[i].0, y: centres[i].1, fill: wave[i])
-        }
-    }()
-
     // The app icon at one size: ui/icon.svg drawn natively.
     static func icon(_ side: CGFloat) -> NSImage {
         NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
             let tile = rect.insetBy(dx: side * 0.09, dy: side * 0.09)
             let u = tile.width / 64
-            paper.setFill()
-            NSBezierPath(roundedRect: tile, xRadius: 14 * u, yRadius: 14 * u).fill()
-            let r = ringSize / 2
-            for ring in rings {
-                ring.color.setFill(); ring.color.setStroke()
-                // The flat fill: the whole dot, clipped to below its level line.
-                let level = ring.y + r - ringSize * ring.fill
-                NSGraphicsContext.saveGraphicsState()
-                NSBezierPath(rect: NSRect(x: tile.minX, y: tile.minY, width: tile.width, height: (64 - level) * u)).addClip()
-                circle(tile, ring.x, ring.y, r).fill()
-                NSGraphicsContext.restoreGraphicsState()
-                let edge = circle(tile, ring.x, ring.y, r - ringLine / 2)
-                edge.lineWidth = ringLine * u
-                edge.stroke()
-            }
+            // The jot bar's green, no edge; the dots print over each other (not over the green), as the SVG's isolated group.
+            let ground = NSBezierPath(roundedRect: tile, xRadius: 14 * u, yRadius: 14 * u)
+            chartreuse.setFill(); ground.fill()
+            let cg = NSGraphicsContext.current?.cgContext
+            cg?.beginTransparencyLayer(auxiliaryInfo: nil)
+            cg?.setBlendMode(.multiply)
+            paper.setFill(); circle(tile, 21, 27, 13).fill()
+            ink.setFill(); ink.setStroke(); halfDot(tile, 34, 38, 13, width: 3.1)
+            violet.setFill(); circle(tile, 44, 25, 13).fill()
+            cg?.setBlendMode(.normal)
+            cg?.endTransparencyLayer()
             return true
         }
     }

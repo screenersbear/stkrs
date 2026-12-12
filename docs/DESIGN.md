@@ -37,8 +37,8 @@ behind the cards, a big dot cropped at each card's corner.
   set level, a wave for the look (Starky, 2026-12-07): 30, 45, 60, 75, 60, 45, 30% across his seven, fullest in the
   middle row of the Mac's cluster; an added shelf starts the wave again. The fills never follow the counts.
 - Each ring is a button: it shows only that shelf, and again shows all. It says "Lists and errands, 3 of 4 loose".
-- Mac: a centred cluster at the top of the left column, 98px rings 6px apart in rows of 2, 3, 2 (more shelves add rows
-  of up to 3, each row as close under the last as it can sit without touching). Under it the shelf list: every shelf,
+- Mac and iPad: the app icon (icon D, 168px) centred at the top of the left column, where a cluster of rings used to be
+  (Starky, 2026-12-12: the old app icon goes in the app; the rings never became the icon). Under it the shelf list: every shelf,
   a 16px ring with the same fill, the name, a two-digit count in small mono ("03"); empty shelves in grey words.
 - Phone, and a Mac window narrower than 900px: one row across the top, 46px rings evenly spaced; past seven they shrink
   (36px at the least), then wrap. No shelf list.
@@ -209,6 +209,7 @@ behind the cards, a big dot cropped at each card's corner.
 
 ## The icon and the menu bar
 
-Three overlapping dots on plain paper, printed over each other, the middle one cut like a checklist (`ui/icon.svg`,
-`mac/Glyph.swift`). No ink edge round it (Starky, 2026-12-02); checked at 16, 32, 64 and 128px. The menu bar shows a full dot and a list's half dot; a small dot appears above them when sync has
+Icon D: three overlapping dots (paper, ink, violet) on the jot bar's green #E2E600, printed over each other, the middle
+one cut like a checklist (`ui/icon.svg`, `mac/Glyph.swift`, and at the top of the Mac's wall `ui/logic/logo.mjs`;
+`node tools/icon-png.mjs` redraws the phone's PNGs). PR 65's seven-ring icon was a mix-up and is undone (2026-12-12). No ink edge round it (Starky, 2026-12-02); checked at 16, 32, 64 and 128px. The menu bar shows a full dot and a list's half dot; a small dot appears above them when sync has
 trouble.

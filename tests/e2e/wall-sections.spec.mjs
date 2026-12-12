@@ -50,7 +50,7 @@ test('a shelf picked: its name heads the list, the Projects row hides, All shelv
   }
   const card = page.locator('#view-wall .card-group[aria-label="Loose"] .card').first();
   const shelf = await card.getAttribute('data-shelf');
-  await page.locator(`.ring-pick[data-filter="${shelf}"]`).click();
+  await page.locator(`#side [data-filter="${shelf}"]:visible`).click(); // a ring on the phone, the shelf list on the Mac
   await expect(page.locator('#view-wall .shelf-head b')).toHaveText(shelf);
   await expect(page.locator('#view-wall .shelf-head .sh').first()).toHaveText(/^Shelf · \d+ loose$/);
   await expect(page.locator('#view-wall .project-row')).toHaveCount(0);
