@@ -41,7 +41,7 @@
 .jot-list, .jot-page { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; font: 700 calc(11.5px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
 .jot-list svg, .jot-page svg { opacity: .55; }
 .jot-list[aria-pressed="true"] svg, .jot-page[aria-pressed="true"] svg { opacity: 1; }
-.jot-list:hover span, .jot-list[aria-pressed="true"] span, .jot-page:hover span, .jot-page[aria-pressed="true"] span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
+.jot-list:hover span, .jot-list[aria-pressed="true"] span, .jot-page:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
 html.mac .jot { margin-top: 18px; min-height: 64px; padding: 10px 10px 10px 20px; gap: 14px; }
 html.mac .jot textarea { font-size: calc(18px + var(--plus)); }
 .find { margin: 10px var(--gut) 0; }
