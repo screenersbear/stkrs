@@ -2,13 +2,15 @@
 // is handed in, so the demo and the tests run the same code with stand-ins:
 //   store   the notes folder (engine/folder-store.mjs)        sync    the git beat (engine/sync.mjs), or null
 //   mother  Mother's connected folder + the status file       opener  opens the key page or the folder
+//   shareOut(name, bytes) -> true when a shared PDF or card was kept in Downloads and opened (engine/io/share-out.mjs)
 //   checkKey(key, repo) -> { ok, why? }: can this key reach the private repo?
 import { tidy } from '../ui/logic/scrap-format.mjs';
 import { pairLink, DATA_REPO, looksLikeKey } from '../ui/logic/pair.mjs';
 import { lessonsFor, statusOf } from './logic/mother-notes.mjs';
 import { isFileName, MOST_BYTES, typeOf } from '../ui/logic/attachments.mjs';
+import { isShareName } from '../ui/logic/share-note.mjs';
 
-export function makeApp({ store, sync = null, mother, opener, checkKey, demo = false, now = () => new Date(), log = () => {} }) {
+export function makeApp({ store, sync = null, mother, opener, shareOut = async () => false, checkKey, demo = false, now = () => new Date(), log = () => {} }) {
   const status = () => statusOf({ scraps: store.list(), sync: sync?.state() ?? {}, at: now().toISOString(), syncs: !!sync });
   let statusTimer = null;
   const noteStatus = () => {
@@ -55,6 +57,13 @@ export function makeApp({ store, sync = null, mother, opener, checkKey, demo = f
       return bytes ? { raw: bytes, type: typeOf(name) } : { code: 404, body: { ok: false, error: 'No such file.' } };
     },
     'POST /api/open': async ({ what }) => ({ ok: await opener(what) }),
+    // A shared PDF or card (ui/components/share.js), as base64: only a plain name ending .pdf or .jpg.
+    'POST /api/share-out': async ({ name, data }) => {
+      if (!isShareName(name)) return { code: 400, body: { ok: false, error: 'That is not a name STKRS shares.' } };
+      const bytes = Buffer.from(String(data ?? ''), 'base64');
+      if (!bytes.length || bytes.length > MOST_BYTES) return { code: 400, body: { ok: false, error: 'That file is empty or over 20 MB.' } };
+      return (await shareOut(name, bytes)) ? { ok: true } : { ok: false, error: 'It could not be kept in Downloads.' };
+    },
     'POST /api/pair': async ({ key }) => {
       if (!looksLikeKey(key)) return { ok: false, error: 'That does not look like a GitHub key. It starts with github_pat_.' };
       const checked = await checkKey(key.trim(), DATA_REPO);

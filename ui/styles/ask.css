@@ -29,3 +29,12 @@
 .ask-chip button { min-width: 36px; min-height: 36px; font-size: calc(16px + var(--plus)); color: var(--ink); }
 .ask-file { min-height: 44px; }
 .ask { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
+/* Share's three ways (ui/components/share.js): big choices one under the other, each a 1px ink box with its name in
+   bold and a line of grey words under it. */
+.ask-picks { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.ask-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 56px; padding: 10px 14px; border: 1px solid var(--ink); border-radius: 10px; background: var(--white); color: var(--ink); text-align: left; }
+.ask-pick b { font: 700 calc(16px + var(--plus))/1.25 var(--sans); }
+.ask-pick span { font-size: calc(13px + var(--plus)); line-height: 1.35; color: var(--grey); }
+@media (hover: hover) { .ask-pick:hover { background: var(--band); } }
+/* A card or a PDF page made just now: shown whole, on paper. */
+.ask-picture { border: 1px solid var(--band); background: var(--paper); }
