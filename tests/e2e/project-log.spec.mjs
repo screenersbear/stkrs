@@ -39,6 +39,7 @@ test('Mac: the log beside the wall keeps updates and each new stage\'s line; the
   await expect(page.locator('#set-words')).toHaveValue('');
   await page.locator('#set-words').fill('Made-up description');
   await page.locator('.project-set [data-set="save"]').click();
+  await expect(page.locator('#toast')).toContainText('Project saved.'); // kept before the reload, never cut off mid-save
   await expect(log.locator('.log-entry')).toHaveCount(2); // the log kept
   await page.reload();
   await page.locator('#view-wall .folder', { hasText: 'Made-up log project' }).locator('.card-open').click();
