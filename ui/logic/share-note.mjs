@@ -1,8 +1,9 @@
 // WHAT A SHARED NOTE CARRIES (Starky, 2026-12-12: "add a share button ... pdf, a shareable card ... or a link"): its
-// title, its words, its shelf and its day, and its photos with their captions. A page's log stays out: only his
-// writing is shared. Pure; ui/components/share.js makes the PDF, the card and the link from it.
+// title, its words, its shelf and its day, and its photos with their captions. A page's log stays out, except the
+// updates that carry photos (Starky, 2026-12-12: "I added some photos as updates/context. is there a way to add that
+// to the export card ... and the pdf as well?"): those come with their day and their words. Pure; ui/components/share.js makes the PDF, the card and the link from it.
 import { shownTitle, titleOf } from './words.mjs';
-import { wordsOfPage } from './page-log.mjs';
+import { entriesOf, shownStamp, wordsOfPage } from './page-log.mjs';
 import { isImage } from './attachments.mjs';
 
 const KINDS = ['note', 'points', 'list', 'page'];
@@ -19,7 +20,23 @@ export function wordsUnderTitle(scrap) {
   return lines.slice(first + 1).join('\n').trim();
 }
 
-// The note as shared: { title, words, kind, shelf, day (YYYY-MM-DD), photos: [{ name, caption }] }.
+// A page's updates that carry photos, newest first: [{ when ("7 Dec · 9:12"), words, photos: [names] }]. Lines the
+// app wrote itself, and updates with only words or only other files, stay out.
+export function photoUpdates(scrap) {
+  return entriesOf(scrap?.text)
+    .filter((e) => !e.app && e.files.some(isImage))
+    .map((e) => ({ when: shownStamp(e.at), words: e.text, photos: e.files.filter(isImage) }));
+}
+
+// The newest `most` update photos for the card's strip, set oldest to newest, left to right, like frames on a roll:
+// { frames: [{ name, when }], more: how many were left out }.
+export function stripOf(updates, most = 3) {
+  // Newest first all through: the newest update first, and in each update its last photo first.
+  const all = (updates ?? []).flatMap((u) => [...u.photos].reverse().map((name) => ({ name, when: u.when.split(' · ')[0] })));
+  return { frames: all.slice(0, most).reverse(), more: Math.max(0, all.length - most) };
+}
+
+// The note as shared: { title, words, kind, shelf, day (YYYY-MM-DD), photos: [{ name, caption }], updates }.
 export function sharedNote(scrap) {
   const photos = (scrap?.files ?? []).filter(isImage).map((name) => ({ name, caption: scrap.captions?.[name] ?? '' }));
   return {
@@ -29,6 +46,7 @@ export function sharedNote(scrap) {
     shelf: String(scrap?.shelf || 'Ideas'),
     day: /^\d{4}-\d{2}-\d{2}/.test(String(scrap?.made ?? '')) ? String(scrap.made).slice(0, 10) : '',
     photos,
+    updates: photoUpdates(scrap),
   };
 }
 
