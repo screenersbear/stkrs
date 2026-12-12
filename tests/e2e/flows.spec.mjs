@@ -114,8 +114,9 @@ test('Checklist on the jot line: every line, the first too, has its ring and bec
 test('dots: pressing a checklist on the wall opens it and ticks nothing; it ticks open, a scrap pins and moves, and the rings follow', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  const total = async () => Number((await page.locator('.ring-pick').first().getAttribute('aria-label')).match(/of (\d+) loose/)[1]);
-  await expect(page.locator('.ring-pick')).toHaveCount(7);
+  const pick = page.locator('#side [data-filter]'); // the phone's rings, or the Mac's shelf list under the logo
+  const total = async () => Number((await pick.first().getAttribute('aria-label')).match(/of (\d+) loose/)[1]);
+  await expect(pick).toHaveCount(7);
   const before = await total();
   await page.locator('#capture-text').fill('Smoke machine list\n- [ ] fluid\n- [ ] fan');
   await page.locator('#capture .capture-go').click();
@@ -243,18 +244,32 @@ test('a line opens with the cursor at the end of its words', async ({ page, base
   expect(problems).toEqual([]);
 });
 
+test('the Mac: the old app icon sits where the rings were; a narrow window brings the rings back', async ({ page }, info) => {
+  test.skip(info.project.name === 'iphone', 'the phone keeps its row of rings');
+  await page.goto('/');
+  const logo = page.locator('#side .side-logo svg');
+  await expect(logo).toBeVisible();
+  await expect(logo.locator('rect')).toHaveAttribute('fill', '#E2E600');
+  await expect(page.locator('#side .ring-pick')).toHaveCount(0);
+  await expect(page.locator('#side .shelf-pick')).toHaveCount(7);
+  await page.setViewportSize({ width: 800, height: 700 });
+  await expect(page.locator('#side .phone-rings .ring-pick')).toHaveCount(7);
+  await expect(logo).toHaveCount(0);
+});
+
 test('the rings: one per shelf, a ring shows only its shelf and again shows all; the halftone sits below the words', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   const all = await page.locator('#view-wall .card').count();
-  const ring = page.locator('.ring-pick[data-filter="Clients & calls"]');
+  // The Mac shows the logo where the rings were, so its shelf list picks; the phone's row of rings still does.
+  const ring = page.locator('#side [data-filter="Clients & calls"]:visible');
   await expect(ring).toHaveAttribute('aria-label', /^Clients and calls, \d+ of \d+ loose$/);
   await ring.click();
   await expect(ring).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#view-wall .wall-note')).toHaveCount(0);
   expect(await page.locator('#view-wall .card').count()).toBeLessThan(all);
-  await page.locator('.ring-pick[data-filter="Clients & calls"]').click();
+  await ring.click();
   await expect(page.locator('#view-wall .card')).toHaveCount(all);
   const halftone = page.locator('.halftone:visible');
   await expect(halftone).toHaveCount(1);

@@ -3,6 +3,7 @@
 // checklist is ticked there, not on the wall); a ring or a shelf shows only its cards, and pressing it again shows them all.
 import { wallHtml } from '../logic/wall-html.mjs';
 import { halftoneHtml, ringsHtml, shelfRowsHtml } from '../logic/rings.mjs';
+import { logoHtml } from '../logic/logo.mjs';
 import { columnsFor, shortestColumn } from '../logic/card-html.mjs';
 import { findIn } from '../logic/search.mjs';
 import { fitTitle } from './fit-type.js';
@@ -29,11 +30,12 @@ export function packCards(el, phone) {
   drawRoutes(el); // the dotted lines from notes to the pages that grew from them
 }
 
-// ctx: { scraps, shelf, small, onFilter(shelf) }. small: the phone's one row of rings, no shelf list.
+// ctx: { scraps, shelf, small, onFilter(shelf) }. small: the phone's one row of rings, no shelf list. The Mac and iPad
+// show the logo (icon D) at the top in place of the rings (Starky, 2026-12-12); the shelf list picks a shelf there, and
+// a window too narrow for it is small, so it gets the row of rings.
 export function renderSide(el, ctx) {
-  const rings = ringsHtml(ctx.scraps, { phone: ctx.small, on: ctx.shelf });
-  el.innerHTML = ctx.small ? rings
-    : `${rings}<div class="side-shelves"><h3 class="sh">Shelves</h3>${shelfRowsHtml(ctx.scraps, { on: ctx.shelf })}</div>${halftoneHtml(ctx.scraps)}`;
+  el.innerHTML = ctx.small ? ringsHtml(ctx.scraps, { phone: true, on: ctx.shelf })
+    : `${logoHtml()}<div class="side-shelves"><h3 class="sh">Shelves</h3>${shelfRowsHtml(ctx.scraps, { on: ctx.shelf })}</div>${halftoneHtml(ctx.scraps)}`;
   el.onclick = (event) => {
     const pick = event.target.closest('[data-filter]');
     return pick ? ctx.onFilter(pick.dataset.filter === ctx.shelf ? '' : pick.dataset.filter) : undefined;
