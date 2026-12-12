@@ -33,7 +33,7 @@ html.phone .jot-attach { width: 38px; }
 html.phone .jot-list, html.phone .jot-page { justify-content: center; width: 38px; padding: 0; }
 html.phone .jot-list span, html.phone .jot-page span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html.phone .jot-list svg, html.phone .jot-page svg { width: 18px; height: 18px; padding-bottom: 3px; border-bottom: 1.5px solid transparent; }
-html.phone .jot-list[aria-pressed="true"] svg, html.phone .jot-page[aria-pressed="true"] svg { border-bottom-color: var(--ink); }
+html.phone .jot-list[aria-pressed="true"] svg { border-bottom-color: var(--ink); }
 html.phone .jot .capture-go { margin-left: 4px; }
 /* A note with photos or files starts with a small box for words, so the photo sits close under it; the box grows as
    he writes (ui/pages/scrap.js fit). Starky, 2026-12-07: "it had all this empty space in it". */
