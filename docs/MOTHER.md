@@ -29,7 +29,9 @@ the next beat. She should leave the words below `---` alone, and never send them
 She should also leave `project:` alone (the project a note is in: the id of another file in the folder, one with
 `kind: project`, whose title is the project's name and whose words are its description; it also has `wall_color:`,
 and since 2026-12-09 may have `stages:`, its stages as `Idea 2026-11-21T09:00:00.000Z; Mockups 2026-12-06T10:00:00.000Z`,
-each a name then when it started, oldest first; she leaves that line alone too). A project file with `archived:` set is
+each a name then when it started, oldest first; she leaves that line alone too). Since 2026-12-12 a project file's
+words may end in a `## Log` like a page's (dated `###` updates, newest first, `· STKRS` on the app's own lines such as
+"Next stage: Shoot"); the description is the words above it. A project file with `archived:` set is
 put away whole: its stickers keep their `project:` line and stay with it, off the main wall, though their own `archived:`
 is empty.
 She should also leave `place:` alone: it is where Starky once dragged the note on his wall (a number, higher is nearer

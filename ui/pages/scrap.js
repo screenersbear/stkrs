@@ -10,6 +10,7 @@ import { checklistHtml, scrapHtml, topHtml } from '../logic/scrap-html.mjs';
 import { KIND_WORDS, CUTS } from '../logic/dots.mjs';
 import { edited } from '../logic/ids.mjs';
 import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/words.mjs';
+import { showPageTab } from '../components/page-tabs.js';
 import { addItemAfter, addItemBefore, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
 import { addBecame, archive, BECAME, dropBecame, labelOf, shortLabel, unarchive } from '../logic/became.mjs';
@@ -34,10 +35,11 @@ export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
   if (!scrap) return null;
   // projects: his projects, for Move (read each time Move opens, so a new one is there).
-  const view = { open: '', armed: false, logArmed: -1, projects: [],
+  const view = { open: '', armed: false, projects: [],
     projectName: projectsOf(ctx.all()).find((p) => p.id === scrap.project)?.title ?? '' }; // its project, named over the shelf
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
+  sheet.el.classList.add('note'); // the Mac opens a note as a popup in the middle (scrap.css)
   const iso = () => ctx.now().toISOString();
 
   // A page's words grow with what is written, so the whole page scrolls as one (never a small box inside it). So do
@@ -137,7 +139,7 @@ export function openScrap(id, ctx) {
     }
   });
   // The log's wiring loads when a note is first opened, so the wall opens as fast as before (ui/pages/page-log.js).
-  import('./page-log.js').then(({ wireLog }) => wireLog(sheet.el, { get: () => scrap, keep, flush, view, paint, now: ctx.now, store: () => ctx.store(), say: (why) => toast(why, true),
+  import('./page-log.js').then(({ wireLog }) => wireLog(sheet.el, { get: () => scrap, keep, flush, now: ctx.now, store: () => ctx.store(), say: (why) => toast(why, true),
     quiet: async (next, said) => { scrap = next; try { await ctx.save(scrap); toast(said); } catch (error) { toast(error.message, true); } } }));
   sheet.el.addEventListener('focusout', (event) => {
     if (event.target.matches?.('.item-words[data-add]')) addFrom(event.target);
@@ -186,6 +188,7 @@ export function openScrap(id, ctx) {
   sheet.el.addEventListener('click', async (event) => {
     const hit = event.target.closest('button');
     if (!hit || hit.type === 'submit') return;
+    if (hit.dataset.pageTab) { view.tab = hit.dataset.pageTab; return showPageTab(sheet.el, view.tab); } // Writing / Log
     if (hit.dataset.tool) {
       const box = sheet.el.querySelector('#words');
       if (box.useTool) return box.useTool(hit.dataset.tool); // a page (ui/components/page-words.js)
@@ -226,7 +229,12 @@ export function openScrap(id, ctx) {
       // also writes a line in the log ("Next phase: an app change", handoff item 8B).
       const marked = had ? dropBecame(scrap, what, iso()) : addBecame(scrap, what, iso());
       const logged = !had && scrap.kind === 'page' ? { ...marked, text: addUpdate(marked.text, { words: `Next phase: ${labelOf(what).toLowerCase()}`, app: true }, ctx.now()) } : marked;
-      return keep(logged, had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
+      if (logged !== marked) view.tab = 'log'; // where the log has its own tab, it opens on the new line
+      const kept = keep(logged, had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
+      // The new log line pops in ready for his own words (Starky, 2026-12-12): the cursor waits at its end.
+      const line = logged !== marked && sheet.el.querySelector('.log-entry.app .log-text[data-entry="0"]');
+      if (line) { line.focus(); line.setSelectionRange(line.value.length, line.value.length); }
+      return kept;
     }
     if (act === 'close') return sheet.close();
     // Share's code loads only when pressed, so the wall opens as fast as before (ui/components/share.js).

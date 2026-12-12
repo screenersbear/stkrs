@@ -5,6 +5,9 @@
 .ring-pick { display: block; padding: 0; border-radius: 50%; }
 .ring-pick svg { display: block; width: 100%; height: auto; }
 .mac-rings { margin: 20px auto 0; }
+/* The logo (icon D) where the Mac's rings were (Starky, 2026-12-12). A narrow window gets the phone's row of rings. */
+.side-logo { display: flex; justify-content: center; margin: 22px auto 0; }
+.side-logo svg { display: block; }
 .mac-rings .ring-pick { position: absolute; width: 98px; height: 98px; }
 .phone-rings { display: grid; grid-template-columns: repeat(var(--per-row), minmax(0, var(--ring))); justify-content: space-between; row-gap: 14px; margin: 12px var(--gut) 0; }
 .phone-rings .ring-pick { position: relative; width: 100%; }

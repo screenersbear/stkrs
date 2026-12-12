@@ -19,6 +19,7 @@ export const HOW = Object.freeze([
   { name: 'Projects', cut: 'hair', words: 'A project holds stickers that belong together, as a folder at the top of the wall. Press the + at the end of that row, or use Move in a note to start one or put a note in one. Inside, the jot bar adds to the project.' },
   { name: 'Notebook', cut: 'ring', words: 'Inside a project, the switch at the top shows it as a wall of stickers or as a notebook: its pages in a list, with the stickers that are not pages yet under them. It remembers which you chose for each project. On the Mac the page opens beside the list and New page starts one; on the phone the jot bar starts a page.' },
   { name: 'Stages', cut: 'hair', words: 'A project can have stages, named by you. The plus beside its path starts one, and the time before the first becomes Idea. Press the path for Life of the project: each stage with its dates and what was added during it. Press a stage to see only what came in then. Archive project in its settings puts it away whole.' },
+  { name: 'Project log', cut: 'ring', words: 'A project keeps a log too, like a page\'s: on the Mac down the right of its wall, on the phone under Log in the switch at the top. Each new stage writes its own line there.' },
   { name: 'Next phase', cut: 'full', words: 'Tap what the idea is turning into, like a shoot or a post. It only marks it; Archive asks the rest when you close it.' },
   { name: 'Rings', cut: 'hair', words: 'One ring for each shelf. Tap a ring to see only its notes; tap it again to see them all.' },
 ]);

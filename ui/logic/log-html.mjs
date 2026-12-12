@@ -1,8 +1,9 @@
 // A PAGE'S LOG, DRAWN (handoff item 8B; the 03-page-log mockup, 2026-12-07): "Log · 4 updates", the chartreuse
 // "Add an update" bar (a clip for a photo or file, a plus to keep it), then each update on a hairline timeline, newest on
-// top: its date in small mono capitals, its words (a box he can change), its photos whole and its files as chips, and
-// Remove (press twice, like Bin). Lines the app wrote ("Started as a note", "Next phase") sit on a solid dot and are not
-// edited. Pure strings; ui/pages/page-log.js wires them. armed: the index of the update whose Remove was pressed once.
+// top: its date in small mono capitals, its words (a box he can change), its photos whole and its files as chips, and a
+// small x at the right of its date that asks in the popup before it goes (Starky, 2026-12-12). Lines the app wrote
+// ("Started as a note", "Next phase: a shoot") sit on a solid dot; he can type over them and x them out like his own.
+// Pure strings; ui/pages/page-log.js wires them.
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { isImage, shownName } from './attachments.mjs';
@@ -12,27 +13,39 @@ const fileHtml = (name) => (isImage(name)
   ? `<a class="file-open log-photo" data-file="${esc(name)}" target="_blank" rel="noopener"><img data-file="${esc(name)}" alt="${esc(shownName(name))}"></a>`
   : `<a class="file-open log-file" data-file="${esc(name)}" target="_blank" rel="noopener">${icon('attach', 16)}<span>${esc(shownName(name))}</span></a>`);
 
-// The bar to add an update. id: where its picked files show (one bar per page, or one on a card).
-export function addBarHtml() {
-  return `<form class="log-add" aria-label="Add an update/context"><label class="visually-hidden" for="log-words">Add an update/context</label>`
-    + `<textarea id="log-words" class="log-words" rows="1" placeholder="Add an update/context" enterkeyhint="done"></textarea>`
+// The bar to add an update. id: its box's id (a page's is log-words; a project's log has its own, as both can be on
+// screen at once).
+export function addBarHtml(id = 'log-words') {
+  return `<form class="log-add" aria-label="Add an update/context"><label class="visually-hidden" for="${id}">Add an update/context</label>`
+    + `<textarea id="${id}" class="log-words" rows="1" placeholder="Add an update/context" enterkeyhint="done"></textarea>`
     + `<button type="button" class="log-clip" data-log="clip" aria-label="Add a photo or file to the update">${icon('attach', 18)}</button>`
     + `<input type="file" class="log-file-pick" multiple hidden aria-hidden="true" tabindex="-1">`
     + `<button type="submit" class="log-go" aria-label="Keep the update">${icon('add', 18)}</button><span class="log-picked"></span></form>`;
 }
 
-function entryHtml(e, i, armed) {
-  const words = e.app ? `<p class="log-text">${esc(e.text)}</p>`
-    : `<textarea class="log-text" data-entry="${i}" rows="1" aria-label="Update from ${esc(shownStamp(e.at))}" placeholder="No words">${esc(e.text)}</textarea>`;
-  const drop = e.app ? '' : `<button type="button" class="log-drop" data-log="drop" data-entry="${i}"${armed === i ? ' data-armed="true"' : ''}>${armed === i ? 'Sure?' : 'Remove'}</button>`;
-  return `<li class="log-entry${e.app ? ' app' : ''}"><p class="log-when">${esc(shownStamp(e.at))}</p>${words}${e.files.map(fileHtml).join('')}${drop}</li>`;
+function entryHtml(e, i) {
+  const when = esc(shownStamp(e.at));
+  const words = `<textarea class="log-text" data-entry="${i}" rows="1" aria-label="Update from ${when}" placeholder="${e.app ? 'Add your words' : 'No words'}">${esc(e.text)}</textarea>`;
+  const drop = `<button type="button" class="log-drop" data-log="drop" data-entry="${i}" aria-label="Remove the update from ${when}">${icon('close', 14)}</button>`;
+  return `<li class="log-entry${e.app ? ' app' : ''}"><div class="log-head"><p class="log-when">${when}</p>${drop}</div>${words}${e.files.map(fileHtml).join('')}</li>`;
 }
 
-export function logHtml(scrap, { armed = -1 } = {}) {
+// A page's log, or with project, a project's (the same log down the side of its wall; Starky, 2026-12-12).
+export function logHtml(scrap, { project = false } = {}) {
   const entries = entriesOf(scrap?.text);
   const n = updateCount(scrap?.text);
-  return `<aside class="page-log" aria-label="Log"><h3 class="sh">Log · ${n} ${n === 1 ? 'update' : 'updates'}</h3>${addBarHtml()}`
-    + `${entries.length ? `<ol class="log-list">${entries.map((e, i) => entryHtml(e, i, armed)).join('')}</ol>` : ''}</aside>`;
+  return `<aside class="page-log${project ? ' project-log' : ''}" aria-label="${project ? 'Project log' : 'Log'}"><h3 class="sh">Log · ${n} ${n === 1 ? 'update' : 'updates'}</h3>${addBarHtml(project ? 'plog-words' : 'log-words')}`
+    + `${entries.length ? `<ol class="log-list">${entries.map((e, i) => entryHtml(e, i)).join('')}</ol>` : ''}</aside>`;
+}
+
+// Writing / Log: two tabs at the top of an open page where the log would sit under the writing (the phone, a small
+// Mac window, a notebook's dock), so the log is one press away, never a scroll to the bottom (Starky, 2026-12-12).
+// tab: the one shown, 'words' (the default) or 'log'.
+export function pageTabsHtml(scrap, tab = 'words') {
+  const on = tab === 'log' ? 'log' : 'words';
+  const n = updateCount(scrap?.text);
+  const one = (id, word) => `<button type="button" class="nb-tab" data-page-tab="${id}" aria-pressed="${id === on}">${word}</button>`;
+  return `<div class="nb-switch page-tabs" role="group" aria-label="Show the page's">${one('words', 'Writing')}${one('log', n ? `Log · ${n}` : 'Log')}</div>`;
 }
 
 // On a page's card on the wall (Starky said yes, 2026-12-07): a small ring plus at its bottom right, and, once pressed,

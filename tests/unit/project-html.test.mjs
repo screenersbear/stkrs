@@ -1,6 +1,6 @@
 // PROJECTS, DRAWN (handoff item 8A; the 01 and 02 mockups; as folders since item 9A). Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { STACK, MOST_DOTS, NEW_FOLDER, folderCount, folderFill, projectCardHtml, projectRowHtml, projectHeadHtml, projectSettingsHtml, projectMoveHtml } from '../../ui/logic/project-html.mjs';
+import { STACK, MOST_DOTS, NEW_FOLDER, folderCount, folderFill, projectCardHtml, projectRowHtml, projectHeadHtml, projectSettingsHtml, projectMoveHtml, startProjectHtml } from '../../ui/logic/project-html.mjs';
 import { wallHtml } from '../../ui/logic/wall-html.mjs';
 import { moveHtml } from '../../ui/logic/scrap-html.mjs';
 import { projectsHtml } from '../../ui/logic/settings-html.mjs';
@@ -106,11 +106,11 @@ describe('projectSettingsHtml', () => {
 
 describe('projectMoveHtml (Move)', () => {
   const other = tidy({ id: '20261207-150000-zine', kind: 'project', title: 'Zine' });
-  it('a loose note: each project to put it in, and Start a project from this', () => {
+  it('a loose note: each project to put it in, no Start (that is the button at the top)', () => {
     const html = projectMoveHtml(sticker(1, { project: '' }), [project(), other]);
     expect(html).toContain('<h3 class="sh move-sh">Move to a project</h3>');
     expect(html).toContain(`data-into="${P}">${STACK}<span>Summoning &lt;sickness&gt;</span>`);
-    expect(html).toContain('data-into="new">Start a project from this</button>');
+    expect(html).not.toContain('data-into="new"');
     expect(html).not.toContain('Back on the main wall');
   });
   it('a sticker in a project: where it is, the others, and the way back', () => {
@@ -119,15 +119,36 @@ describe('projectMoveHtml (Move)', () => {
     expect(html).not.toContain(`data-into="${P}"`);
     expect(html).toContain('data-into="">Back on the main wall</button>');
   });
-  it('no projects yet: only Start; nothing for a project or nothing', () => {
-    expect(projectMoveHtml(sticker(1, { project: '' }))).not.toContain('shelf-picks');
+  it('a sticker alone in its only project: still the way back', () => {
+    expect(projectMoveHtml(sticker(1), [project()])).toContain('Back on the main wall');
+  });
+  it('no projects yet: nothing; nothing for a project or nothing', () => {
+    expect(projectMoveHtml(sticker(1, { project: '' }))).toBe('');
     expect(projectMoveHtml(project(), [])).toBe('');
     expect(projectMoveHtml(undefined, [])).toBe('');
   });
   it('sits under the shelves in Move', () => {
     const html = moveHtml(sticker(1, { project: '' }), [project()]);
     expect(html.indexOf('Move to a shelf')).toBeLessThan(html.indexOf('Move to a project'));
-    expect(moveHtml(sticker(1, { project: '' }))).toContain('Start a project from this');
+  });
+});
+
+describe('startProjectHtml (the top of Move)', () => {
+  it('a button with a + ring for a note or a page', () => {
+    const html = startProjectHtml(sticker(1, { kind: 'page' }));
+    expect(html).toContain('<button type="button" class="start-project" data-into="new">');
+    expect(html).toContain('<span>Start a project from this</span>');
+    expect(html).toContain('class="ring-btn small"');
+  });
+  it('nothing for a project or nothing', () => {
+    expect(startProjectHtml(project())).toBe('');
+    expect(startProjectHtml(undefined)).toBe('');
+  });
+  it('comes first in Move, before the shelves, with or without projects', () => {
+    for (const html of [moveHtml(sticker(1, { project: '' })), moveHtml(sticker(1), [project()])]) {
+      expect(html.indexOf('class="start-project"')).toBeGreaterThan(-1);
+      expect(html.indexOf('class="start-project"')).toBeLessThan(html.indexOf('Move to a shelf'));
+    }
   });
 });
 

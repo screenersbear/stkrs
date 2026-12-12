@@ -9,7 +9,7 @@ import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { dotColor, dotSvg, cutOf } from './dots.mjs';
 import { marked } from './highlight.mjs';
-import { descriptionOf, FOLDER_MIX, MOST_DESCRIPTION, nameOf, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
+import { descriptionOf, FOLDER_MIX, MOST_DESCRIPTION, nameOf, ownDescription, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
 import { byTouched } from './wall-sections.mjs';
 import { MOST_TITLE } from './titles.mjs';
 import { viewSwitchHtml } from './notebook.mjs';
@@ -61,10 +61,11 @@ export function projectRowHtml(projects, scraps, { query = '' } = {}) {
 
 // The band's head inside a project: back, "Project" over its name, the Wall / Notebook switch (handoff 9B: beside the
 // name on the Mac, in a row of its own under it on the phone), its stages (9C: at the right of the band on the Mac, at
-// the right of the switch's row on the phone), settings. view: the one open now.
+// the right of the switch's row on the phone), settings. view: the one open now. The phone's switch has a third tab,
+// Log, for the project's log (view 'log').
 export function projectHeadHtml(project, view = 'wall', { mac = false } = {}) {
   return `<button type="button" class="ring-btn" data-proj="back" aria-label="Back to the main wall">${icon('back')}</button>`
-    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>${viewSwitchHtml(view)}${stagePathHtml(project, { mac })}`
+    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>${viewSwitchHtml(view, { log: !mac })}${stagePathHtml(project, { mac })}`
     + `<button type="button" class="ring-btn" data-proj="settings" aria-label="Project settings">${icon('options')}</button>`;
 }
 
@@ -76,22 +77,29 @@ export function projectSettingsHtml(project) {
   const swatch = (c) => `<button type="button" class="swatch" data-wall="${c.id}" aria-pressed="${c.id === on}" aria-label="${c.name}"><span style="background:${c.hex}"></span><b>${c.name}</b></button>`;
   return `<div class="ask project-set" role="dialog" aria-modal="true" aria-labelledby="set-title"><h2 class="sh" id="set-title">Project settings</h2>`
     + `<label class="ask-sh" for="set-name">Name</label><input id="set-name" class="set-line" maxlength="${MOST_TITLE}" value="${esc(nameOf(project))}" enterkeyhint="done">`
-    + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(project.text ?? '')}</textarea>`
+    + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(ownDescription(project))}</textarea>`
     + `<h3 class="ask-sh" id="set-wall">Wall colour</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
     + '<button type="button" class="text-btn set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
     + (project.archived ? '<button type="button" class="text-btn set-scatter" data-set="restore">Restore project</button>' : '<button type="button" class="text-btn set-scatter" data-set="archive">Archive project</button>')
     + '<div class="ask-buttons"><button type="button" class="ask-yes" data-set="save">Save</button><button type="button" class="text-btn" data-set="no">Not now</button></div></div>';
 }
 
-// Move's projects, under its shelves (handoff 8A): "Start a project from this", each project to put it in, and, for a
-// sticker in one, the way back to the main wall. projects: his projects (ui/logic/projects.mjs).
+// Move's top (Starky, 2026-12-12: "you hit move and it's start project from this as a button and then move to a shelf
+// under"): one plain button with a + ring, first thing in Move, so a page can start its own project. Not for a project.
+export function startProjectHtml(scrap) {
+  if (!scrap || scrap.kind === 'project') return '';
+  return `<button type="button" class="start-project" data-into="new"><span class="ring-btn small" aria-hidden="true">${icon('add')}</span><span>Start a project from this</span></button>`;
+}
+
+// Move's projects, under its shelves (handoff 8A): each project to put it in, and, for a sticker in one, the way back to
+// the main wall. Starting a new one is the button at the top (startProjectHtml). projects: ui/logic/projects.mjs.
 export function projectMoveHtml(scrap, projects = []) {
   if (!scrap || scrap.kind === 'project') return '';
   const here = projects.find((p) => p.id === scrap.project);
   const pick = (p) => `<li><button type="button" class="pick" data-into="${esc(p.id)}">${STACK}<span>${esc(nameOf(p))}</span></button></li>`;
   const others = projects.filter((p) => p !== here);
+  if (!here && !others.length) return '';
   return `<h3 class="sh move-sh">Move to a project</h3>${here ? `<p class="dim">In ${esc(nameOf(here))}.</p>` : ''}`
     + `${others.length ? `<ul class="shelf-picks">${others.map(pick).join('')}</ul>` : ''}`
-    + `<p class="move-project-acts">${here ? `<button type="button" class="text-btn" data-into="">Back on the main wall</button>` : ''}`
-    + '<button type="button" class="text-btn" data-into="new">Start a project from this</button></p>';
+    + (here ? '<p class="move-project-acts"><button type="button" class="text-btn" data-into="">Back on the main wall</button></p>' : '');
 }

@@ -33,11 +33,13 @@ export function pageMeta(page) {
 export const viewKey = (id) => `stkrs-project-view-${id}`;
 export const viewOf = (saved) => (saved === 'notebook' ? 'notebook' : 'wall');
 
-// The two-word switch: the open one on chartreuse.
-export function viewSwitchHtml(view) {
-  const on = viewOf(view);
-  const one = (v) => `<button type="button" class="nb-tab" data-nb="${v}" aria-pressed="${v === on}">${v === 'wall' ? 'Wall' : 'Notebook'}</button>`;
-  return `<div class="nb-switch" role="group" aria-label="Show the project as">${VIEWS.map(one).join('')}</div>`;
+// The two-word switch: the open one on chartreuse. log: a third, Log, for the project's log (the phone, Starky,
+// 2026-12-12: a tab at the top, so he never scrolls all the way down to it); view 'log' is it open.
+const SWITCH_NAMES = { wall: 'Wall', notebook: 'Notebook', log: 'Log' };
+export function viewSwitchHtml(view, { log = false } = {}) {
+  const on = log && view === 'log' ? 'log' : viewOf(view);
+  const one = (v) => `<button type="button" class="nb-tab" data-nb="${v}" aria-pressed="${v === on}">${SWITCH_NAMES[v]}</button>`;
+  return `<div class="nb-switch" role="group" aria-label="Show the project as">${[...VIEWS, ...(log ? ['log'] : [])].map(one).join('')}</div>`;
 }
 
 // The list: (on the Mac) a New page row on top, the pages, then the stickers. open: the page shown beside it now.
