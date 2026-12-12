@@ -84,15 +84,22 @@ export function projectSettingsHtml(project) {
     + '<div class="ask-buttons"><button type="button" class="ask-yes" data-set="save">Save</button><button type="button" class="text-btn" data-set="no">Not now</button></div></div>';
 }
 
-// Move's projects, under its shelves (handoff 8A): "Start a project from this", each project to put it in, and, for a
-// sticker in one, the way back to the main wall. projects: his projects (ui/logic/projects.mjs).
+// Move's top (Starky, 2026-12-12: "you hit move and it's start project from this as a button and then move to a shelf
+// under"): one plain button with a + ring, first thing in Move, so a page can start its own project. Not for a project.
+export function startProjectHtml(scrap) {
+  if (!scrap || scrap.kind === 'project') return '';
+  return `<button type="button" class="start-project" data-into="new"><span class="ring-btn small" aria-hidden="true">${icon('add')}</span><span>Start a project from this</span></button>`;
+}
+
+// Move's projects, under its shelves (handoff 8A): each project to put it in, and, for a sticker in one, the way back to
+// the main wall. Starting a new one is the button at the top (startProjectHtml). projects: ui/logic/projects.mjs.
 export function projectMoveHtml(scrap, projects = []) {
   if (!scrap || scrap.kind === 'project') return '';
   const here = projects.find((p) => p.id === scrap.project);
   const pick = (p) => `<li><button type="button" class="pick" data-into="${esc(p.id)}">${STACK}<span>${esc(nameOf(p))}</span></button></li>`;
   const others = projects.filter((p) => p !== here);
+  if (!here && !others.length) return '';
   return `<h3 class="sh move-sh">Move to a project</h3>${here ? `<p class="dim">In ${esc(nameOf(here))}.</p>` : ''}`
     + `${others.length ? `<ul class="shelf-picks">${others.map(pick).join('')}</ul>` : ''}`
-    + `<p class="move-project-acts">${here ? `<button type="button" class="text-btn" data-into="">Back on the main wall</button>` : ''}`
-    + '<button type="button" class="text-btn" data-into="new">Start a project from this</button></p>';
+    + (here ? '<p class="move-project-acts"><button type="button" class="text-btn" data-into="">Back on the main wall</button></p>' : '');
 }
