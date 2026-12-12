@@ -9,7 +9,7 @@ import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { dotColor, dotSvg, cutOf } from './dots.mjs';
 import { marked } from './highlight.mjs';
-import { descriptionOf, FOLDER_MIX, MOST_DESCRIPTION, nameOf, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
+import { descriptionOf, FOLDER_MIX, MOST_DESCRIPTION, nameOf, ownDescription, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
 import { byTouched } from './wall-sections.mjs';
 import { MOST_TITLE } from './titles.mjs';
 import { viewSwitchHtml } from './notebook.mjs';
@@ -61,10 +61,11 @@ export function projectRowHtml(projects, scraps, { query = '' } = {}) {
 
 // The band's head inside a project: back, "Project" over its name, the Wall / Notebook switch (handoff 9B: beside the
 // name on the Mac, in a row of its own under it on the phone), its stages (9C: at the right of the band on the Mac, at
-// the right of the switch's row on the phone), settings. view: the one open now.
+// the right of the switch's row on the phone), settings. view: the one open now. The phone's switch has a third tab,
+// Log, for the project's log (view 'log').
 export function projectHeadHtml(project, view = 'wall', { mac = false } = {}) {
   return `<button type="button" class="ring-btn" data-proj="back" aria-label="Back to the main wall">${icon('back')}</button>`
-    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>${viewSwitchHtml(view)}${stagePathHtml(project, { mac })}`
+    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>${viewSwitchHtml(view, { log: !mac })}${stagePathHtml(project, { mac })}`
     + `<button type="button" class="ring-btn" data-proj="settings" aria-label="Project settings">${icon('options')}</button>`;
 }
 
@@ -76,7 +77,7 @@ export function projectSettingsHtml(project) {
   const swatch = (c) => `<button type="button" class="swatch" data-wall="${c.id}" aria-pressed="${c.id === on}" aria-label="${c.name}"><span style="background:${c.hex}"></span><b>${c.name}</b></button>`;
   return `<div class="ask project-set" role="dialog" aria-modal="true" aria-labelledby="set-title"><h2 class="sh" id="set-title">Project settings</h2>`
     + `<label class="ask-sh" for="set-name">Name</label><input id="set-name" class="set-line" maxlength="${MOST_TITLE}" value="${esc(nameOf(project))}" enterkeyhint="done">`
-    + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(project.text ?? '')}</textarea>`
+    + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(ownDescription(project))}</textarea>`
     + `<h3 class="ask-sh" id="set-wall">Wall colour</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
     + '<button type="button" class="text-btn set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
     + (project.archived ? '<button type="button" class="text-btn set-scatter" data-set="restore">Restore project</button>' : '<button type="button" class="text-btn set-scatter" data-set="archive">Archive project</button>')

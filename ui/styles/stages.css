@@ -15,8 +15,8 @@
 .stage-add { position: relative; }
 .stage-add::after { content: ""; position: absolute; inset: -7px; }
 
-html.phone .project-head .stage-path { order: 4; flex: 1 1 0; min-width: 0; justify-content: flex-end; }
-html.phone .project-head .st-line { min-width: 0; }
+html.phone .project-head .stage-path { order: 4; flex: 1 1 100%; min-width: 0; justify-content: flex-start; margin-top: -8px; } /* its own row under the three tabs (2026-12-12) */
+html.phone .project-head .st-line { min-width: 0; overflow: hidden; }
 html.phone .project-head .st-line b { min-width: 0; max-width: none; }
 html.mac .project-head .stage-path { flex: none; margin: 0 16px 0 auto; align-items: flex-start; }
 .stage-path.mac .st { position: relative; display: grid; justify-items: start; gap: 2px; min-width: 96px; min-height: 44px; padding: 0 18px 0 0; text-align: left; color: var(--ink); }

@@ -13,10 +13,11 @@ const fileHtml = (name) => (isImage(name)
   ? `<a class="file-open log-photo" data-file="${esc(name)}" target="_blank" rel="noopener"><img data-file="${esc(name)}" alt="${esc(shownName(name))}"></a>`
   : `<a class="file-open log-file" data-file="${esc(name)}" target="_blank" rel="noopener">${icon('attach', 16)}<span>${esc(shownName(name))}</span></a>`);
 
-// The bar to add an update. id: where its picked files show (one bar per page, or one on a card).
-export function addBarHtml() {
-  return `<form class="log-add" aria-label="Add an update/context"><label class="visually-hidden" for="log-words">Add an update/context</label>`
-    + `<textarea id="log-words" class="log-words" rows="1" placeholder="Add an update/context" enterkeyhint="done"></textarea>`
+// The bar to add an update. id: its box's id (a page's is log-words; a project's log has its own, as both can be on
+// screen at once).
+export function addBarHtml(id = 'log-words') {
+  return `<form class="log-add" aria-label="Add an update/context"><label class="visually-hidden" for="${id}">Add an update/context</label>`
+    + `<textarea id="${id}" class="log-words" rows="1" placeholder="Add an update/context" enterkeyhint="done"></textarea>`
     + `<button type="button" class="log-clip" data-log="clip" aria-label="Add a photo or file to the update">${icon('attach', 18)}</button>`
     + `<input type="file" class="log-file-pick" multiple hidden aria-hidden="true" tabindex="-1">`
     + `<button type="submit" class="log-go" aria-label="Keep the update">${icon('add', 18)}</button><span class="log-picked"></span></form>`;
@@ -29,10 +30,11 @@ function entryHtml(e, i) {
   return `<li class="log-entry${e.app ? ' app' : ''}"><div class="log-head"><p class="log-when">${when}</p>${drop}</div>${words}${e.files.map(fileHtml).join('')}</li>`;
 }
 
-export function logHtml(scrap) {
+// A page's log, or with project, a project's (the same log down the side of its wall; Starky, 2026-12-12).
+export function logHtml(scrap, { project = false } = {}) {
   const entries = entriesOf(scrap?.text);
   const n = updateCount(scrap?.text);
-  return `<aside class="page-log" aria-label="Log"><h3 class="sh">Log · ${n} ${n === 1 ? 'update' : 'updates'}</h3>${addBarHtml()}`
+  return `<aside class="page-log${project ? ' project-log' : ''}" aria-label="${project ? 'Project log' : 'Log'}"><h3 class="sh">Log · ${n} ${n === 1 ? 'update' : 'updates'}</h3>${addBarHtml(project ? 'plog-words' : 'log-words')}`
     + `${entries.length ? `<ol class="log-list">${entries.map((e, i) => entryHtml(e, i)).join('')}</ol>` : ''}</aside>`;
 }
 

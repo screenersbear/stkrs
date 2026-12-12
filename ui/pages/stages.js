@@ -3,7 +3,7 @@
 // ui/logic/stages.mjs and ui/logic/stage-html.mjs.
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
-import { addStage, removeStage, renameStage, tidyStages, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
+import { startStage, removeStage, renameStage, tidyStages, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
 import { lifeHtml, stageHeadHtml } from '../logic/stage-html.mjs';
 import { nameOf, projectsOf } from '../logic/projects.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
@@ -22,7 +22,7 @@ export async function newStage(project, ctx) {
     field: { label: 'Name', placeholder: 'A name for the stage', most: MOST_STAGE_NAME, oneLine: true },
     names: names.length ? { heading: 'Names you have used', items: names } : null, yes: 'Start stage', no: 'Not now' });
   if (!named.ok || !named.text) return;
-  const next = addStage(project, named.text, iso(ctx));
+  const next = startStage(project, named.text, ctx.now()); // with its line in the project's log
   if (next !== project) await saved(ctx, next, `Stage started: ${tidyStages(next.stages).slice(-1)[0].name}.`);
 }
 

@@ -9,7 +9,22 @@ import { chipsHtml } from '../logic/ask-html.mjs';
 import { storeFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 
+// Every update shows whole (Starky, 2026-12-12: one was cut off). Each box is sized to its words when drawn, and again
+// whenever the log changes width (the popup opening, the window resized) or the font arrives, since a narrower column
+// wraps the same words onto more lines.
+const fitBox = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
+export const fitLog = (root) => root.querySelectorAll('.log-text, .log-words').forEach(fitBox);
+function keepFitted(root) {
+  let width = -1;
+  const again = () => requestAnimationFrame(() => fitLog(root)); // a frame later, so a resize never loops
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(([seen]) => { const w = Math.round(seen.contentRect.width); if (w !== width) { width = w; again(); } }).observe(root);
+  }
+  document.fonts?.ready.then(again);
+}
+
 export function wireLog(root, ctx) {
+  keepFitted(root);
   let picked = [];
   const showPicked = () => { const box = root.querySelector('.log-picked'); if (box) box.innerHTML = chipsHtml(picked.map((f) => f.name)); };
 

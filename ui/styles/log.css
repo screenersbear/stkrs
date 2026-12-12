@@ -32,6 +32,34 @@ textarea.log-text:focus { outline: none; border-bottom-color: var(--ink); }
   html.mac .page-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
   html.mac .page-log { position: sticky; top: 0; margin: 30px 0 0; padding: 0 var(--gut) 0 22px; border-left: 1px solid var(--ink); max-height: calc(100vh - 160px); overflow-y: auto; }
 }
+/* A page in the Mac's popup (Starky, 2026-12-12): its head (the top line, Next phase) holds still, and the writing and
+   the log each scroll on their own, so the wheel moves only the one under the pointer. Not while Move or the kinds
+   are open (they are long), and not in a notebook's dock (one column there). */
+@media (min-width: 901px) {
+  html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols):not(:has(> .move-panel, > .kind-panel)) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+  html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols) > * { flex: none; }
+  html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols):not(:has(> .move-panel, > .kind-panel)) > .page-cols { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
+  html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-cols > .page-log { position: static; max-height: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
+}
+
+/* A PROJECT'S LOG (Starky, 2026-12-12): the same log, down the right of a project's wall on the Mac, scrolling on its
+   own beside the wall; under the wall on the phone and in a small window. Life of the project takes its place while
+   it is open. */
+#plog[hidden], html[data-life] #plog { display: none; }
+/* The phone's Log tab: the log in the wall's place, and its own bar instead of the jot bar and the rings. */
+html.phone[data-log-tab] #capture, html.phone[data-log-tab] #jot-picked, html.phone[data-log-tab] #side { display: none; }
+html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
+#plog { min-height: 0; }
+.project-log { padding-bottom: 28px; }
+@media (min-width: 901px) {
+  html.mac[data-plog]:not([data-life]) .middle { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); column-gap: 0; }
+  html.mac[data-plog]:not([data-life]) .top-band { grid-column: 1 / -1; }
+  html.mac[data-plog]:not([data-life]) #view-wall { grid-column: 1; grid-row: 2; }
+  html.mac[data-plog]:not([data-life]) #plog { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }
+  html.mac #plog .project-log { flex: 1; min-height: 0; max-height: none; margin: 14px 0 18px; overflow-y: auto; overscroll-behavior: contain; }
+}
+
 /* On a page's card: a small ring plus at the bottom right (a 44px press), and the "Add an update" line it opens. */
 .card-log-add { position: absolute; right: 4px; bottom: 4px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); }
 .card-log-add svg { box-sizing: content-box; width: 16px; height: 16px; padding: 5px; border: 1px solid var(--ink); border-radius: 50%; background: var(--white); }
