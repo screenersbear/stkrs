@@ -33,15 +33,24 @@ export function namesHtml(names) {
   return `<h3 class="ask-sh" id="ask-names">${esc(names.heading ?? '')}</h3><div class="ask-names" role="group" aria-labelledby="ask-names">${names.items.map((n) => `<button type="button" class="ask-name" data-fill="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
 }
 
-export function askHtml({ title = '', words = '', field = null, names = null, photo = '', choices = null, color, file = null, yes = 'Yes', no = 'Not now' } = {}) {
+// picks: [{ id, label, words }]: big choices, one under the other; pressing one answers with its id (Share's PDF,
+// Card and Link). picture: a picture's address to show above the title (a card or a PDF's first page, made just now).
+// yes: '' leaves the yes button out (when the picks are the answers).
+export function picksHtml(picks) {
+  if (!picks?.length) return '';
+  return `<div class="ask-picks">${picks.map((p) => `<button type="button" class="ask-pick" data-ask-pick="${esc(p.id)}"><b>${esc(p.label)}</b>${p.words ? `<span>${esc(p.words)}</span>` : ''}</button>`).join('')}</div>`;
+}
+
+export function askHtml({ title = '', words = '', field = null, names = null, photo = '', picture = '', picks = null, choices = null, color, file = null, yes = 'Yes', no = 'Not now' } = {}) {
   const most = Math.max(1, Math.min(500, Math.round(Number(field?.most) || 500)));
   const box = field
     ? `<label class="${field.heading ? 'ask-sh' : 'visually-hidden'}" for="ask-text">${esc(field.heading ?? field.label ?? 'Your words')}</label><textarea id="ask-text" class="ask-text" rows="${field.oneLine ? 1 : 3}" maxlength="${most}"${field.oneLine ? ' data-one-line=""' : ''} placeholder="${esc(field.placeholder ?? '')}">${esc(field.value ?? '')}</textarea>`
     : '';
-  const picture = photo ? `<img class="ask-photo" data-file="${esc(photo)}" alt="">` : '';
-  return `<div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">${picture}<h2 class="ask-title" id="ask-title">${esc(title)}</h2>`
-    + `${words ? `<p class="ask-words">${esc(words)}</p>` : ''}${choicesHtml(choices, color)}${box}${namesHtml(names)}${fileRowHtml(file)}`
-    + `<div class="ask-buttons"><button type="button" class="ask-yes" data-ask="yes">${esc(yes)}</button><button type="button" class="text-btn" data-ask="no">${esc(no)}</button></div></div>`;
+  const shown = photo ? `<img class="ask-photo" data-file="${esc(photo)}" alt="">`
+    : picture ? `<img class="ask-photo ask-picture" src="${esc(picture)}" alt="">` : '';
+  return `<div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">${shown}<h2 class="ask-title" id="ask-title">${esc(title)}</h2>`
+    + `${words ? `<p class="ask-words">${esc(words)}</p>` : ''}${picksHtml(picks)}${choicesHtml(choices, color)}${box}${namesHtml(names)}${fileRowHtml(file)}`
+    + `<div class="ask-buttons">${yes ? `<button type="button" class="ask-yes" data-ask="yes">${esc(yes)}</button>` : ''}<button type="button" class="text-btn" data-ask="no">${esc(no)}</button></div></div>`;
 }
 
 // The files he picked in the popup: a white chip each, the paperclip and its name, and a way to take it off again.

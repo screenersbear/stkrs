@@ -1,0 +1,296 @@
+// SHARING A NOTE (Starky, 2026-12-12: "add a share button and add options to share: pdf, a shareable card that's
+// basically a jpeg, or a link"). Made-up notes only.
+import { describe, it, expect } from 'vitest';
+import { tidy } from '../../ui/logic/scrap-format.mjs';
+import { dayWords, isShareName, sharedNote, shareFileName, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
+import { MOST_LINK, codeOfHash, fitsInLink, fromBase64Url, linkOf, noteOfPayload, payloadOf, toBase64Url } from '../../ui/logic/share-link.mjs';
+import { blocksOf, fitInside, fitLines, paginate, plainInline, wrapLines } from '../../ui/logic/share-layout.mjs';
+import { A4, pdfOf } from '../../ui/logic/pdf-bytes.mjs';
+import { GOES, READY, SHARE_WAYS, readHtml } from '../../ui/logic/share-html.mjs';
+import { askHtml, picksHtml } from '../../ui/logic/ask-html.mjs';
+import { headHtml } from '../../ui/logic/scrap-html.mjs';
+import { freeName } from '../../engine/logic/free-name.mjs';
+
+const ID = '20261212-101500-abcd';
+const PIER = `${ID}-1-pier.jpg`;
+const PDF = `${ID}-2-call-sheet.pdf`;
+const scrap = (over = {}) => tidy({ id: ID, made: '2026-12-12T10:15:00.000Z', text: 'Made-up beach shoot\nBring the long lens', ...over });
+const measure = (t) => t.length * 10; // every letter 10 wide
+
+describe('wordsUnderTitle', () => {
+  it('leaves out the first line when it is the title', () => {
+    expect(wordsUnderTitle(scrap())).toBe('Bring the long lens');
+  });
+  it('keeps every line under his own title', () => {
+    expect(wordsUnderTitle(scrap({ title: 'Pier day' }))).toBe('Made-up beach shoot\nBring the long lens');
+  });
+  it('keeps every item of a checklist called Checklist', () => {
+    expect(wordsUnderTitle(scrap({ kind: 'list', text: '- [ ] tripod\n- [x] film' }))).toBe('- [ ] tripod\n- [x] film');
+  });
+  it("shares only a page's writing, never its log", () => {
+    const text = 'A long page\nThe writing\n\n## Log\n\n### 2026-12-12 10:00 (+00:00)\nA private line';
+    expect(wordsUnderTitle(scrap({ kind: 'page', text }))).toBe('The writing');
+  });
+  it('is empty for a note of only a photo, and for nothing', () => {
+    expect(wordsUnderTitle(scrap({ text: '', files: [PIER] }))).toBe('');
+    expect(wordsUnderTitle(undefined)).toBe('');
+  });
+  it('keeps every line when the first line is not the title', () => {
+    expect(wordsUnderTitle({ kind: 'note', text: '   ', files: [PIER] })).toBe('');
+  });
+});
+
+describe('sharedNote', () => {
+  it('carries the title, words, kind, shelf, day and photos with captions', () => {
+    const got = sharedNote(scrap({ shelf: 'Shoots & looks', files: [PIER, PDF], captions: { [PIER]: 'At the pier' } }));
+    expect(got).toEqual({ title: 'Made-up beach shoot', words: 'Bring the long lens', kind: 'note', shelf: 'Shoots & looks', day: '2026-12-12', photos: [{ name: PIER, caption: 'At the pier' }] });
+  });
+  it('fills in what is missing', () => {
+    expect(sharedNote({ text: '', kind: 'odd', made: 'whenever' })).toEqual({ title: 'A note', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [] });
+    expect(sharedNote(undefined).title).toBe('A note');
+  });
+  it('gives a photo with no caption an empty one', () => {
+    expect(sharedNote(scrap({ files: [PIER] })).photos).toEqual([{ name: PIER, caption: '' }]);
+  });
+});
+
+describe('dayWords', () => {
+  it('says the day in words', () => expect(dayWords('2026-12-12')).toBe('12 December 2026'));
+  it('is empty for nothing, a bad day or a month that is not one', () => {
+    expect(dayWords('')).toBe('');
+    expect(dayWords(undefined)).toBe('');
+    expect(dayWords('2026-13-01')).toBe('');
+  });
+});
+
+describe('shareFileName and isShareName', () => {
+  it('makes a plain name from the first words of the title', () => {
+    expect(shareFileName({ title: 'Beach shoot: the café, at 6!' }, 'pdf')).toBe('Beach shoot the cafe at 6.pdf');
+    expect(shareFileName({ title: 'one two three four five six seven' }, 'jpg')).toBe('one two three four five six.jpg');
+  });
+  it('falls back to STKRS note', () => {
+    expect(shareFileName({ title: '🎞️' }, 'jpg')).toBe('STKRS note.jpg');
+    expect(shareFileName(undefined, 'pdf')).toBe('STKRS note.pdf');
+  });
+  it('keeps a name it could make, and turns down anything else', () => {
+    expect(isShareName('Beach shoot.pdf')).toBe(true);
+    expect(isShareName('STKRS note.jpg')).toBe(true);
+    expect(isShareName('../secret.pdf')).toBe(false);
+    expect(isShareName('.hidden.pdf')).toBe(false);
+    expect(isShareName('note.exe')).toBe(false);
+    expect(isShareName(42)).toBe(false);
+  });
+});
+
+describe('the link', () => {
+  const note = sharedNote(scrap({ shelf: 'Shoots' }));
+  it('carries the note and gives it back', () => {
+    expect(noteOfPayload(payloadOf(note))).toEqual({ ...note, photos: [] });
+  });
+  it('turns down words that are not a shared note', () => {
+    expect(noteOfPayload('not json')).toBe(null);
+    expect(noteOfPayload('null')).toBe(null);
+    expect(noteOfPayload('{"v":2,"t":"x","w":""}')).toBe(null);
+    expect(noteOfPayload('{"v":1,"t":3,"w":""}')).toBe(null);
+    expect(noteOfPayload('{"v":1,"t":"x","w":4}')).toBe(null);
+  });
+  it('tidies an odd kind, shelf or day', () => {
+    expect(noteOfPayload('{"v":1,"t":"x","w":"","k":"odd","s":5,"d":"soon"}')).toEqual({ title: 'x', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [] });
+  });
+  it('writes bytes as base64url and reads them back', () => {
+    const bytes = Uint8Array.from([0, 251, 255, 62, 63, 10]);
+    const code = toBase64Url(bytes);
+    expect(code).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect([...fromBase64Url(code)]).toEqual([...bytes]);
+    expect([...fromBase64Url('')]).toEqual([]);
+  });
+  it('writes many bytes in pieces', () => {
+    const big = new Uint8Array(70_000).map((_, i) => i % 256);
+    expect(fromBase64Url(toBase64Url(big)).length).toBe(70_000);
+  });
+  it('turns down letters that are not base64url', () => {
+    expect(fromBase64Url('a+b/')).toBe(null);
+    expect(fromBase64Url('abcde')).toBe(null);
+    expect(fromBase64Url(7)).toBe(null);
+  });
+  it('points at read.html on the phone site, squeezed or plain', () => {
+    const bytes = Uint8Array.from([1, 2, 3]);
+    expect(linkOf(bytes, true)).toBe('https://screenersbear.github.io/stkrs/read.html#1z.AQID');
+    expect(linkOf(bytes, false, 'http://x/')).toBe('http://x/read.html#1p.AQID');
+  });
+  it("reads the code back from a link's # part", () => {
+    expect(codeOfHash('#1z.AQID')).toEqual({ squeezed: true, bytes: Uint8Array.from([1, 2, 3]) });
+    expect(codeOfHash('1p.AQID').squeezed).toBe(false);
+    expect(codeOfHash('#2z.AQID')).toBe(null);
+    expect(codeOfHash('#1z.abcde')).toBe(null);
+    expect(codeOfHash(undefined)).toBe(null);
+  });
+  it('fits only up to the longest link', () => {
+    expect(fitsInLink('x'.repeat(MOST_LINK))).toBe(true);
+    expect(fitsInLink('x'.repeat(MOST_LINK + 1))).toBe(false);
+    expect(fitsInLink(null)).toBe(false);
+  });
+});
+
+describe('plainInline', () => {
+  it('takes off bold, italic and link marks', () => {
+    expect(plainInline('**big** and *soft* and _quiet_ [site](https://example.com)')).toBe('big and soft and quiet site');
+  });
+  it('leaves other words, and nothing, alone', () => {
+    expect(plainInline('2 * 3 = 6')).toBe('2 * 3 = 6');
+    expect(plainInline(undefined)).toBe('');
+  });
+});
+
+describe('blocksOf', () => {
+  it('reads headings, lines, items, points and gaps', () => {
+    expect(blocksOf('# Plan\nIntro **line**\n\n\n- [ ] tripod\n  spare plate\n- [x] film\n- light\n2. second')).toEqual([
+      { type: 'heading', text: 'Plan' },
+      { type: 'line', text: 'Intro line' },
+      { type: 'gap', text: '' },
+      { type: 'item', text: 'tripod\nspare plate', done: false },
+      { type: 'item', text: 'film', done: true },
+      { type: 'point', text: 'light' },
+      { type: 'point', text: 'second', mark: '2.' },
+    ]);
+  });
+  it('leaves no gap at either end, and reads nothing as no blocks', () => {
+    expect(blocksOf('\n\nhello\n\n')).toEqual([{ type: 'line', text: 'hello' }]);
+    expect(blocksOf(undefined)).toEqual([]);
+    expect(blocksOf('a\r\nb')).toHaveLength(2);
+  });
+});
+
+describe('wrapLines', () => {
+  it('fills each line as far as it fits', () => {
+    expect(wrapLines('one two three four', 90, measure)).toEqual(['one two', 'three', 'four']);
+  });
+  it('keeps new lines and empty lines', () => {
+    expect(wrapLines('a\n\nb', 100, measure)).toEqual(['a', '', 'b']);
+  });
+  it('cuts a word too wide for any line', () => {
+    expect(wrapLines('hi abcdefghij', 40, measure)).toEqual(['hi', 'abcd', 'efgh', 'ij']);
+    expect(wrapLines('abcdefghij end', 40, measure)).toEqual(['abcd', 'efgh', 'ij', 'end']);
+  });
+  it('gives one empty line for nothing', () => {
+    expect(wrapLines(undefined, 50, measure)).toEqual(['']);
+  });
+});
+
+describe('fitLines', () => {
+  it('keeps lines that fit as they are', () => {
+    expect(fitLines(['a', 'b'], 3, 100, measure)).toEqual(['a', 'b']);
+  });
+  it('ends the last kept line with … that still fits', () => {
+    expect(fitLines(['abc', 'abcdefghi', 'more'], 2, 90, measure)).toEqual(['abc', 'abcdefgh…']);
+  });
+  it('keeps none when none may show', () => {
+    expect(fitLines(['a', 'b'], 0, 100, measure)).toEqual([]);
+  });
+});
+
+describe('paginate', () => {
+  const row = (height, gap = false) => ({ height, gap });
+  it('puts as many rows on a page as fit', () => {
+    expect(paginate([row(40), row(40), row(40)], 100).map((p) => p.length)).toEqual([2, 1]);
+  });
+  it('never starts a page with a gap', () => {
+    const pages = paginate([row(10, true), row(60), row(30, true), row(60)], 80);
+    expect(pages.map((p) => p.map((r) => r.height))).toEqual([[60], [60]]);
+  });
+  it('gives a row taller than a page a page of its own', () => {
+    expect(paginate([row(20), row(500), row(20)], 100).map((p) => p.length)).toEqual([1, 1, 1]);
+  });
+  it('gives one empty page for no rows', () => {
+    expect(paginate([], 100)).toEqual([[]]);
+  });
+});
+
+describe('fitInside', () => {
+  it('keeps the shape inside the box', () => {
+    expect(fitInside(2000, 1000, 1000, 1000)).toEqual({ width: 1000, height: 500 });
+    expect(fitInside(1000, 2000, 1000, 1000)).toEqual({ width: 500, height: 1000 });
+  });
+  it('is nothing for a size that is not one', () => {
+    expect(fitInside(0, 10, 10, 10)).toEqual({ width: 0, height: 0 });
+    expect(fitInside(10, 10, NaN, 10)).toEqual({ width: 0, height: 0 });
+  });
+});
+
+describe('pdfOf', () => {
+  const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9]);
+  const text = (bytes) => Array.from(bytes, (b) => String.fromCharCode(b)).join('');
+  it('makes a PDF with one A4 page per picture', () => {
+    const out = text(pdfOf([{ jpeg, width: 1240, height: 1754 }, { jpeg, width: 1240, height: 1754 }]));
+    expect(out.startsWith('%PDF-1.4')).toBe(true);
+    expect(out.trimEnd().endsWith('%%EOF')).toBe(true);
+    expect(out).toContain('/Count 2');
+    expect(out).toContain(`/MediaBox [0 0 ${A4.width.toFixed(2)} ${A4.height.toFixed(2)}]`);
+    expect(out).toContain('/Filter /DCTDecode /Length 4');
+  });
+  it('points the cross-reference at every object', () => {
+    const out = text(pdfOf([{ jpeg, width: 10, height: 10 }], { width: 100, height: 200 }));
+    const start = Number(/startxref\n(\d+)/.exec(out)[1]);
+    expect(out.slice(start, start + 4)).toBe('xref');
+    const rows = out.slice(start).split('\n').slice(3, 8);
+    rows.forEach((r, i) => expect(out.slice(Number(r.slice(0, 10)), Number(r.slice(0, 10)) + 8)).toBe(`${i + 1} 0 obj\n`));
+    expect(out).toContain('/MediaBox [0 0 100.00 200.00]');
+  });
+  it('turns down no pages or a page without its picture', () => {
+    expect(() => pdfOf([])).toThrow('at least one page');
+    expect(() => pdfOf(null)).toThrow('at least one page');
+    expect(() => pdfOf([{ jpeg: new Uint8Array(), width: 1, height: 1 }])).toThrow('its picture');
+    expect(() => pdfOf([{ jpeg, width: 0, height: 1 }])).toThrow('its picture');
+    expect(() => pdfOf([null])).toThrow('its picture');
+  });
+});
+
+describe('the share popup and the read-only copy', () => {
+  it('offers PDF, Card and Link', () => {
+    expect(SHARE_WAYS.map((w) => w.id)).toEqual(['pdf', 'card', 'link']);
+    expect(READY.pdf).toMatch(/PDF/);
+    expect(READY.card).toMatch(/card/);
+    expect(Object.keys(GOES)).toEqual(['sheet', 'mac', 'download']);
+  });
+  it('draws the picks as big choices, and no yes button when told', () => {
+    const html = askHtml({ title: 'Share this note', picks: SHARE_WAYS, yes: '' });
+    expect(html).toContain('data-ask-pick="pdf"');
+    expect(html).not.toContain('data-ask="yes"');
+    expect(picksHtml(null)).toBe('');
+    expect(picksHtml([{ id: 'x', label: 'X' }])).not.toContain('<span>');
+  });
+  it('shows a picture made just now above the title', () => {
+    expect(askHtml({ title: 'Ready', picture: 'blob:abc' })).toContain('<img class="ask-photo ask-picture" src="blob:abc"');
+  });
+  it('puts the share ring at the top of an open note', () => {
+    expect(headHtml(scrap())).toContain('data-act="share"');
+  });
+  it('shows the shared note read only, escaped', () => {
+    const html = readHtml({ title: '<b>Pier</b>', words: '- [ ] tripod', kind: 'list', shelf: 'Shoots', day: '2026-12-12', photos: [] });
+    expect(html).toContain('&lt;b&gt;Pier&lt;/b&gt;');
+    expect(html).toContain('12 December 2026');
+    expect(html).toContain('class="todo"');
+    expect(html).toContain('<span class="read-dot" style="background:#6B7780">'); // a shelf of his own: the grey dot
+  });
+  it('leaves out the day and the words when there are none', () => {
+    const html = readHtml({ title: 'Pier', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [] });
+    expect(html).not.toContain('read-day');
+    expect(html).not.toContain('read-words');
+  });
+  it('says so when the link has no note in it', () => {
+    expect(readHtml(null)).toContain('no note in it');
+  });
+});
+
+describe('freeName', () => {
+  it('keeps the name when it is free, else adds a number', () => {
+    expect(freeName('Pier.pdf', () => false)).toBe('Pier.pdf');
+    const taken = new Set(['Pier.pdf', 'Pier 2.pdf']);
+    expect(freeName('Pier.pdf', (n) => taken.has(n))).toBe('Pier 3.pdf');
+  });
+  it('copes with no ending, nothing, and every number taken', () => {
+    expect(freeName('Pier', () => false)).toBe('Pier');
+    expect(freeName(undefined, () => false)).toBe('STKRS');
+    expect(freeName('Pier.jpg', () => true)).toMatch(/^Pier \d+\.jpg$/);
+  });
+});

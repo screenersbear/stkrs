@@ -1,0 +1,27 @@
+/* A note shared as a link (read.html): the Dots look, read only. Paper, one white card with a 1px ink edge and 10px
+   corners, the shelf's dot, Figtree. */
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree-latin.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+:root { --paper: #FAFAF7; --white: #FFFFFF; --ink: #313D45; --grey: #55616A; --sans: "Figtree", "Helvetica Neue", Arial, sans-serif; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; padding: 24px 16px 40px; font: 17px/1.55 var(--sans); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+.read-card { max-width: 640px; margin: 0 auto; padding: 28px 24px 30px; border: 1px solid var(--ink); border-radius: 10px; background: var(--white); }
+.read-shelf { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 11px/16px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.read-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.read-title { margin: 14px 0 0; font: 700 28px/1.2 var(--sans); overflow-wrap: anywhere; }
+.read-day { margin: 6px 0 0; font-size: 14px; color: var(--grey); }
+.read-words { margin-top: 20px; overflow-wrap: anywhere; }
+.read-words p { margin: 0 0 14px; }
+.read-words h2, .read-words h3, .read-words h4 { font-size: 19px; line-height: 1.3; margin: 22px 0 6px; }
+.read-words ul, .read-words ol { margin: 0 0 14px; padding-left: 22px; }
+.read-words li.todo, .read-words li.done { list-style: none; position: relative; }
+.read-words li.todo::before, .read-words li.done::before { content: ""; position: absolute; left: -22px; top: .45em; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.read-words li.done { text-decoration: line-through; color: var(--grey); }
+.read-words li.done::before { background: var(--ink); }
+.read-words a { color: var(--ink); }
+.read-none .read-words { margin-top: 10px; }
+.read-foot { max-width: 640px; margin: 14px auto 0; font: 700 11px/16px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); text-align: center; }

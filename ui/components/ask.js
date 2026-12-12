@@ -1,6 +1,7 @@
 // The popup in the middle of the screen (ui/logic/ask-html.mjs): asks one thing and waits. Gives a Promise of
-// { ok, text, picked, files }: ok when he pressed the yes button (or Command/Control-Return in the box, or Return in a
-// one-line box), text what he typed, picked the ids of the rings he ticked, files the photos and files he added.
+// { ok, text, picked, files, pick }: ok when he pressed the yes button (or Command/Control-Return in the box, or Return in a
+// one-line box), text what he typed, picked the ids of the rings he ticked, files the photos and files he added, pick the id of
+// the big choice he pressed (ok too).
 // Escape, Not now or a press beside it answer no. It sits over everything, the open note too.
 import { askHtml, chipsHtml } from '../logic/ask-html.mjs';
 
@@ -18,12 +19,12 @@ export function ask(options, { onShow } = {}) {
     let files = [];
     const showChips = () => { chips.innerHTML = chipsHtml(files.map((f) => f.name)); };
     const before = document.activeElement;
-    const done = (ok) => {
+    const done = (ok, pick = '') => {
       document.removeEventListener('keydown', onKey, true);
       const picked = [...back.querySelectorAll('[data-choice][aria-pressed="true"]')].map((el) => el.dataset.choice);
       back.remove();
       before?.focus?.({ preventScroll: true });
-      answer({ ok, text: box ? box.value.trim() : '', picked, files });
+      answer({ ok, text: box ? box.value.trim() : '', picked, files, pick });
     };
     // Caught before the open note sees it, so Escape closes only the popup.
     function onKey(event) {
@@ -35,6 +36,8 @@ export function ask(options, { onShow } = {}) {
     filePick?.addEventListener('change', () => { files = [...files, ...filePick.files]; filePick.value = ''; showChips(); });
     back.addEventListener('click', (event) => {
       if (event.target === back) return done(false);
+      const way = event.target.closest('[data-ask-pick]');
+      if (way) return done(true, way.dataset.askPick);
       const ring = event.target.closest('[data-choice]');
       if (ring) return ring.setAttribute('aria-pressed', String(ring.getAttribute('aria-pressed') !== 'true'));
       const name = event.target.closest('[data-fill]');
@@ -47,7 +50,7 @@ export function ask(options, { onShow } = {}) {
       return undefined;
     });
     // With rings to tick, the first ring has the focus (so the phone's keyboard does not cover them); otherwise the box.
-    const first = back.querySelector('[data-choice]') ?? box ?? back.querySelector('[data-ask="yes"]');
+    const first = back.querySelector('[data-choice], [data-ask-pick]') ?? box ?? back.querySelector('[data-ask]');
     first.focus();
     if (first === box) box.setSelectionRange(box.value.length, box.value.length);
   });

@@ -228,6 +228,8 @@ export function openScrap(id, ctx) {
       return keep(logged, had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
     }
     if (act === 'close') return sheet.close();
+    // Share's code loads only when pressed, so the wall opens as fast as before (ui/components/share.js).
+    if (act === 'share') return import('../components/share.js').then(({ shareNote }) => shareNote(scrap, ctx.store?.()));
     if (act === 'attach') return sheet.el.querySelector('.file-pick')?.click();
     if (act === 'unfile') {
       const name = event.target.closest('[data-file]').dataset.file;
