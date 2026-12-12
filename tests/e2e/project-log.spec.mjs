@@ -60,18 +60,21 @@ test('Mac: an open page holds its head still while the writing and the log scrol
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   const sheet = page.locator('.sheet');
   await expect(sheet.locator('.page-log')).toBeVisible();
-  const look = await sheet.evaluate((el) => ({
-    body: getComputedStyle(el.querySelector('.sheet-body')).overflowY,
-    main: getComputedStyle(el.querySelector('.page-main')).overflowY,
-    log: getComputedStyle(el.querySelector('.page-log')).overflowY,
-  }));
-  expect(look).toEqual({ body: 'hidden', main: 'auto', log: 'auto' });
   // A long update shows whole, with no words hidden inside its box (Starky, 2026-12-12).
   const long = 'Made-up: '.concat('a long update that wraps over many lines in the narrow log column. '.repeat(8));
   await sheet.locator('#log-words').fill(long);
   await sheet.locator('#log-words').press('Enter');
   const kept = sheet.locator('.log-entry:not(.app) .log-text').first();
   await expect(kept).toHaveValue(long.trim());
+  const look = await sheet.evaluate((el) => ({
+    body: getComputedStyle(el.querySelector('.sheet-body')).overflowY,
+    main: getComputedStyle(el.querySelector('.page-main')).overflowY,
+    log: getComputedStyle(el.querySelector('.page-log')).overflowY,
+    list: getComputedStyle(el.querySelector('.page-log .log-list')).overflowY,
+    bar: getComputedStyle(el.querySelector('.page-log .log-add')).position,
+  }));
+  // The log's heading and bar hold still; only its updates scroll, never under the bar (Starky, 2026-12-12).
+  expect(look).toEqual({ body: 'hidden', main: 'auto', log: 'hidden', list: 'auto', bar: 'relative' });
   await page.reload();
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await expect.poll(() => sheet.locator('.log-entry:not(.app) .log-text').first().evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);

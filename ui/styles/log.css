@@ -17,14 +17,16 @@ html.phone .page-cols.on-log > .page-log, .sheet.docked .page-cols.on-log > .pag
 }
 .page-log { margin: 30px var(--gut) 0; }
 .page-log > .sh { margin: 0 0 10px; }
-.log-add { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 54px; padding: 6px 8px 6px 14px; border-radius: 10px; background: var(--chartreuse); }
+.log-add { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 54px; padding: 6px 8px 6px 14px; border-radius: 10px; background: var(--chartreuse); }
 .log-words { flex: 1; min-width: 0; min-height: 40px; padding: 9px 0; border: 0; background: none; resize: none; overflow: hidden; font: 500 calc(15px + var(--plus))/calc(22px + var(--plus)) var(--sans); color: var(--ink); }
 .log-words::placeholder { color: var(--ink); opacity: 1; }
 .log-words:focus { outline: none; }
 .log-clip, .log-go { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 50%; color: var(--ink); }
 .log-picked:empty { display: none; }
 .log-picked { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; padding-bottom: 4px; }
-.log-list { list-style: none; margin: 18px 0 0; padding: 0 0 0 22px; border-left: 1px solid var(--ink); }
+/* The timeline is drawn as a hairline behind the list (not its edge), so a list that scrolls on its own never cuts
+   its dots in half; it travels with the updates. */
+.log-list { list-style: none; margin: 8px 0 0; padding: 10px 0 0 28px; background: linear-gradient(var(--ink), var(--ink)) 5px 0 / 1px 100% no-repeat local; }
 .log-entry { position: relative; margin: 0 0 22px; }
 .log-entry::before { content: ""; position: absolute; left: -28px; top: 2px; width: 9px; height: 9px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); }
 .log-entry.app::before { background: var(--ink); }
@@ -42,7 +44,11 @@ textarea.log-text:focus { outline: none; border-bottom-color: var(--ink); }
 @media (min-width: 901px) {
   html.mac .sheet.wide:has(.page-log) { width: min(1040px, 100vw); }
   html.mac .page-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
-  html.mac .page-log { position: sticky; top: 0; margin: 30px 0 0; padding: 0 var(--gut) 0 22px; border-left: 1px solid var(--ink); max-height: calc(100vh - 160px); overflow-y: auto; }
+  html.mac .page-log { position: sticky; top: 0; margin: 30px 0 0; padding: 0 var(--gut) 0 22px; border-left: 1px solid var(--ink); max-height: calc(100vh - 160px); display: flex; flex-direction: column; overflow: hidden; }
+  /* Its heading and "Add an update" hold still at the top; only the updates scroll, under a clean edge (Starky,
+     2026-12-12: they slid under the bar). */
+  html.mac .page-log > .sh, html.mac .page-log > .log-add { flex: none; }
+  html.mac .page-log > .log-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
 }
 /* A page in the Mac's popup (Starky, 2026-12-12): its head (the top line, Next phase) holds still, and the writing and
    the log each scroll on their own, so the wheel moves only the one under the pointer. Not while Move or the kinds
@@ -52,7 +58,7 @@ textarea.log-text:focus { outline: none; border-bottom-color: var(--ink); }
   html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols) > * { flex: none; }
   html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols):not(:has(> .move-panel, > .kind-panel)) > .page-cols { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
   html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
-  html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-cols > .page-log { position: static; max-height: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
+  html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-cols > .page-log { position: static; max-height: none; min-height: 0; }
 }
 
 /* A PROJECT'S LOG (Starky, 2026-12-12): the same log, down the right of a project's wall on the Mac, scrolling on its
@@ -69,7 +75,7 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
   html.mac[data-plog]:not([data-life]) .top-band { grid-column: 1 / -1; }
   html.mac[data-plog]:not([data-life]) #view-wall { grid-column: 1; grid-row: 2; }
   html.mac[data-plog]:not([data-life]) #plog { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }
-  html.mac #plog .project-log { flex: 1; min-height: 0; max-height: none; margin: 14px 0 18px; overflow-y: auto; overscroll-behavior: contain; }
+  html.mac #plog .project-log { flex: 1; min-height: 0; max-height: none; margin: 14px 0 18px; padding-bottom: 0; }
 }
 
 /* On a page's card: a small ring plus at the bottom right (a 44px press), and the "Add an update" line it opens. */
