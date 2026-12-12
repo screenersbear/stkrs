@@ -15,8 +15,8 @@ import { openScrap } from './pages/scrap.js';
 import { openSettings } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
 import { showTextSize } from './components/text-size.js';
-import { attachTo, showFiles, storeFiles } from './components/attach.js';
-import { addUpdate, logFiles } from './logic/page-log.mjs';
+import { attachTo, showFiles } from './components/attach.js';
+import { logFromWall, pinFromWall } from './pages/wall-acts.js';
 import { newScrap } from './logic/ids.mjs';
 import { ask } from './components/ask.js';
 import { MOST_TITLE, withTitle } from './logic/titles.mjs';
@@ -31,7 +31,7 @@ import { lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs';
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement;
-const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', stage: -1, life: false };
+const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', stage: -1, life: false, plog: false };
 let capture = null;
 const $ = (id) => document.getElementById(id);
 
@@ -54,7 +54,8 @@ function bookView(id) {
   try { return viewOf(localStorage.getItem(viewKey(id))); } catch { return 'wall'; }
 }
 function setBookView(id, view) {
-  try { localStorage.setItem(viewKey(id), viewOf(view)); } catch { /* the view is only a convenience */ }
+  state.plog = view === 'log'; // the phone's Log tab: the project's log in the wall's place
+  if (!state.plog) try { localStorage.setItem(viewKey(id), viewOf(view)); } catch { /* the view is only a convenience */ }
   state.bookShown = '';
   render();
   $('view-wall').scrollTop = 0;
@@ -68,7 +69,9 @@ function render() {
   const only = project && state.stage >= 0 ? idsInStage(project, state.scraps, state.stage) : null; // one stage only (9C)
   if (!only) state.stage = -1;
   if (book !== 'notebook' && openNow()?.docked) openNow().close(true); // the page docked in a notebook goes with it
-  showProject(project, { capture, view: book, onView: (v) => setBookView(project.id, v), onBack: () => enterProject(''), onSettings: (p) => openProjectSettings(p, projectCtx, () => enterProject('')), onStage: (what) => onStage(project, what) });
+  const logTab = !!project && state.plog && state.look === 'phone';
+  root.toggleAttribute('data-log-tab', logTab);
+  showProject(project, { capture, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: () => enterProject(''), onSettings: (p) => openProjectSettings(p, projectCtx, () => enterProject('')), onStage: (what) => onStage(project, what) });
   // What the wall shows: a project's own stickers, or the main wall (a search there, and the archive, take in the notes
   // inside projects too).
   const all = project ? projectWallOf(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
@@ -77,18 +80,21 @@ function render() {
   $('view-wall').hidden = state.view !== 'wall';
   $('view-routes').hidden = state.view !== 'routes';
   for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-current', tab.dataset.view === state.view ? 'page' : 'false');
-  if (book === 'notebook') {
+  if (logTab) {
+    for (const el of [...$('view-wall').children]) if (!el.matches('.plog-box')) el.remove(); // the log stays as he types
+  } else if (book === 'notebook') {
     showNotebook(project, only);
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: logFromWall, onPin: pinFromWall,
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id),
       onNewProject: () => makeProject(projectCtx, enterProject) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
   }
-  if (only) showStageHead($('view-wall'), project, state.stage, stickers.length);
+  if (only && !logTab) showStageHead($('view-wall'), project, state.stage, stickers.length);
   paintLife(project);
+  paintLog(project && book !== 'notebook' ? project : null, logTab);
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
   renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.look === 'phone' || innerWidth <= 900, onFilter: filter });
   $('sync-line').textContent = state.store.status();
@@ -143,6 +149,14 @@ function paintLife(project) {
     onOpen: (id) => { if (!mac) state.life = false; open(id, { typeNow: false }); } });
 }
 
+// A project's log (Starky, 2026-12-12): down the right of its wall on the Mac, under it in a small Mac window, and on
+// the phone under its Log tab. Its code loads only once a project is open.
+function paintLog(project, logTab) {
+  const small = state.look === 'phone' || innerWidth <= 900;
+  if (!project || (state.look === 'phone' && !logTab)) { root.removeAttribute('data-plog'); $('plog').hidden = true; return undefined; }
+  return import('./pages/project-log.js').then((m) => { if (openProject()?.id === project.id) m.paintProjectLog(openProject(), { wall: $('view-wall'), side: $('plog'), small, deps: ctx }); });
+}
+
 async function reload() {
   state.scraps = await state.store.list();
   if (!sheetOpen()) render();
@@ -154,10 +168,10 @@ const ctx = {
   all: () => state.scraps,
   store: () => state.store,
   now: () => new Date(),
-  async save(scrap) {
+  async save(scrap, { quiet = false } = {}) { // quiet: kept without drawing again (a log update's words, as he leaves the box)
     const saved = await state.store.save(scrap);
     state.scraps = [...state.scraps.filter((s) => s.id !== saved.id), saved];
-    render();
+    if (!quiet) render();
     return saved;
   },
   async remove(id) {
@@ -174,6 +188,7 @@ function enterProject(id) {
   state.shelf = '';
   state.stage = -1;
   state.life = false;
+  state.plog = false;
   state.view = 'wall';
   render();
   $('view-wall').scrollTop = 0;
@@ -220,24 +235,6 @@ async function keep(text, { list = false, page = false, files = [] } = {}) { // 
   } catch (error) {
     toast(error.message, true);
   }
-}
-
-// An update kept from a page's card on the wall (ui/components/card-log.js), as in the open page.
-async function logFromWall(id, words, files) {
-  const page = state.scraps.find((s) => s.id === id);
-  if (!page) return;
-  const names = files.length ? await storeFiles(page, files, state.store, (why) => toast(why, true), logFiles(page.text)) : [];
-  const now = new Date();
-  const text = addUpdate(page.text, { words, files: names }, now);
-  if (text === page.text) return;
-  try { await ctx.save({ ...page, text, changed: now.toISOString() }); toast('Update kept.'); } catch (error) { toast(error.message, true); }
-}
-
-// The pin on a card: pins or unpins it where it is, without opening it.
-async function pinFromWall(id) {
-  const note = ctx.get(id);
-  if (!note) return;
-  try { await ctx.save({ ...note, pinned: !note.pinned, changed: new Date().toISOString() }); toast(note.pinned ? 'Unpinned.' : 'Pinned to the top.'); } catch (error) { toast(error.message, true); }
 }
 
 // The archive: the wall shows only the notes put away, until "Back to the wall".

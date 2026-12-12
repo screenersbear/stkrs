@@ -9,6 +9,7 @@ import { onWall } from './scrap-format.mjs';
 import { shownTitle } from './words.mjs';
 import { placeOf } from './order.mjs';
 import { tidyTitle } from './titles.mjs';
+import { wordsOfPage, withWords } from './page-log.mjs';
 
 // The wall colours, all light (handoff 8A). Mint unless he picks another. folder: the deeper step its folder on the main
 // wall is filled with (handoff 9A): a colour mixed 30% into white, as Mint's is print green and Peach's tangerine.
@@ -50,9 +51,12 @@ export function projectWallOf(scraps, id) {
 // The stickers a project card counts: the loose ones inside it, in his order.
 export const stickersOf = (scraps, id) => projectWallOf(scraps, id).filter(onWall);
 
+// His description: the project file's words above its log (since 2026-12-12 a project keeps a log like a page's).
+export const ownDescription = (project) => wordsOfPage(project?.text).trim();
+
 // The project card's words: his description, or until he writes one, the start of its first note (handoff 8A).
 export function descriptionOf(project, scraps) {
-  const own = String(project?.text ?? '').trim();
+  const own = ownDescription(project);
   if (own) return own;
   const first = [...stickersOf(scraps, project?.id)].sort((a, b) => a.made.localeCompare(b.made))[0];
   if (!first) return '';
@@ -88,12 +92,13 @@ export function scatter(scraps, id, now) {
   return projectWallOf(scraps, id).map((s) => inProject(s, '', now));
 }
 
-// The project after his settings: name, description and wall colour. Unchanged when nothing changes.
+// The project after his settings: name, description and wall colour (its log kept as it is). Unchanged when nothing
+// changes.
 export function withSettings(project, { name, description, wallColor }, now) {
   if (!isProject(project)) return project;
   const next = {
     title: name === undefined ? project.title : tidyTitle(name) || nameOf(project),
-    text: description === undefined ? project.text : String(description).replace(/\r\n?/g, '\n').trim().slice(0, MOST_DESCRIPTION),
+    text: description === undefined ? project.text : withWords(project.text, String(description).replace(/\r\n?/g, '\n').trim().slice(0, MOST_DESCRIPTION)),
     wallColor: WALL_IDS.includes(wallColor) ? wallColor : project.wallColor,
   };
   if (next.title === project.title && next.text === project.text && next.wallColor === project.wallColor) return project;
