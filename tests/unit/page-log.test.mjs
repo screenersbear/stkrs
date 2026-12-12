@@ -135,9 +135,15 @@ describe('editUpdate and dropUpdate', () => {
     const next = editUpdate(PAGE, 0, 'Second pass, lands as dots.');
     expect(entriesOf(next)[0]).toEqual({ at: '2026-12-07 09:12 (-05:00)', app: false, text: 'Second pass, lands as dots.', files: [PHOTO] });
   });
-  it("never a line the app wrote, nor an update that isn't there", () => {
-    expect(editUpdate(PAGE, 1, 'changed')).toBe(PAGE);
+  it("a line the app wrote takes his words and stays the app's (Starky, 2026-12-12)", () => {
+    const next = editUpdate(PAGE, 1, 'Next phase: an app change. Shoot it Saturday.');
+    expect(entriesOf(next)[1]).toEqual({ at: '2026-12-06 21:40 (-05:00)', app: true, text: 'Next phase: an app change. Shoot it Saturday.', files: [] });
+    expect(next).toContain('### 2026-12-06 21:40 (-05:00) · STKRS\nNext phase: an app change. Shoot it Saturday.');
+    expect(entriesOf(editUpdate(PAGE, 1, '  '))[1]).toEqual({ at: '2026-12-06 21:40 (-05:00)', app: true, text: '', files: [] });
+  });
+  it("never an update that isn't there", () => {
     expect(editUpdate(PAGE, 9, 'x')).toBe(PAGE);
+    expect(editUpdate(PAGE, -1, 'x')).toBe(PAGE);
     expect(editUpdate(undefined, 0, 'x')).toBe('');
   });
   it('removes one update; the rest stay in order', () => {

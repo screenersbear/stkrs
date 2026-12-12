@@ -11,7 +11,7 @@ const openManifesto = async (page) => {
 };
 
 for (const where of ['/']) { // both projects: the Mac and the phone
-  test(`${where}: an update is kept with its date and file, changed, and removed with two presses`, async ({ page, baseURL }) => {
+  test(`${where}: an update is kept with its date and file, changed, and x'd out after the popup asks`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     const log = await openManifesto(page);
@@ -36,8 +36,11 @@ for (const where of ['/']) { // both projects: the Mac and the phone
     const kept = page.locator('.sheet .log-entry:not(.app)').first();
     await expect(kept.locator('.log-text')).toHaveValue('Made-up: the team liked it');
     await kept.locator('[data-log="drop"]').click();
-    await expect(page.locator('.sheet .log-entry:not(.app) [data-log="drop"]')).toHaveText('Sure?');
-    await page.locator('.sheet .log-entry:not(.app) [data-log="drop"]').click();
+    await expect(page.locator('.ask')).toContainText('Remove this update?');
+    await page.locator('.ask [data-ask="no"]').click(); // Keep it: nothing goes
+    await expect(page.locator('.sheet .log-entry:not(.app)')).toHaveCount(1);
+    await kept.locator('[data-log="drop"]').click();
+    await page.locator('.ask [data-ask="yes"]').click();
     await expect(page.locator('.sheet .log-entry:not(.app)')).toHaveCount(0);
     await expect(page.locator('.sheet .page-log .sh')).toHaveText('Log · 0 updates');
     expect(problems).toEqual([]);
@@ -80,12 +83,34 @@ test('Grow starts the log with where the page came from; a picked phase writes a
   await page.locator('.ask [data-ask="yes"]').click();
   const app = page.locator('.sheet .log-entry.app');
   await expect(app).toHaveCount(1);
-  await expect(app.locator('.log-text')).toHaveText('Started as a note: Made-up mood board idea');
-  await expect(app.locator('[data-log="drop"]')).toHaveCount(0);
+  await expect(app.locator('.log-text')).toHaveValue('Started as a note: Made-up mood board idea');
   await expect(page.locator('.sheet .page-log .sh')).toHaveText('Log · 0 updates');
   await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('.sheet [data-became="newsletter"]').click();
-  await expect(page.locator('.sheet .log-entry.app').first().locator('.log-text')).toHaveText(/^Next phase: /);
+  // The new line pops in with the cursor at its end, ready for his own words (Starky, 2026-12-12).
+  const line = page.locator('.sheet .log-entry.app').first().locator('.log-text');
+  await expect(line).toHaveValue(/^Next phase: /);
+  await expect(line).toBeFocused();
+  await page.keyboard.type(' Made-up: shoot it Saturday');
+  await page.keyboard.press('Enter'); // Return keeps it
+  await expect(line).toHaveValue(/^Next phase: .+ Made-up: shoot it Saturday$/);
+  await page.reload();
+  await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).first().locator('.card-open').click();
+  const kept = page.locator('.sheet .log-entry.app', { has: page.locator('.log-text') }).first();
+  await expect(kept.locator('.log-text')).toHaveValue(/Made-up: shoot it Saturday$/);
+  // The x asks in the popup before the line goes.
+  await kept.locator('[data-log="drop"]').click();
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect(page.locator('.sheet .log-entry.app')).toHaveCount(1);
+  await expect(page.locator('.sheet .log-entry.app .log-text')).toHaveValue(/^Started as a note: /);
+});
+
+test('the Next phase heading reads bigger than the small labels', async ({ page }) => {
+  await page.goto('/');
+  await openManifesto(page);
+  const big = await page.locator('.sheet .phase-line .sh').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const small = await page.locator('.sheet .page-log > .sh').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(big).toBeGreaterThanOrEqual(small + 4);
 });
 
 test('on the Mac the log sits beside the writing; on the phone, under it', async ({ page }, info) => {

@@ -88,10 +88,11 @@ export function addUpdate(text, { words = '', files = [], app = false } = {}, da
   return joinLog(page, [{ at: stampOf(date, offset), app, text: clean, files: kept }, ...entries]);
 }
 
-// The update at index (newest first) with new words; its date stays what it was.
+// The update at index (newest first) with new words; its date stays what it was. A line the app wrote ("Next phase: a
+// shoot") takes his words too (Starky, 2026-12-12) and keeps its solid dot.
 export function editUpdate(text, index, words) {
   const { words: page, entries } = splitLog(text);
-  if (!entries[index] || entries[index].app) return String(text ?? '');
+  if (!entries[index]) return String(text ?? '');
   return joinLog(page, entries.map((e, i) => (i === index ? { ...e, text: tidyText(words) } : e)));
 }
 

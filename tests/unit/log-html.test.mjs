@@ -30,19 +30,20 @@ describe('logHtml', () => {
     expect(html.indexOf('log-add')).toBeLessThan(html.indexOf('log-list'));
     expect(html.indexOf('7 Dec · 9:12')).toBeLessThan(html.indexOf('1 Dec · 0:00'));
   });
-  it('his update: date, words in a box he can change, photo whole, file as a chip, Remove', () => {
+  it('his update: date with its x, words in a box he can change, photo whole, file as a chip', () => {
     const html = logHtml(page(text));
-    expect(html).toContain('<p class="log-when">7 Dec · 9:12</p><textarea class="log-text" data-entry="0" rows="1" aria-label="Update from 7 Dec · 9:12" placeholder="No words">First &lt;sketch&gt;</textarea>');
+    expect(html).toContain(`<li class="log-entry"><div class="log-head"><p class="log-when">7 Dec · 9:12</p><button type="button" class="log-drop" data-log="drop" data-entry="0" aria-label="Remove the update from 7 Dec · 9:12">${icon('close', 14)}</button></div><textarea class="log-text" data-entry="0" rows="1" aria-label="Update from 7 Dec · 9:12" placeholder="No words">First &lt;sketch&gt;</textarea>`);
     expect(html).toContain(`<img data-file="${ID}-1-sketch.jpg" alt="sketch.jpg">`);
     expect(html).toContain(`class="file-open log-file" data-file="${ID}-2-list.txt"`);
-    expect(html).toContain('data-log="drop" data-entry="0">Remove</button>');
+    expect(html).not.toContain('Sure?');
   });
-  it("the app's line sits on a solid dot, as words only, with no Remove", () => {
+  it("the app's line sits on a solid dot; he can type on it and x it out too (Starky, 2026-12-12)", () => {
     const html = logHtml(page(text));
-    expect(html).toContain('<li class="log-entry app"><p class="log-when">1 Dec · 0:00</p><p class="log-text">Started as a note: Plan</p></li>');
+    expect(html).toContain(`<li class="log-entry app"><div class="log-head"><p class="log-when">1 Dec · 0:00</p><button type="button" class="log-drop" data-log="drop" data-entry="1" aria-label="Remove the update from 1 Dec · 0:00">${icon('close', 14)}</button></div><textarea class="log-text" data-entry="1" rows="1" aria-label="Update from 1 Dec · 0:00" placeholder="Add your words">Started as a note: Plan</textarea></li>`);
   });
-  it('Remove pressed once reads Sure?', () => {
-    expect(logHtml(page(text), { armed: 0 })).toContain('data-log="drop" data-entry="0" data-armed="true">Sure?</button>');
+  it('a Next phase line is a box with its words in it', () => {
+    const next = addUpdate('Plan', { words: 'Next phase: a shoot', app: true }, AT, 0);
+    expect(logHtml(page(next))).toContain('placeholder="Add your words">Next phase: a shoot</textarea>');
   });
   it('an empty log: no updates, no list; nothing at all for nothing', () => {
     const html = logHtml(page('Plan'));
