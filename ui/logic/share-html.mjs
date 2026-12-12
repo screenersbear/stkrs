@@ -11,8 +11,13 @@ export const SHARE_WAYS = Object.freeze([
   { id: 'link', label: 'Link', words: 'Opens a copy anyone can read. The words travel inside the link, never stored online. Photos stay out.' },
 ]);
 
-// What the popup says when a file is ready: its title by way, its words by where it goes next.
-export const READY = Object.freeze({ pdf: 'Your PDF is ready', card: 'Your card is ready' });
+// What the popup says when the files are ready: the title by way (a card that became a set says so), and the words
+// by how many and where they go next (GOES).
+export const readyTitle = (way, count) => (way === 'pdf' ? 'Your PDF is ready' : count > 1 ? `Your ${count} cards are ready` : 'Your card is ready');
+export function readyWords(way, count, goes) {
+  if (way === 'pdf') return `${count} ${count === 1 ? 'page' : 'pages'}. ${goes}`;
+  return count > 1 ? `It did not fit on one card, so it is a set to swipe through, first one shown. ${goes}` : goes;
+}
 export const GOES = Object.freeze({
   sheet: { yes: 'Share', words: 'Send it, or save it to Photos or Files, from the share sheet.' },
   mac: { yes: 'Keep in Downloads', words: 'It goes in Downloads and opens in Preview, where the Share button is.' },

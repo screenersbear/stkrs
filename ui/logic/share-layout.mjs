@@ -82,20 +82,31 @@ export function fitLines(lines, most, width, measure) {
   return kept;
 }
 
-// Rows ({ height, ... }) shared out onto pages `room` tall: as many as fit on each, in order. A row taller than a
-// whole page gets a page of its own. A gap row never starts a page.
-export function paginate(rows, room) {
+// Rows ({ height, ... }) shared out onto pages `room` tall (the first one `first` tall, when its top holds more): as
+// many as fit on each, in order. A row taller than a whole page gets a page of its own. A gap row never starts a page.
+export function paginate(rows, room, first = room) {
   const pages = [];
   let page = [];
   let used = 0;
   for (const row of rows) {
     if (!page.length && row.gap) continue;
-    if (page.length && used + row.height > room) { pages.push(page); page = []; used = 0; if (row.gap) continue; }
+    if (page.length && used + row.height > (pages.length ? room : first)) { pages.push(page); page = []; used = 0; if (row.gap) continue; }
     page.push(row);
     used += row.height;
   }
   if (page.length) pages.push(page);
   return pages.length ? pages : [[]];
+}
+
+// The lines of one block as rows that stay together on a page or a card (an item never starts on one card and ends on
+// the next), unless there are more than `most` of them: then each line is its own row, so a long paragraph can still
+// run on. Each row is { height, draw(ctx, x, y) }.
+export function keepTogether(rows, most = 6) {
+  if (rows.length < 2 || rows.length > most) return rows;
+  return [{ height: rows.reduce((sum, r) => sum + r.height, 0), draw: (ctx, x, y) => {
+    let at = y;
+    for (const r of rows) { r.draw(ctx, x, at); at += r.height; }
+  } }];
 }
 
 // A photo's size to draw it inside a box (never bigger than it is wide or tall in the box), keeping its shape.

@@ -2,11 +2,11 @@
 // basically a jpeg, or a link"). Made-up notes only.
 import { describe, it, expect } from 'vitest';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
-import { dayWords, isShareName, photoUpdates, sharedNote, shareFileName, stripOf, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
+import { cardNames, chunksOf, dayWords, framesOf, isShareName, photoUpdates, sharedNote, shareFileName, stripOf, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
 import { MOST_LINK, codeOfHash, fitsInLink, fromBase64Url, linkOf, noteOfPayload, payloadOf, toBase64Url } from '../../ui/logic/share-link.mjs';
-import { blocksOf, fitInside, fitLines, paginate, plainInline, wrapLines } from '../../ui/logic/share-layout.mjs';
+import { blocksOf, fitInside, fitLines, keepTogether, paginate, plainInline, wrapLines } from '../../ui/logic/share-layout.mjs';
 import { A4, pdfOf } from '../../ui/logic/pdf-bytes.mjs';
-import { GOES, READY, SHARE_WAYS, readHtml } from '../../ui/logic/share-html.mjs';
+import { GOES, SHARE_WAYS, readHtml, readyTitle, readyWords } from '../../ui/logic/share-html.mjs';
 import { askHtml, picksHtml } from '../../ui/logic/ask-html.mjs';
 import { actionsHtml, headHtml } from '../../ui/logic/scrap-html.mjs';
 import { freeName } from '../../engine/logic/free-name.mjs';
@@ -81,6 +81,29 @@ describe('the update photos (a page\'s log)', () => {
     expect(stripOf(photoUpdates(page))).toEqual({ frames: [{ name: B2, when: '10 Dec' }, { name: B3, when: '11 Dec' }, { name: B4, when: '11 Dec' }], more: 1 });
     expect(stripOf(photoUpdates(page), 5).more).toBe(0);
     expect(stripOf(undefined)).toEqual({ frames: [], more: 0 });
+  });
+  it('gives every update photo, oldest first, for the photo cards', () => {
+    expect(framesOf(photoUpdates(page)).map((f) => f.name)).toEqual([B1, B2, B3, B4]);
+    expect(framesOf([])).toEqual([]);
+  });
+});
+
+describe('a card that does not fit becomes a set', () => {
+  it('cuts the photos into runs of four', () => {
+    expect(chunksOf([1, 2, 3, 4, 5], 4)).toEqual([[1, 2, 3, 4], [5]]);
+    expect(chunksOf([], 4)).toEqual([]);
+    expect(chunksOf(undefined, 4)).toEqual([]);
+    expect(chunksOf([1, 2], 0)).toEqual([[1], [2]]);
+  });
+  it('numbers the cards of a set, and keeps one card plain', () => {
+    expect(cardNames({ title: 'Pier day' }, 1)).toEqual(['Pier day.jpg']);
+    expect(cardNames({ title: 'Pier day' }, undefined)).toEqual(['Pier day.jpg']);
+    expect(cardNames({ title: 'Pier day' }, 3)).toEqual(['Pier day 1.jpg', 'Pier day 2.jpg', 'Pier day 3.jpg']);
+    expect(cardNames({ title: 'x'.repeat(80) }, 12).every(isShareName)).toBe(true);
+  });
+  it('lets the first card hold fewer rows than the rest', () => {
+    const rows = [40, 40, 40, 40].map((height) => ({ height }));
+    expect(paginate(rows, 100, 50).map((p) => p.length)).toEqual([1, 2, 1]);
   });
 });
 
@@ -236,6 +259,24 @@ describe('paginate', () => {
   });
 });
 
+describe('keepTogether', () => {
+  const drawn = [];
+  const row = (h) => ({ height: h, draw: (ctx, x, y) => drawn.push([h, x, y]) });
+  it("joins a block's lines into one row that draws each in turn", () => {
+    const [one, ...rest] = keepTogether([row(10), row(20), row(30)]);
+    expect(rest).toEqual([]);
+    expect(one.height).toBe(60);
+    one.draw(null, 5, 100);
+    expect(drawn).toEqual([[10, 5, 100], [20, 5, 110], [30, 5, 130]]);
+  });
+  it('leaves one line, no lines, and too many lines as they are', () => {
+    const single = [row(10)];
+    expect(keepTogether(single)).toBe(single);
+    expect(keepTogether([])).toEqual([]);
+    expect(keepTogether([row(1), row(1), row(1)], 2)).toHaveLength(3);
+  });
+});
+
 describe('fitInside', () => {
   it('keeps the shape inside the box', () => {
     expect(fitInside(2000, 1000, 1000, 1000)).toEqual({ width: 1000, height: 500 });
@@ -278,8 +319,13 @@ describe('pdfOf', () => {
 describe('the share popup and the read-only copy', () => {
   it('offers PDF, Card and Link', () => {
     expect(SHARE_WAYS.map((w) => w.id)).toEqual(['pdf', 'card', 'link']);
-    expect(READY.pdf).toMatch(/PDF/);
-    expect(READY.card).toMatch(/card/);
+    expect(readyTitle('pdf', 3)).toBe('Your PDF is ready');
+    expect(readyTitle('card', 1)).toBe('Your card is ready');
+    expect(readyTitle('card', 3)).toBe('Your 3 cards are ready');
+    expect(readyWords('pdf', 1, 'Go.')).toBe('1 page. Go.');
+    expect(readyWords('pdf', 2, 'Go.')).toBe('2 pages. Go.');
+    expect(readyWords('card', 1, 'Go.')).toBe('Go.');
+    expect(readyWords('card', 3, 'Go.')).toMatch(/^It did not fit on one card, so it is a set to swipe through.* Go\.$/);
     expect(Object.keys(GOES)).toEqual(['sheet', 'mac', 'download']);
   });
   it('draws the picks as big choices, and no yes button when told', () => {

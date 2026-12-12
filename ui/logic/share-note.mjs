@@ -36,6 +36,16 @@ export function stripOf(updates, most = 3) {
   return { frames: all.slice(0, most).reverse(), more: Math.max(0, all.length - most) };
 }
 
+// Every update photo, oldest to newest, for the card's photo cards: [{ name, when ("7 Dec") }].
+export const framesOf = (updates) => stripOf(updates, Infinity).frames;
+
+// A list cut into runs of n (the last one shorter): four photos to a card.
+export function chunksOf(list, n) {
+  const out = [];
+  for (let i = 0; i < (list ?? []).length; i += Math.max(1, n)) out.push(list.slice(i, i + Math.max(1, n)));
+  return out;
+}
+
 // The note as shared: { title, words, kind, shelf, day (YYYY-MM-DD), photos: [{ name, caption }], updates }.
 export function sharedNote(scrap) {
   const photos = (scrap?.files ?? []).filter(isImage).map((name) => ({ name, caption: scrap.captions?.[name] ?? '' }));
@@ -65,5 +75,12 @@ export const isShareName = (name) => typeof name === 'string' && /^[\w -]{1,60}\
 // A file name for the PDF or the card: the title's first words, plain letters only, then the ending.
 export function shareFileName(note, ending) {
   const words = String(note?.title ?? '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().split(/\s+/).filter(Boolean).slice(0, 6).join(' ');
-  return `${words.slice(0, 60).trim() || 'STKRS note'}.${ending}`;
+  return `${words.slice(0, 54).trim() || 'STKRS note'}.${ending}`;
+}
+
+// The names of a set of cards: one card keeps the plain name; a set is numbered in order ("Pier day 1.jpg", ...).
+export function cardNames(note, count) {
+  const name = shareFileName(note, 'jpg');
+  if (!(count > 1)) return [name];
+  return Array.from({ length: count }, (_, i) => name.replace(/\.jpg$/, ` ${i + 1}.jpg`));
 }
