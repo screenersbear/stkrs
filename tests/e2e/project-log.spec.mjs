@@ -75,6 +75,9 @@ test('Mac: an open page holds its head still while the writing and the log scrol
   }));
   // The log's heading and bar hold still; only its updates scroll, never under the bar (Starky, 2026-12-12).
   expect(look).toEqual({ body: 'hidden', main: 'auto', log: 'hidden', list: 'auto', bar: 'relative' });
+  // A hairline between the still head and the writing that scrolls up to it (Starky, 2026-12-12).
+  const edge = await sheet.locator('.page-cols').evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(edge).toContain('linear-gradient');
   await page.reload();
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await expect.poll(() => sheet.locator('.log-entry:not(.app) .log-text').first().evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
