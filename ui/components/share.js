@@ -7,11 +7,12 @@
 // browser lets a page share or copy only right after a press).
 import { ask } from './ask.js';
 import { toast } from './toast.js';
-import { sharedNote, shareFileName } from '../logic/share-note.mjs';
+import { cardNames, sharedNote, shareFileName } from '../logic/share-note.mjs';
 import { fitsInLink, linkOf, payloadOf } from '../logic/share-link.mjs';
-import { GOES, READY, SHARE_WAYS } from '../logic/share-html.mjs';
+import { GOES, SHARE_WAYS, readyTitle, readyWords } from '../logic/share-html.mjs';
 import { pdfOf } from '../logic/pdf-bytes.mjs';
-import { drawCard, drawPages, jpegOf } from './share-draw.js';
+import { drawPages, jpegOf } from './share-draw.js';
+import { drawCards } from './share-card.js';
 
 // The words as bytes, squeezed (deflate) where the browser can; { bytes, squeezed }.
 async function packed(text) {
@@ -28,25 +29,31 @@ export async function linkFor(note) {
   return linkOf(bytes, squeezed);
 }
 
-// A file goes out: the share sheet where there is one, else the Mac app's Downloads, else a download.
-async function sendFile(blob, name, store) {
-  const file = typeof File === 'function' ? new File([blob], name, { type: blob.type }) : null;
-  if (file && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: name }); } catch (error) { if (error?.name !== 'AbortError') toast(error.message, true); }
+// The files go out: the share sheet where there is one (a set of cards goes as one share, so it posts as a set), else
+// the Mac app's Downloads, else downloads. files: [{ blob, name }].
+async function sendFiles(files, store) {
+  const shared = typeof File === 'function' ? files.map((f) => new File([f.blob], f.name, { type: f.blob.type })) : null;
+  if (shared && navigator.canShare?.({ files: shared })) {
+    try { await navigator.share({ files: shared, title: files[0].name }); } catch (error) { if (error?.name !== 'AbortError') toast(error.message, true); }
     return;
   }
   if (store?.shareOut) {
-    const got = await store.shareOut(name, blob);
-    return got.ok ? toast('Kept in Downloads and opened.') : toast(got.error || 'It could not be kept.', true);
+    for (const f of files) {
+      const got = await store.shareOut(f.name, f.blob);
+      if (!got.ok) return toast(got.error || 'It could not be kept.', true);
+    }
+    return toast(files.length > 1 ? `Kept ${files.length} cards in Downloads and opened them.` : 'Kept in Downloads and opened.');
   }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  for (const f of files) {
+    const url = URL.createObjectURL(f.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = f.name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
   return toast('Downloaded.');
 }
 
@@ -56,26 +63,28 @@ const goesTo = (store) => GOES[navigator.canShare ? 'sheet' : store?.shareOut ? 
 // Made, then shown in the popup with Share (or Keep), so the share sheet follows a press of his.
 async function makeAndOffer(way, note, store) {
   toast(way === 'pdf' ? 'Making the PDF…' : 'Making the card…');
-  let blob;
+  let files;
   let picture;
   let count = 1;
   if (way === 'card') {
-    const canvas = await drawCard(note, store);
-    blob = (await jpegOf(canvas, 0.92)).blob;
-    picture = URL.createObjectURL(blob);
+    const canvases = await drawCards(note, store);
+    count = canvases.length;
+    const names = cardNames(note, count);
+    files = [];
+    for (const [i, canvas] of canvases.entries()) files.push({ blob: (await jpegOf(canvas, 0.92)).blob, name: names[i] });
+    picture = URL.createObjectURL(files[0].blob);
   } else {
     const canvases = await drawPages(note, store);
     count = canvases.length;
     const pages = [];
     for (const canvas of canvases) pages.push({ ...(await jpegOf(canvas, 0.88)), width: canvas.width, height: canvas.height });
-    blob = new Blob([pdfOf(pages.map((p) => ({ jpeg: p.bytes, width: p.width, height: p.height })))], { type: 'application/pdf' });
+    files = [{ blob: new Blob([pdfOf(pages.map((p) => ({ jpeg: p.bytes, width: p.width, height: p.height })))], { type: 'application/pdf' }), name: shareFileName(note, 'pdf') }];
     picture = URL.createObjectURL(pages[0].blob);
   }
   const goes = goesTo(store);
-  const words = way === 'pdf' ? `${count} ${count === 1 ? 'page' : 'pages'}. ${goes.words}` : goes.words;
-  const go = await ask({ title: READY[way], words, picture, yes: goes.yes, no: 'Not now' });
+  const go = await ask({ title: readyTitle(way, count), words: readyWords(way, count, goes.words), picture, yes: goes.yes, no: 'Not now' });
   URL.revokeObjectURL(picture);
-  if (go.ok) await sendFile(blob, shareFileName(note, way === 'pdf' ? 'pdf' : 'jpg'), store);
+  if (go.ok) await sendFiles(files, store);
 }
 
 // The link goes out: the share sheet where there is one, else copied. If copying is refused, the popup shows it to

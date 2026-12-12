@@ -1,21 +1,21 @@
-// DRAWING A SHARED NOTE: the card (one 1080 x 1350 picture, the size a phone shows best) and the PDF's A4 pages, on
-// a canvas, in the Dots look: paper, a white card with a thin ink edge, the shelf's dot, Figtree. The layout itself
+// DRAWING A SHARED NOTE: the PDF's A4 pages, and the parts the card shares with them (ui/components/share-card.js),
+// on a canvas, in the Dots look: paper, a white card with a thin ink edge, the shelf's dot, Figtree. The layout itself
 // (blocks, lines, pages) is ui/logic/share-layout.mjs.
-import { blocksOf, fitInside, fitLines, paginate, wrapLines } from '../logic/share-layout.mjs';
+import { blocksOf, fitInside, keepTogether, paginate, wrapLines } from '../logic/share-layout.mjs';
 import { dotColor, INK, PAPER } from '../logic/dots.mjs';
-import { dayWords, stripOf } from '../logic/share-note.mjs';
+import { dayWords } from '../logic/share-note.mjs';
 
-const GREY = '#6B7780';
+export const GREY = '#6B7780';
 const FONT = 'Figtree, -apple-system, "Helvetica Neue", Arial, sans-serif';
-const font = (size, weight = 400) => `${weight} ${size}px ${FONT}`;
+export const font = (size, weight = 400) => `${weight} ${size}px ${FONT}`;
 
 // Figtree is ready before anything is drawn (a canvas does not wait for it by itself).
-async function fontsReady() {
+export async function fontsReady() {
   try { await Promise.all([document.fonts.load(font(40, 700)), document.fonts.load(font(40, 400)), document.fonts.load(font(40, 600))]); } catch { /* the stand-in fonts draw */ }
 }
 
 // A photo of the note as a drawable picture, or null when it can't be had.
-async function pictureOf(store, name) {
+export async function pictureOf(store, name) {
   try {
     const url = await store?.fileUrl?.(name);
     if (!url) return null;
@@ -26,7 +26,7 @@ async function pictureOf(store, name) {
   } catch { return null; }
 }
 
-const canvasOf = (width, height) => {
+export const canvasOf = (width, height) => {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -37,7 +37,7 @@ const canvasOf = (width, height) => {
   return { canvas, ctx };
 };
 
-const roundRect = (ctx, x, y, w, h, r) => {
+export const roundRect = (ctx, x, y, w, h, r) => {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -48,7 +48,7 @@ const roundRect = (ctx, x, y, w, h, r) => {
 };
 
 // The shelf's dot and name on one line.
-function shelfLine(ctx, note, x, y, size) {
+export function shelfLine(ctx, note, x, y, size) {
   ctx.fillStyle = dotColor(note.shelf);
   ctx.beginPath();
   ctx.arc(x + size * 0.45, y + size * 0.55, size * 0.45, 0, Math.PI * 2);
@@ -59,7 +59,7 @@ function shelfLine(ctx, note, x, y, size) {
 }
 
 // The words as rows to draw, each { height, gap?, draw(ctx, x, y) }, `width` wide with text `size` px.
-function rowsOf(note, width, size, ctx) {
+export function rowsOf(note, width, size, ctx) {
   const color = dotColor(note.shelf);
   const lead = size * 1.45;
   const rows = [];
@@ -69,8 +69,9 @@ function rowsOf(note, width, size, ctx) {
     const indent = block.type === 'item' || block.type === 'point' ? size * 1.5 : 0;
     ctx.font = font(heading ? size * 1.2 : size, heading ? 700 : 400);
     const measure = (t) => ctx.measureText(t).width;
+    const lines = [];
     wrapLines(block.text, width - indent, measure).forEach((line, i) => {
-      rows.push({ height: heading ? size * 1.7 : lead, draw: (c, x, y) => {
+      lines.push({ height: heading ? size * 1.7 : lead, draw: (c, x, y) => {
         c.font = font(heading ? size * 1.2 : size, heading ? 700 : 400);
         c.fillStyle = block.done ? GREY : INK;
         c.fillText(line, x + indent, y + (heading ? size * 0.3 : 0));
@@ -91,12 +92,13 @@ function rowsOf(note, width, size, ctx) {
         }
       } });
     });
+    rows.push(...keepTogether(lines));
   }
   return rows;
 }
 
 // A photo drawn to fill its box (cut to the box's shape), with round corners.
-function photoInto(ctx, img, x, y, w, h, r) {
+export function photoInto(ctx, img, x, y, w, h, r) {
   const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
   const sw = w / scale;
   const sh = h / scale;
@@ -105,87 +107,6 @@ function photoInto(ctx, img, x, y, w, h, r) {
   ctx.clip();
   ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
   ctx.restore();
-}
-
-// The strip of update photos on the card: square frames 24px apart, the last one darkened with "+3" when more were
-// left out, and each frame's day under it in small grey words.
-async function drawStrip(ctx, strip, store, x, y, size) {
-  for (const [i, f] of strip.frames.entries()) {
-    const img = await pictureOf(store, f.name);
-    const left = x + i * (size + 24);
-    if (img) photoInto(ctx, img, left, y, size, size, 12);
-    else { ctx.fillStyle = PAPER; roundRect(ctx, left, y, size, size, 12); ctx.fill(); }
-    if (strip.more && i === strip.frames.length - 1) {
-      ctx.fillStyle = 'rgba(49, 61, 69, .55)';
-      roundRect(ctx, left, y, size, size, 12);
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = font(56, 700);
-      const more = `+${strip.more}`;
-      ctx.fillText(more, left + (size - ctx.measureText(more).width) / 2, y + size / 2 - 30);
-    }
-    ctx.fillStyle = GREY;
-    ctx.font = font(24, 600);
-    ctx.fillText(f.when, left, y + size + 14);
-  }
-}
-
-// THE CARD: one picture. A photo at the top when the note has one, the title, as many words as fit, and at the foot
-// STKRS and the day.
-export async function drawCard(note, store) {
-  await fontsReady();
-  const W = 1080;
-  const H = 1350;
-  const { canvas, ctx } = canvasOf(W, H);
-  const pad = 64;
-  const x = pad * 2;
-  const inner = W - pad * 4;
-  ctx.fillStyle = '#FFFFFF';
-  roundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 30);
-  ctx.fill();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  let y = pad * 2;
-  shelfLine(ctx, note, x, y, 30);
-  y += 30 + 40;
-  const img = note.photos[0] ? await pictureOf(store, note.photos[0].name) : null;
-  if (img) {
-    const h = Math.min(560, Math.round(inner * (img.naturalHeight / img.naturalWidth)));
-    photoInto(ctx, img, x, y, inner, h, 18);
-    y += h + 44;
-  }
-  const foot = H - pad * 2 - 26;
-  // The update photos (a page's log), as a strip of square frames over the foot, each with its day under it.
-  const strip = stripOf(note.updates);
-  const frame = Math.floor((inner - 2 * 24) / 3);
-  const stripTop = foot - 44 - (frame + 40);
-  const bottom = strip.frames.length ? stripTop - 20 : foot - 40;
-  const plainTitle = !note.words && !img;
-  const titleSize = plainTitle ? 84 : 60;
-  ctx.font = font(titleSize, 700);
-  const measure = (t) => ctx.measureText(t).width;
-  const titleLines = fitLines(wrapLines(note.title, inner, measure), plainTitle ? 6 : 3, inner, measure);
-  ctx.fillStyle = INK;
-  titleLines.forEach((line) => { ctx.fillText(line, x, y); y += titleSize * 1.15; });
-  y += 28;
-  const room = bottom - y;
-  // Short words are set bigger, so a short note fills its card; longer ones at 38px, cut with … when they run over.
-  const big = rowsOf(note, inner, 48, ctx);
-  const rows = big.reduce((sum, row) => sum + row.height, 0) <= room ? big : rowsOf(note, inner, 38, ctx);
-  let used = 0;
-  const shown = [];
-  for (const row of rows) { if (used + row.height > room) break; shown.push(row); used += row.height; }
-  for (const row of shown) { row.draw(ctx, x, y); y += row.height; }
-  if (shown.length < rows.length) { ctx.fillStyle = GREY; ctx.font = font(38); ctx.fillText('…', x, y - 12); }
-  await drawStrip(ctx, strip, store, x, stripTop, frame);
-  ctx.fillStyle = GREY;
-  ctx.font = font(26, 700);
-  ctx.fillText('STKRS', x, foot);
-  ctx.font = font(26);
-  const day = dayWords(note.day);
-  ctx.fillText(day, x + inner - ctx.measureText(day).width, foot);
-  return canvas;
 }
 
 // The PDF's updates (a page's log entries with photos), newest first under a small UPDATES heading: each one's day,

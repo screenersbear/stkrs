@@ -26,9 +26,9 @@ async function openNote(page, text) {
 
 // What left the page: the bytes sent to the Mac app, or a download's name.
 function catchOut(page) {
-  const out = { sent: '', downloaded: '' };
-  page.on('request', (r) => { if (r.url().includes('/api/share-out')) out.sent = r.postData() ?? ''; });
-  page.on('download', (d) => { out.downloaded = d.suggestedFilename(); });
+  const out = { sent: '', downloaded: '', names: [] };
+  page.on('request', (r) => { if (r.url().includes('/api/share-out')) { out.sent = r.postData() ?? ''; out.names.push(JSON.parse(out.sent).name); } });
+  page.on('download', (d) => { out.downloaded = d.suggestedFilename(); out.names.push(out.downloaded); });
   return out;
 }
 
@@ -45,6 +45,22 @@ test('share as a card: a 1080 x 1350 picture, shown first, then kept', async ({ 
   await expect.poll(() => out.sent || out.downloaded).toBeTruthy();
   if (out.sent) expect(JSON.parse(out.sent).name).toBe('Made-up pier shoot.jpg');
   else expect(out.downloaded).toBe('Made-up pier shoot.jpg');
+  expect(problems).toEqual([]);
+});
+
+// Starky, 2026-12-12: "if the card cant fit everything, it should be a couple images".
+test('a card that cannot fit everything becomes a numbered set, nothing cut off', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  const out = catchOut(page);
+  const lines = Array.from({ length: 40 }, (_, i) => `- [ ] Made-up shot ${i + 1} at the pier, wide and then close`);
+  await openNote(page, `Made-up long shot list\n${lines.join('\n')}`);
+  await page.locator('.ask [data-ask-pick="card"]').click();
+  await expect(page.locator('.ask-title')).toHaveText(/^Your [2-9] cards are ready$/);
+  const count = Number((await page.locator('.ask-title').textContent()).match(/\d+/)[0]);
+  await expect(page.locator('.ask-words')).toContainText('set to swipe through');
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect.poll(() => out.names.length).toBe(count);
+  expect(out.names).toEqual(Array.from({ length: count }, (_, i) => `Made-up long shot list ${i + 1}.jpg`));
   expect(problems).toEqual([]);
 });
 
