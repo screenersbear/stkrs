@@ -1,11 +1,13 @@
 // A page's log, pressed (ui/logic/log-html.mjs draws it, ui/logic/page-log.mjs keeps it in the page's own file).
 // "Add an update": type and press Return (Shift-Return for a new line) or the plus; the clip adds photos or files.
-// An update's words keep as he leaves its box. Remove asks twice, like Bin; its date never changes.
+// An update's words keep as he leaves its box (the app's own lines too); its date never changes. The x asks in the
+// popup in the middle of the screen before the update goes (his rule: anything that needs a yes asks there).
 // ctx: { get() -> the page now, keep(next, said) -> saves and draws again, quiet(next, said) -> saves without drawing,
-// flush() -> keeps what is being typed in the writing, store(), now() -> Date, view, paint(), say(why) }
+// flush() -> keeps what is being typed in the writing, store(), now() -> Date, say(why) }
 import { addUpdate, dropUpdate, editUpdate, logFiles } from '../logic/page-log.mjs';
 import { chipsHtml } from '../logic/ask-html.mjs';
 import { storeFiles } from '../components/attach.js';
+import { ask } from '../components/ask.js';
 
 export function wireLog(root, ctx) {
   let picked = [];
@@ -54,8 +56,8 @@ export function wireLog(root, ctx) {
     if (!hit) return undefined;
     if (hit.dataset.log === 'clip') return root.querySelector('.log-file-pick')?.click();
     const index = Number(hit.dataset.entry);
-    if (ctx.view.logArmed !== index) { ctx.view.logArmed = index; return ctx.paint(); } // Sure? first, like Bin
-    ctx.view.logArmed = -1;
+    const sure = await ask({ title: 'Remove this update?', words: 'It comes off the log for good. The rest of the page stays.', yes: 'Remove', no: 'Keep it' });
+    if (!sure.ok) return undefined;
     await ctx.flush();
     const page = ctx.get();
     return ctx.keep({ ...page, text: dropUpdate(page.text, index), changed: ctx.now().toISOString() }, 'Update removed.');

@@ -45,10 +45,11 @@ html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
 .big-dot svg { display: block; width: 22px; height: 22px; }
 .about { margin: 0; min-width: 0; color: var(--grey); font-size: calc(12px + var(--plus) / 2); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .about b { font-weight: 600; }
-/* Next phase folded to one small line (Starky, 2026-12-09); pressed, the path of rings opens under it. */
-.phase-line { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 2px var(--gut) 0; padding: 0; color: var(--grey); text-align: left; }
-.phase-line .sh { margin: 0; }
-.phase-picked { min-width: 0; font-size: calc(12px + var(--plus) / 2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Next phase folded to one line (Starky, 2026-12-09); pressed, the path of rings opens under it. Its heading is a real
+   header now, bigger and in ink (Starky, 2026-12-12). */
+.phase-line { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px var(--gut) 0; padding: 0; color: var(--grey); text-align: left; }
+.phase-line .sh { margin: 0; flex: none; font-size: calc(15px + var(--plus)); line-height: calc(20px + var(--plus)); letter-spacing: .1em; color: var(--ink); }
+.phase-picked { min-width: 0; font-size: calc(14px + var(--plus) / 2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .phase-line[aria-expanded="true"] .shelf-mark { transform: rotate(180deg); }
 .phase-line:hover { color: var(--ink); }
 .scrap-title { margin: 40px var(--gut) 14px; font: 600 calc(26px + var(--plus))/calc(31px + var(--plus)) var(--sans); overflow-wrap: anywhere; }

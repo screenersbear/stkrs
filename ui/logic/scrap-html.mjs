@@ -147,6 +147,6 @@ export function filedHtml(scrap) {
 // A page's writing and its log: one under the other on the phone, side by side on the Mac (ui/styles/log.css).
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
-  const main = scrap.kind === 'page' ? `<div class="page-cols"><div class="page-main">${writing}</div>${logHtml(scrap, { armed: view.logArmed })}</div>` : writing;
+  const main = scrap.kind === 'page' ? `<div class="page-cols"><div class="page-main">${writing}</div>${logHtml(scrap)}</div>` : writing;
   return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase' })}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }
