@@ -15,7 +15,7 @@ import { noteFilesHtml } from './attachments.mjs';
 import { captionFieldHtml } from './captions.mjs';
 import { MOST_TITLE } from './titles.mjs';
 import { wordsOfPage } from './page-log.mjs';
-import { logHtml } from './log-html.mjs';
+import { logHtml, pageTabsHtml } from './log-html.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -147,6 +147,6 @@ export function filedHtml(scrap) {
 // A page's writing and its log: one under the other on the phone, side by side on the Mac (ui/styles/log.css).
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
-  const main = scrap.kind === 'page' ? `<div class="page-cols"><div class="page-main">${writing}</div>${logHtml(scrap)}</div>` : writing;
+  const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${logHtml(scrap)}</div>` : writing;
   return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase' })}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }
