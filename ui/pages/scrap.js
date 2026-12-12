@@ -38,6 +38,7 @@ export function openScrap(id, ctx) {
     projectName: projectsOf(ctx.all()).find((p) => p.id === scrap.project)?.title ?? '' }; // its project, named over the shelf
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
+  sheet.el.classList.add('note'); // the Mac opens a note as a popup in the middle (scrap.css)
   const iso = () => ctx.now().toISOString();
 
   // A page's words grow with what is written, so the whole page scrolls as one (never a small box inside it). So do

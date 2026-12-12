@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { lookFor, touchesOf, TABLET_SIDE } from '../../ui/logic/screen-look.mjs';
+import { lookFor, lookExtras, touchesOf, TABLET_SIDE } from '../../ui/logic/screen-look.mjs';
 
 describe('lookFor', () => {
   it('gives the Mac app the Mac look at any size', () => {
@@ -56,5 +56,23 @@ describe('touchesOf', () => {
   });
   it('gives the old iPad mini the Mac look', () => {
     expect(lookFor('phone', 768, 1024, touchesOf({}, { ontouchstart: null }))).toBe('mac');
+  });
+});
+
+describe('lookExtras', () => {
+  it('makes the phone site with the Mac look a full-screen tablet', () => {
+    expect(lookExtras('phone', 'mac')).toEqual(['full', 'tablet']);
+  });
+  it('never makes the Mac app or its demo a tablet', () => {
+    expect(lookExtras('mac', 'mac')).toEqual([]);
+    expect(lookExtras('demo', 'mac')).toEqual([]);
+  });
+  it('adds nothing to the phone look', () => {
+    expect(lookExtras('phone', 'phone')).toEqual([]);
+  });
+  it('adds nothing for missing or odd input', () => {
+    expect(lookExtras(undefined, undefined)).toEqual([]);
+    expect(lookExtras('', 'mac')).toEqual([]);
+    expect(lookExtras('phone', 'tablet')).toEqual([]);
   });
 });

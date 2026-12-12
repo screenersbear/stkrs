@@ -21,3 +21,9 @@ export function touchesOf(nav, win) {
   if (typeof count === 'number') return count;
   return win && 'ontouchstart' in win ? 1 : 0;
 }
+
+// The extra classes a look adds on the page. Only the phone site taking the Mac's look is a tablet: full screen, notes
+// over the whole screen. The Mac app and its demo ('mac', 'demo') are computers, whatever the look.
+export function lookExtras(mode, look) {
+  return mode === 'phone' && look === 'mac' ? ['full', 'tablet'] : [];
+}

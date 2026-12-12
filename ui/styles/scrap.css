@@ -15,6 +15,18 @@ html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); bord
 @media (min-width: 901px) {
   html.mac .sheet { width: 440px; }
 }
+/* The Mac: an open note is a popup in the middle of the window that covers most of it, with the wall dimmed behind
+   (Starky, 2026-12-12: not a panel in the corner). Plain writing keeps a readable column in the middle; a page uses the
+   width for its writing and its log side by side. Options and How it works stay at the side. */
+html.mac:not(.tablet) .sheet.note:not(.docked) {
+  top: calc(var(--bar) + 2vh); bottom: 3vh; left: 50%; right: auto; width: min(1200px, calc(100vw - 8vw)) !important;
+  border: 1px solid var(--ink); border-radius: 12px; overflow: hidden; transform: translate(-50%, 12px) scale(.985);
+}
+html.mac:not(.tablet) .sheet.note.show:not(.docked) { transform: translateX(-50%); }
+html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) { --side: max(0px, calc((100% - 800px) / 2)); }
+html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) > .sheet-body { padding-inline: var(--side); }
+html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) > .sheet-head,
+html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) > .acts { padding-inline: calc(var(--side) + var(--gut)); }
 /* An iPad: a note opens over the whole screen, like the phone (Starky, 2026-12-10: at the side, a scroll moved the
    wall behind it). The wall holds still while it is open. A page docked in a notebook stays docked. */
 html.tablet .sheet:not(.docked) { top: 0; right: 0; bottom: 0; left: 0; width: auto !important; border-left: 0; border-radius: 0; }
