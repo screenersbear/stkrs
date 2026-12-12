@@ -102,14 +102,13 @@ describe('the title box in the open note', () => {
   it('sits over the words of every kind while writing', () => {
     for (const kind of ['note', 'points', 'page', 'list']) expect(wordsHtml(note({ kind }))).toContain('id="title-words"');
   });
-  it('a titled checklist drops its own heading; reading a page shows none', () => {
+  it('a titled checklist drops its own heading; a page always shows its title box over its words, never a read mode', () => {
     expect(wordsHtml(note({ kind: 'list', text: '- [ ] tape', title: 'Kit' }))).not.toContain('scrap-title');
     expect(wordsHtml(note({ kind: 'list', text: '- [ ] tape' }))).toContain('<h2 class="scrap-title">Checklist</h2>');
-    const read = wordsHtml(note({ kind: 'page', title: 'Plan', text: 'First line\nSecond' }), { reading: true });
-    expect(read).not.toContain('title-words');
-    expect(read).toContain('<h2 class="scrap-title">Plan</h2>');
-    expect(read).toContain('First line');
-    expect(wordsHtml(note({ kind: 'page', text: 'First line\nSecond' }), { reading: true })).not.toContain('<p>First line');
+    const page = wordsHtml(note({ kind: 'page', title: 'Plan', text: 'First line\nSecond' }), { reading: true });
+    expect(page).toContain('id="title-words"');
+    expect(page).not.toContain('scrap-title');
+    expect(page).toContain('<div class="ln" data-kind="p" data-mark="">First line</div>');
   });
 });
 

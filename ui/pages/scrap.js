@@ -4,6 +4,7 @@
 // another scrap in its place, onClose(), typeNow: put the cursor in the words straight away, inside: an element to dock
 // it in (the notebook's page column on the Mac) }
 import { openSheet } from '../components/sheet.js';
+import '../components/page-words.js'; // a page's words, written as they look
 import { toast } from '../components/toast.js';
 import { checklistHtml, scrapHtml, topHtml } from '../logic/scrap-html.mjs';
 import { KIND_WORDS, CUTS } from '../logic/dots.mjs';
@@ -33,7 +34,7 @@ export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
   if (!scrap) return null;
   // projects: his projects, for Move (read each time Move opens, so a new one is there).
-  const view = { reading: !ctx.typeNow && scrap.kind === 'page' && scrap.text.length > 0, open: '', armed: false, logArmed: -1, projects: [],
+  const view = { open: '', armed: false, logArmed: -1, projects: [],
     projectName: projectsOf(ctx.all()).find((p) => p.id === scrap.project)?.title ?? '' }; // its project, named over the shelf
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
@@ -187,6 +188,7 @@ export function openScrap(id, ctx) {
     if (!hit || hit.type === 'submit') return;
     if (hit.dataset.tool) {
       const box = sheet.el.querySelector('#words');
+      if (box.useTool) return box.useTool(hit.dataset.tool); // a page (ui/components/page-words.js)
       const got = applyTool(hit.dataset.tool, box.value, box.selectionStart, box.selectionEnd);
       box.value = got.value;
       box.focus();
@@ -208,7 +210,6 @@ export function openScrap(id, ctx) {
     if (hit.dataset.kind) {
       const kind = hit.dataset.kind;
       view.open = '';
-      view.reading = false;
       if (kind === scrap.kind) return paint();
       return keep({ ...scrap, kind, text: wordsForKind(scrap.text, kind), changed: iso() }, `It is ${KIND_WORDS[CUTS[kind]]} now.`);
     }
@@ -238,7 +239,6 @@ export function openScrap(id, ctx) {
       return toast(`Took off ${shownName(name)}.`, false, { label: 'Undo', run: () => keep(withFile(scrap, name, iso())) });
     }
     if (act === 'pin') return keep({ ...scrap, pinned: !scrap.pinned, changed: iso() }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top of its shelf.');
-    if (act === 'read') { view.reading = !view.reading; return paint(); }
     if (act === 'grow') {
       const sure = await ask({ title: 'Grow this note into a page?', words: growWords(scrap), yes: 'Grow it', no: 'Not now' });
       if (!sure.ok) return undefined;
@@ -283,7 +283,8 @@ export function openScrap(id, ctx) {
   // picked (Starky, 2026-12-09: "always open to the top of a list, not the bottom"; Add an item is at its foot).
   if (ctx.typeNow && scrap.kind !== 'list') {
     const box = sheet.el.querySelector('.item-words[data-add]') || sheet.el.querySelector('#words');
-    if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+    if (box?.toEnd) box.toEnd();
+    else if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
   }
   return sheet;
 }

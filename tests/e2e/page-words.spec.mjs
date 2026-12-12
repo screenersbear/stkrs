@@ -1,0 +1,105 @@
+// A PAGE FROM THE FIRST WORD, WRITTEN AS IT LOOKS (Starky, 2026-12-12): the jot bar's Page switch keeps a page with no
+// note to grow it from, and in a page a heading is big, a bullet a dot and a checkbox a ring, with no # or - [ ]
+// showing. Return carries a list on to the next line; the file is still plain markdown.
+import { test, expect } from '@playwright/test';
+import { watch } from './_helpers.mjs';
+
+const valueOf = (words) => words.evaluate((el) => el.value);
+
+async function startPage(page, title, jot) {
+  await page.locator('#capture .jot-page').click();
+  await expect(page.locator('#capture .jot-page')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#capture-text').fill(jot);
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask input, .ask textarea').first().fill(title);
+  await page.locator('.ask [data-ask="yes"]').click();
+  const card = page.locator('#view-wall .card', { hasText: title });
+  await expect(card).toBeVisible();
+  return card;
+}
+
+test('the Page switch keeps a page straight away, with no note behind it and no dotted route', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  const card = await startPage(page, 'Treatment for the rooftop shoot', '## Mood\nBlue hour, wet streets');
+  await expect(page.locator('#view-wall .card', { hasText: 'Blue hour' })).toHaveCount(1); // one card: the page, no note behind it
+  await expect(card).not.toHaveAttribute('data-grew', /./);
+  await expect(page.locator('#capture .jot-page')).toHaveAttribute('aria-pressed', 'false'); // ready for a plain note again
+  await card.locator('.card-open').click();
+  await expect(page.locator('.sheet .about b')).toHaveText('A page');
+  expect(problems).toEqual([]);
+});
+
+test('with Page on, Return starts a new line in the bar; the Checklist switch turns it off', async ({ page }) => {
+  await page.goto('/');
+  const box = page.locator('#capture-text');
+  await page.locator('#capture .jot-page').click();
+  await box.pressSequentially('one');
+  await box.press('Enter');
+  await box.pressSequentially('two');
+  await expect(box).toHaveValue('one\ntwo'); // not kept yet
+  await page.locator('#capture .jot-list').click();
+  await expect(page.locator('#capture .jot-page')).toHaveAttribute('aria-pressed', 'false');
+  await expect(box).toHaveValue('○ one\n○ two');
+  await page.locator('#capture .jot-page').click();
+  await expect(page.locator('#capture .jot-list')).toHaveAttribute('aria-pressed', 'false');
+  await expect(box).toHaveValue('one\ntwo'); // a page has no rings
+});
+
+test('a page shows headings, bullets and boxes as they look, and lists carry on when Return is pressed', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  const card = await startPage(page, 'Shot list page', '# Plan\n- fog\n- [ ] tape');
+  await card.locator('.card-open').click();
+  const words = page.locator('.sheet #words');
+  await expect(words).toBeFocused();
+  // No marks in sight: the heading is big, the bullet and box are drawn.
+  await expect(words.locator('.ln[data-kind="h1"]')).toHaveText('Plan');
+  await expect(words.locator('.ln[data-kind="bullet"]')).toHaveText('fog');
+  await expect(words.locator('.ln[data-kind="todo"]')).toHaveText('tape');
+  expect(await words.innerText()).not.toMatch(/#|- \[/);
+  // Return after the box: a new box. Typed, then Return twice: the empty box leaves the list.
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('gels');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Notes after');
+  await expect.poll(() => valueOf(words)).toBe('# Plan\n- fog\n- [ ] tape\n- [ ] gels\nNotes after');
+  // "- " at the start of a plain line makes it a bullet, and the bullet carries on.
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('- haze');
+  await expect(words.locator('.ln[data-kind="bullet"]')).toHaveCount(2);
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('neon');
+  await expect.poll(() => valueOf(words)).toBe('# Plan\n- fog\n- [ ] tape\n- [ ] gels\nNotes after\n- haze\n- neon');
+  // Backspace before a bullet's first letter makes it a plain line again.
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Backspace');
+  await expect.poll(() => valueOf(words)).toMatch(/- haze\nneon$/);
+  // The ring ticks the box.
+  const tape = words.locator('.ln', { hasText: 'tape' });
+  await tape.click({ position: { x: 8, y: 12 } });
+  await expect(tape).toHaveAttribute('data-kind', 'done');
+  await expect.poll(() => valueOf(words)).toContain('- [x] tape');
+  // Kept as plain markdown: closed and opened again, every line is there.
+  await page.locator('[data-act="close"]').click();
+  await card.locator('.card-open').click();
+  await expect(page.locator('.sheet #words .ln[data-kind="done"]')).toHaveText('tape');
+  expect(problems).toEqual([]);
+});
+
+test('pasted lines keep their marks and land where the caret is', async ({ page }) => {
+  await page.goto('/');
+  const card = await startPage(page, 'Paste page', 'Start');
+  await card.locator('.card-open').click();
+  const words = page.locator('.sheet #words');
+  await words.evaluate((el) => {
+    el.toEnd();
+    // A paste as the browser sends it (WebKit can't build a ClipboardEvent with data, so the data is put on by hand).
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => ' here\n## Light\n- [ ] key' } });
+    el.dispatchEvent(paste);
+  });
+  await expect.poll(() => valueOf(words)).toBe('Start here\n## Light\n- [ ] key');
+  await expect(words.locator('.ln[data-kind="h2"]')).toHaveText('Light');
+});

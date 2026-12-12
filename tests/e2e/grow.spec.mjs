@@ -25,7 +25,7 @@ test('Grow asks first, keeps the note, makes a page beside it, and Undo throws t
   await expect(popup).toHaveCount(0);
   await expect(page.locator('#toast')).toContainText('A new page, beside the note.');
   await expect(page.locator('.sheet .about b')).toHaveText('A page');
-  await expect(page.locator('#words')).toHaveValue(/haze[\s\S]*sandbags/);
+  await expect.poll(() => page.locator('#words').evaluate((el) => el.value)).toMatch(/haze[\s\S]*sandbags/); // a page's words (ui/components/page-words.js)
   await expect(cards).toHaveCount(2);
   const note = page.locator('#view-wall .card:not([data-grew])', { hasText: 'Studio kit' });
   await expect(note.locator('.card-foot > span').first()).toHaveText('1 of 2 done'); // the note is as it was

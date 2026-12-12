@@ -201,9 +201,9 @@ function filter(shelf) {
   render();
 }
 
-async function keep(text, { list = false, files = [] } = {}) {
+async function keep(text, { list = false, page = false, files = [] } = {}) { // page: the jot bar's Page switch
   const words = list ? jotAsList(text) : text;
-  let scrap = newScrap(words, { date: new Date(), from: state.mode === 'phone' ? 'phone' : 'mac', kind: list ? 'list' : '' });
+  let scrap = newScrap(words, { date: new Date(), from: state.mode === 'phone' ? 'phone' : 'mac', kind: list ? 'list' : page ? 'page' : '' });
   if (files.length) scrap = await attachTo(scrap, files, state.store, scrap.made, (why) => toast(why, true));
   if (!scrap.text.trim() && !scrap.files?.length) return; // every file was left out, and there were no words
   // After the plus, a title if he wants one (Starky, 2026-12-07, his pick). Return on an empty box, No title or

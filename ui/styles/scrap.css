@@ -43,11 +43,6 @@ html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
 html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); line-height: 27px; }
 .words { display: block; width: calc(100% - 2 * var(--gut)); margin: 18px var(--gut) 0; min-height: 30vh; border: 0; resize: vertical; background: transparent; font: 400 calc(19px + var(--plus))/calc(29px + var(--plus)) var(--sans); padding: 0; }
 .words:focus { outline: none; }
-.page-read { margin: 0 var(--gut); font-size: calc(16px + var(--plus)); line-height: 25px; max-width: 34em; }
-.page-read p { margin: 0 0 14px; }
-.page-read h2, .page-read h3, .page-read h4 { font-size: calc(17px + var(--plus)); line-height: 1.3; margin: 18px 0 6px; }
-.page-read li.done { text-decoration: line-through; color: var(--grey); }
-.page-read a { color: var(--ink); }
 
 .checklist { list-style: none; margin: 0; padding: 0; }
 .checklist li { display: flex; align-items: flex-start; gap: 12px; padding: 0 var(--gut); }
@@ -114,3 +109,19 @@ html.mac .title-words { margin-top: 10px; font-size: calc(23px + var(--plus)); l
 .shelf-btn svg { flex: none; }
 .shelf-btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .shelf-btn[aria-expanded="true"] .shelf-mark { transform: rotate(180deg); }
+/* A page written as it looks (ui/components/page-words.js): headings big, a bullet a small ink dot, a checkbox a ring
+   to tick (a full dot once done, its words greyed and struck through). No # or - [ ] shown. */
+.page-words { position: relative; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.page-words.empty::before { content: attr(data-empty); position: absolute; left: 0; top: 0; color: var(--grey); pointer-events: none; }
+.page-words .ln { position: relative; min-height: calc(29px + var(--plus)); }
+.page-words .ln[data-kind="h1"] { margin: 14px 0 4px; font-size: calc(27px + var(--plus)); line-height: 1.25; font-weight: 700; }
+.page-words .ln[data-kind="h2"] { margin: 12px 0 2px; font-size: calc(23px + var(--plus)); line-height: 1.3; font-weight: 700; }
+.page-words .ln[data-kind="h3"] { margin: 8px 0 0; font-size: calc(20px + var(--plus)); line-height: 1.35; font-weight: 700; }
+.page-words .ln[data-kind="bullet"] { padding-left: 26px; }
+.page-words .ln[data-kind="bullet"]::before { content: ''; position: absolute; left: 8px; top: calc((29px + var(--plus)) / 2 - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.page-words .ln[data-kind="todo"], .page-words .ln[data-kind="done"] { padding-left: 34px; }
+.page-words .ln[data-kind="todo"]::before, .page-words .ln[data-kind="done"]::before { content: ''; position: absolute; left: 2px; top: calc((29px + var(--plus)) / 2 - 9px); width: 15px; height: 15px; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer; }
+.page-words .ln[data-kind="done"]::before { background: var(--ink); }
+.page-words .ln[data-kind="done"] { color: var(--grey); text-decoration: line-through; }
+.page-words .ln[data-deep] { margin-left: 26px; }
+.page-words b { font-weight: 700; }
