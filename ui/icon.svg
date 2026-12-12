@@ -1,11 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- STKRS: three overlapping dots on the jot bar's green (Starky's pick, icon D, 2026-12-06), the middle one cut like a
-       checklist: paper, ink and violet, printed over each other like inks. Drawn the same in mac/Glyph.swift. -->
-  <rect width="64" height="64" rx="14" fill="#E2E600"/>
-  <g style="isolation:isolate">
-    <circle style="mix-blend-mode:multiply" cx="21" cy="27" r="13" fill="#FAFAF7"/>
-    <circle style="mix-blend-mode:multiply" cx="34" cy="38" r="11.4" fill="none" stroke="#313D45" stroke-width="3.1"/>
-    <path style="mix-blend-mode:multiply" d="M34 25A13 13 0 0 0 34 51Z" fill="#313D45"/>
-    <circle style="mix-blend-mode:multiply" cx="44" cy="25" r="13" fill="#6B3FD9"/>
-  </g>
+  <!-- STKRS: the seven shelf rings in the Mac's 2-3-2 cluster, each filled to the wall's wave (30/45/60/75/60/45/30%),
+       on paper with no edge (Starky's pick, 2026-12-12; replaces icon D's three dots). Drawn the same in mac/Glyph.swift;
+       node tools/icon-png.mjs redraws icon-180.png and icon-512.png from this file. -->
+  <rect width="64" height="64" rx="14" fill="#FAFAF7"/>
+  <path d="M15.78 20.21A8.2 8.2 0 0 0 30.82 20.21Z" fill="#A1062A"/>
+  <circle cx="23.3" cy="16.93" r="7.57" fill="none" stroke="#A1062A" stroke-width="1.25"/>
+  <path d="M32.54 17.75A8.2 8.2 0 0 0 48.86 17.75Z" fill="#FF8A3D"/>
+  <circle cx="40.7" cy="16.93" r="7.57" fill="none" stroke="#FF8A3D" stroke-width="1.25"/>
+  <path d="M6.57 30.36A8.2 8.2 0 1 0 22.63 30.36Z" fill="#6B3FD9"/>
+  <circle cx="14.6" cy="32" r="7.57" fill="none" stroke="#6B3FD9" stroke-width="1.25"/>
+  <path d="M24.9 27.9A8.2 8.2 0 1 0 39.1 27.9Z" fill="#13803F"/>
+  <circle cx="32" cy="32" r="7.57" fill="none" stroke="#13803F" stroke-width="1.25"/>
+  <path d="M41.37 30.36A8.2 8.2 0 1 0 57.43 30.36Z" fill="#313D45"/>
+  <circle cx="49.4" cy="32" r="7.57" fill="none" stroke="#313D45" stroke-width="1.25"/>
+  <path d="M15.14 47.89A8.2 8.2 0 0 0 31.46 47.89Z" fill="#F6CF3A"/>
+  <circle cx="23.3" cy="47.07" r="7.57" fill="none" stroke="#F6CF3A" stroke-width="1.25"/>
+  <path d="M33.18 50.35A8.2 8.2 0 0 0 48.22 50.35Z" fill="#57BDA2"/>
+  <circle cx="40.7" cy="47.07" r="7.57" fill="none" stroke="#57BDA2" stroke-width="1.25"/>
 </svg>
