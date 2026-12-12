@@ -56,7 +56,7 @@ textarea.log-text:focus { outline: none; border-bottom-color: var(--ink); }
 @media (min-width: 901px) {
   html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols):not(:has(> .move-panel, > .kind-panel)) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
   html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols) > * { flex: none; }
-  html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols):not(:has(> .move-panel, > .kind-panel)) > .page-cols { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  html.mac .sheet:not(.docked) > .sheet-body:has(> .page-cols):not(:has(> .move-panel, > .kind-panel)) > .page-cols { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; margin-top: 14px; padding-top: 1px; background: linear-gradient(var(--ink), var(--ink)) var(--gut) 0 / calc(100% - 2 * var(--gut)) 1px no-repeat; } /* a hairline under the still head: the writing scrolls up to it, never under Next phase (Starky, 2026-12-12) */
   html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
   html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-cols > .page-log { position: static; max-height: none; min-height: 0; }
 }
