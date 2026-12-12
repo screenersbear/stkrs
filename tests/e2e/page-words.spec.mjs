@@ -88,17 +88,17 @@ test('a page shows headings, bullets and boxes as they look, and lists carry on 
   expect(problems).toEqual([]);
 });
 
-test('pasted lines keep their marks and land where the caret is', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('pasted lines keep their marks and land where the caret is', async ({ page }) => {
   await page.goto('/');
   const card = await startPage(page, 'Paste page', 'Start');
   await card.locator('.card-open').click();
   const words = page.locator('.sheet #words');
   await words.evaluate((el) => {
     el.toEnd();
-    const data = new DataTransfer();
-    data.setData('text/plain', ' here\n## Light\n- [ ] key');
-    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    // A paste as the browser sends it (WebKit can't build a ClipboardEvent with data, so the data is put on by hand).
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => ' here\n## Light\n- [ ] key' } });
+    el.dispatchEvent(paste);
   });
   await expect.poll(() => valueOf(words)).toBe('Start here\n## Light\n- [ ] key');
   await expect(words.locator('.ln[data-kind="h2"]')).toHaveText('Light');
