@@ -1,7 +1,7 @@
 // ONE SCRAP, OPEN (Dots): a small dot with a few small words beside it on one line (a press on the dot opens the four kinds),
 // "Next phase for this idea" as a hairline path of rings, the title, the words (a checklist's items are dots: a thin
 // ring to do, a full dot done), and a row of ring buttons along the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
-import { projectMoveHtml } from './project-html.mjs';
+import { projectMoveHtml, startProjectHtml } from './project-html.mjs';
 import { escapeHtml as esc } from './markdown.mjs';
 import { TOOLS } from './write-tools.mjs';
 import { editorHtml } from './page-lines.mjs';
@@ -113,11 +113,12 @@ export function becameHtml(scrap, { open = false } = {}) {
   return `${fold}<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
 }
 
-// Move: the shelves as dots. The rules can take it back unless they placed it.
+// Move: "Start a project from this" as a button at the top, then the shelves as dots. The rules can take it back unless
+// they placed it.
 export function moveHtml(scrap, projects = []) {
   const names = ALL_SHELVES.includes(scrap.shelf) || !scrap.shelf ? ALL_SHELVES : [...ALL_SHELVES, scrap.shelf];
   const now = scrap.shelf || 'Ideas';
-  return `<div class="move-panel"><h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
+  return `<div class="move-panel">${startProjectHtml(scrap)}<h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
     <ul class="shelf-picks">${names.map((s) => `<li><button type="button" class="pick" data-shelf="${esc(s)}" aria-pressed="${s === now}">${dotSvg({ color: dotColor(s), cut: s === now ? 'full' : 'ring' }, 16)}<span>${esc(s)}</span></button></li>`).join('')}</ul>
     ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="text-btn" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}</div>`;
 }
