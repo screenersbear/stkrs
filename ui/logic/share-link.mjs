@@ -22,6 +22,7 @@ export function noteOfPayload(text) {
     shelf: typeof got.s === 'string' ? got.s.slice(0, 60) : 'Ideas',
     day: typeof got.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(got.d) ? got.d : '',
     photos: [],
+    updates: [],
   };
 }
 
