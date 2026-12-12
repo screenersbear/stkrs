@@ -151,3 +151,15 @@ test('on the Mac the log sits beside the writing; on a narrow screen, Writing / 
   const log = await page.locator('.sheet .page-log').boundingBox();
   expect(log.x).toBeGreaterThan(main.x + main.width / 2); expect(log.y).toBeLessThan(main.y + main.height / 2); // beside it
 });
+
+test('on the Mac, Move on a page is the whole view: no squashed log strip under it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-chrome', 'the Mac popup only');
+  await page.goto('/');
+  await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
+  await page.locator('.sheet .acts [data-act="move"]').click();
+  await expect(page.locator('.sheet .move-panel .start-project')).toBeVisible();
+  await expect(page.locator('.sheet .page-cols')).toBeHidden(); // Starky, 2026-12-12: "a weird progress bar on the right"
+  await page.locator('.sheet .acts [data-act="move"]').click();
+  await expect(page.locator('.sheet .move-panel')).toHaveCount(0);
+  await expect(page.locator('.sheet .page-log')).toBeVisible();
+});

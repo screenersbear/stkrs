@@ -60,6 +60,9 @@ textarea.log-text:focus { outline: none; border-bottom-color: var(--ink); }
   html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
   html.mac .sheet:not(.docked) > .sheet-body:not(:has(> .move-panel, > .kind-panel)) .page-cols > .page-log { position: static; max-height: none; min-height: 0; }
 }
+/* While Move or the kinds are open in the Mac's popup, they are the whole view (Starky, 2026-12-12: the log column had
+   been squashed into a short strip under them, "a weird progress bar"); closing them brings the writing and log back. */
+html.mac .sheet:not(.docked) > .sheet-body:has(> .move-panel, > .kind-panel) > .page-cols { display: none; }
 
 /* A PROJECT'S LOG (Starky, 2026-12-12): the same log, down the right of a project's wall on the Mac, scrolling on its
    own beside the wall; under the wall on the phone and in a small window. Life of the project takes its place while
