@@ -101,6 +101,7 @@ test('Grow starts the log with where the page came from; a picked phase writes a
   await expect(page.locator('.sheet .page-log .sh')).toHaveText('Log · 0 updates');
   await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('.sheet [data-became="newsletter"]').click();
+  await page.locator('.sheet [data-phase-mark]').click(); // on a page a phase asks first (handoff 12): only mark it
   // The new line pops in with the cursor at its end, ready for his own words (Starky, 2026-12-12).
   const line = page.locator('.sheet .log-entry.app').first().locator('.log-text');
   await expect(line).toHaveValue(/^Next phase: /);

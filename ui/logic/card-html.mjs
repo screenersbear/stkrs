@@ -121,17 +121,19 @@ export const cardPinHtml = (scrap, title) => `<button type="button" class="ring-
 
 // One card. The title is the button that opens the note; a press anywhere else on the card opens it too.
 // no: its running number (the Mac shows the label; the phone hides it, where it would wrap). query: search words.
-// grown: the id of the page this note grew, for the folded corner.
-export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = '' } = {}) {
+// grown: the id of the page this note grew, for the folded corner. thread: "became a shoot" / "from the idea" for a page
+// in a thread (handoff 12, ui/logic/thread.mjs threadFeet), added to its foot.
+export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = '', thread = '' } = {}) {
   const title = shownTitle(scrap) || 'Empty scrap';
   const look = lookOfScrap(scrap);
-  const foot = footOf(scrap, now);
+  const foot = [footOf(scrap, now), thread].filter(Boolean).join(' · ');
   const shelf = scrap.shelf || 'Ideas';
   const size = typeSizeOf(scrap); // a short plain note is set big (ui/logic/note-type.mjs)
   const sized = size ? ` data-want="${size}" data-size="${size}"` : '';
   const hers = scrap.from === 'mother'; // a note Mother wrote for him says so on its card
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelf}${hers ? ', by Mother' : ''}${scrap.pinned ? ', pinned' : ''}${foot ? `, ${foot}` : ''}`;
-  const grew = scrap.grewFrom ? ` data-grew="${esc(scrap.grewFrom)}"` : ''; // a dotted route joins it to its note
+  const joined = scrap.grewFrom || scrap.cameFrom; // a dotted route joins it to its note, or to the page it came from
+  const grew = joined ? ` data-grew="${esc(joined)}"` : '';
   return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}" style="--shelf: ${dotColor(scrap.shelf)}"${grew}${grown ? ' data-grown="true"' : ''}>`
     + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span>${hers ? '<span class="card-by">by Mother</span>' : ''}${cardPinHtml(scrap, title)}</p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`

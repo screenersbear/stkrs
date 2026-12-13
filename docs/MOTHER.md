@@ -38,6 +38,12 @@ is empty.
 She should also leave `place:` alone: it is where Starky once dragged the note on his wall (a number, higher is nearer
 the top; empty when he never moved it; the wall no longer sorts by it since dragging went on 2026-12-08), and `grew_from:`, which on a page made by Grow names the note it grew from.
 
+A page can be one of a thread (handoff 12, 2026-12-13): picking a Next phase on a page and pressing "New page for the
+shoot" makes a new page in the same shelf and project. The new page says `came_from: <id of the first page>` and
+`came_as: shoot` (the phase, as stored in `became`); the first page lists the pages made from it in
+`became_pages: <id>, <id>`. Nothing is copied or moved between them: each page keeps its own log. A thread can run on
+(idea, shoot, video). Mother may read these lines; she should leave them as they are.
+
 Building that reading on Mother's side is a separate change in shakusky-brain; it is noted in her handoff.
 
 ## Notes Mother writes for him (Dec 8, Mother's Build 106)

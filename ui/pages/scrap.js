@@ -13,13 +13,14 @@ import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/word
 import { showPageTab } from '../components/page-tabs.js';
 import { addItemAfter, addItemBefore, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
-import { addBecame, archive, BECAME, dropBecame, labelOf, shortLabel, unarchive } from '../logic/became.mjs';
+import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
+import { phasePressed } from './phase.js';
 import { applyTool } from '../logic/write-tools.mjs';
 import { grownPage } from '../logic/grow.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
 import { MOST_CAPTION, photosToCaption, withCaption } from '../logic/captions.mjs';
 import { withTitle } from '../logic/titles.mjs';
-import { addUpdate, withWords } from '../logic/page-log.mjs';
+import { withWords } from '../logic/page-log.mjs';
 import { attachTo, showFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 import { projectsOf } from '../logic/projects.mjs';
@@ -35,7 +36,9 @@ export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
   if (!scrap) return null;
   // projects: his projects, for Move (read each time Move opens, so a new one is there).
-  const view = { open: '', armed: false, projects: [],
+  // ask: the phase being asked about (handoff 12); offer: the stage offer on a page just made for a phase (12B);
+  // scraps: every scrap, for the thread its page is in.
+  const view = { open: '', armed: false, projects: [], ask: '', offer: ctx.offer ?? null, get scraps() { return ctx.all(); },
     projectName: projectsOf(ctx.all()).find((p) => p.id === scrap.project)?.title ?? '' }; // its project, named over the shelf
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
@@ -224,20 +227,8 @@ export function openScrap(id, ctx) {
       return keep(next, said);
     }
     if (hit.dataset.shelf !== undefined) { view.open = ''; return keep(moveTo(scrap, hit.dataset.shelf), hit.dataset.shelf ? `Moved to ${hit.dataset.shelf}.` : 'STKRS sorts it again.'); }
-    if (hit.dataset.became) {
-      const what = hit.dataset.became;
-      const had = scrap.became.includes(what);
-      // Picking a phase only marks it (Starky, 2026-12-07): where it went is asked when he archives it. On a page it
-      // also writes a line in the log ("Next phase: an app change", handoff item 8B).
-      const marked = had ? dropBecame(scrap, what, iso()) : addBecame(scrap, what, iso());
-      const logged = !had && scrap.kind === 'page' ? { ...marked, text: addUpdate(marked.text, { words: `Next phase: ${labelOf(what).toLowerCase()}`, app: true }, ctx.now()) } : marked;
-      if (logged !== marked) view.tab = 'log'; // where the log has its own tab, it opens on the new line
-      const kept = keep(logged, had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
-      // The new log line pops in ready for his own words (Starky, 2026-12-12): the cursor waits at its end.
-      const line = logged !== marked && sheet.el.querySelector('.log-entry.app .log-text[data-entry="0"]');
-      if (line) { line.focus(); line.setSelectionRange(line.value.length, line.value.length); }
-      return kept;
-    }
+    const phase = phasePressed(hit, { scrap, view, ctx, keep, paint, sheet, iso }); // Next phase, its ask, the thread (handoff 12)
+    if (phase !== false) return phase;
     if (act === 'close') return sheet.close();
     // Share's code loads only when pressed, so the wall opens as fast as before (ui/components/share.js).
     if (act === 'share') return import('../components/share.js').then(({ shareNote }) => shareNote(scrap, ctx.store?.()));
