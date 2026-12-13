@@ -6,9 +6,7 @@ import { watch, jot } from './_helpers.mjs';
 test('archive a note, find it in the archive from Options, and restore it', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  await page.locator('#capture-text').fill('Put this one away');
-  await page.locator('#capture-text').press('Enter');
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Put this one away');
   const card = page.locator('#view-wall .card', { hasText: 'Put this one away' });
   await card.locator('.card-open').click();
   await page.locator('.sheet [data-act="archive"]').click();
@@ -38,9 +36,7 @@ test('archive a note, find it in the archive from Options, and restore it', asyn
 // after Restore, and Not now leaves it on the wall.
 test('archive with a filing note: kept in the archive and after Restore; Not now changes nothing', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#capture-text').fill('A made-up idea to file');
-  await page.locator('#capture-text').press('Enter');
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'A made-up idea to file');
   const card = page.locator('#view-wall .card', { hasText: 'A made-up idea to file' });
   await card.locator('.card-open').click();
   await page.locator('.sheet [data-act="archive"]').click();
@@ -71,9 +67,7 @@ test('archive with a filing note: kept in the archive and after Restore; Not now
 
 test('Bin: the first press turns it to Sure?, with no line at the bottom; the second throws it away', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#capture-text').fill('A made-up note to bin');
-  await page.locator('#capture-text').press('Enter');
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'A made-up note to bin');
   const card = page.locator('#view-wall .card', { hasText: 'A made-up note to bin' });
   await card.locator('.card-open').click();
   await page.locator('.sheet [data-act="bin"]').click();

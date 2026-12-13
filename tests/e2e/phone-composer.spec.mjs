@@ -1,4 +1,4 @@
-// The phone's composer (handoff 15, Starky, 2026-12-13: "I dont like giving the title last"). The bar opens into one
+// The composer (handoff 15, Starky, 2026-12-13: "I dont like giving the title last"; the Mac too, his pick). The bar opens into one
 // green box, title first; Checklist, Page and Save above it; the X keeps a draft. The checks the handoff lists.
 import { test, expect } from '@playwright/test';
 import { writeFileSync, mkdtempSync } from 'node:fs';
@@ -155,12 +155,32 @@ test('inside a project the bar reads "Add to this project", and a note saved the
   await expect(card(page, 'in the project')).toBeVisible();
 });
 
-test('the Mac keeps its bar: no title line, the + keeps and asks for a title after', async ({ page }) => {
+// The Mac (Starky, 2026-12-13: "maybe the mac doesn't fill the entire screen but it comes down"): the same box drops
+// down from where the bar was, over the wall; the wall stays in view and nothing under the band moves.
+test('on the Mac the box drops down from the bar, over the wall, and a click on the wall closes it', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'the Mac window');
+  await page.setViewportSize({ width: 1300, height: 860 });
   await page.goto('/');
-  await expect(page.locator('#jot-title')).toBeHidden();
-  await page.locator('#capture-text').fill('Mac note');
-  await page.locator('#capture .capture-go').click();
-  await expect(page.locator('.ask')).toBeVisible();
-  await page.locator('.ask [data-ask="no"]').click();
-  await expect(card(page, 'Mac note')).toBeVisible();
+  await expect(page.locator('#view-wall .card').first()).toBeVisible();
+  const rest = await page.locator('#capture').boundingBox();
+  const wallBefore = await page.locator('#view-wall').boundingBox();
+  await page.locator('#capture').click();
+  await page.keyboard.type('Mac idea');
+  const open = await page.locator('#capture').boundingBox();
+  expect(Math.abs(open.y - rest.y)).toBeLessThanOrEqual(1); // it starts where the bar was
+  expect(Math.abs(open.x - rest.x)).toBeLessThanOrEqual(1);
+  expect(open.height).toBeGreaterThan(300);
+  expect(open.y + open.height).toBeLessThan(860 - 40); // it comes down, never fills the window
+  expect(await page.locator('#view-wall').boundingBox()).toEqual(wallBefore); // nothing under it moved
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('more of it');
+  await page.mouse.click(1250, 845); // the wall, under the box
+  await expect(page.locator('#capture')).not.toHaveClass(/open/);
+  await expect(page.locator('.sheet.show')).toHaveCount(0); // that click only closed the box: no card opened
+  await expect(page.locator('#view-wall .card', { hasText: 'Mac idea' })).toHaveCount(0); // not kept: a draft
+  await page.locator('#capture').click();
+  await expect(page.locator('#jot-title')).toHaveValue('Mac idea');
+  await page.locator('#capture-text').press('ControlOrMeta+Enter'); // Command-Return keeps it
+  await expect(page.locator('.ask')).toHaveCount(0);
+  await expect(page.locator('#view-wall .card', { hasText: 'Mac idea' }).locator('.card-title')).toHaveText('Mac idea');
 });

@@ -6,6 +6,7 @@ import { jot } from './_helpers.mjs';
 test('a long checklist opens at its top on the Mac', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await page.goto('/');
+  await page.locator('#jot-title').click();
   await page.locator('#capture .jot-list').click();
   const box = page.locator('#capture-text');
   await box.click();
@@ -13,8 +14,7 @@ test('a long checklist opens at its top on the Mac', async ({ page }) => {
     await page.keyboard.type(`Made-up item ${i}`);
     if (i < 16) await page.keyboard.press('Enter');
   }
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await page.locator('#capture .jot-save').click();
   await page.locator('#view-wall .card', { hasText: 'Made-up item 1' }).first().locator('.card-open').click();
   await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(16);
   await page.waitForTimeout(300);

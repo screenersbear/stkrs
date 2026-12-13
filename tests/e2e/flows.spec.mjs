@@ -81,10 +81,10 @@ test('Checklist on the jot line: every line, the first too, has its ring and bec
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   const list = page.locator('#capture .jot-list');
+  await page.locator('#jot-title').click();
   await expect(list).toHaveAttribute('aria-pressed', 'false');
   await list.click();
   await expect(list).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#capture-text')).toHaveAttribute('placeholder', 'One thing per line');
   await expect(page.locator('#capture-text')).toHaveValue('○ '); // the first line has its ring at once
   await expect(page.locator('#capture-text')).toBeFocused();
   await page.locator('#capture-text').pressSequentially('Rooftop kit');
@@ -93,8 +93,8 @@ test('Checklist on the jot line: every line, the first too, has its ring and bec
   await page.locator('#capture-text').press('Enter');
   await page.locator('#capture-text').pressSequentially('sandbags');
   await expect(page.locator('#capture-text')).toHaveValue('○ Rooftop kit\n○ haze\n○ sandbags');
-  await page.locator('#capture-text').press('ControlOrMeta+Enter');
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await page.locator('#capture-text').press('ControlOrMeta+Enter'); // Command-Return keeps it
+  await expect(page.locator('.ask')).toHaveCount(0);
   const row = page.locator('#view-wall .card', { hasText: 'Rooftop kit' });
   await expect(row.locator('.card-title')).toHaveText('Checklist');
   await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 3 done');
@@ -189,12 +189,12 @@ test('the Mac: a shelf shows only its cards, and pressing it again shows them al
 test('a checklist is typed straight into: a card opens ready, Return adds an item, Backspace takes one away', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await page.locator('#jot-title').click();
   await page.locator('#capture .jot-list').click();
   await page.locator('#capture-text').pressSequentially('Lens bag');
   await page.locator('#capture-text').press('Enter');
   await page.locator('#capture-text').pressSequentially('35mm');
   await page.locator('#capture-text').press('ControlOrMeta+Enter');
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
   const card = page.locator('#view-wall .card', { hasText: 'Lens bag' });
   await expect(card.locator('.card-foot > span').first()).toHaveText('0 of 2 done'); // Lens bag is a thing to tick too
   await card.locator('.card-open').click();
@@ -305,29 +305,20 @@ test('Pin: white while loose, the jot bar\'s green once pinned, never dark after
   expect(problems).toEqual([]);
 });
 
-test('the empty jot bar: a thick block that blinks, gone while there are words, back once kept', async ({ page, baseURL }) => {
+// Handoff 15: the bar at rest is the title line, "What's loose?", and the plus; after a Save it is empty and closed
+// again, ready for the next. (The blinking block it had since 2026-12-06 went with the old bar.)
+test('the bar at rest reads What’s loose?, and is empty and closed again once kept', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  const block = page.locator('#capture .block');
-  const box = page.locator('#capture-text');
-  await expect(box).not.toHaveAttribute('placeholder', /loose/);
-  await expect(block).toBeVisible();
-  await expect(block).toHaveCSS('animation-name', 'blink');
-  const size = await block.boundingBox();
-  expect(size.width).toBeGreaterThanOrEqual(10);
-  expect(size.height).toBeGreaterThanOrEqual(20);
-  await box.fill('Haze test at the pier');
-  await expect(block).toBeHidden();
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  const title = page.locator('#jot-title');
+  await expect(title).toHaveAttribute('placeholder', 'What’s loose?');
+  await expect(page.locator('#capture-text')).toBeHidden();
+  await title.click();
+  await page.keyboard.type('Haze test at the pier');
+  await page.locator('#capture .jot-save').click();
   await expect(page.locator('#view-wall .card', { hasText: 'Haze test at the pier' })).toBeVisible();
-  await expect(box).toHaveValue('');
-  await expect(block).toBeVisible();
-  await page.locator('#capture .jot-list').click(); // the Checklist hint takes its place
-  await expect(block).toBeHidden();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.locator('#capture .jot-list').click();
-  await expect(block).toHaveCSS('animation-name', 'none');
+  await expect(title).toHaveValue('');
+  await expect(page.locator('#capture')).not.toHaveClass(/open/);
   expect(problems).toEqual([]);
 });
 

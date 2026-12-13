@@ -1,49 +1,40 @@
-// The jot line: type, press Return (on the Mac) or the ring +, and it is kept and sorted. On the phone Return
-// starts a new line, so a list is easy to type. The box grows with the words and is empty and ready again straight
-// after. The Checklist switch beside it makes the scrap a checklist as he types (bullets typed without it make
-// points): every line, the first too, is one thing to do, drawn with a ring as he types ("○ milk").
-// While it is on, Return starts a new ringed line and Command-Return (or the +) keeps it. Empty, the bar shows a thick
-// ink block that blinks like an old terminal (Starky, 2026-12-06), in place of a question.
-// The Page switch (Starky, 2026-12-12: "sometimes it's just meant to start that way") keeps it as a page from the first
-// word, with no note to grow it from: Return starts a new line, Command-Return or the + keeps it. Only one switch is on.
-// Once on, the switch reads STKRS with a full dot (Starky, 2026-12-12), so the same button takes it back to a note.
-// The phone (handoff 15, Starky, 2026-12-13): the bar is only words and the plus. A tap opens it into one green box
-// down to the keyboard, title first; Checklist, Page and Save sit above it. See wireComposer below.
+// The green bar (handoff 15, Starky, 2026-12-13: "I dont like giving the title last"). At rest it is only the title
+// line ("What's loose?", or "Add to this project") and the ring +. A tap, a click or the first letter opens it into one
+// green box: on the phone it fills the screen down to the keyboard; on the Mac it drops down over the wall (his words:
+// "maybe the mac doesn't fill the entire screen but it comes down"). Above the box: the X, the Checklist and Page
+// switches and Save. Inside: the title first, a thin ink rule, then the body. Return in the title goes to the body;
+// in the body it writes more; Command-Return or Save keeps it. The paperclip sits at the foot of the box.
+// Checklist (Starky, 2026-12-03/06/09): every body line is one thing to do, drawn with a ring as he types ("○ milk"),
+// and the rings can't be deleted. Bullets typed without it make points. Page (2026-12-12) keeps it as a page from the
+// first word. Only one switch is on. The X closes: an empty box is not kept; one with words stays as a draft.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
 import { backInRing, composed, draftFrom, draftText, keepRings, newRingLine, nothingIn, ringed, titleLine } from '../logic/jot.mjs';
 import { pickedHtml } from '../logic/attachments.mjs';
 
-const HINTS = { off: '', on: 'One thing per line', page: 'Start a page' }; // off: the words an empty bar shows ('' for the blinking block)
-const BODY_HINT = 'Return to write more. Or just Save.'; // the composer's empty body
+const BODY_HINT = 'Return to write more. Or just Save.'; // the empty body (Checklist on shows its ring instead)
 const REST = 'What’s loose?';
 
-export function wireCapture({ form, onKeep, returnKeeps = true, composer = false }) {
-  if (composer) Object.assign(HINTS, { off: BODY_HINT, on: '', page: BODY_HINT });
+export function wireCapture({ form, onKeep }) {
+  const title = form.querySelector('#jot-title');
   const box = form.querySelector('.jot-box textarea');
   const list = form.querySelector('.jot-list');
-  form.querySelector('.capture-go').innerHTML = icon('add');
   const page = form.querySelector('.jot-page');
+  form.querySelector('.capture-go').innerHTML = icon('add');
   list.innerHTML = `${dotSvg({ color: INK, cut: 'half' }, 14)}<span>Checklist</span>`;
-  // Off it offers a page (thick ring); on it offers the way back to a plain note (STKRS, full dot).
+  page.innerHTML = `${dotSvg({ color: INK, cut: 'ring' }, 14)}<span>Page</span>`;
   const drawPage = (on) => {
     page.setAttribute('aria-pressed', String(on));
     page.setAttribute('aria-label', on ? 'Back to a note' : 'Make it a page');
-    page.innerHTML = on && !composer ? `${dotSvg({ color: INK, cut: 'full' }, 14)}<span>STKRS</span>` : `${dotSvg({ color: INK, cut: 'ring' }, 14)}<span>Page</span>`;
   };
   const isList = () => list.getAttribute('aria-pressed') === 'true';
   const isPage = () => page.getAttribute('aria-pressed') === 'true';
-  // The block shows while nothing is typed and the Checklist hint is not showing.
-  const blink = () => { form.classList.toggle('empty', !box.value && !isList() && !isPage()); form.classList.toggle('hinted', !!HINTS.off); };
   const setList = (on) => {
     list.setAttribute('aria-pressed', String(on));
     if (on && isPage()) drawPage(false);
-    box.placeholder = on ? HINTS.on : isPage() ? HINTS.page : HINTS.off;
-    box.setAttribute('enterkeyhint', returnKeeps && !on && !isPage() ? 'done' : 'enter');
-    blink();
+    box.placeholder = on ? '' : BODY_HINT;
   };
-  const grow = () => { if (composer) { box.style.height = ''; blink(); return; } box.style.height = 'auto'; box.style.height = `${Math.min(box.scrollHeight + 4, innerHeight * 0.4)}px`; blink(); };
-  // Photos and files picked for this note (the paperclip), shown under the bar until it is kept.
+  // Photos and files picked for this note (the paperclip), waiting at the foot of the box until it is kept.
   const fileBox = document.getElementById('jot-file');
   const pickedBox = document.getElementById('jot-picked');
   let picked = [];
@@ -57,56 +48,53 @@ export function wireCapture({ form, onKeep, returnKeeps = true, composer = false
     picked = picked.filter((_, i) => i !== Number(off.dataset.unpick));
     showPicked();
   });
-  let box2; // the composer (phone): set below
+  let composer;
   const keep = async () => {
-    if (box2 && !box2.isOpen()) { box2.open(); return; } // the plus at rest opens the box
+    if (!composer.isOpen()) { composer.open(); return; } // the plus at rest opens the box
+    const head = title.value;
     const text = box.value;
     const files = picked;
-    const head = box2 ? box2.title.value : '';
-    if (nothingIn({ title: head, body: text }) && !files.length) { (box2 ? box2.title : box).focus(); return; } // nothing but rings: nothing to keep
-    const asList = isList();
+    if (nothingIn({ title: head, body: text }) && !files.length) { title.focus(); return; } // nothing but rings: nothing to keep
     const asPage = isPage();
-    const made = box2 ? composed({ title: head, body: text, list: asList }) : { text, title: '', list: asList };
+    const made = composed({ title: head, body: text, list: isList() });
+    title.value = '';
     box.value = '';
-    if (box2) box2.title.value = '';
     picked = [];
     showPicked();
     drawPage(false);
     setList(false);
-    grow();
-    if (box2) box2.close();
-    await onKeep(made.text, { list: made.list, page: asPage, files, title: made.title, titled: !!box2 });
-    if (!box2) box.focus();
+    composer.close();
+    await onKeep(made.text, { list: made.list, page: asPage, files, title: made.title });
   };
   drawPage(false);
   setList(false);
-  grow(); // the bar starts at the height it keeps once typing begins, so the band never jumps
   list.addEventListener('click', () => {
     setList(!isList());
     box.value = ringed(box.value, isList());
-    grow();
     box.focus();
   });
   page.addEventListener('click', () => {
-    const on = !isPage();
     if (isList()) box.value = ringed(box.value, false); // a page has no rings
-    drawPage(on);
+    drawPage(!isPage());
     setList(false);
-    grow();
     box.focus();
   });
-  // A tap anywhere on the bar that is not one of its buttons starts typing, so its edges count too (Starky, 2026-12-06).
-  form.addEventListener(window.PointerEvent ? 'pointerdown' : 'touchstart', (event) => { // iOS 12 has touches, no pointers
-    if (event.target.closest('textarea, button')) return;
+  // A press anywhere on the bar opens it (its edges count too: Starky, 2026-12-06). Open, a press on the green that is
+  // not a button goes to the body: a tap below the title line.
+  const press = (event) => {
+    if (event.target.closest('button, .jot-picked')) return;
+    if (!composer.isOpen()) composer.open();
+    if (event.target.closest('textarea')) return;
     event.preventDefault();
-    (box2 && !box2.isOpen() ? box2.title : box).focus(); // the phone's bar at rest starts with the title
-  });
+    (composer.isOpen() && event.target.closest('.jot-box') ? box : title).focus();
+  };
+  if (window.PointerEvent) form.addEventListener('pointerdown', press);
+  else ['touchstart', 'mousedown'].forEach((kind) => form.addEventListener(kind, press)); // iOS 12: touches, no pointers
   // With Checklist on, the rings stay (Starky, 2026-12-09): Backspace never takes one, and a cut or a paste that
   // left a line without one puts it back.
-  const show = (next) => { box.value = next.value; box.setSelectionRange(next.caret, next.caret); grow(); };
+  const show = (next) => { box.value = next.value; box.setSelectionRange(next.caret, next.caret); };
   box.addEventListener('input', () => {
     if (isList() && box.value !== ringed(box.value, true)) show(keepRings(box.value, box.selectionStart));
-    grow();
   });
   box.addEventListener('keydown', (event) => {
     if (event.key === 'Backspace' && isList() && !event.isComposing) {
@@ -115,74 +103,74 @@ export function wireCapture({ form, onKeep, returnKeeps = true, composer = false
       return;
     }
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
-    if (event.metaKey || event.ctrlKey || (returnKeeps && !isList() && !isPage())) { event.preventDefault(); keep(); return; }
-    if (!isList()) return;
+    if (event.metaKey || event.ctrlKey) { event.preventDefault(); keep(); return; }
+    if (!isList()) return; // Return writes more
     event.preventDefault();
-    const next = newRingLine(box.value, box.selectionStart, box.selectionEnd);
-    box.value = next.value;
-    box.setSelectionRange(next.caret, next.caret);
-    grow();
+    show(newRingLine(box.value, box.selectionStart, box.selectionEnd));
   });
   form.addEventListener('submit', (event) => { event.preventDefault(); keep(); });
-  if (composer) {
-    box2 = wireComposer({ form, box, keep, isList, isPage, setList, drawPage, hasFiles: () => picked.length > 0 });
-  }
-  // Inside a project the empty bar says "Add to this project" in place of the block (handoff 8A); on the phone, in
-  // place of "What's loose?".
-  const setHint = (words) => {
-    if (box2) { box2.title.placeholder = words || REST; return; }
-    HINTS.off = words;
-    setList(isList());
-  };
-  return { focus: () => (box2 ? box2.title : box).focus(), setHint };
+  composer = wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, hasFiles: () => picked.length > 0 });
+  // Inside a project the bar says "Add to this project" in place of "What's loose?" (handoff 8A).
+  const setHint = (words) => { title.placeholder = words || REST; };
+  return { focus: () => title.focus(), setHint };
 }
 
-// The phone's composer (handoff 15). At rest only the title line ("What's loose?") and the plus show. A tap opens
-// one green box down to the keyboard: the title first (Return moves to the body), Checklist / Page / Save above it,
-// the paperclip at its foot. The X closes: an empty one is not kept, one with words stays as a draft for next time.
+// Opening and closing the box, and the draft the X keeps for next time.
 const DRAFT = 'stkrs-draft';
 const stored = (text) => { try { if (text) localStorage.setItem(DRAFT, text); else localStorage.removeItem(DRAFT); } catch { /* private browsing: no draft */ } };
 const storedDraft = () => { try { return localStorage.getItem(DRAFT); } catch { return null; } };
 
-function wireComposer({ form, box, keep, isList, isPage, setList, drawPage, hasFiles }) {
-  const title = form.querySelector('#jot-title');
+function wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, hasFiles }) {
   const root = document.documentElement;
+  const band = form.parentElement;
   const view = window.visualViewport;
   const isOpen = () => form.classList.contains('open');
-  // The box ends at the keyboard: the visible part of the screen, which shrinks while the keyboard is up.
+  // Phone: the box ends at the keyboard, the visible part of the screen. Mac: it drops from where the bar was, and
+  // the band keeps the bar's height so nothing under it moves.
   const fit = () => {
     root.style.setProperty('--vvh', `${Math.round(view ? view.height : innerHeight)}px`);
     root.style.setProperty('--vvt', `${Math.round(view ? view.offsetTop : 0)}px`);
   };
   const tall = () => { title.style.height = 'auto'; title.style.height = `${title.scrollHeight}px`; };
+  // A click on the wall closes it, like the X, and does only that: the card under it does not open too.
+  const swallow = (event) => { event.preventDefault(); event.stopPropagation(); };
+  const outside = (event) => {
+    if (form.contains(event.target)) return;
+    shut();
+    document.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', swallow, true), 600); // a press that never became a click
+  };
   const open = () => {
     if (isOpen()) return;
     fit();
+    band.style.minHeight = `${band.offsetHeight}px`;
+    root.style.setProperty('--jot-top', `${form.offsetTop}px`);
     form.classList.add('open');
     root.dataset.composing = '';
     view?.addEventListener('resize', fit);
     view?.addEventListener('scroll', fit);
+    document.addEventListener('pointerdown', outside, true);
     if (document.activeElement !== box) title.focus();
     tall();
   };
   const close = () => {
     form.classList.remove('open');
     delete root.dataset.composing;
+    band.style.minHeight = '';
     view?.removeEventListener('resize', fit);
     view?.removeEventListener('scroll', fit);
+    document.removeEventListener('pointerdown', outside, true);
     stored(draftText({ title: title.value, body: box.value, list: isList(), page: isPage() }));
     title.blur();
     box.blur();
     title.style.height = '';
   };
-  const shut = () => { // the X, or Escape
+  function shut() { // the X, Escape, or a click outside
     if (nothingIn({ title: title.value, body: box.value }) && !hasFiles()) { title.value = ''; box.value = ''; drawPage(false); setList(false); }
     close();
-  };
+  }
   form.querySelector('.jot-x').innerHTML = icon('close');
   form.querySelector('.jot-x').addEventListener('click', shut);
-  title.addEventListener('focus', open);
-  box.addEventListener('focus', open);
   form.addEventListener('keydown', (event) => { if (event.key === 'Escape' && isOpen()) { event.preventDefault(); shut(); } });
   title.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
@@ -191,17 +179,19 @@ function wireComposer({ form, box, keep, isList, isPage, setList, drawPage, hasF
     box.focus(); // Return: on to the body
     box.setSelectionRange(box.value.length, box.value.length);
   });
-  // The title is one line: words that arrive with a line break send the rest to the top of the body.
+  // The first letter typed at rest opens the box. The title is one line: words that arrive with a line break send the
+  // rest to the top of the body.
   title.addEventListener('input', () => {
+    if (!isOpen()) open();
     if (title.value.includes('\n')) {
       const { title: line, rest } = titleLine(title.value);
       title.value = line;
       if (rest) box.value = box.value ? `${rest}\n${box.value}` : rest;
-      setList(isList());
       if (rest) box.focus();
     }
     tall();
   });
+  box.addEventListener('focus', open);
   const draft = draftFrom(storedDraft());
   if (draft) {
     title.value = draft.title;
@@ -209,5 +199,5 @@ function wireComposer({ form, box, keep, isList, isPage, setList, drawPage, hasF
     drawPage(draft.page);
     setList(draft.list);
   }
-  return { title, isOpen, open, close };
+  return { isOpen, open, close };
 }

@@ -2,23 +2,10 @@
 // its padded edges start typing too; its buttons still do their own job.
 import { test, expect } from '@playwright/test';
 
-test('on the Mac a tap on the bar\'s edge or on the blinking block starts typing', async ({ page }) => {
-  await page.goto('/');
-  const bar = page.locator('#capture');
-  const box = page.locator('#capture-text');
-  await bar.click({ position: { x: 4, y: 4 } });
-  await expect(box).toBeFocused();
-  await box.blur();
-  await page.locator('#capture .block').click({ force: true });
-  await expect(box).toBeFocused();
-  await expect(bar.locator('#jot-title')).toBeHidden(); // the Mac keeps its bar as it was
-  await expect(bar.locator('.jot-save')).toBeHidden();
-});
-
-// The phone (handoff 15, 2026-12-13): the bar at rest is only "What's loose?" and the +. A tap anywhere on it, its
+// Handoff 15, 2026-12-13 (the Mac too, his pick the same night): the bar at rest is only "What's loose?" and the +. A tap anywhere on it, its
 // edges too, opens the green box with the cursor in the title.
-test('a tap on the phone bar\'s edge, or on the +, opens the box with the cursor in the title', async ({ page }) => {
-  await page.goto('/?phone');
+for (const where of ['/?phone', '/']) test(`${where}: a tap on the bar's edge, or on the +, opens the box with the cursor in the title`, async ({ page }) => {
+  await page.goto(where);
   const bar = page.locator('#capture');
   const title = page.locator('#jot-title');
   await expect(title).toHaveAttribute('placeholder', 'What’s loose?');
@@ -78,6 +65,7 @@ for (const width of [320, 390]) {
 test('with Checklist on, Backspace never takes a ring; on an empty line it goes back up', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('#capture-text');
+  await page.locator('#jot-title').click();
   await page.locator('#capture .jot-list').click();
   await expect(box).toHaveValue('○ ');
   await box.press('Backspace');

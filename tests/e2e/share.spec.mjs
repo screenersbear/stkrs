@@ -3,7 +3,7 @@
 // sheet is switched off here, so each one lands where it can be checked: the Mac app's Downloads (the demo's
 // stand-in), a download, or the clipboard.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -16,9 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openNote(page, text) {
   await page.goto('/');
-  await page.locator('#capture-text').fill(text);
-  await page.locator('#capture-text').press('Enter');
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, text);
   await page.locator('#view-wall .card', { hasText: text.split('\n')[0] }).locator('.card-open').click();
   await page.locator('.sheet [data-act="share"]').click();
   await expect(page.locator('.ask-title')).toHaveText('Share this note');

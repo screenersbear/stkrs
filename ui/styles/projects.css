@@ -50,9 +50,6 @@ html.phone[data-project] .win-bar > :not(.project-head) { display: none; }
 html.phone .win-bar > .project-head { flex: 1; min-width: 0; padding: 0; }
 html.mac .top-band > .project-head { margin: 0 var(--gut); padding-top: 14px; }
 
-/* Inside a project the empty jot bar says "Add to this project" in place of the blinking block. */
-.jot.hinted .block { display: none; }
-.jot.hinted textarea { caret-color: auto; }
 
 /* The project's own wall colour, down to the bottom of the screen (taste.md: the phone's edges). */
 html[data-project] .view.wall, html.phone[data-project] main { background: var(--project-wall, var(--paper)); }
