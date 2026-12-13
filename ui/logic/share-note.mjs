@@ -79,6 +79,9 @@ export function sharedNote(scrap, part = 'both') {
 }
 
 // The day as words: "12 December 2026" ('' for none or a day that can't be read).
+// The heading on a card of log photos: the same name the PDF and the page give the log.
+export const logHeading = (i) => (i === 0 ? 'Log' : 'Log, continued');
+
 export function dayWords(day) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day ?? ''));
   if (!m) return '';

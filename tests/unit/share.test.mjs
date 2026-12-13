@@ -2,7 +2,7 @@
 // basically a jpeg, or a link"). Made-up notes only.
 import { describe, it, expect } from 'vitest';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
-import { cardNames, chunksOf, dayWords, framesOf, hasLog, isShareName, logUpdates, PARTS, sharedNote, withLogWords, shareFileName, stripOf, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
+import { cardNames, chunksOf, dayWords, logHeading, framesOf, hasLog, isShareName, logUpdates, PARTS, sharedNote, withLogWords, shareFileName, stripOf, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
 import { MOST_LINK, codeOfHash, fitsInLink, fromBase64Url, linkOf, noteOfPayload, payloadOf, toBase64Url } from '../../ui/logic/share-link.mjs';
 import { paginate } from '../../ui/logic/share-layout.mjs';
 
@@ -154,6 +154,14 @@ describe('a card that does not fit becomes a set', () => {
   it('lets the first card hold fewer rows than the rest', () => {
     const rows = [40, 40, 40, 40].map((height) => ({ height }));
     expect(paginate(rows, 100, 50).map((p) => p.length)).toEqual([1, 2, 1]);
+  });
+});
+
+describe('logHeading', () => {
+  it('names the photo cards Log, the same as the PDF and the page', () => {
+    expect(logHeading(0)).toBe('Log');
+    expect(logHeading(1)).toBe('Log, continued');
+    expect(logHeading(4)).toBe('Log, continued');
   });
 });
 

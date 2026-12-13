@@ -4,7 +4,7 @@
 // cut, and a page's update photos get cards of their own, four to a card. The log's words run on with the writing. Each card says "2 / 3" at its foot.
 import { fitLines, paginate, wrapLines } from '../logic/share-layout.mjs';
 import { INK, PAPER } from '../logic/dots.mjs';
-import { chunksOf, dayWords, framesOf, withLogWords } from '../logic/share-note.mjs';
+import { chunksOf, dayWords, framesOf, logHeading, withLogWords } from '../logic/share-note.mjs';
 import { canvasOf, font, fontsReady, GREY, photoInto, pictureOf, roundRect, rowsOf, shelfLine } from './share-draw.js';
 
 const W = 1080;
@@ -55,7 +55,7 @@ async function drawFrames(ctx, frames, store, y, across, size) {
 }
 const SMALL = Math.floor((INNER - GAP * 2) / 3); // a frame in the strip of three
 const STRIP = SMALL + 40; // the strip and its days
-const GRID_TOP = PAD * 2 + 70 + 60; // under "Updates"
+const GRID_TOP = PAD * 2 + 70 + 60; // under "Log"
 const LARGE = Math.min(Math.floor((INNER - GAP) / 2), Math.floor((FOOT - 30 - GRID_TOP) / 2) - 56); // two by two
 
 // note: the shared note. Its log, when it goes, is written under the words (each update's day as a small heading) and
@@ -106,7 +106,7 @@ export async function drawCards(shared, store) {
     const { canvas, ctx } = blankCard(note);
     ctx.font = font(30, 700);
     ctx.fillStyle = INK;
-    ctx.fillText(i === 0 ? 'Log' : 'Log, continued', X, top); // the same name the PDF and the page give it
+    ctx.fillText(logHeading(i), X, top);
     await drawFrames(ctx, run, store, GRID_TOP, 2, LARGE);
     foot(ctx, note, textCards.length + i + 1, of);
     cards.push(canvas);
