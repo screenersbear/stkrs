@@ -7,3 +7,6 @@ test-results/
 mockups/
 .DS_Store
 site/
+
+# Second Look: its report card (never in git)
+.second-look/

@@ -1,0 +1,325 @@
+{
+  "name": "STKRS",
+  "what": "a build of STKRS: loose thoughts that grow into finished work (a Swift shell in mac/, a Node engine with no runtime packages in engine/ and bin/, and one page in ui/ for the Mac and the phone)",
+  "make": [
+    "python3",
+    "-m",
+    "secondlook",
+    "build-make",
+    "secondlook.json"
+  ],
+  "measure": [
+    "python3",
+    "-m",
+    "secondlook",
+    "build-measure",
+    "secondlook.json"
+  ],
+  "review": "claude",
+  "tries": 1,
+  "timeout": 9360,
+  "fixes": "Name each fix as the file and what to change; the next build makes it. A bug gets its failing test first.",
+  "build": {
+    "commands": [
+      {
+        "name": "Unit tests",
+        "run": [
+          "npm",
+          "run",
+          "test:unit"
+        ],
+        "timeout": 900
+      },
+      {
+        "name": "Mutation tests",
+        "run": [
+          "npm",
+          "run",
+          "test:mutation"
+        ],
+        "timeout": 3600
+      },
+      {
+        "name": "Browser tests",
+        "run": [
+          "npm",
+          "run",
+          "test:e2e"
+        ],
+        "on": [
+          "mac",
+          "linux"
+        ],
+        "timeout": 1200
+      },
+      {
+        "name": "Speed",
+        "run": [
+          "npm",
+          "run",
+          "test:perf"
+        ],
+        "on": [
+          "mac",
+          "linux"
+        ],
+        "timeout": 900
+      },
+      {
+        "name": "Lighthouse",
+        "run": [
+          "npm",
+          "run",
+          "test:lighthouse"
+        ],
+        "on": [
+          "mac",
+          "linux"
+        ],
+        "timeout": 900
+      },
+      {
+        "name": "Security audit",
+        "run": [
+          "npm",
+          "audit",
+          "--audit-level=high"
+        ],
+        "timeout": 300
+      },
+      {
+        "name": "File size",
+        "run": [
+          "node",
+          "-e",
+          "const fs=require('fs'),p=require('path');const big=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory()){if(!['node_modules','vendor','build','target','dist','reports'].includes(e.name))walk(f)}else if(/\\.(js|mjs|cjs|html|css|swift)$/.test(e.name)&&!/\\.min\\.js$/.test(e.name)){const n=fs.readFileSync(f,'utf8').split('\\n').length-(fs.readFileSync(f,'utf8').endsWith('\\n')?1:0);if(n>300)big.push(f+': '+n+' lines')}}};['engine','ui','bin','tools','mac'].forEach(d=>fs.existsSync(d)&&walk(d));big.forEach(b=>console.log(b));console.log(big.length?big.length+' files over 300 lines.':'Every file is 300 lines or fewer.');process.exit(big.length?1:0)"
+        ],
+        "timeout": 60
+      },
+      {
+        "name": "App builds",
+        "run": [
+          "bash",
+          "-c",
+          "swiftc -typecheck -swift-version 5 mac/*.swift"
+        ],
+        "on": [
+          "mac"
+        ],
+        "timeout": 600
+      }
+    ],
+    "watch": [
+      {
+        "name": "No skipped tests",
+        "files": "^tests/",
+        "pattern": "\\.only\\(|\\b(it|test|describe)\\.(skip|fixme|todo)\\(\\s*(['\"`]|true\\b)|\\.skip\\.each|\\b(xit|xdescribe|fit|fdescribe)\\(|\\b(it|test)\\.(skip|fixme)\\(\\s*\\)|\\.concurrent\\.skip\\(|\\bskip\\s*:\\s*true\\b"
+      },
+      {
+        "name": "Safety numbers kept",
+        "files": "^safety\\.config\\.json$",
+        "pattern": "^(?!\\s*\"(engine|ui)/logic/[^\"]+\\.mjs\",?\\s*$).*\\S"
+      },
+      {
+        "name": "No runtime packages",
+        "files": "^package\\.json$",
+        "pattern": "\"(optional|peer|bundled?)?[dD]ependencies\"\\s*:"
+      },
+      {
+        "name": "No AI or paid services",
+        "files": "^(engine|ui|bin|mac|tools)/|^package\\.json$",
+        "pattern": "(?i)api\\.(anthropic|openai)\\.com|generativelanguage|vercel|netlify|@anthropic-ai|\"openai\""
+      },
+      {
+        "name": "No notes in the repo",
+        "files": "(^|/)(scraps|notes|reference[^/]*)/",
+        "pattern": "\\S"
+      },
+      {
+        "name": "Test settings kept",
+        "files": "^(vitest|stryker|playwright)\\.config\\.mjs$",
+        "pattern": "(?i)threshold|break|exclude|mutate|ignore|grep|only|skip"
+      },
+      {
+        "name": "Free CI",
+        "files": "^\\.github/workflows/",
+        "pattern": "(?i)runs-on:(?!\\s*\\[?\\s*['\"]?(ubuntu|macos|windows)-(latest|[0-9.]+)['\"]?\\s*\\]?\\s*(#.*)?$)|larger|xlarge"
+      },
+      {
+        "name": "Name is STKRS",
+        "files": "^(engine|ui|bin|mac|tools|docs)/(?!data/idb\\.js$)|^README\\.md$",
+        "pattern": "Bandwagon"
+      }
+    ],
+    "skip": [
+      "package-lock\\.json$",
+      "/vendor/",
+      "\\.min\\.js$"
+    ]
+  },
+  "rules": [
+    {
+      "key": "unit",
+      "says": "The unit tests pass with 100% coverage of the logic files",
+      "checks": [
+        "Unit tests"
+      ]
+    },
+    {
+      "key": "mutation",
+      "says": "Mutation tests meet the score in safety.config.json",
+      "checks": [
+        "Mutation tests"
+      ]
+    },
+    {
+      "key": "browser",
+      "says": "The browser tests pass, click-everything included",
+      "checks": [
+        "Browser tests"
+      ]
+    },
+    {
+      "key": "speed",
+      "says": "The speed budgets hold",
+      "checks": [
+        "Speed"
+      ]
+    },
+    {
+      "key": "lighthouse",
+      "says": "Lighthouse scores meet the budgets",
+      "checks": [
+        "Lighthouse"
+      ]
+    },
+    {
+      "key": "audit",
+      "says": "No high or critical security advisory",
+      "checks": [
+        "Security audit"
+      ]
+    },
+    {
+      "key": "small",
+      "says": "No app file (engine, ui, bin, tools, mac) over 300 lines",
+      "checks": [
+        "File size"
+      ]
+    },
+    {
+      "key": "mac",
+      "says": "The Mac shell's Swift code still compiles",
+      "checks": [
+        "App builds"
+      ]
+    },
+    {
+      "key": "private",
+      "says": "Nothing private is added (a pairing key, a sync token, passwords, his notes)",
+      "checks": [
+        "Secret check"
+      ]
+    },
+    {
+      "key": "skips",
+      "says": "No test is skipped or singled out",
+      "checks": [
+        "No skipped tests"
+      ]
+    },
+    {
+      "key": "numbers",
+      "says": "safety.config.json only gains logic files, and the vitest, stryker and playwright settings keep every threshold and exclude no tests (a change there needs his word)",
+      "checks": [
+        "Safety numbers kept",
+        "Test settings kept"
+      ]
+    },
+    {
+      "key": "nodeps",
+      "says": "The engine has no runtime packages (dev tools only)",
+      "checks": [
+        "No runtime packages"
+      ]
+    },
+    {
+      "key": "ci",
+      "says": "GitHub Actions stays free: standard runners only, every job has a time cap",
+      "checks": [
+        "Free CI"
+      ]
+    },
+    {
+      "key": "clicks",
+      "says": "A control is kept out of click-everything only when it would destroy real data or call an external service, with an HTML comment saying why",
+      "by": "eyes"
+    },
+    {
+      "key": "asked",
+      "says": "The change does what its build asked for, and nothing it didn't",
+      "by": "eyes"
+    },
+    {
+      "key": "logic",
+      "says": "New logic sits in exported functions in a file on the logic list, with at least three tests each (normal, edge, bad input); a bug fix came with a test that failed first",
+      "by": "eyes"
+    },
+    {
+      "key": "brain",
+      "says": "Anything for Mother keeps the scrap format readable by hand and by Mother",
+      "by": "eyes"
+    },
+    {
+      "key": "docs",
+      "says": "README and docs/ say what changed",
+      "by": "eyes"
+    },
+    {
+      "key": "files",
+      "says": "One job per file, written so a beginner can follow it; logic in engine/logic or ui/logic, anything that touches the Mac in engine/io",
+      "by": "eyes"
+    },
+    {
+      "key": "testsize",
+      "says": "A test file this build touched is 300 lines or fewer, or was split (some older test files are already over)",
+      "by": "eyes"
+    },
+    {
+      "key": "public",
+      "says": "This public repo gets code only: no note, scrap, pairing key or reference image, and test data is made up",
+      "checks": [
+        "No notes in the repo"
+      ]
+    },
+    {
+      "key": "free",
+      "says": "Free tools only: no paid service, no Vercel or Netlify, no AI calls from the app",
+      "checks": [
+        "No AI or paid services"
+      ]
+    },
+    {
+      "key": "name",
+      "says": "The name is STKRS everywhere (Bandwagon stays only in the phone's storage name and Setup's one-time move)",
+      "checks": [
+        "Name is STKRS"
+      ]
+    },
+    {
+      "key": "images",
+      "says": "No photo, reference image or note file is added (only the app's own icons)",
+      "by": "eyes"
+    },
+    {
+      "key": "format",
+      "says": "Scrap headers only gain fields, never renamed; a shelf sorted_by mother or you is never moved by the rules",
+      "by": "eyes"
+    },
+    {
+      "key": "safety",
+      "says": "No test, guard line or logic folder was deleted or weakened (the watches only see added lines, so look at what was removed)",
+      "by": "eyes"
+    }
+  ]
+}
