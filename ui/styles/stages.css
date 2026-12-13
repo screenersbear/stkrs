@@ -36,7 +36,7 @@ html.mac .project-head .stage-path { flex: none; margin: 0 16px 0 auto; align-it
 .stage-path.mac .st:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* On the folder: the dots and the stage it is in, above the count. */
-.folder-stage { display: flex; align-items: center; margin: 10px 0 0; font: 600 calc(13.5px + var(--plus)) var(--sans); color: var(--ink); }
+.folder-stage { display: flex; align-items: center; margin: 12px 0 0; font: 500 calc(13px + var(--plus)) var(--sans); color: var(--ink); opacity: .9; }
 .folder-stage .st-dot + .st-dot { margin-left: 14px; }
 .folder-stage .st-dot + .st-dot::before { content: ""; position: absolute; right: 10px; top: 4.5px; width: 14px; border-top: 1px solid var(--ink); }
 .folder-stage span { margin-left: 12px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
