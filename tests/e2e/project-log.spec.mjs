@@ -110,3 +110,17 @@ test('Phone: the Stages tab shows the stages and project updates in the wall\'s 
   await expect(page.locator('.project-log')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
+
+test('Mac: the Stages column\'s line runs the full height, even when the stages are short', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-chrome', 'the Mac look');
+  await page.setViewportSize({ width: 1400, height: 1100 });
+  await page.goto('/');
+  await newProject(page, 'Made-up short project');
+  const col = page.locator('#plog .stage-col');
+  await expect(col).toBeVisible();
+  await expect(col).toHaveCSS('border-left-width', '1px');
+  const side = await page.locator('#plog').boundingBox();
+  const box = await col.boundingBox();
+  expect(Math.abs(box.y - side.y)).toBeLessThan(2); // from the band
+  expect(Math.abs(box.y + box.height - (side.y + side.height))).toBeLessThan(2); // to the bottom (Starky, 2026-12-13)
+});
