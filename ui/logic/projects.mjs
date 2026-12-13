@@ -73,10 +73,11 @@ export function newProject(name, { date, random = Math.random, from = 'mac', pla
     pinned, movedOn: '', archived: '', became: [], becameNote: '', from, place, project: '', wallColor, files: [], captions: {}, text: '' };
 }
 
-// The scrap put in a project (id) or taken out of one (''). Unchanged when it is already there.
+// The scrap put in a project (id) or taken out of one (''). Unchanged when it is already there. A pin to the old
+// project's stage (handoff 13) does not go with it.
 export function inProject(scrap, id, now) {
   if (!scrap || isProject(scrap) || (scrap.project || '') === (id || '')) return scrap;
-  return { ...scrap, project: id || '', changed: now };
+  return { ...scrap, project: id || '', stage: null, changed: now };
 }
 
 // "Start a project from this" (Move, in an open note): a project named after the note, its card where the note was,

@@ -3,7 +3,7 @@
 // ui/logic/stages.mjs and ui/logic/stage-html.mjs.
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
-import { startStage, removeStage, renameStage, tidyStages, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
+import { fixPins, startStage, removeStage, renameStage, tidyStages, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
 import { stageHeadHtml } from '../logic/stage-html.mjs';
 import { nameOf, projectsOf } from '../logic/projects.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
@@ -31,11 +31,19 @@ export async function renameStageAsk(project, i, ctx) {
   const named = await ask({ title: 'Rename this stage', field: { label: 'Name', value: tidyStages(project.stages)[i]?.name ?? '', most: MOST_STAGE_NAME, oneLine: true }, yes: 'Rename', no: 'Not now' });
   if (!named.ok) return;
   const next = renameStage(project, i, named.text, iso(ctx));
-  if (next !== project) await saved(ctx, next, 'Stage renamed.');
+  if (next !== project && await saved(ctx, next, 'Stage renamed.')) await repin(project, next, ctx);
 }
 
-// Remove stage i (pressed twice, like Bin): its time folds into the one before.
-export const removeStageNow = (project, i, ctx) => saved(ctx, removeStage(project, i, iso(ctx)), 'Stage removed. Its time is in the one before.');
+// Remove stage i (pressed twice, like Bin): its time folds into the one before. What was pinned to it goes back to its date.
+export async function removeStageNow(project, i, ctx) {
+  const next = removeStage(project, i, iso(ctx));
+  if (await saved(ctx, next, 'Stage removed. Its time is in the one before.')) await repin(project, next, ctx, i);
+}
+
+// The notes pinned to the project's stages (handoff 13), kept in step with a rename or a removal.
+async function repin(before, after, ctx, removed = -1) {
+  for (const note of fixPins(ctx.all(), before.id, before.stages, after.stages, iso(ctx), removed)) await saved(ctx, note);
+}
 
 // Archive project (in its settings): the Archive popup from item 8C. The folder and its stickers leave the wall
 // together and keep the whole path; Routes shows the project by what it became. Undo brings it back.
