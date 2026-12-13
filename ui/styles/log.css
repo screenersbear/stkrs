@@ -114,13 +114,6 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 .phase-new { background: var(--chartreuse); }
 .phase-new .ring-btn { width: 30px; height: 30px; }
 .phase-mark { margin-top: 8px; border: 1px solid var(--ink); background: var(--white); }
-/* "Came from noise:MCHN" / "Became a shoot" in the Next phase row's place; the chevron still opens the path. */
-.thread-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.thread-line .sh + .thread-link, .thread-line .sh + .thread-gone { margin-left: -2px; }
-.thread-link { min-height: 32px; padding: 0; font: 500 calc(15px + var(--plus)) var(--sans); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.thread-gone { font: 500 calc(15px + var(--plus)) var(--sans); color: var(--grey); }
-.thread-and { margin-left: -8px; color: var(--grey); }
-.thread-more { width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink); }
 /* The log as one thread: the open page's part open under a small heading, the others one folded line each. */
 .thread-body { min-height: 0; }
 .thread-this, .thread-fold { border-top: 1px solid var(--ink); }

@@ -57,6 +57,7 @@ export function phasePressed(hit, s) {
   const d = hit.dataset;
   if (d.became) {
     const had = scrap.became.includes(d.became);
+    if (scrap.kind === 'page') view.open = ''; // on a page the choices fold away after a pick (handoff 14)
     if (!had && scrap.kind === 'page') { view.ask = view.ask === d.became ? '' : d.became; return s.paint(); } // asks first
     view.ask = '';
     return mark(d.became, had, s);
@@ -64,6 +65,7 @@ export function phasePressed(hit, s) {
   if (d.phaseMark) { view.ask = ''; return mark(d.phaseMark, false, s); }
   if (d.phaseNew) { view.ask = ''; view.open = ''; return newPage(d.phaseNew, s); }
   if (d.offer) return answerOffer(d.offer === 'yes', s);
+  if (d.trailMore !== undefined) { view.more = true; return s.paint(); } // the folded middle of a long phase path
   if (d.open) return ctx.open(d.open); // a page of the thread
   return false;
 }

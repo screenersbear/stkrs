@@ -109,7 +109,7 @@ describe('one scrap', () => {
     expect(html).toContain('data-became="zine" aria-pressed="true"');
     expect(html).not.toContain('Job &lt;42&gt;'); // where it went shows under "Where it went", not in a box here
     expect(html.match(/class="stop"/g)).toHaveLength(8);
-    expect(becameHtml(mk(1, { kind: 'page' }), { open: true })).toContain('<span>This page</span>');
+    expect(becameHtml(mk(1, { kind: 'page' }), { open: true })).toContain('<small>this page</small>'); // a page: its phase path (handoff 14)
     expect(becameHtml(mk(1), { open: true })).toContain('<span>This line</span>');
     expect(becameHtml(mk(1, { pinned: true }), { open: true })).not.toContain('class="hair"');
   });

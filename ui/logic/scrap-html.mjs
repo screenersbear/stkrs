@@ -17,7 +17,7 @@ import { MOST_TITLE } from './titles.mjs';
 import { wordsOfPage } from './page-log.mjs';
 import { logHtml, pageTabsHtml } from './log-html.mjs';
 import { stageMoveHtml } from './stage-html.mjs';
-import { phaseAskHtml, stageOfferHtml, threadLogHtml, threadRowHtml } from './thread-html.mjs';
+import { phaseAskHtml, stageOfferHtml, threadLogHtml, trailHtml } from './thread-html.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -102,7 +102,7 @@ export function wordsHtml(scrap, view = {}) {
 // phase as a ring on one hairline. A chosen one is a full dot in the scrap's colour with its name in bold. Picking one
 // only marks it (Starky, 2026-12-07): where it went is asked once, when he archives it.
 // Folded to one small line until pressed (Starky, 2026-12-09), naming the phases picked so far. open: true shows the path.
-export function becameHtml(scrap, { open = false, scraps = [] } = {}) {
+export function becameHtml(scrap, { open = false, scraps = [], more = false } = {}) {
   const color = dotColor(scrap.shelf);
   const stop = (id, label) => {
     const on = scrap.became.includes(id);
@@ -110,7 +110,9 @@ export function becameHtml(scrap, { open = false, scraps = [] } = {}) {
   };
   const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => stop(w, labelOf(w)));
   const picked = scrap.became.map((w) => shortLabel(w)).join(', ');
-  const fold = threadRowHtml(scrap, scraps, { open }) || `<button type="button" class="phase-line" data-act="phase" aria-expanded="${open}"><span class="sh">Next phase</span><span class="phase-picked">${esc(picked || 'Not yet')}</span>${SHELF_MARK}</button>`;
+  // A page shows its phase path as one line, always (handoff 14); the ring at its end unfolds the choices.
+  if (scrap.kind === 'page') return `${trailHtml(scrap, scraps, { open, more })}${open ? `<div class="path picks">${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>` : ''}`;
+  const fold = `<button type="button" class="phase-line" data-act="phase" aria-expanded="${open}"><span class="sh">Next phase</span><span class="phase-picked">${esc(picked || 'Not yet')}</span>${SHELF_MARK}</button>`;
   if (!open) return fold;
   return `${fold}<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
 }
@@ -151,5 +153,5 @@ export function filedHtml(scrap) {
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
   const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps) || logHtml(scrap)}</div>` : writing;
-  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }

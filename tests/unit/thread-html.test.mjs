@@ -1,6 +1,6 @@
 // A THREAD OF PAGES, DRAWN (handoff item 12) and the stage offer (12B). Made-up pages and projects only.
 import { describe, expect, it } from 'vitest';
-import { offerFor, phaseAskHtml, stageOfferHtml, threadLogHtml, threadRowHtml } from '../../ui/logic/thread-html.mjs';
+import { offerFor, phaseAskHtml, stageOfferHtml, threadLogHtml } from '../../ui/logic/thread-html.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { addStage } from '../../ui/logic/stages.mjs';
 import { scrapHtml } from '../../ui/logic/scrap-html.mjs';
@@ -28,33 +28,6 @@ describe('phaseAskHtml', () => {
   });
   it('from a shoot page, an app change', () => expect(phaseAskHtml(shoot, 'app change')).toContain('This shoot is becoming an app change.'));
   it('his own phase words are escaped', () => expect(phaseAskHtml(idea, '<b>zine</b>')).not.toContain('<b>zine'));
-});
-
-describe('threadRowHtml', () => {
-  const all = [idea, shoot, video];
-  it('came from and became, each a page to open', () => {
-    const row = threadRowHtml(shoot, all);
-    expect(row).toContain(`<span class="sh">Came from</span><button type="button" class="thread-link" data-open="${idea.id}">noise:MCHN</button>`);
-    expect(threadRowHtml(idea, all)).toContain(`<span class="sh">Became</span><button type="button" class="thread-link" data-open="${shoot.id}">a shoot</button>`);
-  });
-  it('the chevron still opens the path, and says if it is open', () => {
-    expect(threadRowHtml(idea, all)).toContain('data-act="phase" aria-expanded="false"');
-    expect(threadRowHtml(idea, all, { open: true })).toContain('aria-expanded="true"');
-  });
-  it('several became, with a comma', () => {
-    const two = { ...idea, becamePages: [shoot.id, video.id] };
-    expect(threadRowHtml(two, all)).toContain('a shoot</button><span class="thread-and">,</span>');
-  });
-  it('archived: a plain line where the link was', () => {
-    const put = [{ ...idea, archived: T(5).toISOString() }, shoot];
-    expect(threadRowHtml(shoot, put)).toContain('<span class="thread-gone">noise:MCHN</span>');
-    expect(threadRowHtml(idea, [idea, { ...shoot, archived: 'x' }])).toContain('<span class="thread-gone">a shoot</span>');
-  });
-  it('binned: still a line, with no name to give', () => {
-    expect(threadRowHtml(shoot, [shoot])).toContain('<span class="thread-gone">a page that is gone</span>');
-    expect(threadRowHtml(idea, [idea])).toContain('<span class="thread-gone">a page that is gone</span>');
-  });
-  it('a page in no thread: nothing, the plain row shows', () => expect(threadRowHtml(pg('alon', 4), all)).toBe(''));
 });
 
 describe('threadLogHtml', () => {
@@ -109,9 +82,9 @@ describe('in the open page', () => {
     expect(html).toContain('class="stage-offer"'); expect(html).toContain('for Made-up project too?');
   });
   it('no offer when the project is gone', () => expect(scrapHtml(kid, { offer: { project: P.id, what: 'shoot' }, scraps: [kid] })).not.toContain('stage-offer'));
-  it('the ask, the thread row and the thread log', () => {
+  it('the ask, the phase path and the thread log', () => {
     const html = scrapHtml(idea, { ask: 'video', scraps: [idea, shoot] });
-    expect(html).toContain('class="phase-ask"'); expect(html).toContain('thread-line'); expect(html).toContain('thread-log');
+    expect(html).toContain('class="phase-ask"'); expect(html).toContain('class="trail"'); expect(html).toContain('thread-log');
   });
   it('a page alone keeps its own log', () => expect(scrapHtml(pg('alon', 4), { scraps: [] })).not.toContain('thread-log'));
 });

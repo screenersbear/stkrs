@@ -192,6 +192,7 @@ export function openScrap(id, ctx) {
   sheet.el.addEventListener('mousedown', (event) => { if (event.target.closest('.write-tool')) event.preventDefault(); });
   sheet.el.addEventListener('click', async (event) => {
     const hit = event.target.closest('button');
+    if (scrap.kind === 'page' && view.open === 'phase' && !event.target.closest('.picks, .tring')) { view.open = ''; if (!hit) return paint(); } // the choices fold on a press elsewhere (handoff 14)
     if (!hit || hit.type === 'submit') return;
     if (hit.dataset.pageTab) { view.tab = hit.dataset.pageTab; showPageTab(sheet.el, view.tab); return barPinned(); } // Writing / Log
     if (hit.dataset.tool) {

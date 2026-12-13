@@ -57,20 +57,6 @@ export function threadOf(scraps, page) {
   return out.sort((a, b) => b.made.localeCompare(a.made));
 }
 
-// What a page's Next phase row says: where it came from and what it became, each a page to open while it is on the
-// wall, or a plain line where the link was once it is archived or binned.
-// { came: { id, name, live } | null, became: [{ id, what, live }] }
-export function linksOf(page, scraps) {
-  const all = byId(scraps);
-  const parent = page?.cameFrom ? all.get(page.cameFrom) : null;
-  const came = page?.cameFrom ? { id: page.cameFrom, name: parent ? pageName(parent) : '', live: live(parent) } : null;
-  const became = (page?.becamePages ?? []).map((id) => {
-    const kid = all.get(id);
-    return { id, what: kid?.cameAs ?? '', live: live(kid) };
-  });
-  return { came, became };
-}
-
 // The small words on a card's foot: "became a shoot" and "from the idea". scraps: all of them. Gives id to words.
 export function threadFeet(scraps) {
   const all = byId(scraps);
@@ -82,4 +68,65 @@ export function threadFeet(scraps) {
     if (words.length) feet.set(s.id, words.join(' · '));
   }
   return feet;
+}
+
+// A PAGE'S PHASE PATH AS ONE LINE (handoff item 14, Starky, 2026-12-12: "would it make sense if these stages were just
+// visible and not hidden under came from?"). Only the real path of its thread, left to right in time: the pages before
+// it, this page, what it was only marked as ("Just mark it", no page behind it), the pages after it. Then, on the last
+// page of the thread, the empty ring that picks the next phase. Long lines fold their middle into "+2".
+export const MOST_SHOWN = 6; // stops on one line, the ring counted, before the middle folds
+
+// A stop: { id, label, live, me, mark, shelf }. A page that is gone (binned) has no name left: "Gone".
+const stopOf = (p, me = false) => ({ id: p.id, label: p.cameAs ? shortLabel(p.cameAs) : pageName(p), live: onWall(p), me, mark: false, shelf: p.shelf });
+const goneStop = (id) => ({ id, label: 'Gone', live: false, me: false, mark: false, shelf: '' });
+
+// The line's stops, and whether the ring follows (only on the last page of its thread). page: the open page.
+export function trailOf(page, scraps) {
+  if (!page) return { stops: [], ring: false };
+  const list = scraps ?? [];
+  const all = new Map(list.map((s) => [s.id, s]));
+  const up = [];
+  for (let at = page, n = 0; at.cameFrom && n < MOST_THREAD; n += 1) {
+    const parent = all.get(at.cameFrom);
+    if (!parent) { up.unshift(goneStop(at.cameFrom)); break; }
+    if (parent.id === page.id || up.some((s) => s.id === parent.id)) break; // a loop in the files
+    up.unshift(stopOf(parent));
+    at = parent;
+  }
+  const seen = new Set([page.id, ...up.map((s) => s.id)]);
+  const walk = [page];
+  const gone = [];
+  let marks = [];
+  for (let i = 0; i < walk.length && walk.length <= MOST_THREAD; i += 1) {
+    const from = walk[i];
+    const kids = list.filter((s) => s.cameFrom === from.id);
+    for (const s of kids) if (!seen.has(s.id)) { seen.add(s.id); walk.push(s); }
+    // Its phases with no page behind them. A binned page takes its name from the last of them; the rest, on the open
+    // page, are phases only marked ("Just mark it").
+    const loose = (from.became ?? []).filter((w) => !kids.some((k) => k.cameAs === w));
+    for (const id of from.becamePages ?? []) {
+      if (all.has(id) || seen.has(id)) continue;
+      seen.add(id);
+      gone.push({ ...goneStop(id), label: loose.length ? shortLabel(loose.pop()) : 'Gone' });
+    }
+    if (from === page) marks = loose.map((w) => ({ id: '', label: shortLabel(w), live: false, me: false, mark: true, shelf: page.shelf }));
+  }
+  const later = walk.slice(1).sort((a, b) => a.made.localeCompare(b.made));
+  const after = [...later.map((s) => stopOf(s)), ...gone];
+  return { stops: [...up, stopOf(page, true), ...marks, ...after], ring: !after.length };
+}
+
+// The stops to draw: all of them when they fit (or he unfolded them), else the first, this page and its neighbours,
+// with each run of the others as one { more: n }.
+export function foldTrail(stops, ring, { open = false, most = MOST_SHOWN } = {}) {
+  if (open || stops.length + (ring ? 1 : 0) <= most) return stops;
+  const me = stops.findIndex((s) => s.me);
+  const keep = new Set([0, me - 1, me, me + 1]);
+  const out = [];
+  for (let i = 0; i < stops.length; i += 1) {
+    if (keep.has(i)) { out.push(stops[i]); continue; }
+    const last = out[out.length - 1];
+    if (last?.more) last.more += 1; else out.push({ more: 1 });
+  }
+  return out;
 }
