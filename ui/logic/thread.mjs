@@ -109,11 +109,27 @@ export function trailOf(page, scraps) {
       seen.add(id);
       gone.push({ ...goneStop(id), label: loose.length ? shortLabel(loose.pop()) : 'Gone' });
     }
-    if (from === page) marks = loose.map((w) => ({ id: '', label: shortLabel(w), live: false, me: false, mark: true, shelf: page.shelf }));
+    if (from === page) marks = loose.filter((w) => w !== selfMark(page, list)).map((w) => ({ id: '', label: shortLabel(w), live: false, me: false, mark: true, shelf: page.shelf }));
   }
   const later = walk.slice(1).sort((a, b) => a.made.localeCompare(b.made));
   const after = [...later.map((s) => stopOf(s)), ...gone];
-  return { stops: [...up, stopOf(page, true), ...marks, ...after], ring: !after.length };
+  const stops = [...up, stopOf(page, true), ...marks, ...after];
+  // Never two dots in a row for one phase when the second has no page behind it (handoff 18).
+  return { stops: stops.filter((s, i) => !(s.mark && i > 0 && stops[i - 1].label === s.label)), ring: !after.length };
+}
+
+// HANDOFF 18 (Starky, 2026-12-13: "why does this say shoot twice?"): a page made by a phase never carries that phase
+// as its own mark; its own Next phase starts empty. The mark it should not have, or ''. A mark he picked later for a
+// page of its own (a later page made as that phase) is his, and stays.
+export function selfMark(page, scraps) {
+  const what = page?.cameAs;
+  if (!what || !(page.became ?? []).includes(what)) return '';
+  return (scraps ?? []).some((s) => s.cameFrom === page.id && s.cameAs === what) ? '' : what;
+}
+
+// The pages saved with that mark, cleaned, for bin/fix-self-marks.mjs. now: their new changed time.
+export function withoutSelfMarks(scraps, now) {
+  return (scraps ?? []).filter((s) => selfMark(s, scraps)).map((s) => ({ ...s, became: s.became.filter((w) => w !== s.cameAs), changed: now }));
 }
 
 // The stops to draw: all of them when they fit (or he unfolded them), else the first, this page and its neighbours,
