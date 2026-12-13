@@ -122,11 +122,18 @@ test('Grow starts the log with where the page came from; a picked phase writes a
   await expect(page.locator('.sheet .log-entry.app .log-text')).toHaveValue(/^Started as a note: /);
 });
 
-test('the Next phase heading reads bigger than the small labels', async ({ page }) => {
+test('a note\'s Next phase heading reads bigger than the small labels; a page shows its phase path instead', async ({ page }) => {
   await page.goto('/');
   await openManifesto(page);
+  await expect(page.locator('.sheet .phase-line')).toHaveCount(0); // a page: the path line (handoff 14)
+  await expect(page.locator('.sheet .trail .tstop.this')).toContainText('this page');
+  await page.locator('.sheet [data-act="close"]').click();
+  await page.locator('#capture-text').fill('Made-up heading note');
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+  await page.locator('#view-wall .card', { hasText: 'Made-up heading note' }).locator('.card-open').click();
   const big = await page.locator('.sheet .phase-line .sh').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-  const small = await page.locator('.sheet .page-log > .sh').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const small = await page.locator('.sheet .acts .sh').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(big).toBeGreaterThanOrEqual(small + 4);
 });
 

@@ -114,8 +114,14 @@ behind the cards, a big dot cropped at each card's corner.
    optional first-words line, "New page for the shoot" (chartreuse, ring plus) and "Just mark it" (outlined, the old
    mark and its log line). The new page is named "noise:MCHN [shoot]", sits beside the first in the same shelf and project
    (`came_from:`/`came_as:` on it, `became_pages:` on the first) and opens in its place; its log starts with the app line
-   "Started from the idea." and his words. The Next phase line then reads "Came from <name>" / "Became a shoot" as
-   underlined links (plain grey once that page is archived or binned), the chevron still opening the path. The log reads
+   "Started from the idea." and his words. **The phase path** (handoff 14, Claude's suggestion, no mockup): on a page the
+   Next phase row is one line, always shown: the thread's pages left to right in time, each a 14px filled dot in its
+   shelf colour with its name under it (the phase word, the first page's own name), joined by the ink hairline; this
+   page is the page ring with its name bold and "this page" in small grey; a phase only marked is a dot with no link;
+   an archived or binned page is a plain grey name (a binned one named by its phase, else "Gone"). The last page of the
+   thread ends with an empty ring, "Next phase", that unfolds the choices under the line; they fold after a pick, a
+   press elsewhere or the ring again. A page that moved on has no ring. Past six stops the middle folds into "+n",
+   which unfolds on press. No "Came from" or "Became" words any more. The log reads
    "Log · the whole thread": this page's updates open under "Shoot · this page", every other page of the thread one
    folded line (phase, day, update count, arrow) that opens it. Cards add "became a shoot" / "from the idea" to their
    foot, and the dotted route joins them. **The stage offer** (12B, mockup 15): right after a new page in a project whose

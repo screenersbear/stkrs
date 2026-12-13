@@ -47,8 +47,8 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
 - **A scrap.** One quiet line at the top: a small dot (press it to change the kind) and what it is, where it came
   from and when. "Next phase" folded to one small line that opens a path of rings (on a note picking one
-  only marks it; on a page it asks: New page for the phase, a page of its own joined to this one, or Just mark it. The two
-  pages read "Came from" / "Became" in that line, the log shows the whole thread, and in a project the new page offers
+  only marks it; on a page it asks: New page for the phase, a page of its own joined to this one, or Just mark it. A page
+  shows its path as one line of dots instead: the pages of its thread, this page, and the "Next phase" ring; the log shows the whole thread, and in a project the new page offers
   to start a stage of that name), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
   buttons: Pin, Grow (Read on a page), Attach, Move, Archive (Restore when archived), Bin (press twice). There is no
   Done button since 2026-12-07: Archive is the one way to close.

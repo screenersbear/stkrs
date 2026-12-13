@@ -1,7 +1,7 @@
 // A THREAD OF PAGES (handoff item 12): a Next phase can make a page of its own, joined to the first by plain header
 // lines. Made-up pages only.
 import { describe, expect, it } from 'vitest';
-import { aOf, linksOf, pageName, phaseOf, phasePage, theOf, threadFeet, threadOf } from '../../ui/logic/thread.mjs';
+import { aOf, pageName, phaseOf, phasePage, theOf, threadFeet, threadOf } from '../../ui/logic/thread.mjs';
 import { entriesOf } from '../../ui/logic/page-log.mjs';
 
 const T = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h));
@@ -82,23 +82,6 @@ describe('threadOf', () => {
     expect(threadOf([a, b], a).map((p) => p.id).sort()).toEqual(['a', 'b']);
   });
   it('no page, or no scraps', () => { expect(threadOf(all, null)).toEqual([]); expect(threadOf(null, idea)).toEqual([idea]); });
-});
-
-describe('linksOf', () => {
-  const shoot = pg('shoot', 2, { cameFrom: 'idea', cameAs: 'shoot' });
-  it('where it came from and what it became', () => {
-    expect(linksOf(shoot, [idea, shoot])).toEqual({ came: { id: 'idea', name: 'noise:MCHN', live: true }, became: [] });
-    expect(linksOf({ ...idea, becamePages: ['shoot'] }, [idea, shoot])).toEqual({ came: null, became: [{ id: 'shoot', what: 'shoot', live: true }] });
-  });
-  it('archived or binned: kept as a plain line', () => {
-    expect(linksOf(shoot, [{ ...idea, archived: 'x' }]).came).toEqual({ id: 'idea', name: 'noise:MCHN', live: false });
-    expect(linksOf(shoot, []).came).toEqual({ id: 'idea', name: '', live: false });
-    expect(linksOf({ ...idea, becamePages: ['gone'] }, []).became).toEqual([{ id: 'gone', what: '', live: false }]);
-  });
-  it('a page in no thread, or none', () => {
-    expect(linksOf(idea, [idea])).toEqual({ came: null, became: [] });
-    expect(linksOf(undefined, null)).toEqual({ came: null, became: [] });
-  });
 });
 
 describe('threadFeet', () => {

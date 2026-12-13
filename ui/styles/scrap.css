@@ -143,3 +143,25 @@ html.mac .title-words { margin-top: 10px; font-size: calc(23px + var(--plus)); l
 .page-words .ln[data-kind="done"] { color: var(--grey); text-decoration: line-through; }
 .page-words .ln[data-deep] { margin-left: 26px; }
 .page-words b { font-weight: 700; }
+
+/* A PAGE'S PHASE PATH, one line, always (handoff 14): a dot per page of its thread, hairlines between, each name under
+   its dot, then the "Next phase" ring. Each stop carries its piece of the hairline, as the path's rings do. */
+.trail { margin: 4px var(--gut) 0; }
+.trail-stops { list-style: none; display: flex; align-items: flex-start; margin: 0; padding: 0; }
+.tstop { position: relative; flex: 0 1 auto; min-width: 56px; max-width: 130px; }
+.tstop::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 1px; background: var(--ink); }
+.tstop:first-child::before { left: 50%; }
+.tstop:last-child::before { right: 50%; }
+.tstop:only-child::before { display: none; }
+.tstop-in { position: relative; width: 100%; min-height: 64px; padding: 12px 6px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 500 calc(11.5px + var(--plus))/calc(14px + var(--plus)) var(--sans); color: var(--grey); text-align: center; }
+.tstop .pad { position: relative; display: grid; place-items: center; height: 20px; background: var(--paper); padding: 0 5px; }
+.tname { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.tstop-in { color: var(--ink); }
+button.tstop-in:hover .tname { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.tstop.this .tname { color: var(--ink); font-weight: 700; }
+.tstop.this small { margin-top: -6px; font-size: calc(10.5px + var(--plus)); color: var(--grey); }
+.tmore-n { font: 600 calc(11px + var(--plus)) var(--sans); color: var(--ink); }
+.tring .tname { color: var(--ink); }
+.tring button[aria-expanded="true"] .tname { font-weight: 700; }
+.path.picks { margin-top: 0; }
+html.mac .tstop-in { font-size: calc(10.5px + var(--plus)); }
