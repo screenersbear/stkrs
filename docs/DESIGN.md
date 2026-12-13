@@ -108,7 +108,21 @@ behind the cards, a big dot cropped at each card's corner.
    with a 7px solid ink dot where it meets each card's side, level with the shelf dot. It runs only through the gaps
    between cards, with square corners, never over a card; when there is no way through, nothing is drawn. Drawn again,
    without animation, after a filter, a search or a change of width; never
-   pressable. **Photos and files** (2026-12-06, `ui/styles/files.css`): a card shows its first photo in a fixed 4:3 box
+   pressable.
+   **A thread of pages** (handoff 12, mockup 14, `ui/logic/thread.mjs`, `thread-html.mjs`, `ui/pages/phase.js`): on a
+   page, a Next phase asks under the path (a white box, 1px ink, 10px corners): "This idea is becoming a shoot.", an
+   optional first-words line, "New page for the shoot" (chartreuse, ring plus) and "Just mark it" (outlined, the old
+   mark and its log line). The new page is named "noise:MCHN [shoot]", sits beside the first in the same shelf and project
+   (`came_from:`/`came_as:` on it, `became_pages:` on the first) and opens in its place; its log starts with the app line
+   "Started from the idea." and his words. The Next phase line then reads "Came from <name>" / "Became a shoot" as
+   underlined links (plain grey once that page is archived or binned), the chevron still opening the path. The log reads
+   "Log · the whole thread": this page's updates open under "Shoot · this page", every other page of the thread one
+   folded line (phase, day, update count, arrow) that opens it. Cards add "became a shoot" / "from the idea" to their
+   foot, and the dotted route joins them. **The stage offer** (12B, mockup 15): right after a new page in a project whose
+   current stage has another name, one line under the head: "This page is a shoot now. The project is still on Idea.
+   Start a Shoot stage for <project> too?" with "Start Shoot stage" (chartreuse) and "Not now". Start makes the stage
+   from the moment the page was made; either answer, or leaving the page, ends it for good.
+   **Photos and files** (2026-12-06, `ui/styles/files.css`): a card shows its first photo in a fixed 4:3 box
    (6px corners, the faux white behind it while it loads, so the wall never jumps) and names its other files in one grey
    line with a thin ring; the open note shows every photo whole and every file as an underlined name, each with a quiet
    REMOVE. **Titles and the shelf** (2026-12-07): his own title sits at the top of the open note in a borderless box set

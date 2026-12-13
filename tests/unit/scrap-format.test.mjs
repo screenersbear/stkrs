@@ -27,7 +27,7 @@ describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
     expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', title: '', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', project: '', wallColor: '', stages: [], files: [], captions: {}, sticker: '', color: '', edge: '', text: '' });
+      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', cameFrom: '', cameAs: '', becamePages: [], project: '', wallColor: '', stages: [], files: [], captions: {}, sticker: '', color: '', edge: '', text: '' });
   });
   it('carries the old sticker lines through untouched, as one short line each', () => {
     expect(tidy({ id: ID, sticker: 'oval', color: 'lime', edge: 'both' })).toMatchObject({ sticker: 'oval', color: 'lime', edge: 'both' });
@@ -188,5 +188,26 @@ describe('files: the photos and files on a note', () => {
   it('keeps at most 20', () => {
     const many = Array.from({ length: 25 }, (_, i) => `${ID}-${i + 1}-f.txt`);
     expect(tidy({ id: ID, files: many }).files).toHaveLength(20);
+  });
+});
+
+// Handoff 12: a page made from another page's phase, and the page that made it, each keep a plain line.
+describe('the thread lines', () => {
+  const A = '20261212-090000-aaaa';
+  const B = '20261212-100000-bbbb';
+  it('go through the file and back, only where they are set', () => {
+    const child = writeScrap({ id: B, kind: 'page', cameFrom: A, cameAs: 'Shoot', text: 'x' });
+    expect(child).toContain('\ngrew_from:\ncame_from: 20261212-090000-aaaa\ncame_as: shoot\nproject:\n');
+    expect(readScrap(child)).toMatchObject({ cameFrom: A, cameAs: 'shoot', becamePages: [] });
+    const parent = writeScrap({ id: A, kind: 'page', becamePages: [B, B, 'not-an-id', A], text: 'y' });
+    expect(parent).toContain('\ngrew_from:\nbecame_pages: 20261212-100000-bbbb\nproject:\n');
+    expect(readScrap(parent)).toMatchObject({ cameFrom: '', cameAs: '', becamePages: [B] });
+    expect(writeScrap({ id: A, text: 'z' })).not.toMatch(/came_from|came_as|became_pages/);
+  });
+  it('a page never comes from itself, and came_as needs a came_from', () => {
+    expect(tidy({ id: A, cameFrom: A, cameAs: 'shoot' })).toMatchObject({ cameFrom: '', cameAs: '' });
+    expect(tidy({ id: A, cameAs: 'shoot' }).cameAs).toBe('');
+    expect(tidy({ id: A, cameFrom: B, cameAs: 'x'.repeat(60) }).cameAs).toHaveLength(40);
+    expect(tidy({ id: A, becamePages: 'a, b' }).becamePages).toEqual([]);
   });
 });

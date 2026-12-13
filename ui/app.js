@@ -185,10 +185,10 @@ function enterProject(id) {
 
 // One scrap open, over the wall (on the Mac too, since the cards came in). A project card opens the project's wall.
 // inside: the notebook's page column, to open it docked there (the Mac's notebook).
-function open(id, { typeNow = false, inside = null } = {}) {
+function open(id, { typeNow = false, inside = null, offer = null } = {}) { // offer: handoff 12B's stage offer
   if (isProject(ctx.get(id))) return enterProject(id);
   state.open = id;
-  openScrap(id, { ...ctx, typeNow, inside, open: (other) => open(other, { typeNow: state.mode !== 'phone', inside }), onClose: () => { if (state.open === id) { state.open = ''; render(); } } });
+  openScrap(id, { ...ctx, typeNow, inside, offer, open: (other, more = {}) => open(other, { typeNow: state.mode !== 'phone', inside, ...more }), onClose: () => { if (state.open === id) { state.open = ''; render(); } } });
   if (inside) render(); // the list marks the page open now
 }
 
