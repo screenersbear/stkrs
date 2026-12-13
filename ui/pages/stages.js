@@ -3,12 +3,11 @@
 // ui/logic/stages.mjs and ui/logic/stage-html.mjs.
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
-import { startStage, removeStage, renameStage, tidyStages, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
+import { fixPins, startStage, removeStage, renameStage, tidyStages, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
 import { stageHeadHtml } from '../logic/stage-html.mjs';
 import { nameOf, projectsOf } from '../logic/projects.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { attachTo } from '../components/attach.js';
-import { fixPins } from '../logic/stage-pin.mjs';
 
 const iso = (ctx) => ctx.now().toISOString();
 async function saved(ctx, scrap, said) {

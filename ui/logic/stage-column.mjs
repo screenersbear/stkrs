@@ -4,9 +4,8 @@
 // update, and the project's own updates (kept in the project's file, as before). The automatic "Next stage: X" lines
 // that New stage used to write are hidden: the stage headings mark those moments. Pure; stage-column-html.mjs draws it.
 import { entriesOf, timeOf } from './page-log.mjs';
-import { spanWords, stageAt, thingsOf } from './stages.mjs';
+import { spanWords, stageAt, stageOfThing, thingsOf } from './stages.mjs';
 import { tidyStages } from './stage-line.mjs';
-import { stageOfThing } from './stage-pin.mjs';
 
 const MINUTE = 60000;
 

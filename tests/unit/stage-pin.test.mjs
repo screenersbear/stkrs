@@ -1,10 +1,9 @@
 // MOVE TO A STAGE (handoff item 13): a note or page pinned to one of its project's stages sits there whatever its date.
 // Made-up projects and notes only.
 import { describe, expect, it } from 'vitest';
-import { fixPins, pinnedAt, pinTo, stageOfThing } from '../../ui/logic/stage-pin.mjs';
-import { stageMoveHtml } from '../../ui/logic/stage-pin-html.mjs';
+import { stageMoveHtml } from '../../ui/logic/stage-html.mjs';
 import { columnOf } from '../../ui/logic/stage-column.mjs';
-import { addStage, idsInStage, removeStage, renameStage } from '../../ui/logic/stages.mjs';
+import { addStage, fixPins, idsInStage, pinnedAt, pinTo, removeStage, renameStage, stageOfThing } from '../../ui/logic/stages.mjs';
 import { inProject } from '../../ui/logic/projects.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { readScrap as parse, writeScrap as serialize, tidy } from '../../ui/logic/scrap-format.mjs';

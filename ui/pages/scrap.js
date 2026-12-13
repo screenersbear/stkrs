@@ -15,7 +15,6 @@ import { addItemAfter, addItemBefore, appendItem, dropItem, setItemText } from '
 import { moveTo } from '../logic/sort.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { phasePressed } from './phase.js';
-import { stagePinPressed } from './stage-move.js';
 import { applyTool } from '../logic/write-tools.mjs';
 import { grownPage } from '../logic/grow.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
@@ -228,7 +227,7 @@ export function openScrap(id, ctx) {
       return keep(next, said);
     }
     if (hit.dataset.shelf !== undefined) { view.open = ''; return keep(moveTo(scrap, hit.dataset.shelf), hit.dataset.shelf ? `Moved to ${hit.dataset.shelf}.` : 'STKRS sorts it again.'); }
-    if (hit.dataset.pinStage !== undefined) { view.open = ''; return stagePinPressed(hit.dataset.pinStage, { scrap, ctx, keep, iso }); }
+    if (hit.dataset.pinStage !== undefined) { view.open = ''; return import('./stage-move.js').then((m) => m.stagePinPressed(hit.dataset.pinStage, { scrap, ctx, keep, iso })); }
     const phase = phasePressed(hit, { scrap, view, ctx, keep, paint, sheet, iso }); // Next phase, its ask, the thread (handoff 12)
     if (phase !== false) return phase;
     if (act === 'close') return sheet.close();

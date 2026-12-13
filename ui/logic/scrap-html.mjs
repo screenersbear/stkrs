@@ -16,7 +16,7 @@ import { captionFieldHtml } from './captions.mjs';
 import { MOST_TITLE } from './titles.mjs';
 import { wordsOfPage } from './page-log.mjs';
 import { logHtml, pageTabsHtml } from './log-html.mjs';
-import { stageMoveHtml } from './stage-pin-html.mjs';
+import { stageMoveHtml } from './stage-html.mjs';
 import { phaseAskHtml, stageOfferHtml, threadLogHtml, threadRowHtml } from './thread-html.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };

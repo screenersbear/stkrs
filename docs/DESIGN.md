@@ -188,7 +188,7 @@ behind the cards, a big dot cropped at each card's corner.
    name, Wall / Notebook, settings), so "Add to this project" sits right under it. The phone keeps its small path
    under the tabs (dots joined by a hairline, the current name, a ring plus); pressing it opens the Stages tab. The
    folder shows the same dots and the stage it is in, above the count.
-   **Move to a stage** (handoff 13, `ui/logic/stage-pin.mjs`, `stage-pin-html.mjs`): in Move, a note or page in a
+   **Move to a stage** (handoff 13, `ui/logic/stages.mjs`, `stage-html.mjs`): in Move, a note or page in a
    project with more than one stage gets a small "STAGE" heading under "Start a project from this", then Move's own
    rows: "By date" first, then the stages newest first, the one it is pinned to bold with a full dot; with no pin, By
    date is marked and the stage its date falls in says "HERE BY DATE" in small grey mono. A pinned note and its

@@ -1,7 +1,6 @@
 // MOVE TO A STAGE (handoff item 13): a press on one of Move's Stage rows pins the note there, or "By date" puts it back.
-// The logic is in ui/logic/stage-pin.mjs; the rows in stage-pin-html.mjs.
-import { pinTo } from '../logic/stage-pin.mjs';
-import { tidyStages } from '../logic/stage-line.mjs';
+// The logic is in ui/logic/stages.mjs; the rows in stage-html.mjs. Loaded only when pressed, so the wall opens as fast.
+import { pinTo, tidyStages } from '../logic/stages.mjs';
 
 // start: the stage's start ('' for By date). s: the open note's sheet state.
 export function stagePinPressed(start, s) {
