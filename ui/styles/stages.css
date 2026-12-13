@@ -70,3 +70,19 @@ button.sc-name:hover { text-decoration: underline; text-decoration-thickness: 1p
 
 /* Move's Stage rows (handoff 13): the stage a note sits in by its date says so in small grey letters. */
 .stage-picks .pin-why { margin-left: auto; padding-left: 10px; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+
+/* Handoff 17 (Starky, 2026-12-13: "make 'stages' bigger font"): the column's heading is a real heading, ink, 15px, 800,
+   in quiet capitals. The stage shown alone is boxed and underlined; the current one keeps its chartreuse too. */
+.stage-col > h3.sh { font: 800 calc(15px + var(--plus))/1.3 var(--sans); letter-spacing: .14em; color: var(--ink); }
+button.sc-name[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+/* The head over a stage shown alone: nothing can overlap at any name length. The caption on one line, the name under
+   it wrapping as it needs (long words break), All stages on its own row when the name needs the room (always in the
+   notebook's narrow list), and an empty stage's words under all of it. */
+.stage-head { flex-wrap: wrap; row-gap: 4px; }
+.stage-head .shelf-head-name { flex: 1 1 180px; }
+.stage-head .shelf-head-name .sh { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-head .shelf-head-name b { overflow-wrap: anywhere; }
+.stage-head .shelf-head-clear { flex: none; margin-left: auto; }
+.nb-side .stage-head .shelf-head-clear { flex-basis: calc(100% - 44px); justify-content: flex-start; margin-left: 44px; }
+.stage-empty { flex-basis: calc(100% - 44px); margin: 6px 0 0 44px; font-size: calc(15px + var(--plus)); line-height: 1.5; color: var(--grey); }
+.stage-head:has(.stage-empty) ~ .wall-empty { display: none; } /* the stage head already says it (17) */

@@ -211,7 +211,11 @@ behind the cards, a big dot cropped at each card's corner.
    with a ring and "Project started"; a later empty stage says "Nothing came in yet."; RENAME and REMOVE sit in quiet
    grey capitals under each stage he made (Remove asks by pressing twice and folds the time into the stage before).
    One stage shown alone heads the wall or the notebook's list like a picked shelf: "STAGE 2 · N STICKERS", its name
-   big, "ALL STAGES" with a ring X. With no stages: one "Started". The Mac's head has no Stages block (just back, PROJECT and the
+   big, "ALL STAGES" with a ring X. **A project opens on its current stage** (handoff 17, `stageShown`): the newest stage alone is the
+   default; a new stage shows at once, saying "Nothing in this stage yet. Earlier stages are on the right" (phone: "in
+   Stages"); All stages or an older stage last until he leaves the project, and anything added while an older stage is
+   shown lands in the current one, which the view goes to. A long stage name wraps in the head, never under ALL STAGES.
+   The column's "STAGES" heading is 15px 800 in ink. With no stages: one "Started". The Mac's head has no Stages block (just back, PROJECT and the
    name, Wall / Notebook, settings), so "Add to this project" sits right under it. The phone keeps its small path
    under the tabs (dots joined by a hairline, the current name, a ring plus); pressing it opens the Stages tab. The
    folder shows the same dots and the stage it is in, above the count.

@@ -93,6 +93,16 @@ export function thingsOf(scraps, project) {
   return [...made, ...updates].sort((a, b) => b.at - a.at);
 }
 
+// WHICH STAGE A PROJECT SHOWS (handoff 17, Starky, 2026-12-13: "the new stage needs to be the default and the other
+// pages dont show from other stages"). picked: null for the default, the current (newest) stage; -1 for All stages;
+// else the stage he pressed. Gives the stage to show alone, or -1 for everything (a project with no stages, or All).
+export function stageShown(project, picked) {
+  const count = tidyStages(project?.stages).length;
+  if (picked === null || picked === undefined) return count - 1;
+  const i = Number(picked);
+  return Number.isInteger(i) && i >= 0 && i < count ? i : -1;
+}
+
 // The ids of the project's notes added during stage i (a page counts when it was made, or updated, then).
 export function idsInStage(project, scraps, i) {
   const stages = tidyStages(project.stages);
