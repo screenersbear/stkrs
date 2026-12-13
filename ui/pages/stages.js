@@ -23,7 +23,8 @@ export async function newStage(project, ctx) {
     names: names.length ? { heading: 'Names you have used', items: names } : null, yes: 'Start stage', no: 'Not now' });
   if (!named.ok || !named.text) return;
   const next = startStage(project, named.text, ctx.now());
-  if (next !== project) await saved(ctx, next, `Stage started: ${tidyStages(next.stages).slice(-1)[0].name}.`);
+  if (next === project) return false;
+  return saved(ctx, next, `Stage started: ${tidyStages(next.stages).slice(-1)[0].name}.`); // true: the project then shows it (handoff 17)
 }
 
 // Rename stage i: the popup with its name in the box. A blank name leaves it as it was.
@@ -66,8 +67,8 @@ export async function archiveProject(project, ctx, onGone) {
 export const restoreProject = (project, ctx) => saved(ctx, unarchive(project, iso(ctx)), 'Back on the wall.');
 
 // Over the wall, or the notebook's list, when one stage is shown alone: its head, with All stages to clear it.
-export function showStageHead(el, project, i, count) {
+export function showStageHead(el, project, i, count, phone = false) {
   const into = el.querySelector('.nb-side') ?? el;
   into.querySelector(':scope > .stage-head')?.remove();
-  into.insertAdjacentHTML('afterbegin', stageHeadHtml(project, i, count));
+  into.insertAdjacentHTML('afterbegin', stageHeadHtml(project, i, count, { phone }));
 }

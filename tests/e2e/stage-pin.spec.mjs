@@ -15,6 +15,8 @@ async function startStage(page, name) {
   await expect(page.locator('#toast')).toContainText(`Stage started: ${name}.`);
 }
 async function openMove(page, words) {
+  const all = page.locator('.stage-head [data-stage-pick=""]'); // a project opens on its current stage (handoff 17)
+  if (await all.count()) await all.click();
   await page.locator('#view-wall .card', { hasText: words }).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
 }

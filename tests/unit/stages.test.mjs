@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, addStage, dayOf, idsInStage, removeStage, renameStage, spanWords, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages, usedNames } from '../../ui/logic/stages.mjs';
+import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, addStage, dayOf, idsInStage, removeStage, renameStage, spanWords, stageAt, stageShown, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages, usedNames } from '../../ui/logic/stages.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 
 // Made-up projects and notes only.
@@ -209,5 +209,28 @@ describe('stages, to the letter', () => {
     const long = addUpdate('Made-up page', { words: 'y'.repeat(120) }, new Date(T(8)), 0);
     const line = thingsOf([note('20261206-090000-long', 6, { kind: 'page', title: 'P', text: long })], P)[0].line;
     expect(line).toBe(`P: ${'y'.repeat(80)}`);
+  });
+});
+
+describe('stageShown (handoff 17)', () => {
+  const two = { stages: [{ name: 'Idea', start: T(6) }, { name: 'Shoot', start: T(8) }] };
+  it('by default the newest stage', () => {
+    expect(stageShown(two, null)).toBe(1);
+    expect(stageShown(two, undefined)).toBe(1);
+  });
+  it('the stage he pressed, or -1 for All stages', () => {
+    expect(stageShown(two, 0)).toBe(0);
+    expect(stageShown(two, '1')).toBe(1);
+    expect(stageShown(two, -1)).toBe(-1);
+  });
+  it('a stage that is not there, or bad input, shows everything', () => {
+    expect(stageShown(two, 5)).toBe(-1);
+    expect(stageShown(two, 0.5)).toBe(-1);
+    expect(stageShown(two, 'x')).toBe(-1);
+  });
+  it('a project with no stages shows everything', () => {
+    expect(stageShown({ stages: [] }, null)).toBe(-1);
+    expect(stageShown(null, null)).toBe(-1);
+    expect(stageShown({}, 0)).toBe(-1);
   });
 });

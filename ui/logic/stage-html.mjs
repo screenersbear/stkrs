@@ -28,14 +28,16 @@ export function folderStageHtml(project) {
   return `<p class="folder-stage">${stages.map((_, i) => dot(i === stages.length - 1)).join('')}<span>${esc(stages[stages.length - 1].name)}</span></p>`;
 }
 
-// Over a wall or a notebook that shows one stage only: "Stage 2 · 4 stickers", its name big, and All stages.
-export function stageHeadHtml(project, i, count) {
+// Over a wall or a notebook that shows one stage only: "Stage 2 · 4 stickers", its name big (wrapping as it needs), and
+// All stages. An empty stage says so under it, and where the earlier ones are (handoff 17). phone: "in Stages".
+export function stageHeadHtml(project, i, count, { phone = false } = {}) {
   const s = tidyStages(project.stages)[i];
   if (!s) return '';
   const n = Math.max(0, Math.floor(Number(count) || 0));
+  const empty = n ? '' : `<p class="stage-empty">Nothing in this stage yet.${i > 0 ? `<br>Earlier stages are ${phone ? 'in Stages' : 'on the right'}.` : ''}</p>`;
   return `<div class="shelf-head stage-head">${dotSvg({}, 30)}`
     + `<p class="shelf-head-name"><span class="sh">Stage ${i + 1} · ${n} ${n === 1 ? 'sticker' : 'stickers'}</span><b>${esc(s.name)}</b></p>`
-    + `<button type="button" class="shelf-head-clear" data-stage-pick=""><span class="sh">All stages</span><span class="ring-btn" aria-hidden="true">${icon('close')}</span></button></div>`;
+    + `<button type="button" class="shelf-head-clear" data-stage-pick=""><span class="sh">All stages</span><span class="ring-btn" aria-hidden="true">${icon('close')}</span></button>${empty}</div>`;
 }
 
 // MOVE TO A STAGE (handoff item 13): in Move, for a note or page inside a project with more than one stage, a small

@@ -127,6 +127,8 @@ test('Mac: a page\'s updates show in their stage, and its own log is unchanged',
   await page.keyboard.press('Enter');
   await jot(page, 'Made-up: the page', { asPage: true });
   await startStage(page, 'Shoot');
+  await expect(page.locator('#view-wall .card', { hasText: 'Made-up: the page' })).toHaveCount(0); // handoff 17: the new stage alone
+  await page.locator('.stage-head [data-stage-pick=""]').click(); // All stages
   await page.locator('#view-wall .card', { hasText: 'Made-up: the page' }).locator('.card-open').click();
   for (const words of ['Made-up: one', 'Made-up: two', 'Made-up: three']) {
     await page.locator('.sheet #log-words').fill(words);

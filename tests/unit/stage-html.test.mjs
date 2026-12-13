@@ -55,6 +55,12 @@ describe('stageHeadHtml', () => {
     expect(stageHeadHtml(three, 0, -3)).toContain('Stage 1 · 0 stickers</span>');
     expect(stageHeadHtml(three, 2, 2.7)).toContain('Build &lt;it&gt;</b>');
   });
+  it('an empty stage says so, and where the earlier ones are (handoff 17)', () => {
+    expect(stageHeadHtml(three, 2, 0)).toContain('All stages</span><span class="ring-btn" aria-hidden="true">' + icon('close') + '</span></button><p class="stage-empty">Nothing in this stage yet.<br>Earlier stages are on the right.</p></div>');
+    expect(stageHeadHtml(three, 2, 0, { phone: true })).toContain('Earlier stages are in Stages.</p>');
+    expect(stageHeadHtml(three, 0, 0)).toContain('<p class="stage-empty">Nothing in this stage yet.</p>');
+    expect(stageHeadHtml(three, 1, 3)).not.toContain('stage-empty');
+  });
   it('nothing for a stage that is not there', () => {
     expect(stageHeadHtml(three, 9, 1)).toBe('');
     expect(stageHeadHtml(P, 0, 1)).toBe('');
