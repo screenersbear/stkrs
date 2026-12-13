@@ -9,8 +9,20 @@
 html.phone .nb-switch.page-tabs { display: inline-flex; }
 html.phone .page-cols:not(.on-log) > .page-log, html.phone .page-cols.on-log > .page-main { display: none; }
 html.phone .page-cols.on-log > .page-log { margin-top: 18px; }
+/* The phone's "Add an update" (handoff item 11, the 13-page-update-bar mockup): never on the Writing tab. On the Log
+   tab it is pinned at the foot of the page, one line tall, above the home bar, in the buttons' row's place
+   (ui/pages/scrap.js moves it there). */
+html.phone .sheet > .log-add { flex: none; min-height: 48px; margin: 8px var(--gut) calc(12px + env(safe-area-inset-bottom)); padding: 4px 6px 4px 14px; }
+html.phone .sheet:not(.on-log) > .log-add, html.phone .sheet.on-log > .acts { display: none; }
+html.phone .sheet > .log-add .log-words { min-height: 36px; padding: 7px 0; }
+html.phone .sheet > .log-add .log-clip, html.phone .sheet > .log-add .log-go { width: 34px; height: 34px; }
 .page-log { margin: 30px var(--gut) 0; }
 .page-log > .sh { margin: 0 0 10px; }
+/* On the Mac the bar is one line at the top of the log column, the column's width (handoff item 11: about 44px tall,
+   14.5px words, 32px rings). The writing side has no bar; the buttons keep the bottom row to themselves. */
+html.mac .page-log .log-add { min-height: 44px; padding: 4px 6px 4px 14px; gap: 4px; }
+html.mac .page-log .log-words { min-height: 34px; padding: 6px 0; font-size: calc(14.5px + var(--plus)); line-height: calc(21px + var(--plus)); }
+html.mac .page-log .log-clip, html.mac .page-log .log-go { width: 32px; height: 32px; }
 .log-add { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 54px; padding: 6px 8px 6px 14px; border-radius: 10px; background: var(--chartreuse); }
 .log-words { flex: 1; min-width: 0; min-height: 40px; padding: 9px 0; border: 0; background: none; resize: none; overflow: hidden; font: 500 calc(15px + var(--plus))/calc(22px + var(--plus)) var(--sans); color: var(--ink); }
 .log-words::placeholder { color: var(--ink); opacity: 1; }

@@ -173,3 +173,63 @@ test('on the Mac, Move on a page is the whole view: no squashed log strip under 
   await expect(page.locator('.sheet .move-panel')).toHaveCount(0);
   await expect(page.locator('.sheet .page-log')).toBeVisible();
 });
+
+// Handoff item 11 (the 13-page-update-bar mockup, Starky, 2026-12-12: "yes the mockup is perfect for both").
+test('Mac: a page\'s update bar is one line at the top of its log column, never under the writing', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-chrome', 'the Mac popup');
+  await page.setViewportSize({ width: 1300, height: 860 });
+  await page.goto('/');
+  await page.locator('[data-new-project]').click();
+  await page.keyboard.type('Made-up bar project');
+  await page.keyboard.press('Enter');
+  await page.locator('#capture-text').fill('Made-up: a page in a project');
+  await page.locator('#capture .jot-page').click();
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+  await page.locator('#view-wall .card', { hasText: 'a page in a project' }).locator('.card-open').click();
+  const bar = page.locator('.sheet .page-log > .log-add');
+  await expect(bar).toBeVisible(); // a page in a project too: no full-width strip at the bottom
+  await expect(page.locator('.sheet > .log-add')).toHaveCount(0);
+  const barBox = await bar.boundingBox();
+  const log = await page.locator('.sheet .page-log').boundingBox();
+  const head = await page.locator('.sheet .page-log > .sh').boundingBox();
+  expect(barBox.height).toBeLessThanOrEqual(48); // one line
+  expect(barBox.y).toBeGreaterThan(head.y); // under "Log · N updates"
+  expect(barBox.x).toBeGreaterThanOrEqual(log.x); // the column's width
+  const ring = await bar.locator('.log-go').boundingBox();
+  expect(Math.round(ring.width)).toBe(32);
+  const acts = await page.locator('.sheet > .acts').boundingBox();
+  expect(barBox.y + barBox.height).toBeLessThan(acts.y); // the buttons keep the bottom row
+  // A long update typed in the narrow bar wraps inside it and is kept whole.
+  const long = 'Made-up: a long update that runs on well past the width of the narrow column so it has to wrap';
+  await bar.locator('#log-words').fill(long);
+  await bar.locator('#log-words').press('Enter');
+  await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue(long);
+});
+
+test('phone: no bar on the Writing tab; on the Log tab it is pinned at the foot in the buttons\' place', async ({ page }) => {
+  await page.goto('/?phone');
+  await page.locator('#capture-text').fill('Made-up phone bar page');
+  await page.locator('#capture .jot-page').click();
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+  await page.locator('#view-wall .card', { hasText: 'Made-up phone bar page' }).locator('.card-open').click();
+  const sheet = page.locator('.sheet.show');
+  await expect(sheet.locator('.log-add')).toBeHidden();
+  await expect(sheet.locator(':scope > .acts')).toBeVisible();
+  await sheet.locator('[data-page-tab="log"]').click();
+  const bar = sheet.locator(':scope > .log-add');
+  await expect(bar).toBeVisible();
+  await expect(sheet.locator(':scope > .acts')).toBeHidden();
+  for (const words of ['Made-up one', 'Made-up two', 'Made-up three']) {
+    await bar.locator('#log-words').fill(words);
+    await bar.locator('#log-words').press('Enter');
+  }
+  await expect(sheet.locator('[data-page-tab="log"]')).toHaveText('Log · 3'); // the tab carries the count
+  const box = await bar.boundingBox();
+  const sheetBox = await sheet.boundingBox();
+  expect(box.height).toBeLessThanOrEqual(56); // one line
+  expect(box.y + box.height).toBeGreaterThan(sheetBox.y + sheetBox.height - 60); // at the foot
+  await sheet.locator('[data-page-tab="words"]').click();
+  await expect(bar).toBeHidden();
+});

@@ -44,9 +44,6 @@ html.mac[data-book="notebook"] #view-wall { overflow: hidden; }
 .sheet.docked .page-log { position: static; margin: 30px var(--gut) 0; padding: 0; border-left: 0; max-height: none; overflow: visible; }
 .sheet.docked .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); row-gap: 12px; justify-items: center; }
 
-/* "Add an update" pinned at the bottom of a page in a project (ui/pages/scrap.js moves it under the writing). */
-.sheet > .log-add { position: static; flex: none; margin: 8px var(--gut) 12px; }
-.sheet.docked > .log-add { margin-bottom: 14px; }
 
 /* A note in a project names it in small capitals over its shelf, at the top of its sheet. */
 .head-where { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }

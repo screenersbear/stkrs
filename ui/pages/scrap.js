@@ -53,13 +53,15 @@ export function openScrap(id, ctx) {
   // A checklist item wraps onto as many lines as its words need, so it never runs off the screen (Starky, 2026-12-07).
   const sizeItem = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
   const sizeItems = () => sheet.el.querySelectorAll('.item-words, .file-caption, .title-words, .log-text, .log-words').forEach(sizeItem);
-  // A page in a project keeps "Add an update" pinned at the bottom of its sheet (handoff 9B): the bar moves out of the
-  // log to just under the writing. Its presses are wired on the whole sheet, so they still reach it.
-  const barBelow = () => {
-    const bar = scrap.project ? sheet.el.querySelector('.page-log .log-add') : null;
+  // "Add an update" lives with the log only (handoff item 11): top of the log column on the Mac; on the phone, pinned
+  // at the sheet's foot on the Log tab alone, in the buttons' place. Presses are wired on the whole sheet.
+  const barPinned = () => {
+    const phone = document.documentElement.classList.contains('phone');
+    const bar = phone ? sheet.el.querySelector('.page-log .log-add') : null;
     if (bar) sheet.el.querySelector('.sheet-body').after(bar);
+    sheet.el.classList.toggle('on-log', scrap.kind === 'page' && view.tab === 'log');
   };
-  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); barBelow(); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
+  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); barPinned(); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
     scrap = next;
     paint();
@@ -188,7 +190,7 @@ export function openScrap(id, ctx) {
   sheet.el.addEventListener('click', async (event) => {
     const hit = event.target.closest('button');
     if (!hit || hit.type === 'submit') return;
-    if (hit.dataset.pageTab) { view.tab = hit.dataset.pageTab; return showPageTab(sheet.el, view.tab); } // Writing / Log
+    if (hit.dataset.pageTab) { view.tab = hit.dataset.pageTab; showPageTab(sheet.el, view.tab); return barPinned(); } // Writing / Log
     if (hit.dataset.tool) {
       const box = sheet.el.querySelector('#words');
       if (box.useTool) return box.useTool(hit.dataset.tool); // a page (ui/components/page-words.js)
@@ -281,7 +283,7 @@ export function openScrap(id, ctx) {
     }
   });
 
-  barBelow();
+  barPinned();
   fit();
   sizeItems();
   showFiles(sheet.el, ctx.store?.());
