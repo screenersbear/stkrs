@@ -120,7 +120,11 @@ behind the cards, a big dot cropped at each card's corner.
    writing. "Add an update" is a chartreuse bar with the clip and a ring plus; each update hangs on one hairline with a
    hollow ring, its date in mono caps ("7 DEC · 9:12"), the words, photos whole and files as ink chips, then a quiet
    REMOVE (red Sure? on the first press). The app's own lines sit on a solid dot with no Remove. A page's card has a
-   small ring plus in its bottom right corner that opens the same bar on the card.
+   small ring plus in its bottom right corner that opens the same bar on the card. The bar lives with the log only
+   (handoff 11, mockup 13): on the Mac it is one line (about 44px, 14.5px words, 32px rings) at the top of the log
+   column under "Log · N updates", and the writing side has no bar, so Pin / Attach / Move / Share / Archive / Bin keep
+   the bottom row to themselves. On the phone the Writing tab has no bar; on the Log tab ("Log · 3") it is pinned at
+   the foot above the home bar, one line (about 48px), in the buttons' place.
    **Projects** (handoff 8A, mockups 01 and 02; folders since 9A, mockups 06, 07 and 12, `ui/styles/projects.css`): on
    the main wall projects leave the cards and sit in their own row under a small "PROJECTS" caption with a hairline. Each
    is a folder: a tab at its top left (86 by 12), 10px corners, the 1px ink edge, filled with a deeper step of its wall
@@ -151,7 +155,7 @@ behind the cards, a big dot cropped at each card's corner.
    column with a New page row on top (it asks only for a title), and the open page is a white ink-edged sheet docked
    beside it (no dimmed wall), the first page opened on entry; the jot bar hides. On the phone the rings hide, the jot
    bar reads "New page" and makes pages, and a page opens full screen. Any note in a project names it in small caps
-   over its shelf, and a page in a project keeps "Add an update" pinned under its writing.
+   over its shelf; a page in a project keeps its "Add an update" with its log, like any page (handoff 11).
    **Stages** (handoff 9C, mockups 09 and 10, `ui/logic/stages.mjs`, `ui/logic/stage-html.mjs`, `ui/pages/stages.js`,
    `ui/styles/stages.css`): optional, his to name. The path is one 10px ink dot per stage joined by a hairline, the
    current one ringed in chartreuse with its name beside it, then a dotted line to a small ring plus; on the phone at

@@ -80,7 +80,7 @@ test('Mac: Grow on a sticker in the notebook lists the new page under Pages', as
   await expect(page.locator('#view-wall .card[data-grew]')).toHaveCount(0); // not on the main wall
 });
 
-test('Phone: the jot bar makes a page, and a page opens full screen with Add an update at its foot', async ({ page, baseURL }) => {
+test('Phone: the jot bar makes a page, and a page opens full screen with Add an update at the foot of its Log tab', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/?phone');
   await page.locator('[data-new-project]').click();
@@ -101,6 +101,8 @@ test('Phone: the jot bar makes a page, and a page opens full screen with Add an 
   const sheet = page.locator('.sheet.show');
   await expect(sheet).not.toHaveClass(/docked/);
   await expect(sheet.locator('.head-project')).toHaveText('Made-up project');
-  await expect(sheet.locator(':scope > .log-add')).toHaveCount(1); // moved under the writing, pinned at the foot
+  await expect(sheet.locator(':scope > .log-add')).toBeHidden(); // handoff 11: the bar lives with the log only
+  await sheet.locator('[data-page-tab="log"]').click();
+  await expect(sheet.locator(':scope > .log-add')).toBeVisible(); // pinned at the foot of the Log tab
   expect(problems).toEqual([]);
 });
