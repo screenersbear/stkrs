@@ -5,14 +5,14 @@
    wall is its own light colour (--project-wall, ui/pages/projects.js); the band at the top stays faux white. */
 .folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 14px; margin: 0 var(--gut); padding-top: 22px; align-items: start; }
 .folders:has(.folder:not(.folder-new)) { align-items: stretch; }
-html.phone .folders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 10px; }
+html.phone .folders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 10px; padding-top: 18px; }
 .folder { position: relative; display: block; min-height: 120px; padding: 16px 14px 12px; border: 1px solid var(--ink); border-radius: 0 10px 10px 10px; background: var(--folder, var(--white)); color: var(--ink); text-align: left; }
 .folder::before { content: ""; position: absolute; left: -1px; top: -19px; width: 92px; height: 18px; border: 1px solid var(--ink); border-bottom: 0; border-radius: 7px 9px 0 0; background: inherit; }
 /* The words, set like a label on a real folder (Starky, 2026-12-13): "Project" sits small on the tab, the name is the
    one loud thing, the stage is a quiet line under it, and the count rests on a hairline at the foot. Rows of folders
    keep a clear gap so one folder's tab never touches the folder above. */
 .folder-cap { position: absolute; left: 11px; top: -14px; z-index: 1; margin: 0; font: 700 calc(9.5px + var(--plus) / 2)/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; opacity: .75; pointer-events: none; }
-.folder-name { margin: 0; font: 800 calc(24px + var(--plus))/1.08 var(--sans); letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
+.folder-name { margin: 0; font: 800 calc(24px + var(--plus))/1.08 var(--sans); letter-spacing: -.015em; overflow-wrap: break-word; text-wrap: balance; }
 .folder-name .card-open { -webkit-line-clamp: 2; }
 .folder-words { margin: 8px 0 0; font: 400 calc(14.5px + var(--plus))/1.4 var(--sans); opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .folder-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 10px 0 0; border-top: 1px solid rgba(49, 61, 69, .28); border-top: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); font: 600 calc(12px + var(--plus) / 2)/1.3 var(--sans); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
@@ -22,7 +22,18 @@ html.phone .project-dots { display: none; }
 /* Every folder the same size (Starky, 2026-12-09): the name takes at most two lines, the words two, and the count sits
    at the foot, so a folder with fewer words keeps the room empty instead of being shorter. */
 .folder:not(.folder-new) { display: flex; flex-direction: column; height: calc(186px + 5 * var(--plus)); }
-html.phone .folder:not(.folder-new) { height: calc(196px + 5 * var(--plus)); }
+html.phone .folder:not(.folder-new) { height: calc(154px + 4 * var(--plus)); }
+/* Smaller folders on the phone (Starky, 2026-12-13): a lower tab, a smaller name and words, tighter padding. A name
+   only breaks inside a word when that one word cannot fit the folder's width at all. */
+html.phone .folder { padding: 12px 11px 9px; }
+html.phone .folder::before { top: -15px; width: 74px; height: 14px; }
+html.phone .folder-cap { left: 9px; top: -11px; font-size: calc(8px + var(--plus) / 2); }
+html.phone .folder-name { font-size: calc(17px + var(--plus)); line-height: 1.1; }
+html.phone .folder-words { margin-top: 5px; font-size: calc(12px + var(--plus)); line-height: 1.35; }
+html.phone .folder-stage { margin-top: 7px; font-size: calc(11.5px + var(--plus)); }
+html.phone .folder-stage span { margin-left: 8px; }
+html.phone .folder:not(.folder-new) .folder-foot { padding-top: 6px; font-size: calc(10.5px + var(--plus) / 2); }
+html.phone .folder-new .ring-btn { width: 44px; height: 44px; }
 .folder:not(.folder-new) .folder-foot { margin-top: auto; padding-top: 9px; }
 /* New project is only the + in its ring at the end of the row (Starky, 2026-12-09), centred on the folders' height. */
 .folder-new { display: flex; align-items: center; justify-content: flex-start; align-self: stretch; min-height: 0; padding: 0 0 0 4px; border: 0; background: none; cursor: pointer; }
