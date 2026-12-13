@@ -7,6 +7,7 @@ import { projectWallOf } from './projects.mjs';
 import { onWall } from './scrap-format.mjs';
 import { shownTitle } from './words.mjs';
 import { tidyStageName, tidyStages } from './stage-line.mjs';
+import { stageOfThing } from './stage-pin.mjs';
 
 export { MOST_STAGES, MOST_STAGE_NAME, tidyStageName, tidyStages, stagesLine, stagesFrom } from './stage-line.mjs';
 
@@ -99,5 +100,6 @@ export function idsInStage(project, scraps, i) {
   if (!stages[i]) return null;
   // An update's stamp keeps only the minute: one written in the minute a stage began belongs to it (as in the column).
   const when = (t) => (t.kind === 'update' ? t.at + 59999 : t.at);
-  return new Set(thingsOf(scraps, project).filter((t) => stageAt(stages, when(t)) === i).map((t) => t.id));
+  const notes = new Map(scraps.map((s) => [s.id, s])); // a note pinned to a stage sits there whatever its date (item 13)
+  return new Set(thingsOf(scraps, project).filter((t) => stageOfThing(t, stageAt(stages, when(t)), stages, notes) === i).map((t) => t.id));
 }

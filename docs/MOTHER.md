@@ -44,6 +44,11 @@ shoot" makes a new page in the same shelf and project. The new page says `came_f
 `became_pages: <id>, <id>`. Nothing is copied or moved between them: each page keeps its own log. A thread can run on
 (idea, shoot, video). Mother may read these lines; she should leave them as they are.
 
+A note or page in a project can be pinned to one of the project's stages (handoff 13, 2026-12-13): `stage: Creation
+2026-12-13T03:00:00.000Z`, the stage's name and the moment it started, as in the project's `stages:` line. It sits in
+that stage whatever its date; with no line it goes by its date. STKRS rewrites the line when the stage is renamed and
+takes it off when the stage is removed or the note leaves the project. Mother should leave it as it is.
+
 Building that reading on Mother's side is a separate change in shakusky-brain; it is noted in her handoff.
 
 ## Notes Mother writes for him (Dec 8, Mother's Build 106)

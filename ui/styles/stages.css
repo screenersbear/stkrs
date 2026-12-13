@@ -67,3 +67,6 @@ button.sc-name:hover { text-decoration: underline; text-decoration-thickness: 1p
 .st-line .st-name { display: grid; margin-left: 12px; min-width: 0; text-align: left; }
 .st-line .st-name .sh { font-size: calc(9.5px + var(--plus) / 2); line-height: 1.1; }
 .st-line .st-name b { margin-left: 0; }
+
+/* Move's Stage rows (handoff 13): the stage a note sits in by its date says so in small grey letters. */
+.stage-picks .pin-why { margin-left: auto; padding-left: 10px; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }

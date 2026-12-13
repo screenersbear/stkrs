@@ -16,6 +16,7 @@ import { captionFieldHtml } from './captions.mjs';
 import { MOST_TITLE } from './titles.mjs';
 import { wordsOfPage } from './page-log.mjs';
 import { logHtml, pageTabsHtml } from './log-html.mjs';
+import { stageMoveHtml } from './stage-pin-html.mjs';
 import { phaseAskHtml, stageOfferHtml, threadLogHtml, threadRowHtml } from './thread-html.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
@@ -119,7 +120,7 @@ export function becameHtml(scrap, { open = false, scraps = [] } = {}) {
 export function moveHtml(scrap, projects = []) {
   const names = ALL_SHELVES.includes(scrap.shelf) || !scrap.shelf ? ALL_SHELVES : [...ALL_SHELVES, scrap.shelf];
   const now = scrap.shelf || 'Ideas';
-  return `<div class="move-panel">${startProjectHtml(scrap)}<h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
+  return `<div class="move-panel">${startProjectHtml(scrap)}${stageMoveHtml(scrap, projects)}<h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
     <ul class="shelf-picks">${names.map((s) => `<li><button type="button" class="pick" data-shelf="${esc(s)}" aria-pressed="${s === now}">${dotSvg({ color: dotColor(s), cut: s === now ? 'full' : 'ring' }, 16)}<span>${esc(s)}</span></button></li>`).join('')}</ul>
     ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="text-btn" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}</div>`;
 }

@@ -6,6 +6,7 @@
 import { entriesOf, timeOf } from './page-log.mjs';
 import { spanWords, stageAt, thingsOf } from './stages.mjs';
 import { tidyStages } from './stage-line.mjs';
+import { stageOfThing } from './stage-pin.mjs';
 
 const MINUTE = 60000;
 
@@ -36,7 +37,9 @@ export function columnOf(project, scraps) {
   const items = [...things, ...projectUpdatesOf(project)];
   // An update's stamp keeps only the minute, so one written in the minute a stage began belongs to that stage.
   const minute = (item) => (item.type === 'update' || item.kind === 'update' ? item.at + MINUTE - 1 : item.at);
-  const stageOf = (item) => (Number.isFinite(item.at) ? stageAt(list, minute(item)) : last);
+  const notes = new Map((scraps ?? []).map((s) => [s.id, s])); // a pinned note and its updates sit in its stage (item 13)
+  const pins = tidyStages(project.stages).length ? list : [];
+  const stageOf = (item) => stageOfThing(item, Number.isFinite(item.at) ? stageAt(list, minute(item)) : last, pins, notes);
   const newest = (a, b) => (Number.isFinite(b.at) ? b.at : Infinity) - (Number.isFinite(a.at) ? a.at : Infinity);
   return list.map((s, i) => {
     const end = list[i + 1]?.start ?? '';
