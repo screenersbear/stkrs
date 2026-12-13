@@ -1,7 +1,7 @@
 // PIN FROM THE CARD (Starky, 2026-12-09: "put the pin button in the preview of a sticker, dont make the user have to
 // open to unpin or pin"): the small pin on a card pins or unpins it where it is, without opening it. Made-up notes.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 for (const where of ['/', '/?phone']) {
   test(`${where === '/' ? 'Mac' : 'Phone'}: a card's pin pins it to the top and unpins it, and the note stays closed`, async ({ page, baseURL }) => {
@@ -9,9 +9,7 @@ for (const where of ['/', '/?phone']) {
     await page.goto(where);
     if (where !== '/') {
       for (const words of ['Made-up: first', 'Made-up: second']) {
-        await page.locator('#capture-text').fill(words);
-        await page.locator('#capture .capture-go').click();
-        await page.locator('.ask [data-ask="no"]').click();
+        await jot(page, words);
       }
     }
     const cards = page.locator('#view-wall .card:not(.folder):not(.card-row):not(.card-nearly)'); // whole cards, not Earlier's rows

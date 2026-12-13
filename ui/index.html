@@ -84,12 +84,15 @@
       <div class="project-head" id="project-head" hidden></div>
       <form class="jot" id="capture" autocomplete="off">
         <label class="visually-hidden" for="capture-text">What's loose?</label>
+        <button type="button" class="ring-btn jot-x" aria-label="Close"></button>
+        <span class="jot-head"><span class="jot-cap" aria-hidden="true">Title</span><textarea id="jot-title" rows="1" maxlength="120" enterkeyhint="next" aria-label="Title" placeholder="What’s loose?"></textarea></span>
         <span class="jot-box"><textarea id="capture-text" rows="1" enterkeyhint="done"></textarea><span class="block" aria-hidden="true"></span></span>
         <button type="button" class="jot-attach" aria-label="Add a photo or file"></button>
         <input type="file" id="jot-file" multiple hidden aria-hidden="true" tabindex="-1">
         <button type="button" class="jot-list" aria-pressed="false" aria-label="Make it a checklist"></button>
         <button type="button" class="jot-page" aria-pressed="false" aria-label="Make it a page"></button>
         <button type="submit" class="ring-btn capture-go" aria-label="Keep it"></button>
+        <button type="submit" class="jot-save">Save</button>
       </form>
       <div class="jot-picked" id="jot-picked" aria-live="polite"></div>
       <div class="find" id="find" hidden>

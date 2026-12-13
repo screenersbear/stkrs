@@ -205,14 +205,16 @@ function filter(shelf) {
   render();
 }
 
-async function keep(text, { list = false, page = false, files = [] } = {}) { // page: the jot bar's Page switch
+// page: the jot bar's Page switch. titled: the phone's composer, where the title was given first (handoff 15), so
+// nothing is asked after.
+async function keep(text, { list = false, page = false, files = [], title = '', titled = false } = {}) {
   const words = list ? jotAsList(text) : text;
   let scrap = newScrap(words, { date: new Date(), from: state.mode === 'phone' ? 'phone' : 'mac', kind: list ? 'list' : page ? 'page' : '' });
   if (files.length) scrap = await attachTo(scrap, files, state.store, scrap.made, (why) => toast(why, true));
   if (!scrap.text.trim() && !scrap.files?.length) return; // every file was left out, and there were no words
   // After the plus, a title if he wants one (Starky, 2026-12-07, his pick). Return on an empty box, No title or
   // Escape keep the sticker without one: nothing he wrote is ever lost here.
-  const named = await ask({ title: 'Add a title?', words: 'Return with the box empty keeps it without one.',
+  const named = titled ? { ok: !!title, text: title } : await ask({ title: 'Add a title?', words: 'Return with the box empty keeps it without one.',
     field: { label: 'Title', placeholder: 'A title for this sticker', most: MOST_TITLE, oneLine: true }, yes: 'Add title', no: 'No title' });
   if (named.ok && named.text) scrap = withTitle(scrap, named.text, scrap.made);
   const project = openProject(); // typed on a project's wall: it lands in the project
@@ -244,7 +246,7 @@ async function start() {
   $('search-btn').innerHTML = icon('search');
   $('settings-btn').innerHTML = icon('options');
   wireSideToggle($('side-btn'), () => { if (state.view === 'wall') render(); });
-  capture = wireCapture({ form: $('capture'), onKeep: keep, returnKeeps: state.mode !== 'phone' });
+  capture = wireCapture({ form: $('capture'), onKeep: keep, returnKeeps: state.mode !== 'phone', composer: state.look === 'phone' });
   if (state.mode !== 'phone') {
     const bar = makeWindowBar({ onCompact: (on) => { bar.setSmall(on); bar.post({ compact: on }); toast(on ? 'Small window.' : 'Full window.'); } });
     window.bwCompact = (on) => bar.setSmall(on);

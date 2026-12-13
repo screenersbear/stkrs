@@ -1,7 +1,7 @@
 // THE IPAD (Starky, 2026-12-09: "I want to have this visible on my ipad but the look appears broken"). The phone site
 // on a tablet-sized screen takes the Mac's look, full screen, while keeping its notes like the phone. Made-up notes.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 const sizes = [
   { name: 'landscape', viewport: { width: 1080, height: 810 }, side: true },
@@ -24,9 +24,7 @@ for (const size of sizes) {
       await expect(page.locator('#sync-line')).toBeHidden(); // the pairing line below says it once
       await expect(page.locator('.side-shelves')).toBeVisible({ visible: size.side });
       for (const words of ['Made-up: first thought', 'Made-up: second thought']) {
-        await page.locator('#capture-text').fill(words);
-        await page.locator('#capture .capture-go').click();
-        await page.locator('.ask [data-ask="no"]').click();
+        await jot(page, words);
       }
       const cards = page.locator('#view-wall .card:not(.folder):not(.card-row)');
       await expect(cards).toHaveCount(2);

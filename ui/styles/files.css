@@ -21,20 +21,8 @@
 .jot-picked { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px var(--gut) 0; }
 .picked { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding-left: 12px; border: 1px solid var(--ink); border-radius: 18px; background: var(--white); font-size: calc(13px + var(--plus)); overflow-wrap: anywhere; }
 .picked button { min-width: 36px; min-height: 36px; font-size: calc(16px + var(--plus)); color: var(--ink); }
-/* On a phone the writing keeps the whole bar (Starky, 2026-12-06: "the icons are taking too much space here"): once
-   something is typed, the paperclip, the Checklist switch and the + move to a row of their own under the writing.
-   The switch shows only its half dot there (its name stays for screen readers, and an ink line under the dot says it
-   is on). */
+/* On a phone the bar is only the title line and the plus; the tools live in the open composer (band.css, handoff 15). */
 .jot textarea { min-width: 48px; }
-html.phone .jot { flex-wrap: wrap; gap: 2px; padding-left: 14px; }
-html.phone .jot:not(.empty) .jot-box { flex-basis: 100%; padding-right: 6px; }
-html.phone .jot:not(.empty) .jot-attach { margin-left: auto; }
-html.phone .jot-attach { width: 38px; }
-html.phone .jot-list, html.phone .jot-page { justify-content: center; width: 38px; padding: 0; }
-html.phone .jot-list span, html.phone .jot-page span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-html.phone .jot-list svg, html.phone .jot-page svg { width: 18px; height: 18px; padding-bottom: 3px; border-bottom: 1.5px solid transparent; }
-html.phone .jot-list[aria-pressed="true"] svg { border-bottom-color: var(--ink); }
-html.phone .jot .capture-go { margin-left: 4px; }
 /* A note with photos or files starts with a small box for words, so the photo sits close under it; the box grows as
    he writes (ui/pages/scrap.js fit). Starky, 2026-12-07: "it had all this empty space in it". */
 .sheet-body:has(.note-files) .words { min-height: calc(3 * (25px + var(--plus))); }

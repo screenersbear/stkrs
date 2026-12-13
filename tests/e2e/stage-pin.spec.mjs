@@ -2,7 +2,7 @@
 // to one of them, whatever its date; By date puts it back; renaming keeps it; removing the stage unpins it.
 // Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 const column = (page) => page.locator('.stage-col');
 const showColumn = async (page, mac) => { if (!mac) await page.locator('.nb-tab[data-nb="log"]').click(); };
@@ -30,9 +30,7 @@ for (const where of ['/', '/?phone']) {
     if (mac) await page.setViewportSize({ width: 1300, height: 860 });
     await page.goto(where);
     // A note on the main wall: Move shows no Stage list.
-    await page.locator('#capture-text').fill('Made-up loose note');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click();
+    await jot(page, 'Made-up loose note');
     await openMove(page, 'Made-up loose note');
     await expect(page.locator('.sheet .move-panel')).toBeVisible();
     await expect(stageRows(page)).toHaveCount(0);
@@ -41,9 +39,7 @@ for (const where of ['/', '/?phone']) {
     await page.locator('#view-wall [data-new-project]').click();
     await page.keyboard.type('Made-up pin project');
     await page.keyboard.press('Enter');
-    await page.locator('#capture-text').fill('Made-up shoot page');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click();
+    await jot(page, 'Made-up shoot page');
     // One stage only: no Stage list.
     await openMove(page, 'Made-up shoot page');
     await expect(page.locator('.sheet .move-panel')).toBeVisible();

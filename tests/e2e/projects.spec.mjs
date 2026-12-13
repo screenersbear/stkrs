@@ -1,7 +1,7 @@
 // PROJECTS (handoff item 8A; the 01 and 02 mockups; folders since item 9A): a folder in the Projects row on the main
 // wall, its own wall inside, made from Move or from the New project folder. Nothing is dragged. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 const projectCard = (page) => page.locator('#view-wall .folder:not(.folder-new)');
@@ -38,9 +38,7 @@ test('Start a project from a note; typing inside adds to it; the main wall shows
   await expect(page.locator('#project-head')).toBeVisible();
   await expect(page.locator('#project-head .project-name b')).toHaveText(/^What if the hub/);
   await expect(page.locator('#capture-text')).toHaveAttribute('placeholder', 'Add to this project');
-  await page.locator('#capture-text').fill('Made-up: a sofa for old ideas');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Made-up: a sofa for old ideas');
   await expect(page.locator('#toast')).toContainText('Kept, in What if the hub');
   await expect(page.locator('#view-wall .card')).toHaveCount(2);
   await expect(page.locator('#view-wall .card-group .sh').first()).toHaveText('2 stickers · last 2 weeks');
@@ -118,9 +116,7 @@ test('Settings: name, description and wall colour; putting the stickers back ask
 test('on the phone the project head takes the top bar', async ({ page }) => {
   await page.goto('/?phone');
   for (const words of ['Made-up summoning sickness', 'Made-up lands as dots']) {
-    await page.locator('#capture-text').fill(words);
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click();
+    await jot(page, words);
   }
   await moveInto(page, 'Made-up summoning sickness', 'new');
   await projectCard(page).locator('.card-open').click();
@@ -137,9 +133,7 @@ test('no card can be dragged: held over another and let go, nothing moves and no
   await page.goto(phone ? '/?phone' : '/');
   if (phone) {
     for (const words of ['Made-up one', 'Made-up two']) {
-      await page.locator('#capture-text').fill(words);
-      await page.locator('#capture .capture-go').click();
-      await page.locator('.ask [data-ask="no"]').click();
+      await jot(page, words);
     }
   }
   const cards = page.locator('#view-wall .card-group[aria-label="Loose"] .card');

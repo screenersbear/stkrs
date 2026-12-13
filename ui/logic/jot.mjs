@@ -52,3 +52,47 @@ export function keepRings(value, caret) {
   const before = ringed(text.slice(0, at), true);
   return { value: ringed(text, true), caret: before.length };
 }
+
+// THE PHONE'S COMPOSER (handoff 15, Starky, 2026-12-13: "I dont like giving the title last"). The green bar opens into
+// one box: a title line first, then the body. These turn what is in it into what is kept, and keep a draft.
+
+const BARE = /○/g;
+const isEmpty = (text) => !String(text ?? '').replace(BARE, '').trim();
+
+// What Save keeps: { text, title, list }. Title only is a plain line note, as before (no title of its own); a title and
+// a body is the body with that title; a body alone is the body. Checklist on with no items is a plain note too.
+export function composed({ title = '', body = '', list = false } = {}) {
+  const head = String(title ?? '').replace(/\s+/g, ' ').trim();
+  const rest = String(body ?? '');
+  if (isEmpty(rest)) return { text: head, title: '', list: false };
+  if (!head) return { text: rest, title: '', list: !!list };
+  return { text: rest, title: head, list: !!list };
+}
+
+// Nothing typed at all: the X closes without keeping anything.
+export const nothingIn = ({ title = '', body = '' } = {}) => isEmpty(title) && isEmpty(body);
+
+// The title is one line. Words pasted or typed with line breaks keep their first line as the title; the rest goes to
+// the top of the body. { title, rest }.
+export function titleLine(value) {
+  const lines = String(value ?? '').split(/\r?\n/);
+  const title = lines.shift();
+  return { title, rest: lines.join('\n').replace(/^\s*\n/, '') };
+}
+
+// A draft the X keeps for the next open, as text to store on the device, and read back (null for nothing usable).
+export function draftText({ title = '', body = '', list = false, page = false } = {}) {
+  if (nothingIn({ title, body })) return '';
+  return JSON.stringify({ title: String(title ?? ''), body: String(body ?? ''), list: !!list, page: !!page && !list });
+}
+
+export function draftFrom(text) {
+  try {
+    const d = JSON.parse(String(text ?? ''));
+    if (!d || typeof d !== 'object' || nothingIn(d)) return null;
+    const list = d.list === true;
+    return { title: String(d.title ?? ''), body: String(d.body ?? ''), list, page: d.page === true && !list };
+  } catch {
+    return null;
+  }
+}

@@ -1,6 +1,7 @@
 // An open note gets to the writing at once (Starky, 2026-12-09: "the stuff at the top is too distracting ... show
 // more of your note"; "always open to the top of a list, not the bottom"; "make text font even bigger"). Made-up notes.
 import { test, expect } from '@playwright/test';
+import { jot } from './_helpers.mjs';
 
 test('a long checklist opens at its top on the Mac', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
@@ -24,9 +25,7 @@ test('a long checklist opens at its top on the Mac', async ({ page }) => {
 for (const where of ['/', '/?phone']) {
   test(`${where === '/' ? 'Mac' : 'Phone'}: the writing starts high in an open note, in big type`, async ({ page }) => {
     await page.goto(where);
-    await page.locator('#capture-text').fill('Made-up: a thought to keep writing');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click();
+    await jot(page, 'Made-up: a thought to keep writing');
     await page.locator('#view-wall .card', { hasText: 'Made-up: a thought' }).first().locator('.card-open').click();
     const words = page.locator('.sheet #words');
     const head = await page.locator('.sheet .sheet-head').boundingBox();

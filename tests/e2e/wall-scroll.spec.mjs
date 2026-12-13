@@ -2,15 +2,14 @@
 // stop scrolling, the screen keeps jumping up a bit to the pinned ones"). The wall is drawn again whenever something
 // changes (a sync, a font, his text size); drawing it again must leave him where he scrolled to.
 import { test, expect } from '@playwright/test';
+import { jot } from './_helpers.mjs';
 
 test('the Mac: drawing the wall again leaves it where he scrolled', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 700 });
   await page.goto('/');
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   for (let i = 0; i < 14; i += 1) {
-    await page.locator('#capture-text').fill(`Made-up note ${i} with enough words to take some room on the wall`);
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+    await jot(page, `Made-up note ${i} with enough words to take some room on the wall`);
   }
   const wall = page.locator('#view-wall');
   const most = await wall.evaluate((el) => el.scrollHeight - el.clientHeight);

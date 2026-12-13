@@ -1,7 +1,7 @@
 // A THREAD OF PAGES (handoff item 12) and the stage offer (12B): a Next phase on a page can make the phase a page of
 // its own, joined to the first; in a project, the new page offers to start a stage of that name. Made-up pages only.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jotTitled } from './_helpers.mjs';
 
 async function newProject(page, name) {
   await page.locator('[data-new-project]').click();
@@ -10,11 +10,7 @@ async function newProject(page, name) {
   await expect(page.locator('#project-head .project-name')).toContainText(name);
 }
 async function newPage(page, title, words) {
-  await page.locator('#capture-text').fill(words);
-  await page.locator('#capture .jot-page').click();
-  await page.locator('#capture .capture-go').click();
-  await page.locator('#ask-text').fill(title);
-  await page.locator('.ask [data-ask="yes"]').click();
+  await jotTitled(page, title, words, { asPage: true });
   await expect(page.locator('.ask')).toHaveCount(0);
 }
 const openCard = (page, title) => page.locator('#view-wall .card', { has: page.locator('.card-title', { hasText: new RegExp(`^${title.replace(/[[\]]/g, '\\$&')}$`) }) }).locator('.card-open').click();
