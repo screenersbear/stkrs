@@ -88,8 +88,10 @@ test('Grow starts the log with where the page came from; a picked phase writes a
   await page.locator('#capture-text').fill('Made-up mood board idea');
   await page.locator('#capture .capture-go').click();
   await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await expect(page.locator('.ask')).toHaveCount(0); // the title popup has gone before the next press
   await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).locator('.card-open').click();
   await page.locator('.sheet [data-act="grow"]').click();
+  await expect(page.locator('.ask')).toContainText('Grow this note into a page?');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('.sheet .page-cols')).toBeAttached();
   await showLog(page);
@@ -107,7 +109,7 @@ test('Grow starts the log with where the page came from; a picked phase writes a
   await page.keyboard.press('Enter'); // Return keeps it
   await expect(line).toHaveValue(/^Next phase: .+ Made-up: shoot it Saturday$/);
   await page.reload();
-  await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).first().locator('.card-open').click();
+  await page.locator('#view-wall .card[data-grew]', { hasText: 'Made-up mood board idea' }).locator('.card-open').click(); // the page, not the note it grew from (their order on the wall can change)
   await expect(page.locator('.sheet .page-cols')).toBeAttached();
   await showLog(page);
   const kept = page.locator('.sheet .log-entry.app', { has: page.locator('.log-text') }).first();
@@ -127,29 +129,37 @@ test('the Next phase heading reads bigger than the small labels', async ({ page 
   expect(big).toBeGreaterThanOrEqual(small + 4);
 });
 
-test('on the Mac the log sits beside the writing; on a narrow screen, Writing / Log tabs at the top', async ({ page }, info) => {
+test('on the Mac the log sits beside the writing (under it in a narrow window), with no tabs', async ({ page }, info) => {
   await page.goto('/');
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await page.locator('.sheet').evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished))); // opened all the way
-  if (info.project.name === 'iphone') {
-    // Starky, 2026-12-12: the log one press away at the top, never a scroll to the bottom.
-    await expect(page.locator('.sheet [data-page-tab="words"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.sheet .page-log')).toBeHidden();
-    await page.locator('.sheet [data-page-tab="log"]').click();
-    await expect(page.locator('.sheet .page-log')).toBeVisible();
-    await expect(page.locator('.sheet .page-main')).toBeHidden();
-    const tabs = await page.locator('.sheet .page-tabs').boundingBox();
-    const log = await page.locator('.sheet .page-log').boundingBox();
-    expect(log.y).toBeGreaterThan(tabs.y); // right under the tabs
-    expect(log.y).toBeLessThan(tabs.y + 120);
-    await page.locator('.sheet [data-page-tab="words"]').click();
-    await expect(page.locator('.sheet .page-main')).toBeVisible();
-    return;
-  }
-  await expect(page.locator('.sheet .page-tabs')).toBeHidden(); // side by side, no tabs
+  await expect(page.locator('.sheet .page-tabs')).toBeHidden(); // the tabs are the phone's alone (Starky, 2026-12-13)
+  await expect(page.locator('.sheet .page-log')).toBeVisible();
   const main = await page.locator('.sheet .page-main').boundingBox();
   const log = await page.locator('.sheet .page-log').boundingBox();
-  expect(log.x).toBeGreaterThan(main.x + main.width / 2); expect(log.y).toBeLessThan(main.y + main.height / 2); // beside it
+  if (info.project.name === 'iphone') expect(log.y).toBeGreaterThan(main.y + main.height / 2); // a narrow window: under the writing
+  else { expect(log.x).toBeGreaterThan(main.x + main.width / 2); expect(log.y).toBeLessThan(main.y + main.height / 2); } // beside it
+});
+
+test('the phone: Writing / Log tabs at the top of a page', async ({ page }) => {
+  await page.goto('/?phone');
+  await page.locator('#capture-text').fill('Made-up phone page');
+  await page.locator('#capture .jot-page').click();
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+  await page.locator('#view-wall .card', { hasText: 'Made-up phone page' }).locator('.card-open').click();
+  // Starky, 2026-12-12: the log one press away at the top, never a scroll to the bottom.
+  await expect(page.locator('.sheet [data-page-tab="words"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.sheet .page-log')).toBeHidden();
+  await page.locator('.sheet [data-page-tab="log"]').click();
+  await expect(page.locator('.sheet .page-log')).toBeVisible();
+  await expect(page.locator('.sheet .page-main')).toBeHidden();
+  const tabs = await page.locator('.sheet .page-tabs').boundingBox();
+  const log = await page.locator('.sheet .page-log').boundingBox();
+  expect(log.y).toBeGreaterThan(tabs.y); // right under the tabs
+  expect(log.y).toBeLessThan(tabs.y + 120);
+  await page.locator('.sheet [data-page-tab="words"]').click();
+  await expect(page.locator('.sheet .page-main')).toBeVisible();
 });
 
 test('on the Mac, Move on a page is the whole view: no squashed log strip under it', async ({ page }, info) => {
