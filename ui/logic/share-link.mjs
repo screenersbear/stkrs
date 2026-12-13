@@ -3,12 +3,13 @@
 // read-only copy. Photos stay out (they would not fit in a link). Pure: ui/components/share.js squeezes the bytes
 // when the browser can (deflate), ui/pages/read.js opens them again.
 import { SITE } from './pair.mjs';
+import { withLogWords } from './share-note.mjs';
 
 export const MOST_LINK = 16000; // letters in the whole link: longer ones are offered as a PDF instead
 const KINDS = ['note', 'points', 'list', 'page'];
 
-// What goes in the link: short keys, so the link stays short.
-export const payloadOf = (note) => JSON.stringify({ v: 1, t: note.title, w: note.words, k: note.kind, s: note.shelf, d: note.day });
+// What goes in the link: short keys, so the link stays short. The log, when it goes, is written under the words.
+export const payloadOf = (note) => JSON.stringify({ v: 1, t: note.title, w: withLogWords(note), k: note.kind, s: note.shelf, d: note.day });
 
 // The note back from the link's words, or null when they are not a shared note.
 export function noteOfPayload(text) {
@@ -23,6 +24,7 @@ export function noteOfPayload(text) {
     day: typeof got.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(got.d) ? got.d : '',
     photos: [],
     updates: [],
+    part: 'both',
   };
 }
 

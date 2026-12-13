@@ -99,3 +99,46 @@ test('a link cut short says so', async ({ page }) => {
   await page.goto('/read.html#1z.broken');
   await expect(page.locator('.read-title')).toHaveText('This link has no note in it');
 });
+
+// Starky, 2026-12-13: "when you hit share first ask what to export: the page + log, just the page, or just the log,
+// and then the export format".
+test('a page with a log asks what goes first: just the log travels without the writing', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  const out = catchOut(page);
+  await page.goto('/');
+  await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
+  const tab = page.locator('.sheet [data-page-tab="log"]');
+  if (await tab.isVisible()) await tab.click();
+  await page.locator('.sheet #log-words').fill('Made-up: tested the lines on set');
+  await page.locator('.sheet #log-words').press('Enter');
+  await expect(page.locator('.sheet .log-entry:not(.app)')).toHaveCount(1);
+  const share = async () => {
+    await page.locator('.sheet [data-act="share"]').click();
+    await expect(page.locator('.ask-title')).toHaveText('What should go?');
+    await expect(page.locator('.ask [data-ask-pick]')).toHaveText([/Page \+ log/, /Just the page/, /Just the log/]);
+  };
+  await share();
+  await page.locator('.ask [data-ask-pick="log"]').click();
+  await expect(page.locator('.ask-title')).toHaveText('Share just the log');
+  await page.locator('.ask [data-ask-pick="link"]').click();
+  await expect(page.locator('.toast')).toContainText('Link copied.');
+  const [link] = await page.evaluate(() => window.copied);
+  // Just the page as a PDF: named for the page, no "log".
+  await share();
+  await page.locator('.ask [data-ask-pick="page"]').click();
+  await expect(page.locator('.ask-title')).toHaveText('Share just the page');
+  await page.locator('.ask [data-ask-pick="pdf"]').click();
+  await expect(page.locator('.ask-title')).toHaveText('Your PDF is ready');
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect.poll(() => out.names[0]).toBe('Manifesto lines.pdf');
+  await page.goto(`/read.html${new URL(link).hash}`);
+  await expect(page.locator('.read-title')).toHaveText('Manifesto lines');
+  await expect(page.locator('.read-words')).toContainText('Made-up: tested the lines on set');
+  await expect(page.locator('.read-words')).not.toContainText('Direct with situations');
+  expect(problems).toEqual([]);
+});
+
+test('a note with no log goes straight to how', async ({ page }) => {
+  await openNote(page, 'Made-up plain note');
+  await expect(page.locator('.ask [data-ask-pick="both"]')).toHaveCount(0);
+});

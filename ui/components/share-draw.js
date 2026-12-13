@@ -109,14 +109,14 @@ export function photoInto(ctx, img, x, y, w, h, r) {
   ctx.restore();
 }
 
-// The PDF's updates (a page's log entries with photos), newest first under a small UPDATES heading: each one's day,
+// The PDF's log (a page's updates, when the log goes), newest first under a small LOG heading: each one's day,
 // its words, then its photos, two side by side at the same height (one alone takes the whole width).
 async function updateRows(note, store, inner, tallest, measureCtx) {
   if (!note.updates?.length) return [];
   const rows = [{ height: 110, draw: (c, x, y) => {
     c.font = font(22, 700); c.fillStyle = GREY;
     c.strokeStyle = '#D9D9D2'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 30); c.lineTo(x + inner, y + 30); c.stroke();
-    c.fillText('U P D A T E S', x, y + 60);
+    c.fillText('L O G', x, y + 60);
   } }];
   for (const u of note.updates) {
     rows.push({ height: 54, draw: (c, x, y) => { c.font = font(26, 700); c.fillStyle = INK; c.fillText(u.when, x, y + 10); } });

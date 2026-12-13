@@ -1,7 +1,8 @@
 // WHAT A SHARED NOTE CARRIES (Starky, 2026-12-12: "add a share button ... pdf, a shareable card ... or a link"): its
-// title, its words, its shelf and its day, and its photos with their captions. A page's log stays out, except the
-// updates that carry photos (Starky, 2026-12-12: "I added some photos as updates/context. is there a way to add that
-// to the export card ... and the pdf as well?"): those come with their day and their words. Pure; ui/components/share.js makes the PDF, the card and the link from it.
+// title, its words, its shelf and its day, and its photos with their captions. A page with a log asks first what goes
+// (Starky, 2026-12-13: "when you hit share first ask what to export: the page + log, just the page, or just the log,
+// and then the export format"): the log is every update, his and the app's, each with its day, words and photos.
+// Pure; ui/components/share.js makes the PDF, the card and the link from it.
 import { shownTitle, titleOf } from './words.mjs';
 import { entriesOf, shownStamp, wordsOfPage } from './page-log.mjs';
 import { isImage } from './attachments.mjs';
@@ -20,12 +21,26 @@ export function wordsUnderTitle(scrap) {
   return lines.slice(first + 1).join('\n').trim();
 }
 
-// A page's updates that carry photos, newest first: [{ when ("7 Dec · 9:12"), words, photos: [names] }]. Lines the
-// app wrote itself, and updates with only words or only other files, stay out.
-export function photoUpdates(scrap) {
+// A page's log as shared, newest first: [{ when ("7 Dec · 9:12"), words, photos: [names] }]. Every update with words
+// or a photo, the app's own lines ("Next phase: Shoot") too; other files are named nowhere. Only a page has a log.
+export function logUpdates(scrap) {
+  if (scrap?.kind !== 'page') return [];
   return entriesOf(scrap?.text)
-    .filter((e) => !e.app && e.files.some(isImage))
+    .filter((e) => e.text || e.files.some(isImage))
     .map((e) => ({ when: shownStamp(e.at), words: e.text, photos: e.files.filter(isImage) }));
+}
+
+// What can go, asked first on a page with a log: the page and its log, just the page, or just the log.
+export const PARTS = Object.freeze(['both', 'page', 'log']);
+export const hasLog = (scrap) => logUpdates(scrap).length > 0;
+
+// The words with the log written under them, for the card and the link (the PDF sets the log out on its own): a Log
+// heading, then each update's day as a small heading and its words. No log: the words alone.
+export function withLogWords(note) {
+  const words = String(note?.words ?? '');
+  const log = (note?.updates ?? []).filter((u) => u.words).map((u) => `### ${u.when}\n${u.words}`);
+  if (!log.length) return words;
+  return `${words}${words ? '\n\n' : ''}## Log\n\n${log.join('\n\n')}`;
 }
 
 // The newest `most` update photos for the card's strip, set oldest to newest, left to right, like frames on a roll:
@@ -46,17 +61,20 @@ export function chunksOf(list, n) {
   return out;
 }
 
-// The note as shared: { title, words, kind, shelf, day (YYYY-MM-DD), photos: [{ name, caption }], updates }.
-export function sharedNote(scrap) {
+// The note as shared: { title, words, kind, shelf, day (YYYY-MM-DD), photos: [{ name, caption }], updates, part }.
+// part (PARTS): 'page' leaves the log out, 'log' leaves the writing and its photos out; anything else keeps both.
+export function sharedNote(scrap, part = 'both') {
+  const only = PARTS.includes(part) ? part : 'both';
   const photos = (scrap?.files ?? []).filter(isImage).map((name) => ({ name, caption: scrap.captions?.[name] ?? '' }));
   return {
     title: shownTitle(scrap) || 'A note',
-    words: wordsUnderTitle(scrap),
+    words: only === 'log' ? '' : wordsUnderTitle(scrap),
     kind: KINDS.includes(scrap?.kind) ? scrap.kind : 'note',
     shelf: String(scrap?.shelf || 'Ideas'),
     day: /^\d{4}-\d{2}-\d{2}/.test(String(scrap?.made ?? '')) ? String(scrap.made).slice(0, 10) : '',
-    photos,
-    updates: photoUpdates(scrap),
+    photos: only === 'log' ? [] : photos,
+    updates: only === 'page' ? [] : logUpdates(scrap),
+    part: only,
   };
 }
 
@@ -72,10 +90,12 @@ export function dayWords(day) {
 // A name shareFileName could have made: letters, digits, spaces, _ and -, then .pdf or .jpg (the engine keeps only these).
 export const isShareName = (name) => typeof name === 'string' && /^[\w -]{1,60}\.(pdf|jpg)$/.test(name) && !/^[ .-]/.test(name);
 
-// A file name for the PDF or the card: the title's first words, plain letters only, then the ending.
+// A file name for the PDF or the card: the title's first words, plain letters only, then the ending. Just the log
+// says so: "Pier day log.pdf".
 export function shareFileName(note, ending) {
   const words = String(note?.title ?? '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().split(/\s+/).filter(Boolean).slice(0, 6).join(' ');
-  return `${words.slice(0, 54).trim() || 'STKRS note'}.${ending}`;
+  const name = words.slice(0, note?.part === 'log' ? 50 : 54).trim() || 'STKRS note';
+  return `${name}${note?.part === 'log' ? ' log' : ''}.${ending}`;
 }
 
 // The names of a set of cards: one card keeps the plain name; a set is numbered in order ("Pier day 1.jpg", ...).
