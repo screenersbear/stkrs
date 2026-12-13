@@ -1,6 +1,6 @@
 // A PAGE'S LOG, DRAWN (handoff item 8B; the 03-page-log mockup). Made-up pages only.
 import { describe, it, expect } from 'vitest';
-import { addBarHtml, logHtml, cardLogButtonHtml, cardLogFormHtml } from '../../ui/logic/log-html.mjs';
+import { addBarHtml, logHtml, cardLogButtonHtml, cardLogFormHtml, PAGE_BAR, PROJECT_BAR } from '../../ui/logic/log-html.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { scrapHtml } from '../../ui/logic/scrap-html.mjs';
 import { cardHtml } from '../../ui/logic/card-html.mjs';
@@ -82,5 +82,20 @@ describe('the log in the open page, and on its card', () => {
     expect(cardLogFormHtml()).toContain('class="card-log-words" rows="1" placeholder="Add an update/context"');
     expect(cardLogFormHtml()).toContain('data-card-log="clip"');
     expect(cardLogFormHtml()).toContain('class="card-log-pick" multiple hidden');
+  });
+});
+
+describe('the two update bars (handoff 16)', () => {
+  it('a bar says what it adds to, escaped', () => {
+    expect(addBarHtml('log-words', PAGE_BAR)).toContain('placeholder="Add an update to this page"');
+    expect(addBarHtml('plog-words', PROJECT_BAR)).toContain('aria-label="Add a project update"');
+    expect(addBarHtml('x', '<b>')).not.toContain('<b>');
+  });
+  it('by default, as before', () => expect(addBarHtml()).toContain('placeholder="Add an update/context"'));
+  it('a page docked in a project names its bar; elsewhere it stays', () => {
+    const page = { id: '20261201-090000-page', kind: 'page', made: '2026-12-01T09:00:00.000Z', changed: '2026-12-01T09:00:00.000Z', shelf: 'Video', title: 'A made-up page', text: 'Made-up', became: [], files: [], captions: {} };
+    expect(scrapHtml(page, { docked: true, scraps: [] })).toContain('placeholder="Add an update to this page"');
+    expect(scrapHtml(page, { scraps: [] })).toContain('placeholder="Add an update/context"');
+    expect(logHtml(page, { bar: PAGE_BAR })).toContain('Add an update to this page');
   });
 });

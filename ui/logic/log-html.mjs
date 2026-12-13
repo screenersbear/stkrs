@@ -15,9 +15,13 @@ const fileHtml = (name) => (isImage(name)
 
 // The bar to add an update. id: its box's id (a page's is log-words; a project's log has its own, as both can be on
 // screen at once).
-export function addBarHtml(id = 'log-words') {
-  return `<form class="log-add" aria-label="Add an update/context"><label class="visually-hidden" for="${id}">Add an update/context</label>`
-    + `<textarea id="${id}" class="log-words" rows="1" placeholder="Add an update/context" enterkeyhint="done"></textarea>`
+// words: what the empty bar says. Where two bars are on screen (a page docked in a project on the Mac, handoff 16) the
+// page's says "Add an update to this page" and the project's "Add a project update", so they are never confused.
+export const PAGE_BAR = 'Add an update to this page';
+export const PROJECT_BAR = 'Add a project update';
+export function addBarHtml(id = 'log-words', words = 'Add an update/context') {
+  return `<form class="log-add" aria-label="${esc(words)}"><label class="visually-hidden" for="${id}">${esc(words)}</label>`
+    + `<textarea id="${id}" class="log-words" rows="1" placeholder="${esc(words)}" enterkeyhint="done"></textarea>`
     + `<button type="button" class="log-clip" data-log="clip" aria-label="Add a photo or file to the update">${icon('attach', 18)}</button>`
     + `<input type="file" class="log-file-pick" multiple hidden aria-hidden="true" tabindex="-1">`
     + `<button type="submit" class="log-go" aria-label="Keep the update">${icon('add', 18)}</button><span class="log-picked"></span></form>`;
@@ -32,10 +36,10 @@ export function entryHtml(e, i) {
 }
 
 // A page's log, or with project, a project's (the same log down the side of its wall; Starky, 2026-12-12).
-export function logHtml(scrap, { project = false } = {}) {
+export function logHtml(scrap, { project = false, bar } = {}) {
   const entries = entriesOf(scrap?.text);
   const n = updateCount(scrap?.text);
-  return `<aside class="page-log${project ? ' project-log' : ''}" aria-label="${project ? 'Project log' : 'Log'}"><h3 class="sh">Log · ${n} ${n === 1 ? 'update' : 'updates'}</h3>${addBarHtml(project ? 'plog-words' : 'log-words')}`
+  return `<aside class="page-log${project ? ' project-log' : ''}" aria-label="${project ? 'Project log' : 'Log'}"><h3 class="sh">Log · ${n} ${n === 1 ? 'update' : 'updates'}</h3>${addBarHtml(project ? 'plog-words' : 'log-words', bar)}`
     + `${entries.length ? `<ol class="log-list">${entries.map((e, i) => entryHtml(e, i)).join('')}</ol>` : ''}</aside>`;
 }
 

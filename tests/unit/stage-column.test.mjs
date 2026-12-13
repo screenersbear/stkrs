@@ -80,7 +80,7 @@ describe('stageColumnHtml', () => {
   const RING = ringSvg(12);
   it('Stages over the bar, then the newest stage, to the letter', () => {
     const html = stageColumnHtml(shoot, [shoot]);
-    expect(html.startsWith(`<aside class="page-log project-log stage-col" aria-label="Stages"><h3 class="sh">Stages</h3>${addBarHtml('plog-words')}<ol class="sc-stages">`)).toBe(true);
+    expect(html.startsWith(`<aside class="page-log project-log stage-col" aria-label="Stages"><h3 class="sh">Stages</h3>${addBarHtml('plog-words', 'Add a project update')}<ol class="sc-stages">`)).toBe(true);
     expect(html).toContain('<li class="sc-stage now"><div class="sc-head"><button type="button" class="sc-name" data-stage-pick="1" aria-pressed="false" aria-label="Stage 2, now: Shoot. Show only it">Shoot</button>'
       + `<span class="sc-when">From 6 Dec</span>${NEXT_STAGE}</div><ul class="sc-rows">`
       + `<li class="sc-row sc-own">${RING}<textarea class="log-text" data-entry="0" rows="1" aria-label="Project update from 7 Dec · 9:00" placeholder="No words">Made-up: shot day one</textarea>`
