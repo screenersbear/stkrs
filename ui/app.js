@@ -15,6 +15,7 @@ import { openScrap } from './pages/scrap.js';
 import { openSettings } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
 import { showTextSize } from './components/text-size.js';
+import { wireSideToggle } from './components/side-toggle.js';
 import { attachTo, showFiles } from './components/attach.js';
 import { logFromWall, pinFromWall } from './pages/wall-acts.js';
 import { newScrap } from './logic/ids.mjs';
@@ -254,6 +255,7 @@ async function start() {
   renderSide($('side'), { scraps: [], shelf: '', small: state.look === 'phone' || innerWidth <= 900, onFilter: () => {} });
   $('search-btn').innerHTML = icon('search');
   $('settings-btn').innerHTML = icon('options');
+  wireSideToggle($('side-btn'), () => { if (state.view === 'wall') render(); });
   capture = wireCapture({ form: $('capture'), onKeep: keep, returnKeeps: state.mode !== 'phone' });
   if (state.mode !== 'phone') {
     const bar = makeWindowBar({ onCompact: (on) => { bar.setSmall(on); bar.post({ compact: on }); toast(on ? 'Small window.' : 'Full window.'); } });

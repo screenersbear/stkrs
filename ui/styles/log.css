@@ -3,18 +3,12 @@
    view. The bar is solid chartreuse with two ink rings (clip, plus). Each update sits on a hairline timeline: a ring for
    his, a solid dot for the app's; its date in small mono capitals. No shadows. */
 .page-cols { display: block; }
-/* Writing / Log tabs at the top of a page, only where the log would sit under the writing (Starky, 2026-12-12): one
-   shows at a time. */
+/* Writing / Log tabs at the top of a page, on the phone only (Starky, 2026-12-13: "meant for mobile because it didn't
+   have the screen space"): one shows at a time. The Mac keeps the log beside the writing, or under it when narrow. */
 .nb-switch.page-tabs { display: none; margin: 18px var(--gut) 0; }
-html.phone .nb-switch.page-tabs, .sheet.docked .nb-switch.page-tabs { display: inline-flex; }
-html.phone .page-cols:not(.on-log) > .page-log, html.phone .page-cols.on-log > .page-main,
-.sheet.docked .page-cols:not(.on-log) > .page-log, .sheet.docked .page-cols.on-log > .page-main { display: none; }
-html.phone .page-cols.on-log > .page-log, .sheet.docked .page-cols.on-log > .page-log { margin-top: 18px; }
-@media (max-width: 900px) {
-  html.mac .nb-switch.page-tabs { display: inline-flex; }
-  html.mac .page-cols:not(.on-log) > .page-log, html.mac .page-cols.on-log > .page-main { display: none; }
-  html.mac .page-cols.on-log > .page-log { margin-top: 18px; }
-}
+html.phone .nb-switch.page-tabs { display: inline-flex; }
+html.phone .page-cols:not(.on-log) > .page-log, html.phone .page-cols.on-log > .page-main { display: none; }
+html.phone .page-cols.on-log > .page-log { margin-top: 18px; }
 .page-log { margin: 30px var(--gut) 0; }
 .page-log > .sh { margin: 0 0 10px; }
 .log-add { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 54px; padding: 6px 8px 6px 14px; border-radius: 10px; background: var(--chartreuse); }

@@ -62,6 +62,15 @@ html.mac .side-shelves .sh { margin: 0 var(--gut) 4px; }
 html.mac .middle { overflow: auto; overscroll-behavior: none; padding-top: 4px; }
 html.mac[data-view="routes"] .side { display: flex; }
 html.mac[data-view="routes"] main { grid-template-columns: 390px minmax(0, 1fr); }
+/* The sidebar hidden (the ring button in the top bar, Starky, 2026-12-13): the wall takes the whole width. Only the
+   Mac and the iPad have one; the phone's rings row stays. */
+.side-btn { display: none; }
+@media (min-width: 901px) {
+  html.mac .side-btn { display: grid; }
+  html.mac[data-side-hidden] main, html.mac[data-side-hidden][data-view="routes"] main { grid-template-columns: minmax(0, 1fr); }
+  html.mac[data-side-hidden] .side, html.mac[data-side-hidden][data-view="routes"] .side { display: none; }
+  html.mac[data-side-hidden] .side-btn { background: var(--ink); color: var(--paper); }
+}
 
 /* The small form on the Mac (and a narrow window): the jot line and the rows only. */
 html.small .tabs, html.small .sync-line, html.small .wordmark, html.small .side { display: none !important; }
