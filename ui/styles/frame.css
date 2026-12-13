@@ -62,18 +62,23 @@ html.mac .side-shelves .sh { margin: 0 var(--gut) 4px; }
 html.mac .middle { overflow: auto; overscroll-behavior: none; padding-top: 4px; }
 html.mac[data-view="routes"] .side { display: flex; }
 html.mac[data-view="routes"] main { grid-template-columns: 390px minmax(0, 1fr); }
-/* The sidebar hidden (the ring button in the top bar, Starky, 2026-12-13): the wall takes the whole width. Only the
+/* The sidebar hides from a ring on its own top right corner (Starky, 2026-12-13: "can the tab hiding button be on the
+   tab itself"). Hidden, it folds to a thin spine at the left edge with the same ring, which brings it back. Only the
    Mac and the iPad have one; the phone's rings row stays. */
 .side-btn { display: none; }
 @media (min-width: 901px) {
-  html.mac .side-btn { display: grid; }
-  html.mac[data-side-hidden] main, html.mac[data-side-hidden][data-view="routes"] main { grid-template-columns: minmax(0, 1fr); }
+  html.mac .side-btn { display: grid; position: absolute; top: 10px; left: 350px; z-index: 2; width: 30px; height: 30px; border-width: 1px; background: var(--paper); }
+  html.mac .side-btn svg { width: 18px; height: 18px; }
+  html.mac[data-side-hidden] main, html.mac[data-side-hidden][data-view="routes"] main {
+    grid-template-columns: minmax(0, 1fr); padding-left: 46px;
+    background: linear-gradient(var(--ink), var(--ink)) 45px 0 / 1px 100% no-repeat;
+  }
   html.mac[data-side-hidden] .side, html.mac[data-side-hidden][data-view="routes"] .side { display: none; }
-  html.mac[data-side-hidden] .side-btn { background: var(--ink); color: var(--paper); }
+  html.mac[data-side-hidden] .side-btn { left: 8px; color: var(--ink); border-color: var(--ink); }
 }
 
 /* The small form on the Mac (and a narrow window): the jot line and the rows only. */
-html.small .tabs, html.small .sync-line, html.small .wordmark, html.small .side { display: none !important; }
+html.small .tabs, html.small .sync-line, html.small .wordmark, html.small .side, html.small .side-btn { display: none !important; }
 html.small main { grid-template-columns: minmax(0, 1fr) !important; }
 html.small .view.routes { display: none !important; }
 @media (max-width: 900px) {
