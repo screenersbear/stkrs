@@ -131,7 +131,9 @@ behind the cards, a big dot cropped at each card's corner.
    an archived or binned page is a plain grey name (a binned one named by its phase, else "Gone"). The last page of the
    thread ends with an empty ring, "Next phase", that unfolds the choices under the line; they fold after a pick, a
    press elsewhere or the ring again. A page that moved on has no ring. Past six stops the middle folds into "+n",
-   which unfolds on press. No "Came from" or "Became" words any more. The log reads
+   which unfolds on press. No "Came from" or "Became" words any more. A page made by a phase never shows that phase
+   again as a marked dot (handoff 18), and no two dots in a row are the same phase unless the second has a page;
+   `bin/fix-self-marks.mjs` cleaned the pages saved that way. The log reads
    "Log · the whole thread": this page's updates open under "Shoot · this page", every other page of the thread one
    folded line (phase, day, update count, arrow) that opens it. Cards add "became a shoot" / "from the idea" to their
    foot, and the dotted route joins them. **The stage offer** (12B, mockup 15): right after a new page in a project whose
