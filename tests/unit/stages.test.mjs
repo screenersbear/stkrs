@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, addStage, dayOf, idsInStage, lifeOf, removeStage, renameStage, spanWords, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages, usedNames } from '../../ui/logic/stages.mjs';
+import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, addStage, dayOf, idsInStage, removeStage, renameStage, spanWords, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages, usedNames } from '../../ui/logic/stages.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 
 // Made-up projects and notes only.
@@ -151,6 +151,12 @@ describe('thingsOf', () => {
     const things = thingsOf([page, gone], P);
     expect(things.map((t) => t.line)).toEqual(['A page: a file', 'A page: the cassette player', 'A page']);
     expect(things[0].kind).toBe('update');
+    expect(things[1]).toMatchObject({ words: 'the cassette player', stamp: '2026-12-08 09:00 (+00:00)' });
+  });
+  it('a page made from another page\'s phase shows its first line, "Started from the idea." (handoff 12)', () => {
+    const text = addUpdate('Made-up', { words: 'Started from the idea.', app: true }, new Date(T(8)), 0);
+    const page = note('20261208-090000-page', 8, { kind: 'page', title: 'P [shoot]', text });
+    expect(thingsOf([page], P).map((t) => t.words ?? t.line).sort()).toEqual(['P [shoot]', 'Started from the idea.']);
   });
   it('a page with no words is named A page in its updates', () => {
     const text = addUpdate('', { words: 'made-up update' }, new Date(T(8)), 0);
@@ -161,26 +167,6 @@ describe('thingsOf', () => {
     expect(thingsOf([], P)).toEqual([]);
     expect(thingsOf([note('20261207-090000-cccc', 7, { text: '' })], P)[0].line).toBe('Empty note');
   });
-});
-
-describe('lifeOf', () => {
-  const notes = [note('20261122-090000-aaaa', 1, { made: '2026-11-22T09:00:00.000Z' }), note('20261207-090000-bbbb', 7), note('20261208-120000-cccc', 8, { made: T(8, 12) })];
-  it('no stages: one "Started", now, with everything and how it began', () => {
-    const life = lifeOf(P, notes);
-    expect(life).toHaveLength(1);
-    expect(life[0]).toMatchObject({ n: 1, name: 'Started', end: '', span: 'since 21 Nov', began: 'Project started 21 Nov' });
-    expect(life[0].things).toHaveLength(3);
-  });
-  it('newest stage first, each with its own things and dates', () => {
-    const three = addStage(addStage(P, 'Mockups', T(6)), 'Building', T(8));
-    const life = lifeOf(three, notes);
-    expect(life.map((s) => s.name)).toEqual(['Building', 'Mockups', 'Idea']);
-    expect(life[0].span).toBe('since 8 Dec');
-    expect(life[1].span).toBe('6 Dec to 8 Dec · 2 days');
-    expect(life.map((s) => s.things.map((t) => t.id))).toEqual([['20261208-120000-cccc'], ['20261207-090000-bbbb'], ['20261122-090000-aaaa']]);
-    expect(life.map((s) => s.began)).toEqual(['', '', 'Project started 21 Nov']);
-  });
-  it('a project with nothing in it', () => expect(lifeOf(P, [])[0].things).toEqual([]));
 });
 
 describe('idsInStage', () => {

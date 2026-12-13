@@ -1,21 +1,27 @@
-// A PROJECT'S LOG, PRESSED (Starky, 2026-12-12: "I love that an individual note has this capability, but also want it
-// project wide"). The same log a page has (ui/logic/log-html.mjs draws it, ui/pages/page-log.js wires it), kept in the
-// project's own file under its description. On the Mac it sits down the right of the project's wall (#plog) and
-// scrolls on its own; on the phone, and in a small Mac window, it comes under the wall. New stage writes its own marked
-// line in it (ui/logic/stages.mjs startStage). Loaded only once a project is open, so the main wall starts as fast.
-// deps: { get(id) -> the scrap now, save(scrap, { quiet }) -> keeps it (quiet: without drawing again), store(), now() }
-import { logHtml } from '../logic/log-html.mjs';
+// A PROJECT'S STAGES COLUMN, PRESSED (handoff item 10; ui/logic/stage-column-html.mjs draws it). It replaced the
+// project log and Life of the project: one timeline of stages, each with what came in during it. Its bar adds updates
+// about the whole project (kept in the project's own file under its description, as the project log was), landing in
+// the current stage. On the Mac it sits down the right of the project's Wall and Notebook (#plog) and scrolls on its
+// own; on the phone it is the Stages tab; in a small Mac window it comes under the wall. Loaded only once a project is
+// open, so the main wall starts as fast.
+// deps: { get(id) -> the scrap now, all(), save(scrap, { quiet }), store(), now(), onStage({ add, pick }), onOpen(id),
+// picked() -> the stage shown alone or -1 }
+import { stageColumnHtml } from '../logic/stage-column-html.mjs';
 import { fitLog, wireLog } from './page-log.js';
+import { removeStageNow, renameStageAsk } from './stages.js';
 import { showFiles } from '../components/attach.js';
 import { toast } from '../components/toast.js';
 
 const root = document.documentElement;
-let box = null; // one log, kept between draws so what he is typing and the photos he picked stay
+let box = null; // one column, kept between draws so what he is typing and the photos he picked stay
 let shownId = '';
+let armed = -1; // the stage whose Remove was pressed once
+let deps = null;
 
 const sizeBox = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
+const project = () => deps.get(shownId);
 
-function make(deps) {
+function make() {
   const el = document.createElement('div');
   el.className = 'plog-box';
   const clearBar = () => {
@@ -28,7 +34,7 @@ function make(deps) {
     try { await deps.save(next, { quiet }); if (said) toast(said); } catch (error) { toast(error.message, true); }
   };
   wireLog(el, {
-    get: () => deps.get(shownId),
+    get: project,
     keep: async (next, said) => { clearBar(); await save(next, said, false); },
     quiet: (next, said) => save(next, said, true),
     flush: async () => {},
@@ -37,25 +43,46 @@ function make(deps) {
     say: (why) => toast(why, true),
   });
   el.addEventListener('input', (event) => { if (event.target.matches?.('.log-text, .log-words')) sizeBox(event.target); });
+  el.addEventListener('click', (event) => {
+    const hit = (key) => event.target.closest(`[data-${key}]`);
+    const now = project();
+    if (!now) return undefined;
+    if (hit('stage-add')) return deps.onStage({ add: true });
+    if (hit('open')) return deps.onOpen(hit('open').dataset.open);
+    if (hit('stage-pick')) return deps.onStage({ pick: Number(hit('stage-pick').dataset.stagePick) });
+    if (hit('stage-rename')) return renameStageAsk(now, Number(hit('stage-rename').dataset.stageRename), deps);
+    const remove = hit('stage-remove');
+    if (!remove) return undefined;
+    const i = Number(remove.dataset.stageRemove);
+    if (armed !== i) { armed = i; return paintProjectLog(now, last); }
+    armed = -1;
+    if (deps.picked() >= 0) deps.onStage({ pick: deps.picked() }); // shown alone: back to all stages first
+    return removeStageNow(now, i, deps);
+  });
   return el;
 }
 
-// Draws the log of the project open now. wall: the wall's element (the log goes at its foot when small), side: #plog.
-// small: a phone or a narrow Mac window.
-export function paintProjectLog(project, { wall, side, small, deps }) {
-  box ??= make(deps);
-  const bar = shownId === project.id ? box.querySelector('.log-add') : null;
+let last = null;
+// Draws the column of the project open now. wall: the wall's element (the column goes at its foot when small), side:
+// #plog. small: a phone or a narrow Mac window.
+export function paintProjectLog(open, where) {
+  last = where;
+  deps = where.deps;
+  box ??= make();
+  if (shownId !== open.id) armed = -1;
+  const bar = shownId === open.id ? box.querySelector('.log-add') : null;
   const typing = bar?.contains(document.activeElement);
-  const kept = box.querySelector('.project-log')?.scrollTop ?? 0;
-  shownId = project.id;
-  box.innerHTML = logHtml(project, { project: true });
+  const list = box.querySelector('.sc-stages');
+  const kept = list?.scrollTop ?? 0;
+  shownId = open.id;
+  box.innerHTML = stageColumnHtml(open, deps.all(), { picked: deps.picked(), armed });
   if (bar) box.querySelector('.log-add').replaceWith(bar); // his half-typed update and picked files stay
-  root.toggleAttribute('data-plog', !small);
-  side.hidden = small;
-  (small ? wall : side).append(box);
+  root.toggleAttribute('data-plog', !where.small);
+  where.side.hidden = where.small;
+  (where.small ? where.wall : where.side).append(box);
   fitLog(box);
   showFiles(box, deps.store());
-  const log = box.querySelector('.project-log');
-  if (log) log.scrollTop = kept;
+  const again = box.querySelector('.sc-stages');
+  if (again) again.scrollTop = kept;
   if (typing) bar.querySelector('.log-words')?.focus();
 }

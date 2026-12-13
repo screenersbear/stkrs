@@ -23,7 +23,8 @@ export function addBarHtml(id = 'log-words') {
     + `<button type="submit" class="log-go" aria-label="Keep the update">${icon('add', 18)}</button><span class="log-picked"></span></form>`;
 }
 
-function entryHtml(e, i) {
+// One update on the timeline. i: its place in the file's log (what its x and its box change).
+export function entryHtml(e, i) {
   const when = esc(shownStamp(e.at));
   const words = `<textarea class="log-text" data-entry="${i}" rows="1" aria-label="Update from ${when}" placeholder="${e.app ? 'Add your words' : 'No words'}">${esc(e.text)}</textarea>`;
   const drop = `<button type="button" class="log-drop" data-log="drop" data-entry="${i}" aria-label="Remove the update from ${when}">${icon('close', 14)}</button>`;

@@ -156,22 +156,29 @@ behind the cards, a big dot cropped at each card's corner.
    beside it (no dimmed wall), the first page opened on entry; the jot bar hides. On the phone the rings hide, the jot
    bar reads "New page" and makes pages, and a page opens full screen. Any note in a project names it in small caps
    over its shelf; a page in a project keeps its "Add an update" with its log, like any page (handoff 11).
-   **Stages** (handoff 9C, mockups 09 and 10, `ui/logic/stages.mjs`, `ui/logic/stage-html.mjs`, `ui/pages/stages.js`,
-   `ui/styles/stages.css`): optional, his to name. The path is one 10px ink dot per stage joined by a hairline, the
-   current one ringed in chartreuse with its name beside it, then a dotted line to a small ring plus; on the phone at
-   the right of the Wall / Notebook row (pressing it opens Life), on the Mac at the right of the band, each stage a
-   button with its name and start date under it (pressing one shows only it, with Life beside the wall). With none:
-   one dot, "Started". So it reads at a glance (Starky, 2026-12-09): a small STAGES over the path, "Next stage" written
-   beside the Mac's plus, and on the Mac, while there is only the first stage, a grey line under it: "Mark when the
-   project moves on. Press a stage to see only what came in then." The folder shows the same dots and the stage it is in, above the count. New stage is the centre
-   popup: one box, "Names you have used" as chips (only real ones), Start stage; the first one also turns the time
-   before into stage 1, "Idea". What belongs to a stage is what was added while it was current (notes and pages by
-   when they were made, page updates by theirs); nothing is written into the notes. Life of the project: a 300px
-   white panel at the right of the wall on the Mac, the whole screen on the phone with "Add a stage" at its foot;
-   newest stage first, "STAGE 3 · NOW", the name (press to rename), "6 DEC TO 8 DEC · 2 DAYS" or "SINCE 8 DEC", one
-   line per thing added, and stage 1 ends "Project started <day>". Remove asks by pressing twice and folds the time
-   into the stage before. One stage shown alone heads the wall or the notebook's list like a picked shelf: "STAGE 2 ·
-   N STICKERS", its name big, "ALL STAGES" with a ring X. Archive project (in its settings) is the Archive popup: the
+   **Stages** (handoff 9C, mockups 09 and 10; the column since handoff 10, `ui/logic/stages.mjs`,
+   `ui/logic/stage-column.mjs`, `ui/logic/stage-column-html.mjs`, `ui/pages/project-log.js`, `ui/styles/stages.css`):
+   optional, his to name. Stages are project-wide, the log is per page (Starky, 2026-12-12). **The Stages column** is
+   the project's right column on the Mac (340px, a 1px ink rule at its left, on its Wall and its Notebook) and the
+   phone's third tab, Stages (the look of mockup 15). "STAGES", then the chartreuse "Add an update/context" bar (clip,
+   plus) for updates about the whole project, which land in the current stage dated and timed like a page's; then each
+   stage newest first, a hairline between them: its name (17px 700; the current one on a chartreuse chip; press it to
+   show only that stage), "FROM 12 DEC" or "11 DEC TO 12 DEC" in small mono at the right, and beside the current one
+   the ring plus for Next stage. Under it one row per thing that came in, newest first: notes and pages (their kind dot
+   in the shelf colour, the line, "PAGE · 12 DEC") and page updates (a thin ring, the words, "12 DEC · 12:19") open
+   them; the project's own updates are a box he can change, their day and time, and a small x that asks. Stage 1 ends
+   with a ring and "Project started"; a later empty stage says "Nothing came in yet."; RENAME and REMOVE sit in quiet
+   grey capitals under each stage he made (Remove asks by pressing twice and folds the time into the stage before).
+   One stage shown alone heads the wall or the notebook's list like a picked shelf: "STAGE 2 · N STICKERS", its name
+   big, "ALL STAGES" with a ring X. With no stages: one "Started". The Mac's head has no Stages block (just back, PROJECT and the
+   name, Wall / Notebook, settings), so "Add to this project" sits right under it. The phone keeps its small path
+   under the tabs (dots joined by a hairline, the current name, a ring plus); pressing it opens the Stages tab. The
+   folder shows the same dots and the stage it is in, above the count. New stage is the centre popup: one box, "Names
+   you have used" as chips (only real ones), Start stage; the first one also turns the time before into stage 1,
+   "Idea". It writes nothing in the log (the old "Next stage: X" lines are hidden). What belongs to a stage is what
+   was added while it was current (notes and pages by when they were made, updates by their stamp, which keeps the
+   minute: one written in the minute a stage began is in it); nothing is written into the notes. Inside a page nothing
+   changes: its own log, no stage controls. Archive project (in its settings) is the Archive popup: the
    project file is archived and its stickers stay with it, off the main wall; Routes shows it by what it became;
    Undo, or Restore project in its settings from the archive, brings it back.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
