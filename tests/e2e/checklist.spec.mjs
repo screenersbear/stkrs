@@ -1,13 +1,11 @@
 // TICKED ITEMS FOLD AWAY in an open checklist, leave the card on the wall, and come back when unticked.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 test('ticked items fold away: under the list in a closed "done" group, off the card, and they come back', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  await page.locator('#capture-text').fill('Gaffer kit\n- [ ] tape\n- [ ] clamps\n- [ ] sandbags');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Gaffer kit\n- [ ] tape\n- [ ] clamps\n- [ ] sandbags');
   const card = page.locator('#view-wall .card', { hasText: 'Gaffer kit' });
   await card.locator('.card-open').click();
   const sheet = page.locator('.sheet');

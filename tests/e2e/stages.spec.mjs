@@ -2,7 +2,7 @@
 // column, the phone's Stages tab), one stage only, renaming and removing a stage, then Archive project and Undo.
 // Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 const column = (page) => page.locator('.stage-col');
@@ -17,9 +17,7 @@ async function startStage(page, name) {
   await expect(page.locator('#toast')).toContainText(`Stage started: ${name}.`);
 }
 async function addSticker(page, words) {
-  await page.locator('#capture-text').fill(words);
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, words);
 }
 
 for (const where of ['/', '/?phone']) {

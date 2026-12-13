@@ -116,3 +116,39 @@ export async function clickIdx(page, idx) {
   await page.locator(`[data-safety-idx="${idx}"]`).first().click({ timeout: 3000 });
   await page.waitForTimeout(cfg.settleMs);
 }
+
+/**
+ * Jot a note from the green bar and keep it with no title. On the Mac: the words, the +, then "No title" in the popup.
+ * On the phone (handoff 15): open the box, the words in the body, Save (the title is asked first there, so no popup).
+ */
+export async function jot(page, words, { list = false, asPage = false } = {}) {
+  const phone = await page.evaluate(() => document.documentElement.classList.contains('phone'));
+  if (phone) await page.locator('#jot-title').click();
+  if (list) await page.locator('#capture .jot-list').click();
+  if (asPage) await page.locator('#capture .jot-page').click();
+  if (words) await page.locator('#capture-text').fill(words);
+  if (phone) {
+    await page.locator('#capture .jot-save').click();
+    return;
+  }
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+}
+
+/** The same, with a title: on the Mac given in the popup after the +; on the phone typed first, in the box. */
+export async function jotTitled(page, title, words, { asPage = false } = {}) {
+  const phone = await page.evaluate(() => document.documentElement.classList.contains('phone'));
+  if (phone) {
+    await page.locator('#jot-title').click();
+    if (asPage) await page.locator('#capture .jot-page').click();
+    await page.locator('#jot-title').fill(title);
+    await page.locator('#capture-text').fill(words);
+    await page.locator('#capture .jot-save').click();
+    return;
+  }
+  await page.locator('#capture-text').fill(words);
+  if (asPage) await page.locator('#capture .jot-page').click();
+  await page.locator('#capture .capture-go').click();
+  await page.locator('#ask-text').fill(title);
+  await page.locator('.ask [data-ask="yes"]').click();
+}

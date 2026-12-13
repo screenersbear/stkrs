@@ -3,7 +3,7 @@
 // so no test ever reaches the real one.
 import { test, expect } from '@playwright/test';
 import { pairLink } from '../../ui/logic/pair.mjs';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
@@ -12,9 +12,7 @@ const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
 test('on the Mac: jot, open, became a video, archive it saying where it went, see the route', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  await page.locator('#capture-text').fill('Chef portraits at the market\nbefore the stalls open');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Chef portraits at the market\nbefore the stalls open');
   const card = page.locator('#view-wall .card', { hasText: 'Chef portraits at the market' });
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute('data-shelf', 'Shoots & looks');
@@ -59,9 +57,7 @@ test('on the phone: a scrap goes up by itself, and the Mac\'s come down', async 
   const link = pairLink({ key: KEY, repo: REPO, site: `${baseURL}/?phone` });
   await page.goto(link.replace(`${baseURL}`, ''));
   await expect(page.locator('#view-wall .card', { hasText: 'Reel cut from the Mac' })).toBeVisible({ timeout: 10_000 });
-  await page.locator('#capture-text').fill('Rooftop shoot at dusk');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Rooftop shoot at dusk');
   await expect(page.locator('#view-wall .card', { hasText: 'Rooftop shoot at dusk' })).toBeVisible();
   await expect.poll(() => sent.length, { timeout: 10_000 }).toBeGreaterThan(0);
   const body = Buffer.from(sent[0].content, 'base64').toString('utf8');
@@ -74,9 +70,7 @@ test('on the phone, unpaired: scraps stay on the phone and nothing is sent', asy
   let calls = 0;
   await page.route('https://api.github.com/**', (route) => { calls += 1; return route.abort(); });
   await page.goto('/?phone');
-  await page.locator('#capture-text').fill('Only here for now');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Only here for now');
   await expect(page.locator('#view-wall .card', { hasText: 'Only here for now' })).toBeVisible();
   await page.reload();
   await expect(page.locator('#view-wall .card', { hasText: 'Only here for now' })).toBeVisible();
@@ -118,9 +112,7 @@ test('dots: pressing a checklist on the wall opens it and ticks nothing; it tick
   const total = async () => Number((await pick.first().getAttribute('aria-label')).match(/of (\d+) loose/)[1]);
   await expect(pick).toHaveCount(7);
   const before = await total();
-  await page.locator('#capture-text').fill('Smoke machine list\n- [ ] fluid\n- [ ] fan');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Smoke machine list\n- [ ] fluid\n- [ ] fan');
   const row = page.locator('#view-wall .card', { hasText: 'Smoke machine list' });
   await expect(row.locator('.card-foot > span').first()).toHaveText('0 of 2 done');
   await expect.poll(total).toBe(before + 1);
@@ -152,9 +144,7 @@ test('dots: pressing a checklist on the wall opens it and ticks nothing; it tick
 test('points: bullets make points; the big dot changes the kind, and the words stay', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  await page.locator('#capture-text').fill('Looks for the zine\n- fog\n- neon\n- wet street');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Looks for the zine\n- fog\n- neon\n- wet street');
   const card = page.locator('#view-wall .card', { hasText: 'Looks for the zine' });
   await expect(card.locator('.card-points li')).toHaveText(['fog', 'neon', 'wet street']);
   await expect(card.locator('.card-foot > span').first()).toHaveText('3 points');
@@ -233,9 +223,7 @@ test('a checklist is typed straight into: a card opens ready, Return adds an ite
 test('a line opens with the cursor at the end of its words', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  await page.locator('#capture-text').fill('Rooftop at dusk');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Rooftop at dusk');
   await page.locator('#view-wall .card', { hasText: 'Rooftop at dusk' }).locator('.card-open').click();
   await expect(page.locator('.sheet #words')).toBeFocused();
   await page.keyboard.type(', after the rain');
@@ -300,9 +288,7 @@ test('how it works: opens from Options, says what each thing does, and Got it cl
 test('Pin: white while loose, the jot bar\'s green once pinned, never dark after a press', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
-  await page.locator('#capture-text').fill('Window light test');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Window light test');
   await page.locator('#view-wall .card', { hasText: 'Window light test' }).locator('.card-open').click();
   const pin = page.locator('.sheet [data-act="pin"]');
   const bar = await page.locator('.jot').evaluate((el) => getComputedStyle(el).backgroundColor);

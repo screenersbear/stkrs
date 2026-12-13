@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { pairLink } from '../../ui/logic/pair.mjs';
 import { readScrap } from '../../ui/logic/scrap-format.mjs';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
@@ -61,10 +61,8 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   const kinds = [['Grow line test', 'Grow line test'], ['Grow points test\n- fog\n- neon', 'Grow points test\n- fog\n- neon']];
-  for (const [jot, text] of kinds) {
-    await page.locator('#capture-text').fill(jot);
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  for (const [words, text] of kinds) {
+    await jot(page, words);
     await page.locator('#view-wall .card', { hasText: text.split('\n')[0] }).locator('.card-open').click();
     await page.locator('[data-act="grow"]').click(); // asks first, in the popup
     await page.locator('.ask [data-ask="yes"]').click();

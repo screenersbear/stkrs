@@ -2,7 +2,7 @@
 // that at the creation step and with editing later"). Made-up files only.
 import { test, expect } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 // A made-up 8x6 photo (a plain violet PNG, built here), and a made-up text file.
 function madeUpPng(width, height) {
@@ -31,9 +31,7 @@ for (const where of ['/', '/?phone']) {
     await expect(page.locator('#jot-picked .picked')).toHaveText(['Made Up Photo.png×', 'call sheet.txt×']);
     await page.locator('#jot-picked [data-unpick="1"]').click(); // changed his mind about the text file
     await expect(page.locator('#jot-picked .picked')).toHaveCount(1);
-    await page.locator('#capture-text').fill('Made-up light test');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+    await jot(page, 'Made-up light test');
     await expect(page.locator('#jot-picked .picked')).toHaveCount(0);
     const card = page.locator('#view-wall .card', { hasText: 'Made-up light test' });
     const img = card.locator('img.card-photo');
@@ -49,9 +47,7 @@ for (const where of ['/', '/?phone']) {
 
   test(`${where}: Attach in an open note adds a file; Remove takes it off and Undo puts it back`, async ({ page }) => {
     await page.goto(where);
-    await page.locator('#capture-text').fill('Made-up shoot plan');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+    await jot(page, 'Made-up shoot plan');
     await page.locator('#view-wall .card', { hasText: 'Made-up shoot plan' }).locator('.card-open').click();
     await expect(page.locator('.sheet [data-act="attach"]')).toHaveAttribute('aria-label', 'Attach');
     await page.locator('.sheet .file-pick').setInputFiles([sheet]);
@@ -82,8 +78,7 @@ for (const where of ['/?phone', '/']) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(where);
     await page.locator('#jot-file').setInputFiles([photo]);
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+    await jot(page, '');
     await page.locator('#view-wall .card .card-open', { hasText: /^Photo$/ }).click();
     const words = await page.locator('.sheet #words').boundingBox();
     const shown = await page.locator('.sheet .note-files').boundingBox();

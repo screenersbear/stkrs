@@ -1,52 +1,74 @@
 // The jot bar takes a tap anywhere on it (Starky, 2026-12-06: "I cant tap the bar to type though on the phone"):
-// its padded edges and the blinking block start typing too; its buttons still do their own job.
+// its padded edges start typing too; its buttons still do their own job.
 import { test, expect } from '@playwright/test';
 
-test('a tap on the bar\'s edge or on the blinking block starts typing', async ({ page }) => {
-  await page.goto('/?phone');
+test('on the Mac a tap on the bar\'s edge or on the blinking block starts typing', async ({ page }) => {
+  await page.goto('/');
   const bar = page.locator('#capture');
   const box = page.locator('#capture-text');
   await bar.click({ position: { x: 4, y: 4 } });
   await expect(box).toBeFocused();
   await box.blur();
-  const size = await bar.boundingBox();
-  await bar.click({ position: { x: 40, y: size.height - 3 } });
-  await expect(box).toBeFocused();
-  await box.blur();
   await page.locator('#capture .block').click({ force: true });
   await expect(box).toBeFocused();
+  await expect(bar.locator('#jot-title')).toBeHidden(); // the Mac keeps its bar as it was
+  await expect(bar.locator('.jot-save')).toBeHidden();
 });
 
-test('the Checklist switch on the bar still switches, and the + still keeps', async ({ page }) => {
+// The phone (handoff 15, 2026-12-13): the bar at rest is only "What's loose?" and the +. A tap anywhere on it, its
+// edges too, opens the green box with the cursor in the title.
+test('a tap on the phone bar\'s edge, or on the +, opens the box with the cursor in the title', async ({ page }) => {
   await page.goto('/?phone');
+  const bar = page.locator('#capture');
+  const title = page.locator('#jot-title');
+  await expect(title).toHaveAttribute('placeholder', 'What’s loose?');
+  for (const hidden of ['.jot-list', '.jot-page', '.jot-attach', '.jot-save', '.jot-x', '.jot-box']) await expect(bar.locator(hidden)).toBeHidden();
+  await bar.click({ position: { x: 4, y: 4 } });
+  await expect(title).toBeFocused();
+  await expect(bar).toHaveClass(/open/);
+  await bar.locator('.jot-x').click();
+  await expect(bar).not.toHaveClass(/open/);
+  await bar.locator('.capture-go').click();
+  await expect(title).toBeFocused();
+  await expect(bar).toHaveClass(/open/);
+});
+
+test('the Checklist switch in the box switches, and Save keeps', async ({ page }) => {
+  await page.goto('/?phone');
+  await page.locator('#jot-title').click();
   await page.locator('#capture .jot-list').click();
   await expect(page.locator('#capture .jot-list')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#capture .jot-list').click();
-  await page.locator('#capture-text').fill('Edge tap note');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await expect(page.locator('#capture .jot-list')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#jot-title').fill('Edge tap note');
+  await page.locator('#capture .jot-save').click();
+  await expect(page.locator('.ask')).toHaveCount(0); // the title was asked first: no popup after
   await expect(page.locator('#view-wall .card', { hasText: 'Edge tap note' })).toBeVisible();
+  await expect(page.locator('#capture')).not.toHaveClass(/open/);
 });
 
-// "the icons are taking too much space here" (Starky, 2026-12-06, a phone screenshot): the paperclip, the
-// Checklist switch and the + squeezed the writing into a column a few words wide. On a phone they stay small, so the
-// writing keeps the whole width once he types, and the tools sit in a row under it.
+// The open box fills the screen at every width and text size, and every button in it stays on screen and easy to tap.
 for (const width of [320, 390]) {
   for (const size of ['2', '10']) {
-    test(`on a ${width}px phone at text size ${size} the writing has the whole jot bar`, async ({ page }) => {
+    test(`on a ${width}px phone at text size ${size} the open box fills the screen, its buttons in reach`, async ({ page }) => {
       await page.setViewportSize({ width, height: 760 });
       await page.addInitScript((s) => localStorage.setItem('stkrs-text-size', s), size);
       await page.goto('/?phone');
-      await page.locator('#capture-text').fill('the icons are taking too much space here.');
+      await page.locator('#jot-title').click();
       const bar = await page.locator('#capture').boundingBox();
-      const words = await page.locator('#capture .jot-box').boundingBox();
-      expect(words.width / bar.width).toBeGreaterThan(0.85);
-      const go = await page.locator('#capture .capture-go').boundingBox();
-      expect(go.y).toBeGreaterThanOrEqual(words.y + words.height - 1); // the tools sit under the writing
-      for (const tool of ['.jot-attach', '.jot-list', '.capture-go']) {
+      expect(bar.x).toBe(0);
+      expect(bar.width).toBe(width);
+      expect(bar.height).toBeGreaterThan(740);
+      const title = await page.locator('#capture .jot-head').boundingBox();
+      const body = await page.locator('#capture .jot-box').boundingBox();
+      expect(body.y).toBeGreaterThanOrEqual(title.y + title.height - 1); // the title on top
+      expect(body.y + body.height).toBeGreaterThan(740); // the green runs down to the bottom
+      for (const tool of ['.jot-x', '.jot-list', '.jot-page', '.jot-save', '.jot-attach']) {
         const b = await page.locator(`#capture ${tool}`).boundingBox();
-        expect(b.width).toBeGreaterThanOrEqual(36); // still an easy tap
+        expect(b.width).toBeGreaterThanOrEqual(36);
         expect(b.height).toBeGreaterThanOrEqual(36);
+        expect(b.x).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.width).toBeLessThanOrEqual(width);
       }
     });
   }

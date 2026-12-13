@@ -2,7 +2,7 @@
 // 2 weeks as cards and Earlier as rows, a nearly finished checklist as one line, and a picked shelf's heading.
 // The demo's notes are made-up and dated back from now (engine/demo.mjs).
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 test('the last 2 weeks as cards, Earlier as rows; a row opens the note, and changing it brings it back up', async ({ page, baseURL }, info) => {
   test.skip(info.project.name === 'iphone', 'the demo notes are on the Mac; the phone starts empty');
@@ -44,9 +44,7 @@ test('a shelf picked: its name heads the list, the Projects row hides, All shelv
   const phone = info.project.name === 'iphone';
   await page.goto(phone ? '/?phone' : '/');
   if (phone) {
-    await page.locator('#capture-text').fill('Made-up: a reel of the fog');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click();
+    await jot(page, 'Made-up: a reel of the fog');
   }
   const card = page.locator('#view-wall .card-group[aria-label="Loose"] .card').first();
   const shelf = await card.getAttribute('data-shelf');
@@ -64,9 +62,7 @@ test('a shelf picked: its name heads the list, the Projects row hides, All shelv
 test('the phone: folders two across, and New project ends the row', async ({ page }, info) => {
   test.skip(info.project.name !== 'iphone', 'the phone layout');
   await page.goto('/?phone');
-  await page.locator('#capture-text').fill('Made-up: a folder for this');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, 'Made-up: a folder for this');
   await page.locator('#view-wall [data-new-project]').click();
   await page.keyboard.type('Made-up winter');
   await page.keyboard.press('Enter');

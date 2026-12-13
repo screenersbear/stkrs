@@ -1,6 +1,7 @@
 // Text size (Starky, 2026-12-06): the Mac at the standard size, the phone bigger, and a slider in Options on both that
 // this device remembers.
 import { test, expect } from '@playwright/test';
+import { jot } from './_helpers.mjs';
 
 const size = (page) => page.locator('#view-wall .card-title').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
@@ -27,9 +28,7 @@ test('the phone starts 2px bigger than the Mac', async ({ page }) => {
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   const mac = await size(page);
   await page.goto('/?phone');
-  await page.locator('#capture-text').fill('Size check: a note long enough, past sixty letters, to keep the normal title size');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Size check: a note long enough, past sixty letters, to keep the normal title size');
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   expect(await size(page)).toBe(mac + 2);
 });

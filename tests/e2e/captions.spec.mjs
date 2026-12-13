@@ -2,7 +2,7 @@
 // user to put a caption on it, something relating directly to it"). Made-up notes and a made-up photo only.
 import { test, expect } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 function madeUpPng(width, height) {
   const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
@@ -24,9 +24,7 @@ for (const where of ['/', '/?phone']) {
   test(`${where}: a photo added to a note with words is offered a caption, kept under it on the card and in the note`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
-    await page.locator('#capture-text').fill('Made-up pier shoot');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+    await jot(page, 'Made-up pier shoot');
     const card = page.locator('#view-wall .card', { hasText: 'Made-up pier shoot' });
     await card.locator('.card-open').click();
     await page.locator('.sheet .file-pick').setInputFiles([photo]);
@@ -60,9 +58,7 @@ for (const where of ['/', '/?phone']) {
 
 test('Not now leaves the photo without a caption, and a note of only a photo is never asked', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#capture-text').fill('Made-up roll notes');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Made-up roll notes');
   await page.locator('#view-wall .card', { hasText: 'Made-up roll notes' }).locator('.card-open').click();
   await page.locator('.sheet .file-pick').setInputFiles([photo]);
   await page.locator('.ask [data-ask="no"]').click();

@@ -87,7 +87,17 @@ behind the cards, a big dot cropped at each card's corner.
 1. **Wall.** The rings, then the chartreuse jot bar, with a Checklist switch beside the ring + (a half dot and CHECKLIST in quiet
    capitals, underlined while on: the first line becomes the title, each line after it a ring to tick; bullets typed
    without it make points). While Checklist is on, every line after the title shows a ring as he types ("○ milk"); the rings
-   become boxes when it is kept. Then **whole notes as cards** (Starky, 2026-12-02), "Pinned" first, then "Loose", under small
+   become boxes when it is kept. **On the phone (handoff 15, Starky 2026-12-13, mockup 18)** the bar is only "What's loose?"
+   ("Add to this project" in a project) and the ring +. A tap opens it downward into one chartreuse box that fills the
+   screen to the keyboard, over the band, rings and wall (a quick clip-open, no bounce). Above it on the faux white band:
+   a ring X (an empty box is not kept; one with words stays as a draft on the device for the next open), the Checklist
+   and Page switches (half dot / page ring and quiet capitals; the one that is on gets a white box with a thin ink edge),
+   and a dark ink Save, always top right, so the keyboard never covers it. Inside: a small "Title" caption, the title line
+   (22px, 600) where the cursor starts, a thin ink rule, then the body (16px; grey hint "Return to write more. Or just
+   Save."). Return in the title, or a tap below it, goes to the body; the body scrolls inside the box. Save: title only =
+   a plain line note; title + body = the body with that title (no title popup on the phone); Checklist on = each body
+   line a ring; Page on = a page. The paperclip is a ring at the foot of the box, right; picked files wait at its foot,
+   left, as white pills. The Mac's bar is unchanged. Then **whole notes as cards** (Starky, 2026-12-02), "Pinned" first, then "Loose", under small
    grey capital headings, never shelf headings. A card: white `#FFFFFF`, a 1px ink edge, 10px corners, 12px padding, 14px
    gaps on the phone and 18px on the Mac (room for the routes, and no more: Starky, 2026-12-06), no shadow, tint or tilt. Top to bottom: a 14px dot (with its hairline if pinned) and the shelf name in small grey (a small pin ring sits at the right of this line, filled when pinned: one press pins or unpins without opening the card, Starky 2026-12-09)
    capitals, the title 14.5px 600, the contents, a small grey foot. A checklist shows every item and its dots tick right

@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Script } from 'node:vm';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 let site = '';
 test.beforeAll(() => {
@@ -32,9 +32,7 @@ test('the old copy runs the wall: notes kept once, a card opens, the pin pins', 
   await page.goto('/?phone&old');
   await expect(page.locator('html')).toHaveClass(/\bold\b/);
   for (const words of ['Made-up: first thought', 'Made-up: second thought']) {
-    await page.locator('#capture-text').fill(words);
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click();
+    await jot(page, words);
   }
   const cards = page.locator('#view-wall .card:not(.folder):not(.card-row)');
   await expect(cards).toHaveCount(2); // kept once each: only the old copy is running
@@ -57,7 +55,7 @@ test('today\'s browsers never load the old copy', async ({ page }) => {
   const loaded = [];
   page.on('request', (r) => loaded.push(new URL(r.url()).pathname));
   await page.goto('/?phone');
-  await expect(page.locator('#capture-text')).toBeVisible();
+  await expect(page.locator('#jot-title')).toBeVisible();
   await expect(page.locator('html')).not.toHaveClass(/\bold\b/);
   expect(loaded.filter((p) => p.includes('/old/'))).toEqual([]);
 });
@@ -91,9 +89,7 @@ test('an iPad on iOS 12 starts the old copy with the Mac look', async ({ browser
   await expect(page.locator('html')).toHaveClass(/\btablet\b/);
   await expect(page.locator('#search-btn svg')).toBeVisible();
   await expect(page.locator('#side .ring').first()).toBeVisible();
-  await page.locator('#capture-text').fill('Made-up: from the old iPad');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, 'Made-up: from the old iPad');
   await expect(page.locator('#view-wall .card:not(.folder):not(.card-row)')).toHaveCount(1);
   await expect(page.locator('text=could not start')).toHaveCount(0);
   expect(problems).toEqual([]);

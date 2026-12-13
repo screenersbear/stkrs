@@ -2,11 +2,10 @@
 // joins them through the gaps only, with an ink dot on each card's edge, level with its shelf dot. Gaps are 8px on
 // the phone and 10px on the Mac (Starky, 2026-12-07: still too much space between them). Lines are drawn again after a filter or a change of width, and can't be pressed.
 import { test, expect } from '@playwright/test';
+import { jot as keepJot } from './_helpers.mjs';
 
 async function jot(page, text) {
-  await page.locator('#capture-text').fill(text);
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await keepJot(page, text);
   await expect(page.locator('#view-wall .card', { hasText: text }).first()).toBeVisible();
 }
 

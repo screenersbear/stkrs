@@ -1,12 +1,10 @@
 // Checklist items wrap and take more than one line (Starky, 2026-12-07): Shift-Return goes to the next line in the
 // same item, Return still makes a new item, and a long item breaks onto new lines instead of running off the screen.
 import { test, expect } from '@playwright/test';
+import { jot } from './_helpers.mjs';
 
 async function openChecklist(page, words) {
-  await page.locator('#capture .jot-list').click();
-  await page.locator('#capture-text').fill(words);
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, words, { list: true });
   await page.locator('#view-wall .card', { hasText: words.split('\n')[0] }).first().locator('.card-open').click();
 }
 

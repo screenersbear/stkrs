@@ -2,7 +2,7 @@
 // pages as a list with "Stickers · not pages yet" under them. On the Mac the page opens beside the list and New page
 // asks for its title; on the phone the jot bar makes a page and a page opens full screen. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 
@@ -89,13 +89,11 @@ test('Phone: the jot bar makes a page, and a page opens full screen with Add an 
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await expect(page.locator('.nb-empty')).toContainText('No pages yet. Type above to start one');
   await expect(page.locator('[data-new-page]')).toHaveCount(0);
-  await expect(page.locator('#capture-text')).toHaveAttribute('placeholder', 'New page');
+  await expect(page.locator('#jot-title')).toHaveAttribute('placeholder', 'New page'); // the phone's bar at rest is its title line
   const switchBox = await page.locator('.nb-switch').boundingBox();
   const barBox = await page.locator('#capture').boundingBox();
   expect(switchBox.y + switchBox.height).toBeLessThanOrEqual(barBox.y); // the switch row never covers the jot bar
-  await page.locator('#capture-text').fill('Made-up: words for a first page');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, 'Made-up: words for a first page');
   await expect(page.locator('.nb-page')).toHaveCount(1);
   await page.locator('.nb-page').click();
   const sheet = page.locator('.sheet.show');

@@ -1,7 +1,7 @@
 // Archive (Starky, 2026-12-06: "add an archive option"): a note leaves the wall but is kept; Options opens the archive,
 // where Restore puts it back on the wall.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 test('archive a note, find it in the archive from Options, and restore it', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
@@ -89,9 +89,7 @@ const sheetFile = { name: 'made-up call sheet.txt', mimeType: 'text/plain', buff
 for (const where of ['/', '/?phone']) {
   test(`${where}: Archive keeps what it became, where it went and a file; Routes shows it`, async ({ page }) => {
     await page.goto(where);
-    await page.locator('#capture-text').fill('A made-up idea that became a post');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+    await jot(page, 'A made-up idea that became a post');
     const card = page.locator('#view-wall .card', { hasText: 'A made-up idea that became a post' });
     await card.locator('.card-open').click();
     await page.locator('.sheet [data-act="archive"]').click();

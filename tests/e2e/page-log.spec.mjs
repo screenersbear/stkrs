@@ -2,7 +2,7 @@
 // photos and files; Grow and a picked phase write their own lines; a ring plus on the card adds one from the wall.
 // Made-up pages and files only.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, jot } from './_helpers.mjs';
 
 const sheet = { name: 'made-up shot list.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up shot list\n') };
 // Where the log has its own tab at the top (a narrow screen), Log shows it.
@@ -85,9 +85,7 @@ test('the ring plus on a page card adds an update from the wall', async ({ page 
 
 test('Grow starts the log with where the page came from; a picked phase writes a line', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#capture-text').fill('Made-up mood board idea');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, 'Made-up mood board idea');
   await expect(page.locator('.ask')).toHaveCount(0); // the title popup has gone before the next press
   await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).locator('.card-open').click();
   await page.locator('.sheet [data-act="grow"]').click();
@@ -128,9 +126,7 @@ test('a note\'s Next phase heading reads bigger than the small labels; a page sh
   await expect(page.locator('.sheet .phase-line')).toHaveCount(0); // a page: the path line (handoff 14)
   await expect(page.locator('.sheet .trail .tstop.this')).toContainText('this page');
   await page.locator('.sheet [data-act="close"]').click();
-  await page.locator('#capture-text').fill('Made-up heading note');
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, 'Made-up heading note');
   await page.locator('#view-wall .card', { hasText: 'Made-up heading note' }).locator('.card-open').click();
   const big = await page.locator('.sheet .phase-line .sh').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   const small = await page.locator('.sheet .acts .sh').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -151,10 +147,7 @@ test('on the Mac the log sits beside the writing (under it in a narrow window), 
 
 test('the phone: Writing / Log tabs at the top of a page', async ({ page }) => {
   await page.goto('/?phone');
-  await page.locator('#capture-text').fill('Made-up phone page');
-  await page.locator('#capture .jot-page').click();
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, 'Made-up phone page', { asPage: true });
   await page.locator('#view-wall .card', { hasText: 'Made-up phone page' }).locator('.card-open').click();
   // Starky, 2026-12-12: the log one press away at the top, never a scroll to the bottom.
   await expect(page.locator('.sheet [data-page-tab="words"]')).toHaveAttribute('aria-pressed', 'true');
@@ -217,10 +210,7 @@ test('Mac: a page\'s update bar is one line at the top of its log column, never 
 
 test('phone: no bar on the Writing tab; on the Log tab it is pinned at the foot in the buttons\' place', async ({ page }) => {
   await page.goto('/?phone');
-  await page.locator('#capture-text').fill('Made-up phone bar page');
-  await page.locator('#capture .jot-page').click();
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, 'Made-up phone bar page', { asPage: true });
   await page.locator('#view-wall .card', { hasText: 'Made-up phone bar page' }).locator('.card-open').click();
   const sheet = page.locator('.sheet.show');
   await expect(sheet.locator('.log-add')).toBeHidden();

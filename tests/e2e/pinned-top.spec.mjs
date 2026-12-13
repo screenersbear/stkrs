@@ -1,15 +1,14 @@
 // THE PINNED TOP (Starky, 2026-12-06): the bar, the rings and the jot bar stay put on a faux white band (#F3F2EB) with
 // an ink hairline; the cards scroll under it, and a pull past the top never shows bare white.
 import { test, expect } from '@playwright/test';
+import { jot } from './_helpers.mjs';
 
 const BAND = 'rgb(243, 242, 235)';
 const PAPER = 'rgb(250, 250, 247)';
 
 async function fillWall(page, count) {
   for (let i = 0; i < count; i += 1) {
-    await page.locator('#capture-text').fill(`Made-up note ${i} for the band`);
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+    await jot(page, `Made-up note ${i} for the band`);
   }
   await expect(page.locator('#view-wall .card')).toHaveCount(count);
 }
