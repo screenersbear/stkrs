@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { columnOf, isStageLine, projectUpdatesOf, stagesOf } from '../../ui/logic/stage-column.mjs';
 import { NEXT_STAGE, stageColumnHtml } from '../../ui/logic/stage-column-html.mjs';
 import { addStage } from '../../ui/logic/stages.mjs';
-import { addUpdate, entriesOf } from '../../ui/logic/page-log.mjs';
-import { addBarHtml, entryHtml } from '../../ui/logic/log-html.mjs';
-import { dotColor, dotSvg } from '../../ui/logic/dots.mjs';
+import { addUpdate } from '../../ui/logic/page-log.mjs';
+import { addBarHtml } from '../../ui/logic/log-html.mjs';
+import { dotColor, dotSvg, ringSvg } from '../../ui/logic/dots.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
 
 const T = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h));
@@ -77,36 +77,38 @@ describe('columnOf', () => {
 });
 
 describe('stageColumnHtml', () => {
-  const NOW = '<i class="st-dot now" aria-hidden="true"></i>';
-  const DOT = '<i class="st-dot" aria-hidden="true"></i>';
+  const RING = ringSvg(12);
   it('Stages over the bar, then the newest stage, to the letter', () => {
     const html = stageColumnHtml(shoot, [shoot]);
-    const entries = entriesOf(shoot.text);
     expect(html.startsWith(`<aside class="page-log project-log stage-col" aria-label="Stages"><h3 class="sh">Stages</h3>${addBarHtml('plog-words')}<ol class="sc-stages">`)).toBe(true);
-    expect(html).toContain(`<li class="sc-stage now"><button type="button" class="sc-pick" data-stage-pick="1" aria-pressed="false" aria-label="Stage 2 · now, Shoot: show only it">${NOW}<span class="sh">Stage 2 · now</span></button>`
-      + '<button type="button" class="sc-name" data-stage-rename="1" aria-label="Rename Shoot">Shoot</button>'
-      + `<div class="sc-now"><p class="sc-when">Started · 6 Dec</p>${NEXT_STAGE}</div><ol class="log-list">${entryHtml(entries[0], 0)}</ol>`
-      + '<button type="button" class="text-btn sc-remove" data-stage-remove="1">Remove stage</button></li>');
-    expect(html).toContain(`<li class="sc-stage"><button type="button" class="sc-pick" data-stage-pick="0" aria-pressed="false" aria-label="Stage 1, Idea: show only it">${DOT}<span class="sh">Stage 1</span></button>`);
-    expect(html).toContain(`<p class="sc-when">1 Dec to 6 Dec · 5 days</p><ol class="log-list">${entryHtml(entries[2], 2)}</ol><p class="sc-began">Project started 1 Dec</p>`);
+    expect(html).toContain('<li class="sc-stage now"><div class="sc-head"><button type="button" class="sc-name" data-stage-pick="1" aria-pressed="false" aria-label="Stage 2, now: Shoot. Show only it">Shoot</button>'
+      + `<span class="sc-when">From 6 Dec</span>${NEXT_STAGE}</div><ul class="sc-rows">`
+      + `<li class="sc-row sc-own">${RING}<textarea class="log-text" data-entry="0" rows="1" aria-label="Project update from 7 Dec · 9:00" placeholder="No words">Made-up: shot day one</textarea>`
+      + `<small class="sc-meta">7 Dec · 9:00</small><button type="button" class="log-drop" data-log="drop" data-entry="0" aria-label="Remove the update from 7 Dec · 9:00">${icon('close', 14)}</button></li></ul>`
+      + '<p class="sc-tools"><button type="button" class="text-btn" data-stage-rename="1" aria-label="Rename Shoot">Rename</button><button type="button" class="text-btn sc-remove" data-stage-remove="1">Remove</button></p></li>');
+    expect(html).toContain('<span class="sc-when">1 Dec to 6 Dec</span></div>'); // a past stage: its dates, no plus
+    expect(html).toContain(`data-entry="2" rows="1"`); // his update from before Shoot, under Idea, keeping its place in the file
+    expect(html).toContain(`<li class="sc-row sc-began">${RING}<span>Project started</span><small class="sc-meta">1 Dec</small></li></ul>`);
     expect(html).not.toContain('Next stage: Shoot'); // the old line is hidden
     expect(html.match(/data-stage-add/g)).toHaveLength(1); // Next stage only beside the current one
-    expect(NEXT_STAGE).toBe(`<button type="button" class="stage-next" data-stage-add><span class="ring-btn" aria-hidden="true">${icon('add', 16)}</span><span>Next stage</span></button>`);
+    expect(NEXT_STAGE).toBe(`<button type="button" class="ring-btn stage-add" data-stage-add aria-label="Next stage">${icon('add', 16)}</button>`);
   });
-  it('notes, pages and page updates are rows that open them, in their shelf colour; an update a full ink dot', () => {
-    const html = stageColumnHtml(shoot, [page, note('20261207-100000-list', 7, { kind: 'list', shelf: 'Lists & errands', text: '- [ ] tape' })]);
-    expect(html).toContain(`<li class="log-entry sc-thing"><div class="log-head"><p class="log-when">8 Dec</p></div><button type="button" class="sc-open" data-open="${page.id}">${dotSvg({}, 14)}<span>A page: second</span></button></li>`);
-    expect(html).toContain(`${dotSvg({ color: dotColor('Lists & errands'), cut: 'half' }, 14)}<span>Checklist</span>`);
-    expect(html).toContain(`${dotSvg({ color: dotColor('Video'), cut: 'ring' }, 14)}<span>A page</span>`);
+  it('notes, pages and page updates are rows that open them, in their shelf colour; an update a ring with its day and time', () => {
+    const html = stageColumnHtml(shoot, [page, note('20261207-100000-list', 7, { kind: 'list', shelf: 'Lists & errands', text: '- [ ] tape' }), note('20261207-110000-pnts', 7, { kind: 'points', text: 'x' }), note('20261207-120000-note', 7, { kind: 'other' })]);
+    expect(html).toContain(`<li class="sc-row"><button type="button" class="sc-open" data-open="${page.id}" aria-label="A page: second, 8 Dec · 9:00">${RING}<span>second</span><small class="sc-meta">8 Dec · 9:00</small></button></li>`);
+    expect(html).toContain(`${dotSvg({ color: dotColor('Lists & errands'), cut: 'half' }, 12)}<span>Checklist</span><small class="sc-meta">Checklist · 7 Dec</small>`);
+    expect(html).toContain(`${dotSvg({ color: dotColor('Video'), cut: 'ring' }, 12)}<span>A page</span><small class="sc-meta">Page · 5 Dec</small>`);
+    expect(html).toContain('<small class="sc-meta">Points · 7 Dec</small>');
+    expect(html).toContain('<small class="sc-meta">Note · 7 Dec</small>');
   });
   it('the picked stage is pressed; the armed one asks again', () => {
     const html = stageColumnHtml(shoot, [], { picked: 0, armed: 1 });
     expect(html).toContain('data-stage-pick="0" aria-pressed="true"');
     expect(html).toContain('data-stage-remove="1" data-armed="true">Sure? Press again</button>');
   });
-  it('no stages: Started, with nothing to rename, pick or remove, and Next stage beside it', () => {
+  it('no stages: Started on chartreuse with Next stage beside it, nothing to pick, rename or remove', () => {
     const html = stageColumnHtml(P, []);
-    expect(html).toContain(`<li class="sc-stage now"><p class="sc-pick">${NOW}<span class="sh">Stage 1 · now</span></p><p class="sc-name">Started</p><div class="sc-now"><p class="sc-when">Started · 1 Dec</p>${NEXT_STAGE}</div><p class="sc-began">Project started 1 Dec</p></li>`);
+    expect(html).toContain(`<li class="sc-stage now"><div class="sc-head"><p class="sc-name">Started</p><span class="sc-when">From 1 Dec</span>${NEXT_STAGE}</div><ul class="sc-rows"><li class="sc-row sc-began">`);
     expect(html).not.toMatch(/data-stage-(pick|rename|remove)/);
   });
   it('a later stage with nothing in it says so; names are escaped', () => {

@@ -29,13 +29,13 @@ test('Mac: the Stages column beside the wall keeps project updates; New stage wr
   await col.locator('#plog-words').fill('Made-up: booked the studio');
   await col.locator('#plog-words').press('Enter');
   await expect(col.locator('#plog-words')).toHaveValue('');
-  await expect(col.locator('.log-entry:not(.sc-thing) .log-text')).toHaveValue('Made-up: booked the studio');
+  await expect(col.locator('.sc-own .log-text')).toHaveValue('Made-up: booked the studio');
 
   await col.locator('[data-stage-add]').click();
   await page.locator('#ask-text').fill('Shoot');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(col.locator('.sc-name')).toHaveText(['Shoot', 'Idea']);
-  await expect(col.locator('.log-entry.app')).toHaveCount(0); // no "Next stage: Shoot" line any more
+  await expect(col).not.toContainText('Next stage: Shoot'); // no "Next stage: Shoot" line any more
   await col.locator('#plog-words').fill('Made-up: shoot went well');
   await col.locator('#plog-words').press('Enter');
   await expect(col.locator('.sc-stage.now .log-text').first()).toHaveValue('Made-up: shoot went well'); // the current stage, on top
@@ -102,7 +102,7 @@ test('Phone: the Stages tab shows the stages and project updates in the wall\'s 
   const log = page.locator('#view-wall .project-log');
   await log.locator('#plog-words').fill('Made-up: first light test');
   await log.locator('.log-go').click();
-  await expect(log.locator('.log-entry:not(.app) .log-text')).toHaveValue('Made-up: first light test');
+  await expect(log.locator('.sc-own .log-text')).toHaveValue('Made-up: first light test');
   await expect(page.locator('.nb-tab[data-nb="log"]')).toHaveText('Stages');
   await expect(log.locator('.sc-name')).toHaveText(['Started']);
   await page.locator('.nb-tab[data-nb="wall"]').click();

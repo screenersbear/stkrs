@@ -52,7 +52,7 @@ for (const where of ['/', '/?phone']) {
     await expect(column(page).locator('.sc-name')).toHaveText(['Building', 'Mockups', 'Idea']);
     await expect(column(page).locator('.sc-stage').nth(1)).toContainText('second sticker');
     await expect(column(page).locator('.sc-stage').nth(2)).toContainText('first sticker');
-    await expect(column(page).locator('.sc-stage.now')).toContainText('Started ·');
+    await expect(column(page).locator('.sc-stage.now')).toContainText('From ');
 
     // Pressing a stage shows only it (the phone goes to the wall), and All stages clears it.
     await column(page).locator('[data-stage-pick="1"]').click();
@@ -141,7 +141,7 @@ test('Mac: a page\'s updates show in their stage, and its own log is unchanged',
   await expect(page.locator('.sheet [data-stage-add], .sheet .stage-col')).toHaveCount(0); // no stage controls inside a page
   await page.locator('.sheet [data-act="close"]').click();
   const shoot = page.locator('.stage-col .sc-stage.now');
-  await expect(shoot.locator('.sc-open')).toHaveText(['Made-up: the page: Made-up: three', 'Made-up: the page: Made-up: two', 'Made-up: the page: Made-up: one']);
+  await expect(shoot.locator('.sc-open > span')).toHaveText(['Made-up: three', 'Made-up: two', 'Made-up: one']);
   await expect(page.locator('.stage-col .sc-stage').nth(1)).toContainText('Made-up: the page'); // made in Idea
   await shoot.locator('.sc-open').first().click(); // opens the page
   await expect(page.locator('.sheet .page-log')).toBeVisible();

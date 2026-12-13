@@ -160,17 +160,17 @@ behind the cards, a big dot cropped at each card's corner.
    `ui/logic/stage-column.mjs`, `ui/logic/stage-column-html.mjs`, `ui/pages/project-log.js`, `ui/styles/stages.css`):
    optional, his to name. Stages are project-wide, the log is per page (Starky, 2026-12-12). **The Stages column** is
    the project's right column on the Mac (340px, a 1px ink rule at its left, on its Wall and its Notebook) and the
-   phone's third tab, Stages. "STAGES", then the chartreuse "Add an update/context" bar (clip, plus) for updates about
-   the whole project, which land in the current stage dated and timed like a page's; then each stage newest first: a
-   10px dot (the current one ringed in chartreuse) with "STAGE 2 · NOW" in small caps, the name (19px 700, press to
-   rename), "STARTED · 12 DEC" with "Next stage" (a ring plus) beside the current one or "6 DEC TO 8 DEC · 2 DAYS" for
-   the others, then what came in during it on the log's hairline timeline, newest first: the project's updates as a
-   page's log draws them (a box, an x that asks), and notes, pages and page updates as one-line rows (their kind dot,
-   the line, the day) that open them; stage 1 ends "Project started <day>", a later empty stage says "Nothing came in
-   yet.", and "Remove stage" asks by pressing twice and folds the time into the stage before. A dotted line joins the
-   stages. Pressing a stage shows only it on the wall or in the notebook (its small caps on chartreuse); one stage
-   shown alone heads the wall or the notebook's list like a picked shelf: "STAGE 2 · N STICKERS", its name big, "ALL
-   STAGES" with a ring X. With no stages: one "Started". The Mac's head has no Stages block (just back, PROJECT and the
+   phone's third tab, Stages (the look of mockup 15). "STAGES", then the chartreuse "Add an update/context" bar (clip,
+   plus) for updates about the whole project, which land in the current stage dated and timed like a page's; then each
+   stage newest first, a hairline between them: its name (17px 700; the current one on a chartreuse chip; press it to
+   show only that stage), "FROM 12 DEC" or "11 DEC TO 12 DEC" in small mono at the right, and beside the current one
+   the ring plus for Next stage. Under it one row per thing that came in, newest first: notes and pages (their kind dot
+   in the shelf colour, the line, "PAGE · 12 DEC") and page updates (a thin ring, the words, "12 DEC · 12:19") open
+   them; the project's own updates are a box he can change, their day and time, and a small x that asks. Stage 1 ends
+   with a ring and "Project started"; a later empty stage says "Nothing came in yet."; RENAME and REMOVE sit in quiet
+   grey capitals under each stage he made (Remove asks by pressing twice and folds the time into the stage before).
+   One stage shown alone heads the wall or the notebook's list like a picked shelf: "STAGE 2 · N STICKERS", its name
+   big, "ALL STAGES" with a ring X. With no stages: one "Started". The Mac's head has no Stages block (just back, PROJECT and the
    name, Wall / Notebook, settings), so "Add to this project" sits right under it. The phone keeps its small path
    under the tabs (dots joined by a hairline, the current name, a ring plus); pressing it opens the Stages tab. The
    folder shows the same dots and the stage it is in, above the count. New stage is the centre popup: one box, "Names

@@ -1,40 +1,52 @@
-// A PROJECT'S STAGES COLUMN, DRAWN (handoff item 10). "Stages" over the chartreuse "Add an update/context" bar (updates
-// about the whole project, landing in the current stage), then each stage newest first: a dot, "Stage 2 · now", its
-// name (press to rename), when it started ("Started · 12 Dec") with "Next stage" beside the current one, then what came
-// in during it on the hairline timeline: the project's updates as a page's log draws them (a box he can change, an x),
-// and notes, pages and page updates as one-line rows that open them. Pressing a stage shows only it on the wall or the
-// notebook. Pure strings; ui/pages/project-log.js wires them.
+// A PROJECT'S STAGES COLUMN, DRAWN (handoff item 10; the look of mockup 15). "Stages" over the chartreuse "Add an
+// update/context" bar (updates about the whole project, landing in the current stage), then each stage newest first:
+// its name (the current one on chartreuse; press it to show only that stage on the wall or the notebook), "From 12 Dec"
+// or "11 to 12 Dec", and beside the current one the ring plus for Next stage. Under it, one row per thing that came in,
+// newest first: notes and pages (their kind dot, the line, "Page · 12 Dec") and page updates (a ring, the words, the
+// day and time) open them; the project's own updates are boxes he can change, with an x. Stage 1 ends "Project
+// started". Rename and Remove sit quietly under each stage he made. Pure strings; ui/pages/project-log.js wires them.
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
-import { cutOf, dotColor, dotSvg } from './dots.mjs';
-import { addBarHtml, entryHtml } from './log-html.mjs';
+import { cutOf, dotColor, dotSvg, ringSvg } from './dots.mjs';
+import { addBarHtml } from './log-html.mjs';
+import { shownStamp } from './page-log.mjs';
 import { dayOf } from './stages.mjs';
 import { tidyStages } from './stage-line.mjs';
 import { columnOf } from './stage-column.mjs';
 
-const dot = (now) => `<i class="st-dot${now ? ' now' : ''}" aria-hidden="true"></i>`;
-export const NEXT_STAGE = `<button type="button" class="stage-next" data-stage-add><span class="ring-btn" aria-hidden="true">${icon('add', 16)}</span><span>Next stage</span></button>`;
+const RING = ringSvg(12); // an update, or the day the project started
+export const NEXT_STAGE = `<button type="button" class="ring-btn stage-add" data-stage-add aria-label="Next stage">${icon('add', 16)}</button>`;
+const KIND = { note: 'Note', points: 'Points', list: 'Checklist', page: 'Page' };
 
-const thingHtml = (t) => `<li class="log-entry sc-thing"><div class="log-head"><p class="log-when">${esc(dayOf(t.at))}</p></div>`
-  + `<button type="button" class="sc-open" data-open="${esc(t.id)}">${dotSvg(t.kind === 'update' ? {} : { color: dotColor(t.shelf), cut: cutOf(t.kind) }, 14)}<span>${esc(t.line)}</span></button></li>`;
-const itemHtml = (item) => (item.type === 'update' ? entryHtml(item.entry, item.index) : thingHtml(item));
+const meta = (words) => `<small class="sc-meta">${esc(words)}</small>`;
+function rowHtml(item) {
+  if (item.type === 'update') { // the project's own: a box he can change, and its x
+    const when = shownStamp(item.entry.at);
+    return `<li class="sc-row sc-own">${RING}<textarea class="log-text" data-entry="${item.index}" rows="1" aria-label="Project update from ${esc(when)}" placeholder="No words">${esc(item.entry.text)}</textarea>`
+      + `${meta(when)}<button type="button" class="log-drop" data-log="drop" data-entry="${item.index}" aria-label="Remove the update from ${esc(when)}">${icon('close', 14)}</button></li>`;
+  }
+  const update = item.kind === 'update';
+  const dot = update ? RING : dotSvg({ color: dotColor(item.shelf), cut: cutOf(item.kind) }, 12);
+  const words = update ? item.words : item.line;
+  const said = update ? shownStamp(item.stamp) : `${KIND[item.kind] ?? 'Note'} · ${dayOf(item.at)}`;
+  return `<li class="sc-row"><button type="button" class="sc-open" data-open="${esc(item.id)}" aria-label="${esc(`${item.line}, ${said}`)}">${dot}<span>${esc(words)}</span>${meta(said)}</button></li>`;
+}
 
 // picked: the stage shown alone (-1 for all). armed: the stage whose Remove was pressed once (press again).
 export function stageColumnHtml(project, scraps, { picked = -1, armed = -1 } = {}) {
   const real = tidyStages(project?.stages).length > 0;
   const stage = (s) => {
-    const label = `Stage ${s.i + 1}${s.now ? ' · now' : ''}`;
-    const pick = real
-      ? `<button type="button" class="sc-pick" data-stage-pick="${s.i}" aria-pressed="${picked === s.i}" aria-label="${esc(`${label}, ${s.name}: show only it`)}">${dot(s.now)}<span class="sh">${label}</span></button>`
-      : `<p class="sc-pick">${dot(true)}<span class="sh">${label}</span></p>`;
     const name = real
-      ? `<button type="button" class="sc-name" data-stage-rename="${s.i}" aria-label="${esc(`Rename ${s.name}`)}">${esc(s.name)}</button>`
+      ? `<button type="button" class="sc-name" data-stage-pick="${s.i}" aria-pressed="${picked === s.i}" aria-label="${esc(`Stage ${s.i + 1}${s.now ? ', now' : ''}: ${s.name}. Show only it`)}">${esc(s.name)}</button>`
       : `<p class="sc-name">${esc(s.name)}</p>`;
-    const when = s.now ? `<div class="sc-now"><p class="sc-when">Started · ${esc(dayOf(s.start))}</p>${NEXT_STAGE}</div>` : `<p class="sc-when">${esc(s.span)}</p>`;
-    const first = s.i === 0 ? `<p class="sc-began">Project started ${esc(dayOf(project.made))}</p>` : ''; // as Life of the project said
-    const list = s.items.length ? `<ol class="log-list">${s.items.map(itemHtml).join('')}</ol>` : first ? '' : '<p class="sc-empty">Nothing came in yet.</p>';
-    const remove = real ? `<button type="button" class="text-btn sc-remove" data-stage-remove="${s.i}"${armed === s.i ? ' data-armed="true"' : ''}>${armed === s.i ? 'Sure? Press again' : 'Remove stage'}</button>` : '';
-    return `<li class="sc-stage${s.now ? ' now' : ''}">${pick}${name}${when}${list}${first}${remove}</li>`;
+    const when = s.now ? `From ${dayOf(s.start)}` : s.span.replace(/ · .*$/, '');
+    const began = s.i === 0 ? `<li class="sc-row sc-began">${RING}<span>Project started</span>${meta(dayOf(project.made))}</li>` : '';
+    const rows = s.items.length || began ? `<ul class="sc-rows">${s.items.map(rowHtml).join('')}${began}</ul>` : '<p class="sc-empty">Nothing came in yet.</p>';
+    const tools = real
+      ? `<p class="sc-tools"><button type="button" class="text-btn" data-stage-rename="${s.i}" aria-label="${esc(`Rename ${s.name}`)}">Rename</button>`
+        + `<button type="button" class="text-btn sc-remove" data-stage-remove="${s.i}"${armed === s.i ? ' data-armed="true"' : ''}>${armed === s.i ? 'Sure? Press again' : 'Remove'}</button></p>`
+      : '';
+    return `<li class="sc-stage${s.now ? ' now' : ''}"><div class="sc-head">${name}<span class="sc-when">${esc(when)}</span>${s.now ? NEXT_STAGE : ''}</div>${rows}${tools}</li>`;
   };
   return `<aside class="page-log project-log stage-col" aria-label="Stages"><h3 class="sh">Stages</h3>${addBarHtml('plog-words')}`
     + `<ol class="sc-stages">${columnOf(project, scraps).map(stage).join('')}</ol></aside>`;

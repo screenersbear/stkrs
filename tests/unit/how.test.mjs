@@ -31,7 +31,7 @@ describe('how it works', () => {
   });
   it('the words for each, in full', () => {
     expect(HOW.map((h) => h.words.split(' ').slice(0, 4).join(' '))).toEqual([
-      'Type anything on the', 'Open a note to', 'Open a note and', 'Tick items right on', 'Pinned notes come first,', 'The paperclip on the', 'Archive is how a', 'Grow makes a page', 'A page keeps a', 'A project holds stickers', 'Inside a project, the', 'A project can have', 'A project keeps a', 'Tap what the idea', 'One ring for each',
+      'Type anything on the', 'Open a note to', 'Open a note and', 'Tick items right on', 'Pinned notes come first,', 'The paperclip on the', 'Archive is how a', 'Grow makes a page', 'A page keeps a', 'A project holds stickers', 'Inside a project, the', 'A project can have', 'The green bar at', 'Tap what the idea', 'One ring for each',
     ]);
     expect(HOW.every((h) => /[.]$/.test(h.words))).toBe(true);
   });

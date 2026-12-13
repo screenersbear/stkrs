@@ -28,29 +28,34 @@ html.phone .project-head .st-line b { min-width: 0; max-width: none; }
 .folder-stage span { margin-left: 12px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .folder.archived { opacity: .6; }
 
-/* THE STAGES COLUMN (handoff item 10): the project's right column on the Mac, the Stages tab on the phone. Newest stage
-   on top: a dot ("Stage 2 · now"), its name big, "Started · 12 Dec" with Next stage beside it, then what came in on the
-   log's hairline timeline. A dotted line joins one stage to the next. */
-.stage-col > .sc-stages { list-style: none; margin: 14px 0 0; padding: 0; }
-.sc-stage { position: relative; padding: 0 0 18px 22px; }
-.sc-stage::before { content: ""; position: absolute; left: 4.5px; top: 14px; bottom: 0; border-left: 1px dotted var(--ink); }
-.sc-stage:last-child::before { display: none; }
-.sc-pick { display: flex; align-items: center; min-height: 28px; margin: 0; padding: 0; color: var(--ink); }
-.sc-pick .st-dot { position: absolute; left: 0; top: 9px; }
-.sc-pick .sh { margin: 0; }
-.sc-pick[aria-pressed="true"] .sh { background: var(--chartreuse); padding: 2px 6px; border-radius: 4px; margin-left: -6px; }
-.sc-name { display: block; margin: 0; padding: 0; font: 700 calc(19px + var(--plus))/1.2 var(--sans); color: var(--ink); text-align: left; }
-button.sc-name:hover, .sc-open:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.sc-now { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
-.sc-now .stage-next { margin-top: 0; }
-.sc-when { margin: 4px 0 6px; font: 500 calc(11px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
-.sc-began { margin: 0; color: var(--grey); font-size: calc(14px + var(--plus)); }
+/* THE STAGES COLUMN (handoff item 10; the look of mockup 15): the project's right column on the Mac, the Stages tab
+   on the phone. Each stage: its name (the current one on chartreuse), "FROM 12 DEC" in small mono, the ring plus
+   beside the current one; then one row per thing that came in, its kind dot or a ring, the words, and small mono at
+   the right. A hairline between stages. */
+.stage-col > .sc-stages { list-style: none; margin: 16px 0 0; padding: 0; }
+.sc-stage { padding: 0 0 14px; }
+.sc-stage + .sc-stage { padding-top: 14px; border-top: 1px solid var(--ink); }
+.sc-head { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.sc-name { margin: 0; padding: 1px 6px; margin-left: -6px; border-radius: 4px; font: 700 calc(17px + var(--plus))/1.25 var(--sans); color: var(--ink); text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.sc-stage.now .sc-name { background: var(--chartreuse); }
+button.sc-name[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+button.sc-name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.sc-when { margin-left: auto; flex: none; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.sc-head .stage-add { margin-left: 2px; }
+.sc-rows { list-style: none; margin: 6px 0 0; padding: 0; }
+.sc-row { display: flex; align-items: flex-start; gap: 10px; min-height: 30px; padding: 5px 0; font: 500 calc(14px + var(--plus))/1.35 var(--sans); color: var(--ink); }
+.sc-row > svg, .sc-open > svg { flex: none; margin-top: 3px; }
+.sc-open { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 0; text-align: left; color: var(--ink); font: inherit; }
+.sc-open > span, .sc-began > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sc-open:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.sc-meta { flex: none; margin-top: 2px; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+.sc-own .log-text { flex: 1; min-width: 0; font: inherit; }
+.sc-own .log-drop { width: 28px; height: 28px; margin: -4px -8px 0 -4px; }
+.sc-began { color: var(--ink); }
 .sc-empty { margin: 4px 0 0; color: var(--grey); font-size: calc(14px + var(--plus)); }
-.sc-stage .log-list { margin-top: 2px; }
-.sc-open { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 0; text-align: left; color: var(--ink); font: 500 calc(14.5px + var(--plus)) var(--sans); }
-.sc-open > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sc-remove { margin-top: 2px; color: var(--grey); }
-.sc-remove[data-armed="true"] { color: var(--crimson, #A1062A); }
+.sc-tools { display: flex; gap: 18px; margin: 6px 0 0; }
+.sc-tools .text-btn { min-height: 32px; font: 600 calc(10.5px + var(--plus)) var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--grey); text-decoration: none; }
+.sc-tools .sc-remove[data-armed="true"] { color: var(--crimson, #A1062A); }
 /* On the Mac its heading and bar hold still; only the stages scroll. */
 @media (min-width: 901px) {
   html.mac #plog .stage-col > .sc-stages { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }

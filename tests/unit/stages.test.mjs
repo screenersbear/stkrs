@@ -151,6 +151,12 @@ describe('thingsOf', () => {
     const things = thingsOf([page, gone], P);
     expect(things.map((t) => t.line)).toEqual(['A page: a file', 'A page: the cassette player', 'A page']);
     expect(things[0].kind).toBe('update');
+    expect(things[1]).toMatchObject({ words: 'the cassette player', stamp: '2026-12-08 09:00 (+00:00)' });
+  });
+  it('a page made from another page\'s phase shows its first line, "Started from the idea." (handoff 12)', () => {
+    const text = addUpdate('Made-up', { words: 'Started from the idea.', app: true }, new Date(T(8)), 0);
+    const page = note('20261208-090000-page', 8, { kind: 'page', title: 'P [shoot]', text });
+    expect(thingsOf([page], P).map((t) => t.words ?? t.line).sort()).toEqual(['P [shoot]', 'Started from the idea.']);
   });
   it('a page with no words is named A page in its updates', () => {
     const text = addUpdate('', { words: 'made-up update' }, new Date(T(8)), 0);

@@ -82,9 +82,14 @@ export function thingsOf(scraps, project) {
   const begun = Date.parse(project.made);
   const notes = projectWallOf(scraps, project.id).filter(onWall);
   const made = notes.map((s) => ({ id: s.id, kind: s.kind, shelf: s.shelf, line: lineOf(s) || 'Empty note', at: Math.max(Date.parse(s.made), begun) }));
+  // His updates, and the line a page made from another page's phase starts with ("Started from the idea.", item 12).
+  const shown = (e) => !e.app || /^Started from /.test(e.text);
   const updates = notes.filter((s) => s.kind === 'page').flatMap((s) => entriesOf(s.text)
-    .filter((e) => !e.app)
-    .map((e) => ({ id: s.id, kind: 'update', shelf: s.shelf, line: `${lineOf(s) || 'A page'}: ${(e.text.split('\n')[0] || 'a file').slice(0, 80)}`, at: timeOf(e.at) })));
+    .filter(shown)
+    .map((e) => {
+      const words = (e.text.split('\n')[0] || 'a file').slice(0, 80);
+      return { id: s.id, kind: 'update', shelf: s.shelf, line: `${lineOf(s) || 'A page'}: ${words}`, words, stamp: e.at, at: timeOf(e.at) };
+    }));
   return [...made, ...updates].sort((a, b) => b.at - a.at);
 }
 
