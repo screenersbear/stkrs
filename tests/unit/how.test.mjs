@@ -5,7 +5,7 @@ import { icon } from '../../ui/logic/icons.mjs';
 
 describe('how it works', () => {
   it('names each thing he can do, in plain words', () => {
-    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Project log', 'Next phase', 'Rings']);
+    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Project updates', 'Next phase', 'Rings']);
     for (const h of HOW) expect(h.words.length).toBeGreaterThan(40);
     expect(Object.isFrozen(HOW)).toBe(true);
   });

@@ -1,10 +1,10 @@
-// A PROJECT'S STAGES (handoff item 9C): New stage, Life of the project (a panel at the right of the wall on the Mac,
-// the whole screen on the phone), renaming and removing a stage, and Archive project. The logic is in
+// A PROJECT'S STAGES (handoff items 9C and 10): New stage, renaming and removing a stage (pressed in the Stages
+// column, ui/pages/project-log.js), and Archive project. The logic is in
 // ui/logic/stages.mjs and ui/logic/stage-html.mjs.
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { startStage, removeStage, renameStage, tidyStages, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
-import { lifeHtml, stageHeadHtml } from '../logic/stage-html.mjs';
+import { stageHeadHtml } from '../logic/stage-html.mjs';
 import { nameOf, projectsOf } from '../logic/projects.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { attachTo } from '../components/attach.js';
@@ -22,47 +22,20 @@ export async function newStage(project, ctx) {
     field: { label: 'Name', placeholder: 'A name for the stage', most: MOST_STAGE_NAME, oneLine: true },
     names: names.length ? { heading: 'Names you have used', items: names } : null, yes: 'Start stage', no: 'Not now' });
   if (!named.ok || !named.text) return;
-  const next = startStage(project, named.text, ctx.now()); // with its line in the project's log
+  const next = startStage(project, named.text, ctx.now());
   if (next !== project) await saved(ctx, next, `Stage started: ${tidyStages(next.stages).slice(-1)[0].name}.`);
 }
 
-// Life of the project, drawn into el. view: { mac, picked } and what pressing does: onPick(i or -1), onClose(),
-// onOpen(id). Pressing a stage's name renames it; Remove asks by pressing twice, like Bin.
-export function showLife(el, project, ctx, view) {
-  let armed = -1;
-  const paint = () => {
-    const now = ctx.all().find((s) => s.id === project.id) ?? project;
-    el.innerHTML = lifeHtml(now, ctx.all(), { mac: view.mac, picked: view.picked, armed, name: nameOf(now) });
-    return now;
-  };
-  let current = paint();
-  el.onclick = async (event) => {
-    const hit = (key) => event.target.closest(`[data-${key}]`);
-    if (hit('life-close')) return view.onClose();
-    if (hit('stage-add')) return newStage(current, ctx);
-    const opened = hit('open');
-    if (opened) return view.onOpen(opened.dataset.open);
-    const pick = hit('stage-pick');
-    if (pick) return view.onPick(view.picked === Number(pick.dataset.stagePick) ? -1 : Number(pick.dataset.stagePick));
-    const rename = hit('stage-rename');
-    if (rename) {
-      const i = Number(rename.dataset.stageRename);
-      const named = await ask({ title: 'Rename this stage', field: { label: 'Name', value: tidyStages(current.stages)[i]?.name ?? '', most: MOST_STAGE_NAME, oneLine: true }, yes: 'Rename', no: 'Not now' });
-      if (named.ok) { const next = renameStage(current, i, named.text, iso(ctx)); if (next !== current) await saved(ctx, next, 'Stage renamed.'); }
-      return undefined;
-    }
-    const remove = hit('stage-remove');
-    if (remove) {
-      const i = Number(remove.dataset.stageRemove);
-      if (armed !== i) { armed = i; current = paint(); return undefined; }
-      armed = -1;
-      view.onPick(-1);
-      return saved(ctx, removeStage(current, i, iso(ctx)), 'Stage removed. Its time is in the one before.');
-    }
-    return undefined;
-  };
-  return { repaint: () => { current = paint(); } };
+// Rename stage i: the popup with its name in the box. A blank name leaves it as it was.
+export async function renameStageAsk(project, i, ctx) {
+  const named = await ask({ title: 'Rename this stage', field: { label: 'Name', value: tidyStages(project.stages)[i]?.name ?? '', most: MOST_STAGE_NAME, oneLine: true }, yes: 'Rename', no: 'Not now' });
+  if (!named.ok) return;
+  const next = renameStage(project, i, named.text, iso(ctx));
+  if (next !== project) await saved(ctx, next, 'Stage renamed.');
 }
+
+// Remove stage i (pressed twice, like Bin): its time folds into the one before.
+export const removeStageNow = (project, i, ctx) => saved(ctx, removeStage(project, i, iso(ctx)), 'Stage removed. Its time is in the one before.');
 
 // Archive project (in its settings): the Archive popup from item 8C. The folder and its stickers leave the wall
 // together and keep the whole path; Routes shows the project by what it became. Undo brings it back.

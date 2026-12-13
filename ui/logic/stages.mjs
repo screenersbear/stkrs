@@ -2,7 +2,7 @@
 // own file, as one header line: `stages: Idea 2026-12-06T09:00:00.000Z; Shoot 2026-12-08T10:00:00.000Z` (each a name,
 // then the moment it started; oldest first). The notes are never touched: what belongs to a stage is whatever was added
 // to the project while it was the current one, by the things' own dates. Pure; the HTML is in stage-html.mjs.
-import { addUpdate, entriesOf, timeOf, wordsOfPage } from './page-log.mjs';
+import { entriesOf, timeOf, wordsOfPage } from './page-log.mjs';
 import { projectWallOf } from './projects.mjs';
 import { onWall } from './scrap-format.mjs';
 import { shownTitle } from './words.mjs';
@@ -26,13 +26,10 @@ export function addStage(project, name, now) {
   return changedTo(project, [...before, { name: named, start: now }], now);
 }
 
-// New stage, as pressed (Starky, 2026-12-12): the stage, and a marked app line in the project's log, "Next stage:
-// Shoot", as Next phase writes on a page. date: a Date (the line is stamped in this device's clock).
-export function startStage(project, name, date, offset) {
-  const next = addStage(project, name, date.toISOString());
-  if (next === project) return project;
-  const added = tidyStages(next.stages).slice(-1)[0].name;
-  return { ...next, text: addUpdate(next.text, { words: `Next stage: ${added}`, app: true }, date, offset) };
+// New stage, as pressed. date: a Date. Since handoff item 10 it writes no "Next stage: X" line in the project's log
+// (the stage's heading in the Stages column marks the moment).
+export function startStage(project, name, date) {
+  return addStage(project, name, date.toISOString());
 }
 
 // Stage i with a new name (a blank name leaves it as it was).
@@ -91,22 +88,11 @@ export function thingsOf(scraps, project) {
   return [...made, ...updates].sort((a, b) => b.at - a.at);
 }
 
-// Life of the project: newest stage first, each { n, name, start, end, span, things }. With no stages, one "Started".
-// The last line of stage 1 says how the project started.
-export function lifeOf(project, scraps) {
-  const stages = tidyStages(project.stages);
-  const list = stages.length ? stages : [{ name: 'Started', start: project.made }];
-  const things = thingsOf(scraps, project);
-  return list.map((s, i) => {
-    const end = list[i + 1]?.start ?? '';
-    const mine = things.filter((t) => stageAt(list, t.at) === i);
-    return { n: i + 1, name: s.name, start: s.start, end, span: spanWords(s.start, end), things: mine, began: i === 0 ? `Project started ${dayOf(project.made)}` : '' };
-  }).reverse();
-}
-
 // The ids of the project's notes added during stage i (a page counts when it was made, or updated, then).
 export function idsInStage(project, scraps, i) {
   const stages = tidyStages(project.stages);
   if (!stages[i]) return null;
-  return new Set(thingsOf(scraps, project).filter((t) => stageAt(stages, t.at) === i).map((t) => t.id));
+  // An update's stamp keeps only the minute: one written in the minute a stage began belongs to it (as in the column).
+  const when = (t) => (t.kind === 'update' ? t.at + 59999 : t.at);
+  return new Set(thingsOf(scraps, project).filter((t) => stageAt(stages, when(t)) === i).map((t) => t.id));
 }

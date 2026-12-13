@@ -14,23 +14,26 @@ const project = (more = {}) => ({ id: '20261201-090000-proj', kind: 'project', t
 const logged = (text) => addUpdate(text, { words: 'Made-up: booked the studio' }, T(5), 0);
 
 describe('startStage', () => {
-  it('starts the stage and writes "Next stage: <name>" as an app line in the log', () => {
-    const next = startStage(project({ text: 'About magic' }), 'Shoot', T(6), 0);
+  // Handoff item 10: the stage heading in the Stages column marks the moment, so no "Next stage" line is written.
+  it('starts the stage and writes nothing in the log', () => {
+    const next = startStage(project({ text: 'About magic' }), 'Shoot', T(6));
     expect(next.stages.map((s) => s.name)).toEqual(['Idea', 'Shoot']);
-    expect(entriesOf(next.text)).toEqual([{ at: '2026-12-06 09:00 (+00:00)', app: true, text: 'Next stage: Shoot', files: [] }]);
-    expect(ownDescription(next)).toBe('About magic');
+    expect(next.stages[1].start).toBe(T(6).toISOString());
+    expect(entriesOf(next.text)).toEqual([]);
+    expect(next.text).toBe('About magic');
   });
-  it('writes the name as tidied, newest line on top', () => {
-    const one = startStage(project(), 'Mock;ups', T(6), 0);
-    const two = startStage(one, 'Building', T(8), 0);
-    expect(entriesOf(two.text).map((e) => e.text)).toEqual(['Next stage: Building', 'Next stage: Mock ups']);
+  it('keeps the updates already written as they are', () => {
+    const one = startStage(project({ text: logged('About') }), 'Mock;ups', T(6));
+    const two = startStage(one, 'Building', T(8));
+    expect(two.stages.map((s) => s.name)).toEqual(['Idea', 'Mock ups', 'Building']);
+    expect(entriesOf(two.text).map((e) => e.text)).toEqual(['Made-up: booked the studio']);
   });
-  it('writes nothing when no stage starts (no name, the same moment, no project)', () => {
+  it('changes nothing when no stage starts (no name, the same moment, no project)', () => {
     const p = project();
-    expect(startStage(p, '  ', T(6), 0)).toBe(p);
+    expect(startStage(p, '  ', T(6))).toBe(p);
     const one = addStage(p, 'Shoot', T(6).toISOString());
-    expect(startStage(one, 'Again', T(6), 0)).toBe(one);
-    expect(startStage(null, 'Shoot', T(6), 0)).toBe(null);
+    expect(startStage(one, 'Again', T(6))).toBe(one);
+    expect(startStage(null, 'Shoot', T(6))).toBe(null);
   });
 });
 
@@ -77,10 +80,10 @@ describe('the log drawn for a project', () => {
   });
 });
 
-describe('the Log tab', () => {
-  it('only when asked: Wall, Notebook, Log, with Log pressed when open', () => {
+describe('the phone\'s Stages tab (it was Log before handoff 10)', () => {
+  it('only when asked: Wall, Notebook, Stages, with Stages pressed when open', () => {
     const html = viewSwitchHtml('log', { log: true });
-    expect(html).toContain('data-nb="log" aria-pressed="true">Log</button>');
+    expect(html).toContain('data-nb="log" aria-pressed="true">Stages</button>');
     expect(html).toContain('data-nb="wall" aria-pressed="false"');
     expect(viewSwitchHtml('wall', { log: true })).toContain('data-nb="log" aria-pressed="false"');
   });

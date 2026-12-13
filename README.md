@@ -39,9 +39,11 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **The notebook.** Inside a project, the Wall / Notebook switch at the top shows it as stickers or as a notebook: its
   pages in a list (words, updates, date), then the stickers that are not pages yet. Each project remembers its view. On
   the Mac the page opens beside the list and New page starts one; on the phone the jot bar starts a page.
-- **Stages.** A project can have stages, named by you: the plus beside its path starts one (the time before the first
-  becomes Idea). Pressing the path opens Life of the project, each stage with its dates and what was added during it;
-  a stage pressed shows only what came in then. Archive project, in its settings, puts it away whole, with Undo.
+- **Stages.** A project can have stages, named by you, in its Stages column (the Mac: down the right of the Wall and
+  the Notebook; the phone: the Stages tab). Next stage starts one (the time before the first becomes Idea). Under each
+  stage, newest first, is what came in during it: notes, pages, page updates, and the project's own updates, added
+  with the green bar at the top of the column. A stage pressed shows only what came in then. A page keeps its own
+  log. Archive project, in its settings, puts it away whole, with Undo.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
 - **A scrap.** One quiet line at the top: a small dot (press it to change the kind) and what it is, where it came
   from and when. "Next phase" folded to one small line that opens a path of rings (picking one asks

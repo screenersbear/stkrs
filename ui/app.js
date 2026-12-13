@@ -25,14 +25,14 @@ import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { isProject, mainWallOf, nameOf, projectWallOf } from './logic/projects.mjs';
 import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
-import { newStage, showLife, showStageHead } from './pages/stages.js';
+import { newStage, showStageHead } from './pages/stages.js';
 import { idsInStage } from './logic/stages.mjs';
 import { lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement;
-const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', stage: -1, life: false, plog: false };
+const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', stage: -1, plog: false };
 let capture = null;
 const $ = (id) => document.getElementById(id);
 
@@ -94,8 +94,7 @@ function render() {
     renderRoutes($('view-routes'), state.scraps, open);
   }
   if (only && !logTab) showStageHead($('view-wall'), project, state.stage, stickers.length);
-  paintLife(project);
-  paintLog(project && book !== 'notebook' ? project : null, logTab);
+  paintLog(project, logTab);
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
   renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.look === 'phone' || innerWidth <= 900, onFilter: filter });
   $('sync-line').textContent = state.store.status();
@@ -125,37 +124,27 @@ async function newPage(project, pane) {
   open(page.id, { typeNow: true, inside: pane });
 }
 
-// The stage path pressed (handoff 9C): Life of the project, New stage, or one stage only (pressed again: all stages).
-// On the Mac Life stays beside the wall while a stage is picked; on the phone it closes to show the wall.
+// A stage pressed (handoff 9C, 10): New stage, or one stage only (pressed again: all stages). On the phone the path
+// in the head opens the Stages tab, and picking a stage there shows the wall.
 function onStage(project, { life, add, pick }) {
   if (add) return newStage(project, projectCtx);
-  if (life) state.life = !state.life;
+  if (life) state.plog = true;
   if (pick !== undefined) {
     state.stage = pick === state.stage || Number.isNaN(pick) ? -1 : pick;
-    if (state.stage >= 0) state.life = state.look !== 'phone';
+    if (state.look === 'phone') state.plog = false;
   }
   render();
   $('view-wall').scrollTop = 0;
   return undefined;
 }
-function paintLife(project) {
-  const on = !!project && state.life;
-  const mac = state.look !== 'phone';
-  root.toggleAttribute('data-life', on);
-  $('life').hidden = !on;
-  if (!mac && $('life').parentElement !== document.body) document.body.append($('life')); // over the band, the whole screen
-  if (!on) return;
-  showLife($('life'), project, { ...projectCtx, all: () => state.scraps }, { mac, picked: state.stage,
-    onPick: (i) => onStage(project, { pick: i }), onClose: () => { state.life = false; render(); },
-    onOpen: (id) => { if (!mac) state.life = false; open(id, { typeNow: false }); } });
-}
 
-// A project's log (Starky, 2026-12-12): down the right of its wall on the Mac, under it in a small Mac window, and on
-// the phone under its Log tab. Its code loads only once a project is open.
+// A project's Stages column (handoff 10): down the right of its Wall and Notebook on the Mac, under the wall in a small
+// Mac window, and on the phone under its Stages tab. Its code loads only once a project is open.
 function paintLog(project, logTab) {
   const small = state.look === 'phone' || innerWidth <= 900;
   if (!project || (state.look === 'phone' && !logTab)) { root.removeAttribute('data-plog'); $('plog').hidden = true; return undefined; }
-  return import('./pages/project-log.js').then((m) => { if (openProject()?.id === project.id) m.paintProjectLog(openProject(), { wall: $('view-wall'), side: $('plog'), small, deps: ctx }); });
+  const deps = { ...ctx, onStage: (what) => onStage(project, what), onOpen: (id) => open(id, { typeNow: false }), picked: () => state.stage };
+  return import('./pages/project-log.js').then((m) => { if (openProject()?.id === project.id) m.paintProjectLog(openProject(), { wall: $('view-wall'), side: $('plog'), small, deps }); });
 }
 
 async function reload() {
@@ -188,7 +177,6 @@ function enterProject(id) {
   state.bookShown = '';
   state.shelf = '';
   state.stage = -1;
-  state.life = false;
   state.plog = false;
   state.view = 'wall';
   render();

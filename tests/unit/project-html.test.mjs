@@ -200,9 +200,14 @@ describe('stages on the folder, in the head, and archiving (handoff 9C)', () => 
     expect(html).toContain('<p class="folder-foot"><span>Archived · 0 stickers</span>');
     expect(projectCardHtml(project(), [])).toContain('<article class="card folder" ');
   });
-  it('the head has the stage path after the switch, the Mac one stage by stage', () => {
+  it('the phone\'s head has the stage path after the switch; the Mac\'s has none (handoff 10: the Stages column is it)', () => {
     expect(projectHeadHtml(project({ stages })).indexOf('stage-path')).toBeGreaterThan(projectHeadHtml(project({ stages })).indexOf('nb-switch'));
-    expect(projectHeadHtml(project({ stages }), 'wall', { mac: true })).toContain('<div class="stage-path mac"');
+    const mac = projectHeadHtml(project({ stages }), 'wall', { mac: true });
+    expect(mac).not.toContain('stage-path');
+    expect(mac).not.toContain('Next stage');
+    expect(mac).toContain('data-proj="back"');
+    expect(mac).toContain('data-proj="settings"');
+    expect(mac).toContain('data-nb="notebook"');
     expect(projectHeadHtml(project({ stages }))).toContain('data-life');
   });
   it('settings offers Archive project, or Restore project once archived', () => {

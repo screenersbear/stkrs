@@ -1,73 +1,84 @@
-// A PROJECT'S STAGES (handoff item 9C): New stage with the names he has used, the path in the head and on the folder,
-// Life of the project, one stage only, renaming and removing a stage, then Archive project and Undo. Made-up notes only.
+// A PROJECT'S STAGES (handoff items 9C and 10): New stage with the names he has used, the Stages column (the Mac's right
+// column, the phone's Stages tab), one stage only, renaming and removing a stage, then Archive project and Undo.
+// Made-up notes only.
 import { test, expect } from '@playwright/test';
 import { watch } from './_helpers.mjs';
 
 const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
+const column = (page) => page.locator('.stage-col');
+// The phone shows the column under its Stages tab; the Mac always has it at the right.
+const showColumn = async (page, mac) => { if (!mac) await page.locator('.nb-tab[data-nb="log"]').click(); };
+const showWall = async (page, mac) => { if (!mac) await page.locator('.nb-tab[data-nb="wall"]').click(); };
 
 async function startStage(page, name) {
-  await page.locator('#project-head [data-stage-add]').click();
+  await page.locator('.stage-col [data-stage-add]').click();
   await page.locator('#ask-text').fill(name);
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('#toast')).toContainText(`Stage started: ${name}.`);
 }
+async function addSticker(page, words) {
+  await page.locator('#capture-text').fill(words);
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+}
 
 for (const where of ['/', '/?phone']) {
   const mac = where === '/';
-  test(`${mac ? 'Mac' : 'Phone'}: stages added, shown, renamed and removed; the project archived and brought back`, async ({ page, baseURL }) => {
+  test(`${mac ? 'Mac' : 'Phone'}: stages added, shown, renamed and removed; the project archived and brought back`, async ({ page, baseURL }, info) => {
+    test.skip(mac && info.project.name !== 'desktop-chrome', 'the Mac column needs a wide window');
     const problems = watch(page, new URL(baseURL).origin);
+    if (mac) await page.setViewportSize({ width: 1300, height: 860 });
     await page.goto(where);
     await page.locator('[data-new-project]').click();
     await page.keyboard.type('Made-up project');
     await page.keyboard.press('Enter');
-    await expect(page.locator('#project-head .stage-path')).toContainText('Started'); // day one: one dot and a plus
-    await page.locator('#capture-text').fill('Made-up: first sticker');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click();
+    if (mac) await expect(page.locator('#project-head .stage-path')).toHaveCount(0); // handoff 10: no Stages block in the head
+    else await expect(page.locator('#project-head .stage-path')).toContainText('Started');
+    await addSticker(page, 'Made-up: first sticker');
 
+    await showColumn(page, mac);
+    await expect(column(page).locator('.sc-name')).toHaveText(['Started']); // day one: Started, Next stage beside it
     await startStage(page, 'Mockups');
-    await expect(page.locator('#project-head .st-dot')).toHaveCount(2); // the time before became Idea
-    await expect(page.locator('#project-head .st-dot.now')).toHaveCount(1);
-    await page.locator('#capture-text').fill('Made-up: second sticker');
-    await page.locator('#capture .capture-go').click();
-    await page.locator('.ask [data-ask="no"]').click();
-    await page.locator('#project-head [data-stage-add]').click();
+    await expect(column(page).locator('.sc-name')).toHaveText(['Mockups', 'Idea']); // the time before became Idea
+    await showWall(page, mac);
+    await addSticker(page, 'Made-up: second sticker');
+    await showColumn(page, mac);
+    await column(page).locator('[data-stage-add]').click();
     await expect(page.locator('.ask [data-fill="Mockups"]')).toBeVisible(); // only names he has really used
     await page.locator('.ask [data-fill="Mockups"]').click();
     await expect(page.locator('#ask-text')).toHaveValue('Mockups');
     await page.locator('#ask-text').fill('Building');
     await page.locator('.ask [data-ask="yes"]').click();
-    await expect(page.locator('#project-head .st-dot')).toHaveCount(3);
+    await expect(column(page).locator('.sc-name')).toHaveText(['Building', 'Mockups', 'Idea']);
+    await expect(column(page).locator('.sc-stage').nth(1)).toContainText('second sticker');
+    await expect(column(page).locator('.sc-stage').nth(2)).toContainText('first sticker');
+    await expect(column(page).locator('.sc-stage.now')).toContainText('Started ·');
 
-    // Life of the project, newest stage first.
-    if (mac) await page.locator('#project-head [data-stage-pick="1"]').click();
-    else await page.locator('#project-head [data-life]').click();
-    const life = page.locator('#life .life');
-    await expect(life).toBeVisible();
-    await expect(life.locator('.life-name')).toHaveText(['Building', 'Mockups', 'Idea']);
-    await expect(life.locator('.life-stage').nth(1)).toContainText('second sticker');
-    await expect(life.locator('.life-stage').nth(2)).toContainText('first sticker');
-    if (!mac) await life.locator('[data-stage-pick="1"]').click(); // the phone: picking one shows the wall
+    // Pressing a stage shows only it (the phone goes to the wall), and All stages clears it.
+    await column(page).locator('[data-stage-pick="1"]').click();
     await expect(page.locator('.stage-head')).toContainText('Mockups');
     await expect(page.locator('.stage-head')).toContainText('Stage 2 · 1 sticker');
     await expect(page.locator('#view-wall .card:not(.folder)')).toHaveCount(1);
+    if (mac) await expect(column(page).locator('[data-stage-pick="1"]')).toHaveAttribute('aria-pressed', 'true');
+    if (mac) { // the notebook is filtered too
+      await page.locator('.nb-tab[data-nb="notebook"]').click();
+      await expect(page.locator('.nb-sticker')).toHaveCount(1);
+      await page.locator('.nb-tab[data-nb="wall"]').click();
+    }
     await page.locator('.stage-head [data-stage-pick=""]').click(); // All stages
     await expect(page.locator('.stage-head')).toHaveCount(0);
     await expect(page.locator('#view-wall .card:not(.folder)')).toHaveCount(2);
 
     // Rename, then remove by pressing twice.
-    if (!mac) await page.locator('#project-head [data-life]').click();
-    await page.locator('#life [data-stage-rename="1"]').click();
+    await showColumn(page, mac);
+    await column(page).locator('[data-stage-rename="1"]').click();
     await page.locator('#ask-text').fill('Sketches');
     await page.locator('.ask [data-ask="yes"]').click();
-    await expect(page.locator('#life .life-name')).toHaveText(['Building', 'Sketches', 'Idea']);
-    await page.locator('#life [data-stage-remove="1"]').click();
-    await expect(page.locator('#life [data-stage-remove="1"]')).toHaveText('Sure? Press again');
-    await page.locator('#life [data-stage-remove="1"]').click();
-    await expect(page.locator('#life .life-name')).toHaveText(['Building', 'Idea']);
-    await page.locator('#life [data-life-close]').click();
-    await expect(page.locator('#life')).toBeHidden();
-    await expect(page.locator('#project-head .st-dot')).toHaveCount(2);
+    await expect(column(page).locator('.sc-name')).toHaveText(['Building', 'Sketches', 'Idea']);
+    await column(page).locator('[data-stage-remove="1"]').click();
+    await expect(column(page).locator('[data-stage-remove="1"]')).toHaveText('Sure? Press again');
+    await column(page).locator('[data-stage-remove="1"]').click();
+    await expect(column(page).locator('.sc-name')).toHaveText(['Building', 'Idea']);
 
     // Kept across a reload, and shown on the folder.
     await page.reload();
@@ -89,15 +100,49 @@ for (const where of ['/', '/?phone']) {
   });
 }
 
-test('Phone: the switch row and the stage path never cover the jot bar', async ({ page }) => {
+test('Phone: the stage path in the head opens the Stages tab, and never covers the jot bar', async ({ page }) => {
   await page.goto('/?phone');
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up');
   await page.keyboard.press('Enter');
-  await startStage(page, 'A long made-up stage name');
+  await page.locator('#project-head [data-stage-add]').click(); // its plus starts a stage too
+  await page.locator('#ask-text').fill('A long made-up stage name');
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect(page.locator('#project-head .stage-path')).toContainText('A long made-up stage name'); // drawn again first
+  await expect(page.locator('.ask')).toHaveCount(0);
   const path = await page.locator('#project-head .stage-path').boundingBox();
   const bar = await page.locator('#capture').boundingBox();
   expect(path.y + path.height).toBeLessThanOrEqual(bar.y);
   const width = await page.evaluate(() => innerWidth);
   expect(path.x + path.width).toBeLessThanOrEqual(width);
+  await page.locator('#project-head [data-life]').click();
+  await expect(page.locator('.nb-tab[data-nb="log"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.stage-col .sc-name').first()).toHaveText('A long made-up stage name');
+});
+
+test('Mac: a page\'s updates show in their stage, and its own log is unchanged', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-chrome', 'the Mac column');
+  await page.setViewportSize({ width: 1300, height: 860 });
+  await page.goto('/');
+  await page.locator('[data-new-project]').click();
+  await page.keyboard.type('Made-up page project');
+  await page.keyboard.press('Enter');
+  await page.locator('#capture-text').fill('Made-up: the page');
+  await page.locator('#capture .jot-page').click();
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+  await startStage(page, 'Shoot');
+  await page.locator('#view-wall .card', { hasText: 'Made-up: the page' }).locator('.card-open').click();
+  for (const words of ['Made-up: one', 'Made-up: two', 'Made-up: three']) {
+    await page.locator('.sheet #log-words').fill(words);
+    await page.locator('.sheet #log-words').press('Enter');
+  }
+  await expect(page.locator('.sheet .page-log > .sh')).toHaveText('Log · 3 updates'); // the page's own log, as before
+  await expect(page.locator('.sheet [data-stage-add], .sheet .stage-col')).toHaveCount(0); // no stage controls inside a page
+  await page.locator('.sheet [data-act="close"]').click();
+  const shoot = page.locator('.stage-col .sc-stage.now');
+  await expect(shoot.locator('.sc-open')).toHaveText(['Made-up: the page: Made-up: three', 'Made-up: the page: Made-up: two', 'Made-up: the page: Made-up: one']);
+  await expect(page.locator('.stage-col .sc-stage').nth(1)).toContainText('Made-up: the page'); // made in Idea
+  await shoot.locator('.sc-open').first().click(); // opens the page
+  await expect(page.locator('.sheet .page-log')).toBeVisible();
 });

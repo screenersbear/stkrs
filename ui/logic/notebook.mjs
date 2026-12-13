@@ -35,7 +35,7 @@ export const viewOf = (saved) => (saved === 'notebook' ? 'notebook' : 'wall');
 
 // The two-word switch: the open one on chartreuse. log: a third, Log, for the project's log (the phone, Starky,
 // 2026-12-12: a tab at the top, so he never scrolls all the way down to it); view 'log' is it open.
-const SWITCH_NAMES = { wall: 'Wall', notebook: 'Notebook', log: 'Log' };
+const SWITCH_NAMES = { wall: 'Wall', notebook: 'Notebook', log: 'Stages' }; // the phone's third tab (handoff 10)
 export function viewSwitchHtml(view, { log = false } = {}) {
   const on = log && view === 'log' ? 'log' : viewOf(view);
   const one = (v) => `<button type="button" class="nb-tab" data-nb="${v}" aria-pressed="${v === on}">${SWITCH_NAMES[v]}</button>`;

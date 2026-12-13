@@ -70,20 +70,19 @@ textarea.log-text:focus { outline: none; border-bottom-color: var(--ink); }
    been squashed into a short strip under them, "a weird progress bar"); closing them brings the writing and log back. */
 html.mac .sheet:not(.docked) > .sheet-body:has(> .move-panel, > .kind-panel) > .page-cols { display: none; }
 
-/* A PROJECT'S LOG (Starky, 2026-12-12): the same log, down the right of a project's wall on the Mac, scrolling on its
-   own beside the wall; under the wall on the phone and in a small window. Life of the project takes its place while
-   it is open. */
-#plog[hidden], html[data-life] #plog { display: none; }
+/* A PROJECT'S STAGES COLUMN (handoff item 10, in place of the project log): down the right of a project's Wall and
+   Notebook on the Mac, scrolling on its own; under the wall in a small window; the Stages tab on the phone. */
+#plog[hidden] { display: none; }
 /* The phone's Log tab: the log in the wall's place, and its own bar instead of the jot bar and the rings. */
 html.phone[data-log-tab] #capture, html.phone[data-log-tab] #jot-picked, html.phone[data-log-tab] #side { display: none; }
 html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 #plog { min-height: 0; }
 .project-log { padding-bottom: 28px; }
 @media (min-width: 901px) {
-  html.mac[data-plog]:not([data-life]) .middle { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); column-gap: 0; }
-  html.mac[data-plog]:not([data-life]) .top-band { grid-column: 1 / -1; }
-  html.mac[data-plog]:not([data-life]) #view-wall { grid-column: 1; grid-row: 2; }
-  html.mac[data-plog]:not([data-life]) #plog { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }
+  html.mac[data-plog] .middle { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); column-gap: 0; }
+  html.mac[data-plog] .top-band { grid-column: 1 / -1; }
+  html.mac[data-plog] #view-wall { grid-column: 1; grid-row: 2; }
+  html.mac[data-plog] #plog { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }
   html.mac #plog .project-log { flex: 1; min-height: 0; max-height: none; margin: 14px 0 18px; padding-bottom: 0; }
 }
 
