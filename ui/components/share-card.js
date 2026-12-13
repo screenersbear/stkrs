@@ -1,10 +1,10 @@
 // THE CARD (Starky, 2026-12-12: "a shareable card that's basically a jpeg"): 1080 x 1350 pictures, the size a phone
 // shows best, in the Dots look. A note that fits is one card. One that doesn't becomes a set to swipe through (his
 // words: "if the card cant fit everything, it should be a couple images"): the writing runs on over more cards, never
-// cut, and a page's update photos get cards of their own, four to a card. Each card says "2 / 3" at its foot.
+// cut, and a page's update photos get cards of their own, four to a card. The log's words run on with the writing. Each card says "2 / 3" at its foot.
 import { fitLines, paginate, wrapLines } from '../logic/share-layout.mjs';
 import { INK, PAPER } from '../logic/dots.mjs';
-import { chunksOf, dayWords, framesOf } from '../logic/share-note.mjs';
+import { chunksOf, dayWords, framesOf, withLogWords } from '../logic/share-note.mjs';
 import { canvasOf, font, fontsReady, GREY, photoInto, pictureOf, roundRect, rowsOf, shelfLine } from './share-draw.js';
 
 const W = 1080;
@@ -58,8 +58,11 @@ const STRIP = SMALL + 40; // the strip and its days
 const GRID_TOP = PAD * 2 + 70 + 60; // under "Updates"
 const LARGE = Math.min(Math.floor((INNER - GAP) / 2), Math.floor((FOOT - 30 - GRID_TOP) / 2) - 56); // two by two
 
-export async function drawCards(note, store) {
+// note: the shared note. Its log, when it goes, is written under the words (each update's day as a small heading) and
+// its update photos come as the strip or the photo cards.
+export async function drawCards(shared, store) {
   await fontsReady();
+  const note = { ...shared, words: withLogWords(shared) };
   const measureCtx = canvasOf(1, 1).ctx;
   const hero = note.photos[0] ? await pictureOf(store, note.photos[0].name) : null;
   const heroHeight = hero ? Math.min(560, Math.round(INNER * (hero.naturalHeight / hero.naturalWidth))) : 0;

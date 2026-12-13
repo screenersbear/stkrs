@@ -1,5 +1,6 @@
 // SHARE (Starky, 2026-12-12: "add a share button and add options to share: pdf, a shareable card that's basically a
-// jpeg, or a link"). The share ring at the top of an open note asks how, in the popup in the middle:
+// jpeg, or a link"). On a page with a log it first asks what goes: the page and its log, just the page, or just the
+// log (Starky, 2026-12-13). Then it asks how, in the popup in the middle:
 //   PDF   the whole note on A4 pages        Card  one picture of it        Link  a read-only copy anyone can open
 // A PDF or a card is made, shown in a second popup, then goes to the phone's (or the Mac's) own share sheet. Where
 // there is none, the Mac app keeps it in Downloads and opens it, and a plain browser downloads it.
@@ -7,9 +8,9 @@
 // browser lets a page share or copy only right after a press).
 import { ask } from './ask.js';
 import { toast } from './toast.js';
-import { cardNames, sharedNote, shareFileName } from '../logic/share-note.mjs';
+import { cardNames, hasLog, sharedNote, shareFileName } from '../logic/share-note.mjs';
 import { fitsInLink, linkOf, payloadOf } from '../logic/share-link.mjs';
-import { GOES, SHARE_WAYS, readyTitle, readyWords } from '../logic/share-html.mjs';
+import { GOES, SHARE_PARTS, SHARE_WAYS, readyTitle, readyWords, waysTitle } from '../logic/share-html.mjs';
 import { pdfOf } from '../logic/pdf-bytes.mjs';
 import { drawPages, jpegOf } from './share-draw.js';
 import { drawCards } from './share-card.js';
@@ -101,11 +102,18 @@ async function sendLink(link, note) {
   }
 }
 
-// scrap: the open note. store: where its photos are (for the PDF and the card).
+// scrap: the open note. store: where its photos are (for the PDF and the card). A page with a log asks first what
+// goes (the page and its log, just the page, or just the log), then how.
 export async function shareNote(scrap, store) {
-  const note = sharedNote(scrap);
+  let part = '';
+  if (hasLog(scrap)) {
+    const what = await ask({ title: 'What should go?', picks: SHARE_PARTS, yes: '', no: 'Not now' });
+    if (!what.ok) return;
+    part = what.pick;
+  }
+  const note = sharedNote(scrap, part || 'both');
   const link = await linkFor(note);
-  const got = await ask({ title: 'Share this note', picks: SHARE_WAYS, yes: '', no: 'Not now' });
+  const got = await ask({ title: waysTitle(part), picks: SHARE_WAYS, yes: '', no: 'Not now' });
   if (!got.ok) return;
   try {
     if (got.pick !== 'link') return await makeAndOffer(got.pick, note, store);

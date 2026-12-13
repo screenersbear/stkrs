@@ -2,11 +2,11 @@
 // basically a jpeg, or a link"). Made-up notes only.
 import { describe, it, expect } from 'vitest';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
-import { cardNames, chunksOf, dayWords, framesOf, isShareName, photoUpdates, sharedNote, shareFileName, stripOf, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
+import { cardNames, chunksOf, dayWords, framesOf, hasLog, isShareName, logUpdates, PARTS, sharedNote, withLogWords, shareFileName, stripOf, wordsUnderTitle } from '../../ui/logic/share-note.mjs';
 import { MOST_LINK, codeOfHash, fitsInLink, fromBase64Url, linkOf, noteOfPayload, payloadOf, toBase64Url } from '../../ui/logic/share-link.mjs';
 import { blocksOf, fitInside, fitLines, keepTogether, paginate, plainInline, wrapLines } from '../../ui/logic/share-layout.mjs';
 import { A4, pdfOf } from '../../ui/logic/pdf-bytes.mjs';
-import { GOES, SHARE_WAYS, readHtml, readyTitle, readyWords } from '../../ui/logic/share-html.mjs';
+import { GOES, SHARE_PARTS, SHARE_WAYS, readHtml, readyTitle, readyWords, waysTitle } from '../../ui/logic/share-html.mjs';
 import { askHtml, picksHtml } from '../../ui/logic/ask-html.mjs';
 import { actionsHtml, headHtml } from '../../ui/logic/scrap-html.mjs';
 import { freeName } from '../../engine/logic/free-name.mjs';
@@ -43,10 +43,10 @@ describe('wordsUnderTitle', () => {
 describe('sharedNote', () => {
   it('carries the title, words, kind, shelf, day and photos with captions', () => {
     const got = sharedNote(scrap({ shelf: 'Shoots & looks', files: [PIER, PDF], captions: { [PIER]: 'At the pier' } }));
-    expect(got).toEqual({ title: 'Made-up beach shoot', words: 'Bring the long lens', kind: 'note', shelf: 'Shoots & looks', day: '2026-12-12', photos: [{ name: PIER, caption: 'At the pier' }], updates: [] });
+    expect(got).toEqual({ title: 'Made-up beach shoot', words: 'Bring the long lens', kind: 'note', shelf: 'Shoots & looks', day: '2026-12-12', photos: [{ name: PIER, caption: 'At the pier' }], updates: [], part: 'both' });
   });
   it('fills in what is missing', () => {
-    expect(sharedNote({ text: '', kind: 'odd', made: 'whenever' })).toEqual({ title: 'A note', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [], updates: [] });
+    expect(sharedNote({ text: '', kind: 'odd', made: 'whenever' })).toEqual({ title: 'A note', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [], updates: [], part: 'both' });
     expect(sharedNote(undefined).title).toBe('A note');
   });
   it('gives a photo with no caption an empty one', () => {
@@ -65,26 +65,82 @@ describe('the update photos (a page\'s log)', () => {
     '### 2026-12-09 09:00 (-05:00)', 'Only words here', '',
     '### 2026-12-08 08:00 (-05:00) · STKRS', `![x](../files/${PIER})`].join('\n');
   const page = scrap({ kind: 'page', text });
-  it('keeps only his updates with photos, newest first, with their day and words', () => {
-    expect(photoUpdates(page)).toEqual([
+  it('keeps every update with words or a photo, the app lines too, newest first, with their day', () => {
+    expect(logUpdates(page)).toEqual([
       { when: '11 Dec · 18:30', words: 'Second pass at the board.', photos: [B3, B4] },
       { when: '10 Dec · 9:12', words: '', photos: [B1, B2] },
+      { when: '9 Dec · 9:00', words: 'Only words here', photos: [] },
+      { when: '8 Dec · 8:00', words: '', photos: [PIER] },
     ]);
-    expect(sharedNote(page).updates).toHaveLength(2);
+    expect(sharedNote(page).updates).toHaveLength(4);
     expect(sharedNote(page).words).toBe('The writing');
   });
-  it('is none for a note without a log, or nothing', () => {
-    expect(photoUpdates(scrap())).toEqual([]);
-    expect(photoUpdates(undefined)).toEqual([]);
+  it('leaves out an update with only a file that is not a photo', () => {
+    const only = scrap({ kind: 'page', text: `P\nW\n\n## Log\n\n### 2026-12-10 09:12 (-05:00)\n[sheet](../files/${PDF})` });
+    expect(logUpdates(only)).toEqual([]);
+    expect(hasLog(only)).toBe(false);
+  });
+  it('is none for a note without a log, for a note that is not a page, or nothing', () => {
+    expect(logUpdates(scrap())).toEqual([]);
+    expect(logUpdates({ ...page, kind: 'note' })).toEqual([]);
+    expect(logUpdates(undefined)).toEqual([]);
+    expect(hasLog(page)).toBe(true);
+    expect(hasLog(scrap())).toBe(false);
   });
   it('puts the newest three on the strip, oldest first, and counts the rest', () => {
-    expect(stripOf(photoUpdates(page))).toEqual({ frames: [{ name: B2, when: '10 Dec' }, { name: B3, when: '11 Dec' }, { name: B4, when: '11 Dec' }], more: 1 });
-    expect(stripOf(photoUpdates(page), 5).more).toBe(0);
+    expect(stripOf(logUpdates(page))).toEqual({ frames: [{ name: B2, when: '10 Dec' }, { name: B3, when: '11 Dec' }, { name: B4, when: '11 Dec' }], more: 2 });
+    expect(stripOf(logUpdates(page), 5).more).toBe(0);
     expect(stripOf(undefined)).toEqual({ frames: [], more: 0 });
   });
   it('gives every update photo, oldest first, for the photo cards', () => {
-    expect(framesOf(photoUpdates(page)).map((f) => f.name)).toEqual([B1, B2, B3, B4]);
+    expect(framesOf(logUpdates(page)).map((f) => f.name)).toEqual([PIER, B1, B2, B3, B4]);
     expect(framesOf([])).toEqual([]);
+  });
+});
+
+// Starky, 2026-12-13: "first ask what to export: the page + log, just the page, or just the log".
+describe('what goes: the page, the log, or both', () => {
+  const text = ['Pier day', 'The writing', '', '## Log', '',
+    '### 2026-12-11 18:30 (-05:00)', 'Second pass.', `![b](../files/${ID}-3-board.jpg)`, '',
+    '### 2026-12-09 09:00 (-05:00) · STKRS', 'Next phase: Shoot'].join('\n');
+  const page = scrap({ kind: 'page', text, files: [PIER] });
+  it('names the three parts', () => {
+    expect(PARTS).toEqual(['both', 'page', 'log']);
+  });
+  it('keeps the writing, the photos and the log for both', () => {
+    const got = sharedNote(page, 'both');
+    expect([got.words, got.photos.length, got.updates.length, got.part]).toEqual(['The writing', 1, 2, 'both']);
+  });
+  it('leaves the log out for just the page', () => {
+    const got = sharedNote(page, 'page');
+    expect([got.words, got.photos.length, got.updates, got.part]).toEqual(['The writing', 1, [], 'page']);
+  });
+  it('leaves the writing and its photos out for just the log, keeping the title', () => {
+    const got = sharedNote(page, 'log');
+    expect([got.title, got.words, got.photos, got.updates.length, got.part]).toEqual(['Pier day', '', [], 2, 'log']);
+  });
+  it('treats an unknown part as both', () => {
+    expect(sharedNote(page, 'odd').part).toBe('both');
+    expect(sharedNote(page, undefined).updates).toHaveLength(2);
+  });
+  it('writes the log under the words for the card and the link', () => {
+    expect(withLogWords(sharedNote(page))).toBe('The writing\n\n## Log\n\n### 11 Dec · 18:30\nSecond pass.\n\n### 9 Dec · 9:00\nNext phase: Shoot');
+    expect(withLogWords(sharedNote(page, 'log'))).toBe('## Log\n\n### 11 Dec · 18:30\nSecond pass.\n\n### 9 Dec · 9:00\nNext phase: Shoot');
+    expect(withLogWords(sharedNote(page, 'page'))).toBe('The writing');
+  });
+  it('skips updates with no words, and copes with nothing', () => {
+    expect(withLogWords({ words: 'W', updates: [{ when: '1 Dec · 9:00', words: '', photos: ['a.jpg'] }] })).toBe('W');
+    expect(withLogWords(undefined)).toBe('');
+  });
+  it('names just the log as a log, still a name the engine keeps', () => {
+    const name = shareFileName(sharedNote(page, 'log'), 'pdf');
+    expect(name).toBe('Pier day log.pdf');
+    expect(isShareName(shareFileName({ title: 'x'.repeat(80), part: 'log' }, 'jpg'))).toBe(true);
+    expect(shareFileName(sharedNote(page, 'page'), 'pdf')).toBe('Pier day.pdf');
+  });
+  it('carries the log inside the link', () => {
+    const back = noteOfPayload(payloadOf(sharedNote(page, 'log')));
+    expect(back.words).toContain('Next phase: Shoot');
   });
 });
 
@@ -148,7 +204,7 @@ describe('the link', () => {
     expect(noteOfPayload('{"v":1,"t":"x","w":4}')).toBe(null);
   });
   it('tidies an odd kind, shelf or day', () => {
-    expect(noteOfPayload('{"v":1,"t":"x","w":"","k":"odd","s":5,"d":"soon"}')).toEqual({ title: 'x', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [], updates: [] });
+    expect(noteOfPayload('{"v":1,"t":"x","w":"","k":"odd","s":5,"d":"soon"}')).toEqual({ title: 'x', words: '', kind: 'note', shelf: 'Ideas', day: '', photos: [], updates: [], part: 'both' });
   });
   it('writes bytes as base64url and reads them back', () => {
     const bytes = Uint8Array.from([0, 251, 255, 62, 63, 10]);
@@ -319,6 +375,15 @@ describe('pdfOf', () => {
 describe('the share popup and the read-only copy', () => {
   it('offers PDF, Card and Link', () => {
     expect(SHARE_WAYS.map((w) => w.id)).toEqual(['pdf', 'card', 'link']);
+    expect(SHARE_PARTS.map((w) => w.id)).toEqual(PARTS);
+    expect(SHARE_PARTS.map((w) => w.label)).toEqual(['Page + log', 'Just the page', 'Just the log']);
+  });
+  it('titles the second popup by what goes', () => {
+    expect(waysTitle('both')).toBe('Share the page and its log');
+    expect(waysTitle('page')).toBe('Share just the page');
+    expect(waysTitle('log')).toBe('Share just the log');
+    expect(waysTitle('')).toBe('Share this note');
+    expect(waysTitle(undefined)).toBe('Share this note');
     expect(readyTitle('pdf', 3)).toBe('Your PDF is ready');
     expect(readyTitle('card', 1)).toBe('Your card is ready');
     expect(readyTitle('card', 3)).toBe('Your 3 cards are ready');

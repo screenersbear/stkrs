@@ -11,6 +11,18 @@ export const SHARE_WAYS = Object.freeze([
   { id: 'link', label: 'Link', words: 'Opens a copy anyone can read. The words travel inside the link, never stored online. Photos stay out.' },
 ]);
 
+// What goes, asked first on a page with a log (Starky, 2026-12-13: "first ask what to export: the page + log, just the
+// page, or just the log, and then the export format").
+export const SHARE_PARTS = Object.freeze([
+  { id: 'both', label: 'Page + log', words: 'The writing, then every update in the log.' },
+  { id: 'page', label: 'Just the page', words: 'The writing and its photos. The log stays out.' },
+  { id: 'log', label: 'Just the log', words: 'Every update, newest first, with its photos.' },
+]);
+
+// The second popup's title: what is being shared, by part (a note with no log is just "this note").
+const WAY_TITLES = { both: 'Share the page and its log', page: 'Share just the page', log: 'Share just the log' };
+export const waysTitle = (part) => WAY_TITLES[part] ?? 'Share this note';
+
 // What the popup says when the files are ready: the title by way (a card that became a set says so), and the words
 // by how many and where they go next (GOES).
 export const readyTitle = (way, count) => (way === 'pdf' ? 'Your PDF is ready' : count > 1 ? `Your ${count} cards are ready` : 'Your card is ready');
