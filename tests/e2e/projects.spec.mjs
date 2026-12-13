@@ -37,7 +37,7 @@ test('Start a project from a note; typing inside adds to it; the main wall shows
   await projectCard(page).locator('.card-open').click();
   await expect(page.locator('#project-head')).toBeVisible();
   await expect(page.locator('#project-head .project-name b')).toHaveText(/^What if the hub/);
-  await expect(page.locator('#capture-text')).toHaveAttribute('placeholder', 'Add to this project');
+  await expect(page.locator('#jot-title')).toHaveAttribute('placeholder', 'Add to this project');
   await jot(page, 'Made-up: a sofa for old ideas');
   await expect(page.locator('#toast')).toContainText('Kept, in What if the hub');
   await expect(page.locator('#view-wall .card')).toHaveCount(2);
@@ -48,7 +48,7 @@ test('Start a project from a note; typing inside adds to it; the main wall shows
   await projectCard(page).locator('.card-open').click();
   await page.locator('[data-proj="back"]').click();
   await expect(page.locator('#project-head')).toBeHidden();
-  await expect(page.locator('#capture-text')).toHaveAttribute('placeholder', '');
+  await expect(page.locator('#jot-title')).toHaveAttribute('placeholder', 'What’s loose?'); // back to the main wall's words
   expect(problems).toEqual([]);
 });
 

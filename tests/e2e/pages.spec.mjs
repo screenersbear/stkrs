@@ -70,10 +70,7 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
     await expect.poll(() => valueOf(page.locator('.sheet #words'))).toBe(text);
     await page.locator('[data-act="close"]').click();
   }
-  await page.locator('#capture .jot-list').click();
-  await page.locator('#capture-text').fill('○ Grow checklist test\n○ tape'); // every line has its ring, the first too
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, '○ Grow checklist test\n○ tape', { list: true }); // every line has its ring, the first too
   await page.locator('#view-wall .card', { hasText: 'Grow checklist test' }).locator('.card-open').click();
   await page.locator('[data-act="grow"]').click(); // asks first, in the popup
   await page.locator('.ask [data-ask="yes"]').click();

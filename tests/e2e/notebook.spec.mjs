@@ -113,10 +113,7 @@ test('Mac: a page docked in a project gets Writing / Log tabs; the Stages column
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up tabs project');
   await page.keyboard.press('Enter');
-  await page.locator('#capture-text').fill(`Made-up long page\n${'Made-up line of writing.\n'.repeat(60)}`);
-  await page.locator('#capture .jot-page').click();
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, `Made-up long page\n${'Made-up line of writing.\n'.repeat(60)}`, { asPage: true });
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await page.locator('.nb-page').first().click();
   const sheet = page.locator('.nb-sheet .sheet.docked');

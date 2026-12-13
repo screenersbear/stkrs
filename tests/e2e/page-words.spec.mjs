@@ -6,13 +6,13 @@ import { watch } from './_helpers.mjs';
 
 const valueOf = (words) => words.evaluate((el) => el.value);
 
-async function startPage(page, title, jot) {
+async function startPage(page, title, words) {
+  await page.locator('#jot-title').click();
   await page.locator('#capture .jot-page').click();
   await expect(page.locator('#capture .jot-page')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#capture-text').fill(jot);
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask input, .ask textarea').first().fill(title);
-  await page.locator('.ask [data-ask="yes"]').click();
+  await page.locator('#jot-title').fill(title);
+  await page.locator('#capture-text').fill(words);
+  await page.locator('#capture .jot-save').click();
   const card = page.locator('#view-wall .card', { hasText: title });
   await expect(card).toBeVisible();
   return card;
@@ -30,25 +30,28 @@ test('the Page switch keeps a page straight away, with no note behind it and no 
   expect(problems).toEqual([]);
 });
 
-test('the Page switch reads STKRS once on, and a tap on it goes back to a plain note (Starky, 2026-12-12)', async ({ page }) => {
+// In the green box (handoff 15) the Page switch always reads Page; on, it sits in a white box with a thin ink edge.
+test('the Page switch turns on and off, and Checklist turns it off', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#jot-title').click();
   const button = page.locator('#capture .jot-page');
   await expect(button).toHaveText('Page');
   await button.click();
-  await expect(button).toHaveText('STKRS');
+  await expect(button).toHaveText('Page');
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await expect(button).toHaveAttribute('aria-label', 'Back to a note');
+  await expect(button).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await button.click();
-  await expect(button).toHaveText('Page');
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   await button.click();
-  await page.locator('#capture .jot-list').click(); // Checklist turns the page off, so the switch offers Page again
-  await expect(button).toHaveText('Page');
+  await page.locator('#capture .jot-list').click(); // Checklist turns the page off
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('with Page on, Return starts a new line in the bar; the Checklist switch turns it off', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('#capture-text');
+  await page.locator('#jot-title').click();
   await page.locator('#capture .jot-page').click();
   await box.pressSequentially('one');
   await box.press('Enter');

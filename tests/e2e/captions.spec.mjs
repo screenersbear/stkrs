@@ -66,8 +66,7 @@ test('Not now leaves the photo without a caption, and a note of only a photo is 
   await expect(page.locator('.sheet .file-caption')).toHaveValue(''); // still there to fill in later
   await page.locator('.sheet [data-act="close"]').click();
   await page.locator('#jot-file').setInputFiles([photo]);
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, '');
   const only = page.locator('#view-wall .card').filter({ has: page.locator('.card-title', { hasText: /^Photo$/ }) }).first();
   await only.locator('.card-open').click();
   await expect(page.locator('.sheet .note-file.is-photo')).toHaveCount(1);

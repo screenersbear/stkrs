@@ -27,6 +27,7 @@ for (const where of ['/', '/?phone']) {
   test(`${where}: a photo picked on the jot bar goes on the new note's card and into the open note`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
+    await page.locator('#jot-title').click(); // files are picked in the open box (handoff 15)
     await page.locator('#jot-file').setInputFiles([photo, sheet]);
     await expect(page.locator('#jot-picked .picked')).toHaveText(['Made Up Photo.png×', 'call sheet.txt×']);
     await page.locator('#jot-picked [data-unpick="1"]').click(); // changed his mind about the text file
@@ -66,8 +67,7 @@ for (const where of ['/', '/?phone']) {
 test('a note of only a photo is kept, and called Photo', async ({ page }) => {
   await page.goto('/');
   await page.locator('#jot-file').setInputFiles([photo]);
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click(); // no title for this one
+  await jot(page, '');
   await expect(page.locator('#view-wall .card .card-open', { hasText: /^Photo$/ })).toHaveCount(1);
 });
 
@@ -95,8 +95,11 @@ test('nothing typed and nothing picked: nothing is kept', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#view-wall .card').first()).toBeVisible(); // the wall has drawn before counting
   const before = await page.locator('#view-wall .card').count();
-  await page.locator('#capture .capture-go').click();
-  await expect(page.locator('.ask')).toHaveCount(0); // nothing to keep, so no title is asked for
+  await page.locator('#capture .capture-go').click(); // the plus at rest opens the box
+  await expect(page.locator('#capture')).toHaveClass(/open/);
+  await page.locator('#capture .jot-save').click();
+  await expect(page.locator('.ask')).toHaveCount(0);
+  await expect(page.locator('#capture')).toHaveClass(/open/); // nothing to keep: it stays open, ready
   await expect(page.locator('#view-wall .card')).toHaveCount(before);
 });
 

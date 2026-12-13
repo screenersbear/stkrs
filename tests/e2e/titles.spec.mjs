@@ -1,28 +1,20 @@
-// A STICKER'S OWN TITLE (Starky, 2026-12-07: a popup after the plus, "and then an ability to edit it later"; his pick:
-// after every plus), and the shelf's name at the top of an open note that opens Move ("an ability to change the shelf
+// A STICKER'S OWN TITLE (Starky, 2026-12-07: "and then an ability to edit it later"; since handoff 15 it is typed
+// first, in the green box, not asked in a popup after the plus), and the shelf's name at the top of an open note that opens Move ("an ability to change the shelf
 // a sticker is on if it got mislabeled"). Made-up notes only.
 import { test, expect } from '@playwright/test';
 import { watch, jot } from './_helpers.mjs';
 
 for (const where of ['/', '/?phone']) {
-  test(`${where}: the plus asks for a title (the phone: first, in the box); it shows on the card, is kept, and can be changed in the note`, async ({ page, baseURL }) => {
+  test(`${where}: the title comes first, in the box; it shows on the card, is kept, and can be changed in the note`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
-    if (where === '/') {
-      await page.locator('#capture-text').fill('Made-up: bring the long lens');
-      await page.locator('#capture .capture-go').click();
-      await expect(page.locator('.ask-title')).toHaveText('Add a title?');
-      await expect(page.locator('#ask-text')).toBeFocused();
-      await page.keyboard.type('Made-up pier at dusk');
-      await page.keyboard.press('Enter');
-    } else { // the phone asks for the title first, in the box (handoff 15)
-      await page.locator('#capture').click();
-      await page.keyboard.type('Made-up pier at dusk');
-      await page.keyboard.press('Enter');
-      await page.keyboard.type('Made-up: bring the long lens');
-      await page.locator('#capture .jot-save').click();
-      await expect(page.locator('.ask')).toHaveCount(0);
-    }
+    // The title is asked first, in the box (handoff 15), on the phone and the Mac alike.
+    await page.locator('#capture').click();
+    await page.keyboard.type('Made-up pier at dusk');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Made-up: bring the long lens');
+    await page.locator('#capture .jot-save').click();
+    await expect(page.locator('.ask')).toHaveCount(0);
     const card = page.locator('#view-wall .card', { hasText: 'Made-up pier at dusk' });
     await expect(card.locator('.card-title')).toHaveText('Made-up pier at dusk');
     await expect(card.locator('.card-body')).toHaveText('Made-up: bring the long lens'); // his words, under it
@@ -39,18 +31,13 @@ for (const where of ['/', '/?phone']) {
   });
 }
 
-test('Return on an empty box, No title or Escape keep the sticker without a title', async ({ page }) => {
+test('with no title typed, a sticker is called by its first line, and nothing is asked after Save', async ({ page }) => {
   await page.goto('/');
-  for (const [words, answer] of [['Made-up first thought', 'Enter'], ['Made-up second thought', 'no'], ['Made-up third thought', 'Escape']]) {
-    await page.locator('#capture-text').fill(words);
-    await page.locator('#capture .capture-go').click();
-    await expect(page.locator('.ask')).toHaveCount(1);
-    if (answer === 'no') await page.locator('.ask [data-ask="no"]').click();
-    else await page.keyboard.press(answer);
+  for (const words of ['Made-up first thought', 'Made-up second thought\nand more']) {
+    await jot(page, words);
     await expect(page.locator('.ask')).toHaveCount(0);
-    await expect(page.locator('#view-wall .card-title', { hasText: words })).toHaveCount(1); // called by its first line
+    await expect(page.locator('#view-wall .card-title', { hasText: words.split('\n')[0] })).toHaveCount(1);
   }
-  await expect(page.locator('#capture-text')).toBeFocused(); // ready for the next one
 });
 
 for (const where of ['/', '/?phone']) {

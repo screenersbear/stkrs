@@ -97,7 +97,11 @@ behind the cards, a big dot cropped at each card's corner.
    Save."). Return in the title, or a tap below it, goes to the body; the body scrolls inside the box. Save: title only =
    a plain line note; title + body = the body with that title (no title popup on the phone); Checklist on = each body
    line a ring; Page on = a page. The paperclip is a ring at the foot of the box, right; picked files wait at its foot,
-   left, as white pills. The Mac's bar is unchanged. Then **whole notes as cards** (Starky, 2026-12-02), "Pinned" first, then "Loose", under small
+   left, as white pills. **The Mac too** (his pick, 2026-12-13: "maybe the mac doesn't fill the entire screen but it
+   comes down"): the same bar and box, but the box drops down from where the bar was, over the wall (at most 640px tall,
+   1px ink edge, 12px corners), and the wall stays in view; a click on the wall closes it like the X (and opens
+   nothing). Return in the body writes more; Command-Return or Save keeps it. The title popup after the plus and the
+   blinking block are gone everywhere. Then **whole notes as cards** (Starky, 2026-12-02), "Pinned" first, then "Loose", under small
    grey capital headings, never shelf headings. A card: white `#FFFFFF`, a 1px ink edge, 10px corners, 12px padding, 14px
    gaps on the phone and 18px on the Mac (room for the routes, and no more: Starky, 2026-12-06), no shadow, tint or tilt. Top to bottom: a 14px dot (with its hairline if pinned) and the shelf name in small grey (a small pin ring sits at the right of this line, filled when pinned: one press pins or unpins without opening the card, Starky 2026-12-09)
    capitals, the title 14.5px 600, the contents, a small grey foot. A checklist shows every item and its dots tick right
@@ -226,7 +230,7 @@ behind the cards, a big dot cropped at each card's corner.
    Undo, or Restore project in its settings from the archive, brings it back.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
-   the open note (no border, an ink line while typing, Return keeps it). The jot bar has a paperclip (no ring) before Checklist; picked files wait under the bar as white pills with an
+   the open note (no border, an ink line while typing, Return keeps it). The green box has a paperclip ring at its foot (handoff 15); picked files wait beside it as white pills with an
    ink edge. With Attach the open note has seven buttons: on a narrow screen they sit in two rows of four. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
    round cards, ovals, cards overlapping, a wide pinned card, tilted cards.
    **The order** (`ui/logic/wall-sections.mjs`): pinned first, then the most recently changed, so changing an old note

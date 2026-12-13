@@ -183,10 +183,7 @@ test('Mac: a page\'s update bar is one line at the top of its log column, never 
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up bar project');
   await page.keyboard.press('Enter');
-  await page.locator('#capture-text').fill('Made-up: a page in a project');
-  await page.locator('#capture .jot-page').click();
-  await page.locator('#capture .capture-go').click();
-  await page.locator('.ask [data-ask="no"]').click();
+  await jot(page, 'Made-up: a page in a project', { asPage: true });
   await page.locator('#view-wall .card', { hasText: 'a page in a project' }).locator('.card-open').click();
   const bar = page.locator('.sheet .page-log > .log-add');
   await expect(bar).toBeVisible(); // a page in a project too: no full-width strip at the bottom
