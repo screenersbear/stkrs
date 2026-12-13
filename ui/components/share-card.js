@@ -106,7 +106,7 @@ export async function drawCards(shared, store) {
     const { canvas, ctx } = blankCard(note);
     ctx.font = font(30, 700);
     ctx.fillStyle = INK;
-    ctx.fillText(i === 0 ? 'Updates' : 'More updates', X, top);
+    ctx.fillText(i === 0 ? 'Log' : 'Log, continued', X, top); // the same name the PDF and the page give it
     await drawFrames(ctx, run, store, GRID_TOP, 2, LARGE);
     foot(ctx, note, textCards.length + i + 1, of);
     cards.push(canvas);

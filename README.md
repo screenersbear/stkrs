@@ -65,6 +65,10 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   are put away and opens the archive on the wall, until Back to the wall. Restore brings any of them back.
 - **Asking first.** Anything that needs a yes asks in a popup in the middle of the screen (Grow, Archive, a photo's caption). Bin turns to
   Sure? on the first press and throws the note away on the second, with no line at the bottom.
+- **Sharing** (Share on an open note). A page with a log first asks "What should go?": Page + log, Just the page or
+  Just the log; a note with no log goes straight to how. Then PDF, Card (a picture, a set of them when it doesn't fit)
+  or Link (the note packed into the address of `read.html`, a read-only copy). The log is headed LOG in the PDF and
+  "Log" on the cards; a file named for just the log ends in "log" (`ui/logic/share-note.mjs`, `share-html.mjs`).
 - **Routes.** Each shelf's archived dots (with the ones checked off before), one line from each shelf to each ring its notes went to, and the latest few.
 - **Sorting.** Plain word rules (`ui/logic/sort.mjs`), no AI. A shelf picked by you or by Mother is never moved again.
 
