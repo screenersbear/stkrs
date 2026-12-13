@@ -175,7 +175,12 @@ behind the cards, a big dot cropped at each card's corner.
    column with a New page row on top (it asks only for a title), and the open page is a white ink-edged sheet docked
    beside it (no dimmed wall), the first page opened on entry; the jot bar hides. On the phone the rings hide, the jot
    bar reads "New page" and makes pages, and a page opens full screen. Any note in a project names it in small caps
-   over its shelf; a page in a project keeps its "Add an update" with its log, like any page (handoff 11).
+   over its shelf; a page in a project keeps its "Add an update" with its log, like any page (handoff 11). **A page
+   docked in a project on the Mac** (handoff 16) gets the phone's Writing / Log tabs under its phase path, held at the
+   top of the sheet on a white strip so the writing keeps its scroll place: Writing shows only the writing, full height;
+   Log shows the page's log with its bar on top in a 560px reading column. The Stages column stays at the right in both.
+   With two green bars on screen, the page's reads "Add an update to this page" and the project's (always) "Add a
+   project update"; a page on the main wall keeps "Add an update/context" beside its writing.
    **Stages** (handoff 9C, mockups 09 and 10; the column since handoff 10, `ui/logic/stages.mjs`,
    `ui/logic/stage-column.mjs`, `ui/logic/stage-column-html.mjs`, `ui/pages/project-log.js`, `ui/styles/stages.css`):
    optional, his to name. Stages are project-wide, the log is per page (Starky, 2026-12-12). **The Stages column** is

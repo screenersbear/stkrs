@@ -15,7 +15,7 @@ import { noteFilesHtml } from './attachments.mjs';
 import { captionFieldHtml } from './captions.mjs';
 import { MOST_TITLE } from './titles.mjs';
 import { wordsOfPage } from './page-log.mjs';
-import { logHtml, pageTabsHtml } from './log-html.mjs';
+import { logHtml, PAGE_BAR, pageTabsHtml } from './log-html.mjs';
 import { stageMoveHtml } from './stage-html.mjs';
 import { phaseAskHtml, stageOfferHtml, threadLogHtml, trailHtml } from './thread-html.mjs';
 
@@ -152,6 +152,6 @@ export function filedHtml(scrap) {
 // A page's writing and its log: one under the other on the phone, side by side on the Mac (ui/styles/log.css).
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
-  const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps) || logHtml(scrap)}</div>` : writing;
+  const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || logHtml(scrap, { bar: view.docked ? PAGE_BAR : undefined })}</div>` : writing;
   return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }

@@ -8,7 +8,7 @@
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { cutOf, dotColor, dotSvg, ringSvg } from './dots.mjs';
-import { addBarHtml } from './log-html.mjs';
+import { PROJECT_BAR, addBarHtml } from './log-html.mjs';
 import { shownStamp } from './page-log.mjs';
 import { dayOf } from './stages.mjs';
 import { tidyStages } from './stage-line.mjs';
@@ -48,6 +48,6 @@ export function stageColumnHtml(project, scraps, { picked = -1, armed = -1 } = {
       : '';
     return `<li class="sc-stage${s.now ? ' now' : ''}"><div class="sc-head">${name}<span class="sc-when">${esc(when)}</span>${s.now ? NEXT_STAGE : ''}</div>${rows}${tools}</li>`;
   };
-  return `<aside class="page-log project-log stage-col" aria-label="Stages"><h3 class="sh">Stages</h3>${addBarHtml('plog-words')}`
+  return `<aside class="page-log project-log stage-col" aria-label="Stages"><h3 class="sh">Stages</h3>${addBarHtml('plog-words', PROJECT_BAR)}`
     + `<ol class="sc-stages">${columnOf(project, scraps).map(stage).join('')}</ol></aside>`;
 }

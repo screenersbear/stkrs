@@ -106,3 +106,44 @@ test('Phone: the jot bar makes a page, and a page opens full screen with Add an 
   await expect(sheet.locator(':scope > .log-add')).toBeVisible(); // pinned at the foot of the Log tab
   expect(problems).toEqual([]);
 });
+
+test('Mac: a page docked in a project gets Writing / Log tabs; the Stages column stays; an update shows in its stage', async ({ page, baseURL }, info) => {
+  test.skip(info.project.name !== 'desktop-chrome', 'the Mac notebook dock needs a wide window');
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.locator('[data-new-project]').click();
+  await page.keyboard.type('Made-up tabs project');
+  await page.keyboard.press('Enter');
+  await page.locator('#capture-text').fill(`Made-up long page\n${'Made-up line of writing.\n'.repeat(60)}`);
+  await page.locator('#capture .jot-page').click();
+  await page.locator('#capture .capture-go').click();
+  await page.locator('.ask [data-ask="no"]').click();
+  await page.locator('.nb-tab[data-nb="notebook"]').click();
+  await page.locator('.nb-page').first().click();
+  const sheet = page.locator('.nb-sheet .sheet.docked');
+  await expect(sheet.locator('.trail')).toBeVisible(); // the phase path stays above the tabs
+  await expect(sheet.locator('[data-page-tab="words"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.locator('.page-main')).toBeVisible();
+  await expect(sheet.locator('.page-log')).toBeHidden(); // the writing alone, no log or bar under it
+  await expect(page.locator('#plog .stage-col')).toBeVisible();
+  await expect(page.locator('#plog-words')).toHaveAttribute('placeholder', 'Add a project update');
+  const body = sheet.locator('.sheet-body');
+  await body.evaluate((el) => { el.scrollTop = 300; });
+  const at = await body.evaluate((el) => el.scrollTop);
+  expect(at).toBeGreaterThan(100);
+  await sheet.locator('[data-page-tab="log"]').click();
+  await expect(sheet.locator('.page-main')).toBeHidden();
+  const words = sheet.locator('#log-words');
+  await expect(words).toHaveAttribute('placeholder', 'Add an update to this page');
+  const log = await sheet.locator('.page-log').boundingBox();
+  expect(log.width).toBeLessThanOrEqual(561); // a reading column
+  await words.fill('Made-up: tabs update');
+  await words.press('Enter');
+  await expect(sheet.locator('[data-page-tab="log"]')).toHaveText('Log · 1');
+  await expect(page.locator('#plog .sc-stage.now')).toContainText('Made-up: tabs update'); // in the current stage
+  await expect(page.locator('#plog .stage-col')).toBeVisible();
+  await sheet.locator('[data-page-tab="words"]').click();
+  await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(at - 2); // back where the writing was
+  expect(problems).toEqual([]);
+});

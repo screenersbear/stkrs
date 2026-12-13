@@ -28,7 +28,7 @@ export function phaseAskHtml(page, what) {
 }
 
 // The log as one thread, or '' when the page is in no thread (its own log shows as in 8B).
-export function threadLogHtml(page, scraps) {
+export function threadLogHtml(page, scraps, { bar } = {}) {
   const pages = threadOf(scraps, page);
   if (pages.length < 2) return '';
   const own = entriesOf(page.text);
@@ -43,7 +43,7 @@ export function threadLogHtml(page, scraps) {
   };
   const others = pages.filter((p) => p.id !== page.id);
   const hint = others.length === 1 ? `Press ${phaseOf(others[0])} to open that page. Its updates stay there.` : 'Press a page to open it. Its updates stay there.';
-  return `<aside class="page-log thread-log" aria-label="Log"><h3 class="sh">Log · the whole thread</h3>${addBarHtml('log-words')}`
+  return `<aside class="page-log thread-log" aria-label="Log"><h3 class="sh">Log · the whole thread</h3>${addBarHtml('log-words', bar)}`
     + `<div class="thread-body">${pages.map(part).join('')}<p class="thread-hint">${esc(hint)}</p></div></aside>`;
 }
 
