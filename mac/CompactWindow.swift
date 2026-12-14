@@ -1,5 +1,5 @@
-// The small form: the same page in a small floating window that stays on top (the jot box and the newest scraps), for
-// catching a thought while another app is in front. The web view moves over and back, so nothing reloads.
+// The small form: the same page in a small window of its own (the jot box and the newest scraps), for
+// catching a thought without the full window. The web view moves over and back, so nothing reloads.
 import AppKit
 import WebKit
 
@@ -25,16 +25,17 @@ final class CompactMode: NSObject, NSWindowDelegate {
 
     private func make() -> CompactWindow {
         let made = CompactWindow(contentRect: NSRect(origin: .zero, size: CompactMode.size),
-                                 styleMask: [.borderless, .resizable, .nonactivatingPanel], backing: .buffered, defer: false)
+                                 styleMask: [.borderless, .resizable], backing: .buffered, defer: false)
         made.title = "STKRS"
         made.isOpaque = false
         made.backgroundColor = .clear
         made.hasShadow = true
         made.minSize = NSSize(width: 320, height: 380)
-        made.isFloatingPanel = true
-        made.level = .floating
+        // An ordinary window, not one that floats over other apps (Starky, 2026-12-14: only the REF app and Mother's
+        // floating head stay on top in their small form). It goes behind other apps like any window.
+        made.isFloatingPanel = false
+        made.level = .normal
         made.hidesOnDeactivate = false
-        made.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         made.isReleasedWhenClosed = false
         made.delegate = self
         return made
