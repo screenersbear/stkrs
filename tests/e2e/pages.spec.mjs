@@ -46,7 +46,7 @@ test('a 2,000-word page: from the Mac to the phone and back with every word the 
   // The words grow with the page: the sheet scrolls, never a little box inside it.
   expect(await words.evaluate((el) => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
   // The caret to the very end (Cmd+End does not move it in a Mac browser, so the words went in at the start).
-  await words.evaluate((el) => el.toEnd());
+  await words.evaluate(async (el) => { await customElements.whenDefined('page-words'); el.toEnd(); }); // the element may still be loading
   await words.pressSequentially(' and more');
   await expect.poll(() => sent.length, { timeout: 10_000 }).toBeGreaterThan(0);
   const last = sent.at(-1);
@@ -74,9 +74,9 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   await page.locator('#view-wall .card', { hasText: 'Grow checklist test' }).locator('.card-open').click();
   await page.locator('[data-act="grow"]').click(); // asks first, in the popup
   await page.locator('.ask [data-ask="yes"]').click();
-  const words = page.locator('.sheet #words');
+  const words = page.locator('.sheet page-words#words'); // the page's, never the checklist's own text box still on screen
   await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n- [ ] tape');
-  await words.evaluate((el) => el.toEnd());
+  await words.evaluate(async (el) => { await customElements.whenDefined('page-words'); el.toEnd(); }); // the element may still be loading
   await page.locator('.write-tool[data-tool="heading"]').click();
   await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n## tape');
   await page.locator('.write-tool[data-tool="checkbox"]').click();
