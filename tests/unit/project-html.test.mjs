@@ -93,7 +93,7 @@ describe('projectSettingsHtml', () => {
     const html = projectSettingsHtml(project({ text: 'an app', wallColor: 'butter' }));
     expect(html).toContain('<input id="set-name" class="set-line" maxlength="120" value="Summoning &lt;sickness&gt;"');
     expect(html).toContain('placeholder="What it is about">an app</textarea>');
-    expect(html.match(/class="swatch"/g)).toHaveLength(5);
+    expect(html.match(/class="b-choice swatch"/g)).toHaveLength(5);
     expect(html).toContain('data-wall="butter" aria-pressed="true" aria-label="Butter"><span style="background:#FBF3D0"></span><b>Butter</b>');
     expect(html).toContain('data-wall="mint" aria-pressed="false"');
     expect(html).toContain('data-set="scatter">Put its stickers back on the main wall</button>');
@@ -211,7 +211,7 @@ describe('stages on the folder, in the head, and archiving (handoff 9C)', () => 
     expect(projectHeadHtml(project({ stages }))).toContain('data-life');
   });
   it('settings offers Archive project, or Restore project once archived', () => {
-    expect(projectSettingsHtml(project())).toContain('<button type="button" class="text-btn set-scatter" data-set="archive">Archive project</button>');
+    expect(projectSettingsHtml(project())).toContain('<button type="button" class="b-second set-scatter" data-set="archive">Archive project</button>');
     expect(projectSettingsHtml(project())).not.toContain('Restore project');
     expect(projectSettingsHtml(project({ archived: '2026-12-09T10:00:00.000Z' }))).toContain('data-set="restore">Restore project</button>');
   });

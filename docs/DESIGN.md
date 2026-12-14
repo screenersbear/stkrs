@@ -271,6 +271,53 @@ behind the cards, a big dot cropped at each card's corner.
    then the wall of cards. Pressing a ring or a shelf shows only its cards (the shelf's row on a chartreuse block, "Only
    Video. Show every shelf" above them); pressing it again shows them all.
 
+## One family of buttons (handoff 19, mockup 13-buttons)
+
+Every pressable thing is one of six kinds, drawn once in `ui/styles/base.css` (THE BUTTON FAMILY) and nowhere else.
+`tests/e2e/button-family.spec.mjs` opens every screen and popup on both looks and fails on a pill-shaped button, an
+underlined action, or a "Not now" / "Cancel" that looks different from the others.
+
+1. **Main action** `.b-main`: solid chartreuse, radius 8, 48 high, ink 700 15px. One per screen, sheet or popup.
+2. **Second action** `.b-second`: the same block in paper with a 1px ink edge. Every way out, and every other action
+   that has words. Beside the main action at its height (`.b-row`, `.ask-buttons`); the main one takes the spare width.
+3. **Ring** `.ring-btn`: 44px circle, 1.5px ink, one line icon (words, when there are any, sit beside or under it).
+4. **Choice** `.b-choice`: white, 1px ink, radius 8, 36 high (44 to press), 500; chartreuse and bold once picked.
+5. **Switch**: quiet capitals, chartreuse behind the open one (`.tab`, `.nb-tab`, `.b-switch`).
+6. **Link**: underlined words that go to another page or note (an `<a>`, or `.b-link`). Never an action.
+
+**Every button, by screen** (phone and Mac alike unless it says):
+- **Top bar:** STKRS, Wall / Routes (switch); search, Options, the Mac sidebar button (rings); the windowed-mode bar's
+  four window buttons keep their own rule (taste.md).
+- **Main wall:** shelf rings (rings, a choice of shelf); the Mac shelf list (choice rows); the green bar at rest and its
+  plus (main action and ring); a card's title (opens the note: link, underlined only on hover), its pin ring and page
+  plus (rings); Earlier rows (links); Projects folders (open: link), New project (ring); "Pair it with your Mac" and
+  "Back to the wall" (second actions).
+- **The open green box:** X (ring), Checklist / Page (switch), Save (main action, drawn in ink because the box itself is
+  chartreuse), the paperclip (ring), a picked file's x (ring-sized press).
+- **A note or page:** back (ring), the shelf name (opens Move: a quiet chooser, never underlined), the kind dot (ring),
+  Pin / Grow / Attach / Move / Share / Archive / Bin / Close (rings with words under them), Bin's armed "Sure?" (ring,
+  crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
+  Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
+  and its Next phase ring (ring); phase picks (choices); "New page for the shoot" (main) and "Just mark it" (second);
+  the stage offer's "Start Shoot stage" (main) and "Not now" (second); a log update's x and the bar's clip and plus
+  (rings); a file's name (link) and Remove (second); Usual size (second).
+- **Move:** "Start a project from this" (ring with its words beside it); stage, shelf, kind and project rows (choices as
+  list rows with their dot); "Let STKRS sort it again" and "Back on the main wall" (second actions).
+- **Popups** (`ui/components/ask.js`): the main action (main) and Not now / Cancel (second); names you have used
+  (choices); Archive's became rings (rings); "Add a file" (second); a chip's x (ring-sized press); Share's PDF / Card /
+  Link (choices, big, with a line under each).
+- **Project:** back and settings (rings); Wall / Notebook / Stages (switch); the stage path and its plus (ring);
+  "All stages" (ring with words); in the notebook, New page (ring with words) and its pages and stickers (links).
+- **Project settings:** wall colours (choices with a small colour dot); "Put its stickers back on the main wall",
+  "Archive project" / "Restore project" (second actions); Save (main) and Not now (second).
+- **Stages column:** the update bar's clip and plus (rings); a stage's name (shows it alone: a quiet chooser, boxed
+  when picked); Next stage (ring); Rename and Remove (second actions; Remove keeps its two presses, crimson when armed);
+  what came in (links).
+- **Options and How it works:** How STKRS works, Open the archive, Sync now, Unpair this phone, Copy the link, Make a
+  phone key, Show the folder in Finder, Got it (second actions); back (ring).
+- **The toast:** Undo (second action).
+- **Routes:** each route row (link to its note).
+
 ## The icon and the menu bar
 
 Icon D: three overlapping dots (paper, ink, violet) on the jot bar's green #E2E600, printed over each other, the middle

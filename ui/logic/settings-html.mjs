@@ -16,7 +16,7 @@ export function stepHtml(line, joined) {
   return `<p class="step-row">${dotSvg({ color: INK, cut: 'full' }, 20)}<span class="join${joined ? '' : ' off'}"></span>${joined ? dotSvg({ color: INK, cut: 'full' }, 20) : ringSvg(20)}<span>${esc(line)}</span></p>`;
 }
 
-const keyBlock = `<button type="button" class="text-btn" data-act="how">How STKRS works</button><h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
+const keyBlock = `<button type="button" class="b-second" data-act="how">How STKRS works</button><h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
 const shelves = (scraps) => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { s: 20 })}${projectsHtml(scraps)}${archiveHtml(scraps)}`;
 
 // Projects: how many there are. New project is the dashed folder at the end of the wall's Projects row (handoff 9A).
@@ -30,7 +30,7 @@ export function projectsHtml(scraps) {
 export function archiveHtml(scraps) {
   const n = scraps?.filter(isClosed).length ?? 0;
   const words = n ? `${n} ${n === 1 ? 'note' : 'notes'} put away, kept in your files.` : 'Nothing put away yet. Archive takes a note off the wall and keeps it.';
-  return `<h3 class="sh">Archive</h3><p class="dim">${words}</p><button type="button" class="text-btn" data-act="archive">Open the archive</button>`;
+  return `<h3 class="sh">Archive</h3><p class="dim">${words}</p><button type="button" class="b-second" data-act="archive">Open the archive</button>`;
 }
 
 // mac: { scraps, folder, mother, line, pairLink, pairError, qr (svg), textSize }
@@ -38,16 +38,16 @@ export function macSettingsHtml(s) {
   const pair = s.pairLink
     ? `<li><p><b>Scan this with your iPhone's camera.</b> STKRS opens. Tap Share, then Add to Home Screen. From then on, anything you jot there is on this Mac in seconds.</p>
         <div class="qr" aria-label="Pairing code for your phone">${s.qr}</div>
-        <button type="button" class="text-btn" data-act="copy-link">No camera handy? Copy the link for Safari on the phone</button></li>`
+        <button type="button" class="b-second" data-act="copy-link">No camera handy? Copy the link for Safari on the phone</button></li>`
     : `<li><p>Make a key that can only reach your private notes. GitHub opens with it filled in: under Repository access choose <b>Only select repositories</b>, pick <b>rounds-data</b> (your one sync repository; a key you already made for it works too), then Generate token and copy it.</p>
-        <button type="button" class="text-btn" data-act="new-key">Make a phone key on GitHub</button></li>
+        <button type="button" class="b-second" data-act="new-key">Make a phone key on GitHub</button></li>
       <li><p>Paste the key here. STKRS checks it, then shows a code. The key is never kept on this Mac.</p>
         <form class="line-form" data-own="key"><label class="visually-hidden" for="phone-key">Phone key</label><input id="phone-key" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button type="submit" class="ring-btn small" aria-label="Check the key">${icon('done', 18)}</button></form>
         ${s.pairError ? `<p class="field-error">${esc(s.pairError)}</p>` : ''}</li>`;
   return `${head}<div class="sheet-body options">${textSizeHtml(s.textSize ?? defaultSize('mac'), 'mac')}${shelves(s.scraps)}
     <h3 class="sh">Your phone</h3>${stepHtml(s.line || 'Your phone sends scraps to your private notes; this Mac picks them up by itself.', !!s.line)}<ol class="steps">${pair}</ol>
     <h3 class="sh">Your notes</h3><p class="dim">Every scrap is one plain markdown file, here and in your private sync repository rounds-data, in its stkrs folder. Mother, Claude or any app can read them.</p>
-      <p><code>${esc(s.folder)}</code></p><button type="button" class="text-btn" data-act="folder">Show the folder in Finder</button>
+      <p><code>${esc(s.folder)}</code></p><button type="button" class="b-second" data-act="folder">Show the folder in Finder</button>
     <h3 class="sh">Mother</h3>${stepHtml(s.mother ? 'Connected: she reads your scraps and hears what each one became.' : 'Mother is not on this Mac yet.', !!s.mother)}
     ${keyBlock}</div>`;
 }
@@ -55,7 +55,7 @@ export function macSettingsHtml(s) {
 // phone: { scraps, paired, line, standalone, textSize }
 export function phoneSettingsHtml(s) {
   const pairing = s.paired
-    ? `${stepHtml(s.line || 'In step with your Mac', true)}<button type="button" class="text-btn" data-act="sync">Sync now</button> <button type="button" class="text-btn quiet" data-act="forget">Unpair this phone</button>`
+    ? `${stepHtml(s.line || 'In step with your Mac', true)}<button type="button" class="b-second" data-act="sync">Sync now</button> <button type="button" class="b-second" data-act="forget">Unpair this phone</button>`
     : `${stepHtml('Not paired yet: scraps stay on this phone.', false)}<p class="dim">Open STKRS on your Mac, go to Options, and scan the code it shows with this phone's camera. Or paste the link from your Mac here.</p>
        <form class="line-form" data-own="link"><label class="visually-hidden" for="pair-link">Pairing link</label><input id="pair-link" placeholder="Paste the link from your Mac" autocomplete="off" spellcheck="false"><button type="submit" class="ring-btn small" aria-label="Pair">${icon('done', 18)}</button></form>`;
   const home = s.standalone ? '' : '<h3 class="sh">On your home screen</h3><p class="dim">In Safari tap Share, then Add to Home Screen. STKRS then opens like an app, straight to the jot line.</p>';

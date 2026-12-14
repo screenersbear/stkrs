@@ -43,8 +43,8 @@ export function stageColumnHtml(project, scraps, { picked = -1, armed = -1 } = {
     const began = s.i === 0 ? `<li class="sc-row sc-began">${RING}<span>Project started</span>${meta(dayOf(project.made))}</li>` : '';
     const rows = s.items.length || began ? `<ul class="sc-rows">${s.items.map(rowHtml).join('')}${began}</ul>` : '<p class="sc-empty">Nothing came in yet.</p>';
     const tools = real
-      ? `<p class="sc-tools"><button type="button" class="text-btn" data-stage-rename="${s.i}" aria-label="${esc(`Rename ${s.name}`)}">Rename</button>`
-        + `<button type="button" class="text-btn sc-remove" data-stage-remove="${s.i}"${armed === s.i ? ' data-armed="true"' : ''}>${armed === s.i ? 'Sure? Press again' : 'Remove'}</button></p>`
+      ? `<p class="sc-tools"><button type="button" class="b-second" data-stage-rename="${s.i}" aria-label="${esc(`Rename ${s.name}`)}">Rename</button>`
+        + `<button type="button" class="b-second sc-remove" data-stage-remove="${s.i}"${armed === s.i ? ' data-armed="true"' : ''}>${armed === s.i ? 'Sure? Press again' : 'Remove'}</button></p>`
       : '';
     return `<li class="sc-stage${s.now ? ' now' : ''}"><div class="sc-head">${name}<span class="sc-when">${esc(when)}</span>${s.now ? NEXT_STAGE : ''}</div>${rows}${tools}</li>`;
   };

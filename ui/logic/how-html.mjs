@@ -30,7 +30,7 @@ export function howHtml() {
   const head = `<div class="sheet-head"><button type="button" class="ring-btn" data-act="close" aria-label="Back to the wall">${icon('back')}</button>
   <span class="sh">How it works</span><span class="ring-space"></span></div>`;
   const rows = HOW.map((h) => `<li>${mark(h.cut)}<p><b>${esc(h.name)}</b>${esc(h.words)}</p></li>`).join('');
-  return `${head}<div class="sheet-body how"><ul class="how-list">${rows}</ul><button type="button" class="text-btn" data-act="close">Got it</button></div>`;
+  return `${head}<div class="sheet-body how"><ul class="how-list">${rows}</ul><button type="button" class="b-second" data-act="close">Got it</button></div>`;
 }
 
 // Whether it opens by itself: only the first time on this device, and never for an automated browser (the tests),

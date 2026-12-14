@@ -8,7 +8,7 @@ export function toast(text, bad = false, action = null) {
   if (action) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'toast-act';
+    button.className = 'b-second toast-act';
     button.textContent = action.label;
     button.onclick = () => { el.classList.remove('show'); action.run(); };
     el.append(button);

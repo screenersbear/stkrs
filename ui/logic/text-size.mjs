@@ -15,7 +15,7 @@ export function sizeOf(kept, mode) {
 
 // The slider in Options: from Smaller to Bigger, one pixel a step, and a way back to the usual size.
 export function textSizeHtml(size, mode) {
-  const back = size === defaultSize(mode) ? '' : ' <button type="button" class="text-btn" data-act="text-usual">Usual size</button>';
+  const back = size === defaultSize(mode) ? '' : ' <button type="button" class="b-second" data-act="text-usual">Usual size</button>';
   return `<h3 class="sh">Text size</h3><div class="text-size"><span class="small-a" aria-hidden="true">A</span>`
     + `<input type="range" id="text-size" min="${SMALLEST}" max="${BIGGEST}" step="1" value="${size}" aria-label="Text size">`
     + `<span class="big-a" aria-hidden="true">A</span></div>${back}`;

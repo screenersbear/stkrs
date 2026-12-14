@@ -137,3 +137,7 @@ export async function jotTitled(page, title, words, { asPage = false } = {}) {
   await page.locator('#capture-text').fill(words);
   await page.locator('#capture .jot-save').click();
 }
+
+// The caret to the start of its line. A Mac browser takes Home as "scroll to the top" and leaves the caret where it
+// is, so on a Mac the tests press Command-Left, the key a Mac person uses (seen on Starky's Mac, 2026-12-14).
+export const LINE_START = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home';

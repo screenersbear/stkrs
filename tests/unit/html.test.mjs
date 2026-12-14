@@ -134,7 +134,7 @@ describe('the wall', () => {
     const put = wallHtml(scraps, { now: NOW, archive: true });
     expect(put.match(/<article/g)).toHaveLength(3);
     expect(put).not.toContain('Reel 1<');
-    expect(put).toContain('<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="text-btn" data-filter="">Back to the wall</button></p>');
+    expect(put).toContain('<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="b-second" data-filter="">Back to the wall</button></p>');
     expect(put).toContain('aria-label="Archived"');
     expect(put).not.toContain('aria-label="Loose"');
     expect(wallHtml(scraps, { now: NOW, archive: true, shelf: 'Writing' }).match(/<article/g)).toHaveLength(1);
@@ -310,6 +310,6 @@ describe('archiveHtml: the archive in Options', () => {
     expect(archiveHtml([])).toContain('Nothing put away yet.');
   });
   it('always has the way in, even with nothing or bad input', () => {
-    for (const list of [[], undefined, null]) expect(archiveHtml(list)).toBe('<h3 class="sh">Archive</h3><p class="dim">Nothing put away yet. Archive takes a note off the wall and keeps it.</p><button type="button" class="text-btn" data-act="archive">Open the archive</button>');
+    for (const list of [[], undefined, null]) expect(archiveHtml(list)).toBe('<h3 class="sh">Archive</h3><p class="dim">Nothing put away yet. Archive takes a note off the wall and keeps it.</p><button type="button" class="b-second" data-act="archive">Open the archive</button>');
   });
 });

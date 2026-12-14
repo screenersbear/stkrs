@@ -55,17 +55,15 @@ html.mac .top-band > .project-head { margin: 0 var(--gut); padding-top: 14px; }
 html[data-project] .view.wall, html.phone[data-project] main { background: var(--project-wall, var(--paper)); }
 
 /* Project settings: a sheet at the foot of the phone, a popup on the Mac. Name and description on ink lines, the wall
-   colours as round swatches; the chosen one has a thick ink ring and its name in ink, so colour is not the only sign. */
+   colours as choices with a small dot; the chosen one is chartreuse with its name in bold, so colour is not the only sign. */
 .project-set h2.sh { margin-bottom: 4px; }
 .set-line { display: block; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: none; resize: none; font: 400 calc(16px + var(--plus))/1.35 var(--sans); color: var(--ink); }
 .set-line:focus { outline: none; border-bottom-width: 2px; padding-bottom: 7px; }
-.swatches { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; }
-.swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 54px; min-height: 44px; color: var(--grey); font: 500 calc(12px + var(--plus)) var(--sans); }
-.swatch span { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--ink); }
-.swatch[aria-pressed="true"] span { border-width: 3px; }
-.swatch[aria-pressed="true"] b { color: var(--ink); }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* Wall colours are choices (19): the colour as a small dot beside its name. */
+.swatch { gap: 8px; }
+.swatch span { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1px solid var(--ink); }
 .swatch b { font-weight: inherit; }
-.swatch[aria-pressed="true"] b { font-weight: 700; }
-.set-scatter { display: block; margin-top: 18px; min-height: 44px; }
+.set-scatter { display: flex; width: 100%; margin-top: 12px; } /* second actions (19) */
 html.phone .project-back { align-items: end; padding: 0; }
 html.phone .project-back .project-set { width: 100%; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: calc(16px + var(--safe-bottom)); }

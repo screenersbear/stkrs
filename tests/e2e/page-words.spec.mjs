@@ -2,7 +2,7 @@
 // note to grow it from, and in a page a heading is big, a bullet a dot and a checkbox a ring, with no # or - [ ]
 // showing. Return carries a list on to the next line; the file is still plain markdown.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, LINE_START } from './_helpers.mjs';
 
 const valueOf = (words) => words.evaluate((el) => el.value);
 
@@ -92,7 +92,7 @@ test('a page shows headings, bullets and boxes as they look, and lists carry on 
   await page.keyboard.type('neon');
   await expect.poll(() => valueOf(words)).toBe('# Plan\n- fog\n- [ ] tape\n- [ ] gels\nNotes after\n- haze\n- neon');
   // Backspace before a bullet's first letter makes it a plain line again.
-  await page.keyboard.press('Home');
+  await page.keyboard.press(LINE_START);
   await page.keyboard.press('Backspace');
   await expect.poll(() => valueOf(words)).toMatch(/- haze\nneon$/);
   // The ring ticks the box.
