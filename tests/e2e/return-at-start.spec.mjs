@@ -1,7 +1,7 @@
 // Return before an item's first letter (Starky, 2026-12-09: "move that current entry down an entry and let me type
 // where I left the cursor"): in an open checklist and on the jot bar with Checklist on. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { jot } from './_helpers.mjs';
+import { jot, LINE_START } from './_helpers.mjs';
 
 test('open checklist: Return before the first letter moves the item down, and typing goes where the caret was', async ({ page }) => {
   await page.goto('/');
@@ -10,7 +10,7 @@ test('open checklist: Return before the first letter moves the item down, and ty
   const items = page.locator('.sheet .item-words[data-line]');
   await expect(items).toHaveCount(2);
   await items.nth(1).click();
-  await page.keyboard.press('Home');
+  await page.keyboard.press(LINE_START);
   await page.keyboard.press('Enter');
   await page.keyboard.type('Made-up bread');
   await expect(items).toHaveCount(3);
