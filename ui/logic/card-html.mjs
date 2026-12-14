@@ -6,7 +6,7 @@
 import { escapeHtml as esc } from './markdown.mjs';
 import { itemsOf, pointsOf, shownTitle, splitItems } from './words.mjs';
 import { labelOf } from './became.mjs';
-import { dotColor, dotSvg, KIND_WORDS, lookOfScrap, ringSvg } from './dots.mjs';
+import { cardStyle, dotColor, dotSvg, KIND_WORDS, lookOfScrap, ringSvg } from './dots.mjs';
 import { marked } from './highlight.mjs';
 import { typeSizeOf } from './note-type.mjs';
 import { cardFilesHtml } from './attachments.mjs';
@@ -134,7 +134,7 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = 
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelf}${hers ? ', by Mother' : ''}${scrap.pinned ? ', pinned' : ''}${foot ? `, ${foot}` : ''}`;
   const joined = scrap.grewFrom || scrap.cameFrom; // a dotted route joins it to its note, or to the page it came from
   const grew = joined ? ` data-grew="${esc(joined)}"` : '';
-  return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}" style="--shelf: ${dotColor(scrap.shelf)}"${grew}${grown ? ' data-grown="true"' : ''}>`
+  return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}" style="${cardStyle(scrap)}"${grew}${grown ? ' data-grown="true"' : ''}>`
     + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span>${hers ? '<span class="card-by">by Mother</span>' : ''}${cardPinHtml(scrap, title)}</p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
     + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}${cardLogButtonHtml(scrap)}</article>`;

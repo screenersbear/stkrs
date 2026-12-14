@@ -4,7 +4,7 @@
 // either opens the note whole. And the heading over the wall when he picks a shelf: its dot, "Shelf · 10 loose", the
 // shelf's name big, and "All shelves" with a ring X. Pure strings.
 import { escapeHtml as esc } from './markdown.mjs';
-import { dotColor, dotSvg, KIND_WORDS, lookOfScrap } from './dots.mjs';
+import { cardStyle, dotColor, dotSvg, KIND_WORDS, lookOfScrap } from './dots.mjs';
 import { marked } from './highlight.mjs';
 import { shownTitle } from './words.mjs';
 import { icon } from './icons.mjs';
@@ -17,7 +17,7 @@ export function shortDate(scrap) {
 }
 
 const shelfOf = (scrap) => scrap.shelf || 'Ideas';
-const washed = (scrap) => `style="--shelf: ${dotColor(scrap.shelf)}"`;
+const washed = (scrap) => `style="${cardStyle(scrap)}"`;
 
 // One row under Earlier. query: search words, on the highlighter.
 export function rowHtml(scrap, { query = '' } = {}) {
