@@ -9,7 +9,7 @@ import { itemsOf, pointsOf, shownTitle, splitItems, tally } from './words.mjs';
 import { ALL_SHELVES, placedBy } from './sort.mjs';
 import { BECAME, isClosed, labelOf, shortLabel } from './became.mjs';
 import { icon } from './icons.mjs';
-import { dotColor, dotSvg, KINDS_SHOWN, lookOfScrap, ringSvg } from './dots.mjs';
+import { dotColor, dotSvg, KINDS_SHOWN, lookOfScrap, ringSvg, TINTS } from './dots.mjs';
 import { wordCount } from './wall-html.mjs';
 import { noteFilesHtml } from './attachments.mjs';
 import { captionFieldHtml } from './captions.mjs';
@@ -60,6 +60,16 @@ export function topHtml(scrap, { open = false } = {}) {
 export function kindsHtml(scrap) {
   const color = dotColor(scrap.shelf);
   return `<div class="kind-panel"><h3 class="sh">What kind of note</h3><ul class="kind-picks">${KINDS_SHOWN.map((k) => `<li><button type="button" class="pick" data-kind="${k.kind}" aria-pressed="${k.kind === scrap.kind}">${dotSvg({ color, cut: k.cut }, 16)}<span>${esc(k.name.replace(/^./, (c) => c.toUpperCase()))}</span></button></li>`).join('')}</ul></div>`;
+}
+
+// Colour (Starky, 2026-12-14): the note's paper, as round swatches. "Shelf" first (its shelf wash, no tint), then the
+// light papers. The chosen one has a thick ring and its name in bold, so colour is never the only sign. It sits in the
+// kind panel's place, so the Mac popup gives it the whole view like Move and Kind (ui/styles/log.css).
+export function tintHtml(scrap) {
+  const on = TINTS.some((t) => t.id === scrap.tint) ? scrap.tint : '';
+  const wash = `color-mix(in srgb, ${dotColor(scrap.shelf)} 13%, #fff)`;
+  const swatch = (id, name, fill) => `<button type="button" class="swatch" data-tint="${id}" aria-pressed="${id === on}" aria-label="${name}"><span style="background:#fff;background:${fill}"></span><b>${name}</b></button>`;
+  return `<div class="kind-panel tint-panel"><h3 class="sh">Colour</h3><div class="swatches" role="group" aria-label="Colour">${swatch('', 'Shelf', wash)}${TINTS.map((t) => swatch(t.id, t.name, t.hex)).join('')}</div></div>`;
 }
 
 // A checklist's items: a dot that ticks it, then its words to type straight into. The last row adds one more. What is
@@ -139,7 +149,7 @@ export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
   // Attach adds a photo or a file (Starky, 2026-12-06); the picker is the hidden input beside it.
   // Share: a PDF, a card or a link (Starky, 2026-12-12; ui/components/share.js), down here with the others (his ask).
   const attach = `${act('attach', 'attach', 'Attach')}<input type="file" class="file-pick" multiple hidden aria-hidden="true" tabindex="-1">`;
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}</div>`;
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}${act('colour', 'colour', 'Colour', ` aria-expanded="${open === 'colour'}"`)}</div>`;
 }
 
 // Where it went, as he said when he archived it (`filed_note`), kept with the note after Restore too. A note from
@@ -153,5 +163,5 @@ export function filedHtml(scrap) {
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
   const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || logHtml(scrap, { bar: view.docked ? PAGE_BAR : undefined })}</div>` : writing;
-  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${view.open === 'colour' ? tintHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }
