@@ -189,9 +189,7 @@ test('on the Mac the box drops down from the bar, over the wall, and a click on 
 // clear end at the bottom of the screen too".
 const dragOn = (page, selector) => page.evaluate((sel) => {
   const el = document.querySelector(sel);
-  const b = el.getBoundingClientRect();
-  const touch = new Touch({ identifier: 1, target: el, clientX: b.left + 4, clientY: b.top + 4 });
-  const move = new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [touch], targetTouches: [touch], changedTouches: [touch] });
+  const move = new Event('touchmove', { bubbles: true, cancelable: true }); // WebKit won't build a Touch by hand
   el.dispatchEvent(move);
   return move.defaultPrevented;
 }, selector);
