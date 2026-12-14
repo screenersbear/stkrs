@@ -39,7 +39,10 @@ html.phone .jot { padding-left: 14px; }
 .jot.open { display: grid; grid-template-columns: auto 1fr auto auto auto; grid-template-rows: auto auto minmax(0, 1fr); align-items: center;
   background: var(--band); animation: compose-open .22s ease-out; }
 html.phone .jot.open { position: fixed; z-index: 40; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100%); margin: 0;
-  padding: max(12px, env(safe-area-inset-top)) 14px 0; border-radius: 0; }
+  padding: max(12px, env(safe-area-inset-top)) 14px var(--jot-foot); border-radius: 0; overscroll-behavior: none; touch-action: none;
+  --jot-foot: max(14px, var(--safe-bottom)); } /* a clear end: the green stops above the screen's edge (Starky, 2026-12-14) */
+html.phone[data-keys] .jot.open { --jot-foot: 10px; } /* the keyboard is up: just above it */
+html.phone .jot.open .jot-box textarea, html.phone .jot.open .jot-picked { touch-action: pan-x pan-y; overscroll-behavior: contain; }
 html:not(.phone) .top-band { position: relative; }
 html:not(.phone) .jot.open { position: absolute; z-index: 25; left: var(--gut); right: var(--gut); top: var(--jot-top, 0px); margin: 0;
   height: min(640px, calc(100vh - var(--jot-top, 0px) - 120px)); min-height: 340px; padding: 12px 14px 14px; border: 1px solid var(--ink); border-radius: 12px; }
@@ -67,11 +70,11 @@ html:not(.phone) .jot.open { position: absolute; z-index: 25; left: var(--gut); 
 .jot.open .jot-head textarea { min-height: 0; padding: 0; font: 600 calc(22px + var(--plus) / 2)/calc(27px + var(--plus) / 2) var(--sans); }
 .jot.open .jot-head textarea::placeholder { opacity: .45; }
 .jot.open .jot-box { grid-area: 3 / 1 / 4 / 6; align-self: stretch; min-height: 0; background: var(--chartreuse); padding: 14px 16px 64px; }
-html:not(.phone) .jot.open .jot-box { border-radius: 0 0 10px 10px; }
+.jot.open .jot-box { border-radius: 0 0 10px 10px; }
 .jot.open .jot-box textarea { height: 100%; max-height: none; min-height: 0; padding: 0; overflow: auto; font: 500 calc(16px + var(--plus) / 2)/calc(25px + var(--plus) / 2) var(--sans); }
 .jot.open .jot-box textarea::placeholder { opacity: .6; }
-.jot.open .jot-attach { position: absolute; right: 26px; bottom: 10px; width: 44px; height: 44px; border: 1.3px solid var(--ink); border-radius: 50%; }
+.jot.open .jot-attach { position: absolute; right: 26px; bottom: calc(var(--jot-foot, 0px) + 10px); width: 44px; height: 44px; border: 1.3px solid var(--ink); border-radius: 50%; }
 html:not(.phone) .jot.open .jot-attach { right: 28px; bottom: 26px; }
-.jot.open .jot-picked { position: absolute; left: 26px; right: 80px; bottom: 14px; margin: 0; flex-wrap: nowrap; overflow-x: auto; }
+.jot.open .jot-picked { position: absolute; left: 26px; right: 80px; bottom: calc(var(--jot-foot, 0px) + 14px); margin: 0; flex-wrap: nowrap; overflow-x: auto; }
 html:not(.phone) .jot.open .jot-picked { left: 30px; bottom: 30px; }
 html.phone[data-composing] main { z-index: 6; } /* main is fixed (its own layer): lift it over the top bar while the box is open */
