@@ -102,12 +102,14 @@ function render() {
 
 // A project's notebook (handoff 9B). On the Mac a page opens docked at the right, and the newest page is opened there
 // the first time the notebook is shown; on the phone a page opens full screen.
+// The Small window docks nothing: a page opens over it as a note does, and none opens by itself.
 function showNotebook(project, only) {
   const mac = state.look !== 'phone';
-  const pane = renderNotebook($('view-wall'), { scraps: only ? state.scraps.filter((s) => isProject(s) || only.has(s.id)) : state.scraps, project, open: openNow()?.docked ? state.open : '', mac,
-    onOpen: (id) => open(id, { typeNow: false, inside: mac ? pane : null }), onNewPage: () => newPage(project, pane) });
+  const dock = mac && !root.classList.contains('small');
+  const pane = renderNotebook($('view-wall'), { scraps: only ? state.scraps.filter((s) => isProject(s) || only.has(s.id)) : state.scraps, project, open: openNow()?.docked ? state.open : '', mac, dock,
+    onOpen: (id) => open(id, { typeNow: false, inside: dock ? pane : null }), onNewPage: () => newPage(project, dock ? pane : null) });
   showFiles($('view-wall'), state.store);
-  if (!mac || state.bookShown === project.id || openNow()) return;
+  if (!dock || state.bookShown === project.id || openNow()) return;
   state.bookShown = project.id;
   const first = $('view-wall').querySelector('.nb-page');
   if (first) open(first.dataset.open, { inside: pane });
@@ -252,8 +254,9 @@ async function start() {
   wireSideToggle($('side-btn'), () => { if (state.view === 'wall') render(); });
   capture = wireCapture({ form: $('capture'), onKeep: keep }); // the title-first box, on the phone and the Mac (handoff 15)
   if (state.mode !== 'phone') {
-    const bar = makeWindowBar({ onCompact: (on) => { bar.setSmall(on); bar.post({ compact: on }); toast(on ? 'Small window.' : 'Full window.'); } });
-    window.bwCompact = (on) => bar.setSmall(on);
+    const small = (on) => { bar.setSmall(on); if (openNow()?.docked) openNow().close(true); else render(); }; // a docked page can't fit the Small window
+    const bar = makeWindowBar({ onCompact: (on) => { small(on); bar.post({ compact: on }); toast(on ? 'Small window.' : 'Full window.'); } });
+    window.bwCompact = small;
     window.bwCapture = () => { state.view = 'wall'; render(); capture.focus(); };
   } else if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
