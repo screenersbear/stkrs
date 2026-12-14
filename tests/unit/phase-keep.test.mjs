@@ -127,11 +127,11 @@ describe('phasesNow and the card', () => {
   it('the foot reads "Page · now a newsletter", on the card too', () => {
     const kept = keepHere(line, 'newsletter', { date: D(13), offset: 0 });
     expect(footOf(kept, D(20).getTime(), 'a newsletter')).toBe('Page · now a newsletter');
-    expect(footOf(kept, D(20).getTime())).toBe('Page · 1 update');
+    expect(footOf(kept, D(20).getTime())).toBe('Page · 9 words'); // the phase line is a part's heading, not an update
     expect(cardHtml(kept, D(20).getTime(), { phase: 'a newsletter' })).toContain('Page · now a newsletter');
   });
-  it('"Started as" lines are never counted as updates', () => {
-    expect(updateCount(keepHere(line, 'post', { date: D(13), offset: 0 }).text)).toBe(1);
+  it('"Started as" and "Next phase" lines are never counted as updates', () => {
+    expect(updateCount(keepHere(line, 'post', { date: D(13), offset: 0 }).text)).toBe(0);
   });
 });
 
@@ -139,7 +139,7 @@ describe('phaseLogHtml', () => {
   const kept = keepHere(line, 'newsletter', { date: D(13), offset: 0 });
   it('the parts drawn: Phase 2 · now with the bar, then Phase 1 with its dates and lines', () => {
     const html = phaseLogHtml(kept, [kept]);
-    expect(html).toContain('<aside class="page-log phase-log" aria-label="Log"><h3 class="sh">Log · 1 update</h3>');
+    expect(html).toContain('<aside class="page-log phase-log" aria-label="Log"><h3 class="sh">Log · 0 updates</h3>');
     expect(html).toContain('<section class="phase-part now"><p class="sh">Phase 2 · now</p><p class="pp-name">Newsletter</p><p class="pp-when">since 13 Dec</p><form class="log-add"');
     expect(html).toContain('<p class="thread-none">Nothing in this part yet.</p></section>');
     expect(html).toContain('<section class="phase-part"><p class="sh">Phase 1</p><p class="pp-name">Idea</p><p class="pp-when">1 Dec to 13 Dec</p>');
@@ -152,7 +152,7 @@ describe('phaseLogHtml', () => {
     const html = phaseLogHtml(withOne, [withOne], { bar: 'Add an update to this page' });
     expect(html).toContain('<p class="pp-when">13 Dec</p>');
     expect(html).toContain('placeholder="Add an update to this page"');
-    expect(html).toContain('Log · 3 updates');
+    expect(html).toContain('Log · 1 update');
     expect(html).not.toContain('Nothing in this part yet.');
   });
   it('nothing kept here: nothing drawn', () => expect(phaseLogHtml(line, [line])).toBe(''));

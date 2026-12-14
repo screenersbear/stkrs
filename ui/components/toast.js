@@ -3,13 +3,16 @@
 // example Undo) the line carries one button and stays a little longer so there is time to press it.
 let timer = null;
 
-// Never over a button (handoff 20): with an open note's action rings at the foot, the line sits just above them.
+// Never over a button (handoff 20): with an open note's action rings, or its pinned update bar, at the foot, the line
+// sits just above them.
 function lift(el) {
   el.style.bottom = '';
-  const acts = [...document.querySelectorAll('.sheet .acts')].map((a) => a.getBoundingClientRect()).find((r) => r.height > 0);
   const box = el.getBoundingClientRect();
-  if (acts && box.bottom > acts.top && box.top < acts.bottom) el.style.bottom = `${Math.max(0, innerHeight - acts.top + 10)}px`;
+  const under = [...document.querySelectorAll('.sheet .acts, .sheet .log-add')].map((a) => a.getBoundingClientRect())
+    .filter((r) => r.height > 0 && box.bottom > r.top && box.top < r.bottom);
+  if (under.length) el.style.bottom = `${Math.max(0, innerHeight - Math.min(...under.map((r) => r.top)) + 10)}px`;
 }
+
 export function toast(text, bad = false, action = null) {
   const el = document.getElementById('toast');
   if (!el || !text) return;

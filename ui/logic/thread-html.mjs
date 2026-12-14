@@ -89,7 +89,8 @@ export function stageOfferHtml(project, what) {
 const stopHtml = (s, page) => {
   if (s.more) return `<li class="tstop tmore"><button type="button" class="tstop-in" data-trail-more aria-label="${s.more} more"><span class="pad"><span class="tmore-n">+${s.more}</span></span></button></li>`;
   if (s.me) {
-    return `<li class="tstop this" aria-current="page"><span class="tstop-in"><span class="pad">${dotSvg({ ...lookOfScrap(page), pinned: false }, 20)}</span>`
+    const own = s.kept ? dotSvg({ color: dotColor(page.shelf), cut: 'full' }, 14) : dotSvg({ ...lookOfScrap(page), pinned: false }, 20); // kept here: a plain dot in its shelf colour
+    return `<li class="tstop this" aria-current="page"><span class="tstop-in"><span class="pad">${own}</span>`
       + `<span class="tname">${esc(s.label)}</span>${s.kept ? '' : '<small>this page</small>'}</span></li>`; // kept here: one page, so no "this page" (20)
   }
   const dot = `<span class="pad">${dotSvg({ color: s.shelf ? dotColor(s.shelf) : 'var(--grey)', cut: 'full' }, 14)}</span><span class="tname">${esc(s.label)}</span>`;

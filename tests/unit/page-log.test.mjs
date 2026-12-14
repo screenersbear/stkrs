@@ -158,8 +158,9 @@ describe('editUpdate and dropUpdate', () => {
 });
 
 describe('updateCount and logFiles', () => {
-  it('counts every update but "Started as a note"', () => {
-    expect(updateCount(PAGE)).toBe(3);
+  it('counts every update but "Started as a note" and the "Next phase" lines that head its parts (handoff 20)', () => {
+    expect(updateCount(PAGE)).toBe(2);
+    expect(updateCount(addUpdate('', { words: 'Next phase: a post' }, AT, 0))).toBe(1); // his own words are an update
     expect(updateCount('Plan')).toBe(0);
     expect(updateCount(addUpdate('', { words: 'Started as a note: x' }, AT, 0))).toBe(1); // his own words are an update
   });
