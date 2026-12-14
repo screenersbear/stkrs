@@ -24,7 +24,7 @@ describe('text size', () => {
     const usual = textSizeHtml(2, 'phone');
     expect(usual).toBe('<h3 class="sh">Text size</h3><div class="text-size"><span class="small-a" aria-hidden="true">A</span><input type="range" id="text-size" min="-2" max="10" step="1" value="2" aria-label="Text size"><span class="big-a" aria-hidden="true">A</span></div>');
     expect(textSizeHtml(6, 'phone')).toContain('value="6"');
-    expect(textSizeHtml(6, 'phone')).toMatch(/<\/div> <button type="button" class="text-btn" data-act="text-usual">Usual size<\/button>$/);
+    expect(textSizeHtml(6, 'phone')).toMatch(/<\/div> <button type="button" class="b-second" data-act="text-usual">Usual size<\/button>$/);
     expect(textSizeHtml(0, 'mac')).not.toContain('Usual size');
     expect(textSizeHtml(4, 'mac')).toContain('Usual size');
   });

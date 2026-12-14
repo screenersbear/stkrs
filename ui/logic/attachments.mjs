@@ -95,7 +95,7 @@ export function noteFilesHtml(scrap, captionHtml = () => '') {
   if (!files.length) return '';
   const one = (name) => `<li class="note-file${isImage(name) ? ' is-photo' : ''}">`
     + `<a class="file-open" data-file="${esc(name)}" target="_blank" rel="noopener">${isImage(name) ? `<img data-file="${esc(name)}" alt="${esc(shownName(name))}">` : fileLine(name)}</a>`
-    + `${isImage(name) ? captionHtml(name) : ''}<button type="button" class="file-drop" data-act="unfile" data-file="${esc(name)}" aria-label="Remove ${esc(shownName(name))}">Remove</button></li>`;
+    + `${isImage(name) ? captionHtml(name) : ''}<button type="button" class="b-second file-drop" data-act="unfile" data-file="${esc(name)}" aria-label="Remove ${esc(shownName(name))}">Remove</button></li>`;
   return `<ul class="note-files" aria-label="Photos and files">${files.map(one).join('')}</ul>`;
 }
 

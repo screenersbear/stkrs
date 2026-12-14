@@ -43,8 +43,28 @@ svg.dot, svg.mark { display: block; flex: none; overflow: visible; }
 .ring-btn[data-on="true"] { background: var(--chartreuse); }
 .ring-btn[data-armed="true"] { background: var(--crimson); border-color: var(--crimson); color: var(--paper); }
 .ring-space { width: 44px; flex: none; }
-.text-btn { min-height: 44px; font: 600 calc(14px + var(--plus)) var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.text-btn.quiet { font-weight: 500; color: var(--grey); margin-left: 14px; }
+
+/* THE BUTTON FAMILY (handoff 19, mockup 13-buttons). Every pressable thing is one of six kinds, drawn here and nowhere
+   else: 1 main action (.b-main), 2 second action (.b-second), 3 ring (.ring-btn, above), 4 choice (.b-choice),
+   5 switch (quiet capitals, chartreuse behind the open one: .tab, .nb-tab, .b-switch), 6 link (.b-link: underlined
+   words that only ever go to another page or note). Never a pill, never an underlined action. docs/DESIGN.md lists
+   every button and its kind. */
+.b-main, .b-second { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 8px; font: 700 calc(15px + var(--plus))/1.2 var(--sans); letter-spacing: 0; text-transform: none; text-decoration: none; text-align: center; color: var(--ink); }
+.b-main { background: var(--chartreuse); border: 1px solid var(--chartreuse); }
+.b-second { background: var(--paper); border: 1px solid var(--ink); }
+@media (hover: hover) { .b-main:hover { border-color: var(--ink); } .b-second:hover { background: var(--band); } }
+.b-second[data-armed="true"] { background: var(--crimson); border-color: var(--crimson); color: var(--paper); } /* Remove's "Sure?" */
+/* A main action and its way out share a row at one height; the main one takes the spare width. */
+.b-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+.b-row > .b-main { flex: 1 1 auto; }
+.b-choice { position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); color: var(--ink); font: 500 calc(14px + var(--plus)) var(--sans); text-decoration: none; }
+.b-choice::after { content: ""; position: absolute; inset: -4px 0; } /* a 44px press area */
+.b-choice[aria-pressed="true"] { font-weight: 700; background: var(--chartreuse); }
+@media (hover: hover) { .b-choice:hover { background: var(--band); } .b-choice[aria-pressed="true"]:hover { background: var(--chartreuse); } }
+.b-switch { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 5px; font: 700 calc(11.5px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); text-decoration: none; }
+.b-switch[aria-pressed="true"], details[open] > summary.b-switch { background: var(--chartreuse); color: var(--ink); }
+@media (hover: hover) { .b-switch:hover { color: var(--ink); } }
+.b-link { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* A line you type on: no box, one hairline under it, a small ring to keep it. */
 .line-form { display: flex; align-items: center; gap: 12px; margin: 8px 0 4px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
@@ -59,8 +79,7 @@ svg.dot, svg.mark { display: block; flex: none; overflow: visible; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.show.acts { pointer-events: auto; display: flex; align-items: center; gap: 14px; }
-.toast-act { min-height: 32px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 16px; font: 700 calc(11.5px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; }
-.toast-act:hover { background: var(--ink); color: var(--paper); }
+.toast.show.acts { padding: 6px 6px 6px 18px; border-radius: 12px; } /* Undo: a second action (19) */
 .toast.bad { border-color: var(--crimson); color: var(--crimson); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

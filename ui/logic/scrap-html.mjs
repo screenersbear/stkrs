@@ -124,7 +124,7 @@ export function moveHtml(scrap, projects = []) {
   const now = scrap.shelf || 'Ideas';
   return `<div class="move-panel">${startProjectHtml(scrap)}${stageMoveHtml(scrap, projects)}<h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
     <ul class="shelf-picks">${names.map((s) => `<li><button type="button" class="pick" data-shelf="${esc(s)}" aria-pressed="${s === now}">${dotSvg({ color: dotColor(s), cut: s === now ? 'full' : 'ring' }, 16)}<span>${esc(s)}</span></button></li>`).join('')}</ul>
-    ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="text-btn" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}</div>`;
+    ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="b-second" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}</div>`;
 }
 
 const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra}>${icon(iconId)}</button><span class="sh">${word}</span></div>`;

@@ -103,17 +103,14 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 
 /* NEXT PHASE ASKS, AND A THREAD OF PAGES (handoff item 12, mockup 14). The ask: a small white sheet with the ink edge
    under the Next phase row: small caps, the line in 17px 700, one grey line, an optional box for first words, then
-   "New page for the shoot" (chartreuse, ring plus) and "Just mark it" (outlined). */
-.phase-ask { max-width: 330px; margin: 10px var(--gut) 4px; padding: 14px 16px 16px; border: 1px solid var(--ink); border-radius: 10px; background: var(--white); }
+   "New page for the shoot" (main action) and "Just mark it" (second action). */
+.phase-ask { max-width: 420px; margin: 10px var(--gut) 4px; padding: 14px 16px 16px; border: 1px solid var(--ink); border-radius: 10px; background: var(--white); }
 .phase-ask .sh { margin: 0 0 6px; }
 .phase-ask-title { margin: 0; font: 700 calc(17px + var(--plus))/1.25 var(--sans); color: var(--ink); }
 .phase-ask-words { margin: 4px 0 10px; font: 400 calc(13.5px + var(--plus))/1.4 var(--sans); color: var(--grey); }
 .phase-words { display: block; width: 100%; min-height: 36px; margin: 0 0 10px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--line, #C9CCC4); background: none; font: 400 calc(14px + var(--plus)) var(--sans); color: var(--ink); }
 .phase-words:focus { outline: none; border-bottom-color: var(--ink); }
-.phase-new, .phase-mark { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 8px 0 14px; border-radius: 8px; font: 600 calc(14.5px + var(--plus)) var(--sans); color: var(--ink); }
-.phase-new { background: var(--chartreuse); }
-.phase-new .ring-btn { width: 30px; height: 30px; }
-.phase-mark { margin-top: 8px; border: 1px solid var(--ink); background: var(--white); }
+/* New page (main action) and Just mark it (second action) side by side (19). */
 /* The log as one thread: the open page's part open under a small heading, the others one folded line each. */
 .thread-body { min-height: 0; }
 .thread-this, .thread-fold { border-top: 1px solid var(--ink); }
@@ -123,7 +120,7 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 .thread-head small, .thread-fold small { font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 .thread-fold { width: 100%; min-height: 46px; padding: 0; color: var(--ink); text-align: left; border-bottom: 1px solid var(--ink); }
 .thread-fold small { margin-left: auto; }
-.thread-fold:hover .sh { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .thread-fold:hover .sh { color: var(--ink); } }
 .thread-none { margin: 8px 0 12px; color: var(--grey); font-size: calc(14px + var(--plus)); }
 .thread-hint { margin: 14px 0 0; color: var(--grey); font: 400 calc(13px + var(--plus))/1.4 var(--sans); }
 @media (min-width: 901px) {
@@ -132,6 +129,4 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 /* The stage offer (handoff 12B, mockup 15): one white line with a thin edge under the new page's head. */
 .stage-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px var(--gut) 4px; padding: 12px 14px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); }
 .stage-offer p { flex: 1 1 240px; margin: 0; font: 400 calc(14px + var(--plus))/1.4 var(--sans); color: var(--ink); }
-.offer-yes { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 6px 0 12px; border-radius: 8px; background: var(--chartreuse); font: 600 calc(14px + var(--plus)) var(--sans); color: var(--ink); }
-.offer-yes .ring-btn { width: 28px; height: 28px; }
-.offer-no { min-height: 40px; padding: 0 6px; font: 600 calc(11px + var(--plus)) var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
+.stage-offer > .b-row { flex: 1 1 260px; } /* Start stage (main) and Not now (second), as in 13-buttons (19) */

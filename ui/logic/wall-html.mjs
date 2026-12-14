@@ -89,8 +89,8 @@ function emptyWords({ searching, project, archive, shelf }) {
 export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps, archive = false, project = null, all = every } = {}) {
   const shown = archive ? isClosed : onWall; // notes checked off with the old Done button are in the archive too
   const live = (scraps ?? []).filter((s) => shown(s) && (!shelf || (!isProject(s) && (s.shelf || 'Ideas') === shelf))).sort(byTouched);
-  const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="text-btn" data-pair>Pair it with your Mac</button></p>';
-  const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="text-btn" data-filter="">Back to the wall</button></p>' : '';
+  const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="b-second" data-pair>Pair it with your Mac</button></p>';
+  const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="b-second" data-filter="">Back to the wall</button></p>' : '';
   const more = { query, numbers: numbersOf(all), grown: grownPages(all), feet: threadFeet(all), all };
   const notes = live.filter((s) => !isProject(s));
   const head = shelf && !searching && !archive ? shelfHeadHtml(shelf, notes.length) : '';

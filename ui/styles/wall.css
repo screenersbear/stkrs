@@ -58,7 +58,7 @@ html.mac .jot textarea { font-size: calc(18px + var(--plus)); }
 .wall-empty, .wall-note { margin: 22px var(--gut) 0; color: var(--grey); font-size: calc(14px + var(--plus)); max-width: 34em; }
 .wall-note { margin-top: 14px; }
 .paired-note { margin: 18px var(--gut) 0; font-size: calc(14px + var(--plus)); color: var(--grey); }
-.paired-note .text-btn { color: var(--ink); min-height: 0; }
+.paired-note .b-second, .wall-note .b-second { display: flex; width: max-content; max-width: 100%; margin-top: 10px; } /* on its own line under the words (19) */
 
 /* The shelves under the rings (the Mac's left column) and in Options. */
 .shelf-list { list-style: none; margin: 0; padding: 0; }
@@ -112,7 +112,7 @@ html.mac .middle .cards { margin-bottom: 4px; }
 .shelf-pick .fig { margin-left: auto; }
 .shelf-pick[aria-pressed="true"] { background: var(--chartreuse); }
 .shelf-pick[aria-pressed="true"] span { color: var(--ink); }
-.shelf-pick:hover span:first-of-type { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (hover: hover) { .shelf-pick:hover { background: var(--band); } } /* a choice, never underlined (19) */
 /* On the phone the halftone runs to the foot of the wall. */
 .view.wall:has(> .halftone) { padding-bottom: 0; }
 

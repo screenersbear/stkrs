@@ -70,18 +70,18 @@ export function projectHeadHtml(project, view = 'wall', { mac = false } = {}) {
 }
 
 // Project settings (a sheet at the foot of the phone, a popup on the Mac): name, description, wall colour, and "Put its
-// stickers back on the main wall". The chosen colour has a thick ink ring and its name in ink, so colour is never the
+// stickers back on the main wall". The chosen colour is a chartreuse choice with its name in bold, so colour is never the
 // only sign. Save keeps it; Not now leaves it as it was.
 export function projectSettingsHtml(project) {
   const on = wallColorOf(project).id;
-  const swatch = (c) => `<button type="button" class="swatch" data-wall="${c.id}" aria-pressed="${c.id === on}" aria-label="${c.name}"><span style="background:${c.hex}"></span><b>${c.name}</b></button>`;
+  const swatch = (c) => `<button type="button" class="b-choice swatch" data-wall="${c.id}" aria-pressed="${c.id === on}" aria-label="${c.name}"><span style="background:${c.hex}"></span><b>${c.name}</b></button>`;
   return `<div class="ask project-set" role="dialog" aria-modal="true" aria-labelledby="set-title"><h2 class="sh" id="set-title">Project settings</h2>`
     + `<label class="ask-sh" for="set-name">Name</label><input id="set-name" class="set-line" maxlength="${MOST_TITLE}" value="${esc(nameOf(project))}" enterkeyhint="done">`
     + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(ownDescription(project))}</textarea>`
     + `<h3 class="ask-sh" id="set-wall">Wall colour</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
-    + '<button type="button" class="text-btn set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
-    + (project.archived ? '<button type="button" class="text-btn set-scatter" data-set="restore">Restore project</button>' : '<button type="button" class="text-btn set-scatter" data-set="archive">Archive project</button>')
-    + '<div class="ask-buttons"><button type="button" class="ask-yes" data-set="save">Save</button><button type="button" class="text-btn" data-set="no">Not now</button></div></div>';
+    + '<button type="button" class="b-second set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
+    + (project.archived ? '<button type="button" class="b-second set-scatter" data-set="restore">Restore project</button>' : '<button type="button" class="b-second set-scatter" data-set="archive">Archive project</button>')
+    + '<div class="ask-buttons"><button type="button" class="b-main ask-yes" data-set="save">Save</button><button type="button" class="b-second" data-set="no">Not now</button></div></div>';
 }
 
 // Move's top (Starky, 2026-12-12: "you hit move and it's start project from this as a button and then move to a shelf
@@ -101,5 +101,5 @@ export function projectMoveHtml(scrap, projects = []) {
   if (!here && !others.length) return '';
   return `<h3 class="sh move-sh">Move to a project</h3>${here ? `<p class="dim">In ${esc(nameOf(here))}.</p>` : ''}`
     + `${others.length ? `<ul class="shelf-picks">${others.map(pick).join('')}</ul>` : ''}`
-    + (here ? '<p class="move-project-acts"><button type="button" class="text-btn" data-into="">Back on the main wall</button></p>' : '');
+    + (here ? '<p class="move-project-acts"><button type="button" class="b-second" data-into="">Back on the main wall</button></p>' : '');
 }

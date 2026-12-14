@@ -279,7 +279,7 @@ test('how it works: opens from Options, says what each thing does, and Got it cl
   const how = page.locator('.sheet[aria-label="How it works"]');
   await expect(how.locator('.how-list b')).toHaveText(['Jot', 'Title and shelf', 'The dot', 'Tick', 'Order', 'Attach', 'Archive', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Project updates', 'Next phase', 'Rings']);
   await expect(page.locator('.sheet[aria-label="Options"]')).toHaveCount(0);
-  await how.locator('.text-btn', { hasText: 'Got it' }).click();
+  await how.locator('.b-second', { hasText: 'Got it' }).click(); // a second action (19)
   await expect(page.locator('.sheet')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('stkrs-how-seen'))).toBe('1');
   expect(problems).toEqual([]);

@@ -69,10 +69,10 @@ html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); l
 .checklist .done .item-words { color: var(--grey); text-decoration: line-through; }
 /* Ticked items, folded under the list: "3 done" in quiet grey, a press opens them. */
 .ticked { margin: 4px 0 0; }
-.ticked summary { min-height: 44px; display: flex; align-items: center; padding: 0 var(--gut); cursor: pointer; font-size: calc(13px + var(--plus)); color: var(--grey); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.ticked summary { min-height: 44px; display: flex; align-items: center; padding: 0 var(--gut); cursor: pointer; font-size: calc(11.5px + var(--plus)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); list-style: none; } /* a fold: switch capitals (19) */
 .ticked summary::-webkit-details-marker { display: none; }
 .edit { margin: 10px var(--gut) 0; }
-.edit summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: calc(13px + var(--plus)); color: var(--grey); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.edit summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: calc(11.5px + var(--plus)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); list-style: none; } /* a fold: switch capitals (19) */
 .edit summary::-webkit-details-marker { display: none; }
 .edit .words { width: 100%; margin: 6px 0 0; min-height: 160px; }
 
@@ -95,9 +95,9 @@ html.phone .stop:nth-child(4n)::before { right: 50%; }
 
 .move-panel, .kind-panel { margin: 26px var(--gut) 0; }
 .kind-picks { list-style: none; margin: 4px 0 0; padding: 0; }
-.start-project { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0 0 22px; padding: 4px 20px 4px 6px; border: 1.5px solid var(--ink); border-radius: 30px; background: var(--white); color: var(--ink); font: 700 calc(16px + var(--plus)) var(--sans); }
-.start-project:hover { background: var(--ink); color: var(--paper); }
-.start-project:hover .ring-btn { border-color: var(--paper); color: var(--paper); }
+/* Start a project from this: a ring with its words beside it (19), like New page in the notebook. */
+.start-project { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0 0 22px; padding: 0; color: var(--ink); font: 700 calc(16px + var(--plus)) var(--sans); text-align: left; }
+@media (hover: hover) { .start-project:hover .ring-btn { background: var(--ink); color: var(--paper); border-color: var(--ink); } }
 .move-panel .dim { margin: 4px 0 6px; font-size: calc(13px + var(--plus)); }
 .shelf-picks { list-style: none; margin: 0; padding: 0; }
 .pick { width: 100%; display: flex; gap: 14px; align-items: center; min-height: 40px; font: 500 calc(15px + var(--plus)) var(--sans); text-align: left; }
@@ -111,9 +111,9 @@ html.phone .stop:nth-child(4n)::before { right: 50%; }
 html.mac .stop { width: 52px; font-size: calc(10.5px + var(--plus)); }
 
 /* A page being written: the plain writing tools as quiet capitals over the words; the words grow as he writes. */
-.write-tools { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 26px var(--gut) 0; }
-.write-tool { min-height: 36px; font: 700 calc(11px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
-.write-tool:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.write-tools { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 26px var(--gut) 0; }
+.write-tool { min-height: 36px; padding: 0 8px; border-radius: 5px; font: 700 calc(11px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+@media (hover: hover) { .write-tool:hover { color: var(--ink); background: var(--band); } } /* a switch-like tool: never underlined (19) */
 .write-tools + .words { margin-top: 10px; overflow: hidden; resize: none; }
 /* His own title at the top of the words (ui/logic/titles.mjs): set like the note's title, no border, an ink line while
    he types, "Add a title" in grey when there is none. */
@@ -125,7 +125,7 @@ html.mac .title-words { margin-top: 10px; font-size: calc(23px + var(--plus)); l
 /* The shelf's name at the top opens Move: its dot, its name and a small chevron. */
 .sheet-head .shelf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 10px; color: var(--ink); letter-spacing: inherit; }
 .shelf-btn svg { flex: none; }
-.shelf-btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .sheet-head .shelf-btn:hover { background: var(--band); border-radius: 8px; } }
 .shelf-btn[aria-expanded="true"] .shelf-mark { transform: rotate(180deg); }
 /* A page written as it looks (ui/components/page-words.js): headings big, a bullet a small ink dot, a checkbox a ring
    to tick (a full dot once done, its words greyed and struck through). No # or - [ ] shown. */

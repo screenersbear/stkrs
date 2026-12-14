@@ -19,7 +19,7 @@ export function choicesHtml(choices, color = 'currentColor') {
 // file: { label }: "Add a file" as an underlined word, after the files he picked as chips with the paperclip (as drawn
 // in the 2026-12-07 mockup); kept with the note (ui/components/ask.js reads the picker).
 export const fileRowHtml = (file) => (file
-  ? `<div class="ask-file-row"><span class="ask-chips"></span><button type="button" class="text-btn ask-file" data-ask-file>${esc(file.label ?? 'Add a file')}</button><input type="file" class="ask-file-pick" multiple hidden aria-hidden="true" tabindex="-1"></div>`
+  ? `<div class="ask-file-row"><span class="ask-chips"></span><button type="button" class="b-second ask-file" data-ask-file>${esc(file.label ?? 'Add a file')}</button><input type="file" class="ask-file-pick" multiple hidden aria-hidden="true" tabindex="-1"></div>`
   : '');
 
 // field: { label, value, placeholder, most, oneLine } adds a box for his words, at most `most` letters (500 unless
@@ -50,7 +50,7 @@ export function askHtml({ title = '', words = '', field = null, names = null, ph
     : picture ? `<img class="ask-photo ask-picture" src="${esc(picture)}" alt="">` : '';
   return `<div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">${shown}<h2 class="ask-title" id="ask-title">${esc(title)}</h2>`
     + `${words ? `<p class="ask-words">${esc(words)}</p>` : ''}${picksHtml(picks)}${choicesHtml(choices, color)}${box}${namesHtml(names)}${fileRowHtml(file)}`
-    + `<div class="ask-buttons">${yes ? `<button type="button" class="ask-yes" data-ask="yes">${esc(yes)}</button>` : ''}<button type="button" class="text-btn" data-ask="no">${esc(no)}</button></div></div>`;
+    + `<div class="ask-buttons">${yes ? `<button type="button" class="b-main ask-yes" data-ask="yes">${esc(yes)}</button>` : ''}<button type="button" class="b-second" data-ask="no">${esc(no)}</button></div></div>`;
 }
 
 // The files he picked in the popup: a white chip each, the paperclip and its name, and a way to take it off again.

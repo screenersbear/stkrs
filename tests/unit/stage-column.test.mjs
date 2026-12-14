@@ -85,7 +85,7 @@ describe('stageColumnHtml', () => {
       + `<span class="sc-when">From 6 Dec</span>${NEXT_STAGE}</div><ul class="sc-rows">`
       + `<li class="sc-row sc-own">${RING}<textarea class="log-text" data-entry="0" rows="1" aria-label="Project update from 7 Dec · 9:00" placeholder="No words">Made-up: shot day one</textarea>`
       + `<small class="sc-meta">7 Dec · 9:00</small><button type="button" class="log-drop" data-log="drop" data-entry="0" aria-label="Remove the update from 7 Dec · 9:00">${icon('close', 14)}</button></li></ul>`
-      + '<p class="sc-tools"><button type="button" class="text-btn" data-stage-rename="1" aria-label="Rename Shoot">Rename</button><button type="button" class="text-btn sc-remove" data-stage-remove="1">Remove</button></p></li>');
+      + '<p class="sc-tools"><button type="button" class="b-second" data-stage-rename="1" aria-label="Rename Shoot">Rename</button><button type="button" class="b-second sc-remove" data-stage-remove="1">Remove</button></p></li>');
     expect(html).toContain('<span class="sc-when">1 Dec to 6 Dec</span></div>'); // a past stage: its dates, no plus
     expect(html).toContain(`data-entry="2" rows="1"`); // his update from before Shoot, under Idea, keeping its place in the file
     expect(html).toContain(`<li class="sc-row sc-began">${RING}<span>Project started</span><small class="sc-meta">1 Dec</small></li></ul>`);

@@ -21,8 +21,8 @@ describe('phaseAskHtml', () => {
     expect(html).toContain('Give the shoot its own page? This page stays as it is, and the two stay joined.');
   });
   it('two choices and the first words', () => {
-    expect(html).toContain('data-phase-new="shoot"><span>New page for the shoot</span>');
-    expect(html).toContain('data-phase-mark="shoot">Just mark it</button>');
+    expect(html).toContain('class="b-main phase-new" data-phase-new="shoot">New page for the shoot</button>');
+    expect(html).toContain('<button type="button" class="b-second phase-mark" data-phase-mark="shoot">Just mark it</button>'); // the family (19)
     expect(html).toContain('id="phase-words"');
     expect(html).toContain('placeholder="First words for the shoot (or leave it)"');
   });
@@ -62,7 +62,7 @@ describe('the stage offer', () => {
     expect(offerFor(P, 'shoot')).toBe(true);
     const html = stageOfferHtml(P, 'shoot');
     expect(html).toContain('This page is a shoot now. The project is still on <b>Started</b>.<br>Start a <b>Shoot</b> stage for Made-up project too?');
-    expect(html).toContain('data-offer="yes"><span>Start Shoot stage</span>');
+    expect(html).toContain('class="b-main offer-yes" data-offer="yes">Start Shoot stage</button>');
     expect(html).toContain('data-offer="no">Not now</button>');
   });
   it('not when the stage already has that name, whatever its case', () => {

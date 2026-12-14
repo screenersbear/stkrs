@@ -3,7 +3,6 @@
 // seen as one thread: the open page's own updates open under "Shoot · this page", every other page of the thread one
 // folded line that opens it. Updates are never copied: each stays in its own page's file. Pure strings.
 import { escapeHtml as esc } from './markdown.mjs';
-import { icon } from './icons.mjs';
 import { addBarHtml, entryHtml } from './log-html.mjs';
 import { entriesOf, updateCount } from './page-log.mjs';
 import { shortLabel } from './became.mjs';
@@ -23,8 +22,8 @@ export function phaseAskHtml(page, what) {
     + `<p class="phase-ask-title">This ${esc(phaseOf(page).toLowerCase())} is becoming ${esc(aOf(what))}.</p>`
     + `<p class="phase-ask-words">Give the ${esc(lower)} its own page? This page stays as it is, and the two stay joined.</p>`
     + `<label class="visually-hidden" for="phase-words">First words for the ${esc(lower)} page</label><input id="phase-words" class="phase-words" maxlength="300" placeholder="${esc(`First words for the ${lower} (or leave it)`)}" enterkeyhint="done">`
-    + `<button type="button" class="phase-new" data-phase-new="${esc(what)}"><span>New page for the ${esc(lower)}</span><span class="ring-btn" aria-hidden="true">${icon('add', 16)}</span></button>`
-    + `<button type="button" class="phase-mark" data-phase-mark="${esc(what)}">Just mark it</button></div>`;
+    + `<div class="b-row"><button type="button" class="b-main phase-new" data-phase-new="${esc(what)}">New page for the ${esc(lower)}</button>`
+    + `<button type="button" class="b-second phase-mark" data-phase-mark="${esc(what)}">Just mark it</button></div></div>`;
 }
 
 // The log as one thread, or '' when the page is in no thread (its own log shows as in 8B).
@@ -59,8 +58,8 @@ export function stageOfferHtml(project, what) {
   const name = shortLabel(what);
   const stages = stagesOf(project);
   return `<div class="stage-offer" role="group" aria-label="Start a stage"><p>This page is ${esc(aOf(what))} now. The project is still on <b>${esc(stages[stages.length - 1].name)}</b>.<br>Start a <b>${esc(name)}</b> stage for ${esc(nameOf(project))} too?</p>`
-    + `<button type="button" class="offer-yes" data-offer="yes"><span>Start ${esc(name)} stage</span><span class="ring-btn" aria-hidden="true">${icon('add', 16)}</span></button>`
-    + '<button type="button" class="offer-no" data-offer="no">Not now</button></div>';
+    + `<div class="b-row"><button type="button" class="b-main offer-yes" data-offer="yes">Start ${esc(name)} stage</button>`
+    + '<button type="button" class="b-second offer-no" data-offer="no">Not now</button></div></div>';
 }
 
 // A PAGE'S PHASE PATH, DRAWN (handoff item 14). One line where "Next phase" / "Came from" / "Became" was: a filled dot

@@ -30,9 +30,9 @@ describe('choicesHtml', () => {
 });
 
 describe('fileRowHtml', () => {
-  it('room for what he picks, then Add a file as an underlined word, and a hidden picker (as drawn)', () => {
+  it('room for what he picks, then Add a file as a second action, and a hidden picker (as drawn)', () => {
     const html = fileRowHtml({ label: 'Add a file' });
-    expect(html).toContain('<button type="button" class="text-btn ask-file" data-ask-file>Add a file</button>');
+    expect(html).toContain('<button type="button" class="b-second ask-file" data-ask-file>Add a file</button>');
     expect(html.indexOf('ask-chips')).toBeLessThan(html.indexOf('data-ask-file'));
     expect(html).toContain('<input type="file" class="ask-file-pick" multiple hidden');
     expect(html).toContain('<span class="ask-chips"></span>');

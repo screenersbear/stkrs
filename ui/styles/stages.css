@@ -39,7 +39,7 @@ html.phone .project-head .st-line b { min-width: 0; max-width: none; }
 .sc-name { margin: 0; padding: 1px 6px; margin-left: -6px; border-radius: 4px; font: 700 calc(17px + var(--plus))/1.25 var(--sans); color: var(--ink); text-align: left; min-width: 0; overflow-wrap: anywhere; }
 .sc-stage.now .sc-name { background: var(--chartreuse); }
 button.sc-name[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 1px; }
-button.sc-name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (hover: hover) { .sc-stage:not(.now) button.sc-name:hover { background: var(--band); } }
 .sc-when { margin-left: auto; flex: none; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 .sc-head .stage-add { margin-left: 2px; }
 .sc-rows { list-style: none; margin: 6px 0 0; padding: 0; }
@@ -53,9 +53,7 @@ button.sc-name:hover { text-decoration: underline; text-decoration-thickness: 1p
 .sc-own .log-drop { width: 28px; height: 28px; margin: -4px -8px 0 -4px; }
 .sc-began { color: var(--ink); }
 .sc-empty { margin: 4px 0 0; color: var(--grey); font-size: calc(14px + var(--plus)); }
-.sc-tools { display: flex; gap: 18px; margin: 6px 0 0; }
-.sc-tools .text-btn { min-height: 32px; font: 600 calc(10.5px + var(--plus)) var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--grey); text-decoration: none; }
-.sc-tools .sc-remove[data-armed="true"] { color: var(--crimson, #A1062A); }
+.sc-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; } /* Rename and Remove: second actions (19) */
 /* On the Mac its heading and bar hold still; only the stages scroll. */
 @media (min-width: 901px) {
   html.mac #plog .stage-col > .sc-stages { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
@@ -74,7 +72,7 @@ button.sc-name:hover { text-decoration: underline; text-decoration-thickness: 1p
 /* Handoff 17 (Starky, 2026-12-13: "make 'stages' bigger font"): the column's heading is a real heading, ink, 15px, 800,
    in quiet capitals. The stage shown alone is boxed and underlined; the current one keeps its chartreuse too. */
 .stage-col > h3.sh { font: 800 calc(15px + var(--plus))/1.3 var(--sans); letter-spacing: .14em; color: var(--ink); }
-button.sc-name[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+
 /* The head over a stage shown alone: nothing can overlap at any name length. The caption on one line, the name under
    it wrapping as it needs (long words break), All stages on its own row when the name needs the room (always in the
    notebook's narrow list), and an empty stage's words under all of it. */
