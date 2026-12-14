@@ -26,6 +26,29 @@ const THIN = { '#F6CF3A': '#E0B520' };
 
 export const dotColor = (shelf) => SHELF_DOTS[shelf] ?? (shelf ? OWN_SHELF : SHELF_DOTS.Ideas);
 
+// A NOTE'S OWN COLOUR (Starky, 2026-12-14: "a color to change the color of the page/sticker"). Colour on the bottom row
+// of an open note paints the card on the wall and the open note in one of these light papers (header `tint:`). The dot
+// keeps its shelf colour, so the shelf still reads. No tint = washed in the shelf colour, as before.
+export const TINTS = Object.freeze([
+  { id: 'butter', name: 'Butter', hex: '#FCEFA8' },
+  { id: 'peach', name: 'Peach', hex: '#FDDCC4' },
+  { id: 'rose', name: 'Rose', hex: '#F9D3D8' },
+  { id: 'lilac', name: 'Lilac', hex: '#E3DAF5' },
+  { id: 'mist', name: 'Mist', hex: '#D7E4F5' },
+  { id: 'mint', name: 'Mint', hex: '#D3ECD9' },
+  { id: 'stone', name: 'Stone', hex: '#E6E3DA' },
+]);
+export const TINT_IDS = Object.freeze(TINTS.map((t) => t.id));
+// The paper of a scrap's tint, or '' when it has none (or one this version does not know).
+export const tintHex = (scrap) => TINTS.find((t) => t.id === scrap?.tint)?.hex ?? '';
+// The scrap with a tint picked ('' takes it off). An unknown colour changes nothing.
+export function withTint(scrap, id, now) {
+  const tint = TINT_IDS.includes(id) ? id : id === '' ? '' : (scrap.tint ?? '');
+  return tint === (scrap.tint ?? '') ? scrap : { ...scrap, tint, changed: now };
+}
+// The card's style: its shelf colour (the wash and the dot) and, with a tint, the paper that replaces the wash.
+export const cardStyle = (scrap) => `--shelf: ${dotColor(scrap?.shelf)}${tintHex(scrap) ? `; --wash: ${tintHex(scrap)}` : ''}`;
+
 export const CUTS = Object.freeze({ note: 'full', points: 'dot', list: 'half', page: 'ring' });
 export const cutOf = (kind) => CUTS[kind] ?? 'full';
 export const KIND_WORDS = Object.freeze({ full: 'a line', dot: 'points', half: 'a checklist', ring: 'a page' });
