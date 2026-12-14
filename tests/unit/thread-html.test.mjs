@@ -18,13 +18,14 @@ describe('phaseAskHtml', () => {
   const html = phaseAskHtml(idea, 'shoot');
   it('says what is happening, in his words', () => {
     expect(html).toContain('This idea is becoming a shoot.');
-    expect(html).toContain('Give the shoot its own page? This page stays as it is, and the two stay joined.');
+    expect(html).toContain('Keep it in this note? It stays one piece, and its log starts a Shoot part from today.');
   });
-  it('two choices and the first words', () => {
-    expect(html).toContain('class="b-main phase-new" data-phase-new="shoot">New page for the shoot</button>');
-    expect(html).toContain('<button type="button" class="b-second phase-mark" data-phase-mark="shoot">Just mark it</button>'); // the family (19)
-    expect(html).toContain('id="phase-words"');
-    expect(html).toContain('placeholder="First words for the shoot (or leave it)"');
+  it('two choices only: Keep it here (main), its own page (second); no Just mark it (handoff 20)', () => {
+    expect(html).toContain('<div class="phase-choices"><button type="button" class="b-main phase-keep" data-phase-keep="shoot">Keep it here</button>');
+    expect(html).toContain('<button type="button" class="b-second phase-new" data-phase-new="shoot">Give the shoot its own page</button></div>');
+    expect(html).not.toContain('phase-mark');
+    expect(html).not.toContain('id="phase-words"');
+    expect(phaseAskHtml(idea, 'app change')).toContain('Give the app change its own page');
   });
   it('from a shoot page, an app change', () => expect(phaseAskHtml(shoot, 'app change')).toContain('This shoot is becoming an app change.'));
   it('his own phase words are escaped', () => expect(phaseAskHtml(idea, '<b>zine</b>')).not.toContain('<b>zine'));

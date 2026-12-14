@@ -1,34 +1,33 @@
-// NEXT PHASE, PRESSED (handoff items 8B, 12 and 12B). Picking a phase on a page asks first, in a small sheet under the
-// row: "New page for the shoot" makes a page joined to this one (ui/logic/thread.mjs), "Just mark it" does what Next
-// phase always did (marks it, and writes "Next phase: a shoot" in the page's log). On a note, or taking a phase off,
-// nothing is asked. Right after a new page in a project, its sheet may offer to start a stage of that name (12B).
+// NEXT PHASE, PRESSED (handoff items 8B, 12, 12B and 20). Picking a phase on any note or page asks first, in a small
+// sheet under the row: "Keep it here" keeps the idea in one note (a small note becomes a page in place, its log starts
+// a part for the phase), "Give the shoot its own page" makes a page joined to this one (ui/logic/thread.mjs). Taking a
+// phase off asks nothing. Right after a new page in a project, its sheet may offer to start a stage of that name (12B).
 // s: { scrap, view, ctx, keep(next, said), paint(), sheet, iso() } from ui/pages/scrap.js.
 import { toast } from '../components/toast.js';
-import { addBecame, dropBecame, labelOf, shortLabel } from '../logic/became.mjs';
-import { addUpdate } from '../logic/page-log.mjs';
-import { phasePage } from '../logic/thread.mjs';
+import { labelOf, shortLabel } from '../logic/became.mjs';
+import { aOf, keepHere, phasePage, takeOff } from '../logic/thread.mjs';
 import { offerFor } from '../logic/thread-html.mjs';
 import { startStage } from '../logic/stages.mjs';
 
-// Picking a phase only marks it (Starky, 2026-12-07): where it went is asked when he archives it. On a page it also
-// writes a line in the log ("Next phase: an app change", handoff item 8B), ready for his own words.
-function mark(what, had, s) {
+// Keep it here (handoff 20): the note stays one piece; a small one becomes a page in place, and the log starts a
+// part for the phase. Where the log has its own tab, it opens there.
+function keep(what, s) {
   const { scrap, view, ctx, sheet } = s;
-  const marked = had ? dropBecame(scrap, what, s.iso()) : addBecame(scrap, what, s.iso());
-  const logged = !had && scrap.kind === 'page' ? { ...marked, text: addUpdate(marked.text, { words: `Next phase: ${labelOf(what).toLowerCase()}`, app: true }, ctx.now()) } : marked;
-  if (logged !== marked) view.tab = 'log'; // where the log has its own tab, it opens on the new line
-  const kept = s.keep(logged, had ? `Took off ${labelOf(what).toLowerCase()}.` : `Next phase: ${labelOf(what).toLowerCase()}.`);
-  const line = logged !== marked && sheet.el.querySelector('.log-entry.app .log-text[data-entry="0"]');
-  if (line) { line.focus(); line.setSelectionRange(line.value.length, line.value.length); }
-  return kept;
+  const kept = keepHere(scrap, what, { date: ctx.now() });
+  view.tab = 'log';
+  const saved = s.keep(kept, `Kept here: now ${aOf(what)}.`);
+  sheet.el.querySelector('#log-words')?.focus(); // the new part's bar, ready for his words
+  return saved;
 }
+
+// A phase taken off (pressed again in the choices): off the path, its part folded into the one before.
+const takeOffPhase = (what, s) => s.keep(takeOff(s.scrap, what, s.iso()), `Took off ${labelOf(what).toLowerCase()}.`);
 
 // The new page for the phase, saved with the first page's mark and link, then opened in its place.
 async function newPage(what, s) {
-  const { scrap, ctx, sheet } = s;
-  const words = sheet.el.querySelector('#phase-words')?.value ?? '';
+  const { scrap, ctx } = s;
   const from = document.documentElement.dataset.mode === 'phone' ? 'phone' : 'mac';
-  const { page, child } = phasePage(scrap, what, ctx.all(), { date: ctx.now(), words, from });
+  const { page, child } = phasePage(scrap, what, ctx.all(), { date: ctx.now(), from });
   try { await ctx.save(child); await ctx.save(page); } catch (error) { toast(error.message, true); return; }
   toast(`New page for the ${shortLabel(what).toLowerCase()}. This one stays as it is.`);
   const project = child.project ? ctx.get(child.project) : null;
@@ -57,12 +56,12 @@ export function phasePressed(hit, s) {
   const d = hit.dataset;
   if (d.became) {
     const had = scrap.became.includes(d.became);
-    if (scrap.kind === 'page') view.open = ''; // on a page the choices fold away after a pick (handoff 14)
-    if (!had && scrap.kind === 'page') { view.ask = view.ask === d.became ? '' : d.became; return s.paint(); } // asks first
-    view.ask = '';
-    return mark(d.became, had, s);
+    view.open = ''; // the choices fold away after a pick (handoff 14)
+    if (had) { view.ask = ''; return takeOffPhase(d.became, s); }
+    view.ask = view.ask === d.became ? '' : d.became; // asks first, on every kind of note (handoff 20)
+    return s.paint();
   }
-  if (d.phaseMark) { view.ask = ''; return mark(d.phaseMark, false, s); }
+  if (d.phaseKeep) { view.ask = ''; return keep(d.phaseKeep, s); }
   if (d.phaseNew) { view.ask = ''; view.open = ''; return newPage(d.phaseNew, s); }
   if (d.offer) return answerOffer(d.offer === 'yes', s);
   if (d.trailMore !== undefined) { view.more = true; return s.paint(); } // the folded middle of a long phase path

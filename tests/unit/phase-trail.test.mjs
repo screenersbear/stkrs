@@ -83,8 +83,12 @@ describe('trailHtml', () => {
     const html = trailHtml(here, [idea, here]);
     expect(html).toContain(`data-open="${idea.id}" aria-label="Open noise:MCHN"`);
     expect(html).toContain('<li class="tstop this" aria-current="page">');
-    expect(html).toContain('<span class="tname">Shoot</span><small>this page</small>');
+    expect(html).toContain('<span class="tname">Shoot</span></span></li>'); // phases kept here: one page, no "this page" (20)
     expect(html).toContain('<li class="tstop plain marked">'); // video and post marked, no page behind
+    expect(html).toContain('<li class="tstop plain marked now"><span class="tstop-in">'); // the last one is what it is now
+    expect(html).toContain('<small>now</small></span></li>');
+    const bare = trailHtml({ ...here, became: [] }, [idea, here]);
+    expect(bare).toContain('<span class="tname">Shoot</span><small>this page</small>');
     expect(html).toContain('data-act="phase" aria-expanded="false"><span class="pad">');
     expect(trailHtml(here, [idea, here], { open: true })).toContain('aria-expanded="true"');
   });
@@ -112,5 +116,10 @@ describe('in the open page', () => {
     expect(open).not.toContain('Came from'); expect(open).not.toContain('class="stop this"');
     expect(becameHtml({ ...news, became: ['zine'] }, { scraps: all, open: true })).toContain('data-became="zine"');
   });
-  it('a note keeps its Next phase row', () => expect(becameHtml(tidy({ ...idea, kind: 'note' }))).toContain('class="phase-line"'));
+  it('a note keeps its Next phase row; a note marked before handoff 20 shows its path', () => {
+    expect(becameHtml(tidy({ ...idea, kind: 'note', became: [] }))).toContain('class="phase-line"');
+    expect(becameHtml(tidy({ ...idea, kind: 'note', becamePages: [], became: ['post'] }), { scraps: [] })).toContain('class="trail"');
+    const archived = tidy({ ...idea, kind: 'note', becamePages: [], became: ['post'], archived: '2026-12-09T09:00:00.000Z' });
+    expect(becameHtml(archived, { scraps: [] })).toContain('class="phase-line"'); // what it became when archived: not a phase
+  });
 });

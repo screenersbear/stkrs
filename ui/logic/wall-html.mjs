@@ -11,7 +11,7 @@ import { byTouched, nearlyDone, projectRowOf, sectionsOf } from './wall-sections
 import { nearlyHtml, rowHtml, shelfHeadHtml } from './row-html.mjs';
 import { onWall } from './scrap-format.mjs';
 import { grownPages } from './grow.mjs';
-import { threadFeet } from './thread.mjs';
+import { phasesNow, threadFeet } from './thread.mjs';
 import { isClosed } from './became.mjs';
 import { projectCardHtml, projectRowHtml } from './project-html.mjs';
 import { isProject } from './projects.mjs';
@@ -63,7 +63,7 @@ export function shelfListHtml(scraps, { s = 20 } = {}) {
 function oneCard(s, now, more) {
   if (isProject(s)) return projectCardHtml(s, more.all, more);
   const nearly = nearlyDone(s);
-  return nearly ? nearlyHtml(s, nearly, more) : cardHtml(s, now, { ...more, no: more.numbers.get(s.id), grown: more.grown.get(s.id), thread: more.feet.get(s.id) });
+  return nearly ? nearlyHtml(s, nearly, more) : cardHtml(s, now, { ...more, no: more.numbers.get(s.id), grown: more.grown.get(s.id), thread: more.feet.get(s.id), phase: more.phases.get(s.id) });
 }
 const cardsHtml = (name, list, now, more, heading = name) => `<section class="card-group" aria-label="${name}">${heading ? `<h3 class="sh rule">${heading}</h3>` : ''}<div class="cards" data-group="${name.toLowerCase()}">${list.map((s) => oneCard(s, now, more)).join('')}</div></section>`;
 
@@ -91,7 +91,7 @@ export function wallHtml(scraps, { now = Date.now(), paired = true, searching = 
   const live = (scraps ?? []).filter((s) => shown(s) && (!shelf || (!isProject(s) && (s.shelf || 'Ideas') === shelf))).sort(byTouched);
   const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="b-second" data-pair>Pair it with your Mac</button></p>';
   const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="b-second" data-filter="">Back to the wall</button></p>' : '';
-  const more = { query, numbers: numbersOf(all), grown: grownPages(all), feet: threadFeet(all), all };
+  const more = { query, numbers: numbersOf(all), grown: grownPages(all), feet: threadFeet(all), phases: phasesNow(all), all };
   const notes = live.filter((s) => !isProject(s));
   const head = shelf && !searching && !archive ? shelfHeadHtml(shelf, notes.length) : '';
   const row = !project && !shelf && !searching && !archive ? projectRowHtml(projectRowOf(live, all), all, { query }) : '';

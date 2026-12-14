@@ -130,3 +130,21 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 .stage-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px var(--gut) 4px; padding: 12px 14px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); }
 .stage-offer p { flex: 1 1 240px; margin: 0; font: 400 calc(14px + var(--plus))/1.4 var(--sans); color: var(--ink); }
 .stage-offer > .b-row { flex: 1 1 260px; } /* Start stage (main) and Not now (second), as in 13-buttons (19) */
+/* Keep it here (handoff 20, mockup 14-phase-keep-here): the two choices one under the other, full width. */
+.phase-choices { display: grid; gap: 10px; }
+/* The phase it is now on the path: chartreuse behind its name, "now" in small capitals. */
+.tstop.now .tname { padding: 0 4px; border-radius: 3px; background: var(--chartreuse); color: var(--ink); font-weight: 700; }
+.tstop.now small { margin-top: -6px; font: 700 calc(9.5px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+/* The log in parts, one per phase, newest first, on a hairline like a project's stages; the current part's dot sits on
+   chartreuse. */
+.phase-body { position: relative; padding-left: 26px; }
+.phase-body::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--ink); }
+.phase-part { position: relative; padding: 4px 0 18px; }
+.phase-part::before { content: ""; position: absolute; left: -26px; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); }
+.phase-part.now::before { box-shadow: 0 0 0 4px var(--chartreuse); }
+.pp-name { margin: 2px 0 0; font: 700 calc(17px + var(--plus))/1.25 var(--sans); color: var(--ink); }
+.pp-when { margin: 2px 0 10px; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.phase-part .log-list { margin-top: 6px; }
+@media (min-width: 901px) {
+  html.mac .page-log > .phase-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-top: 10px; padding-bottom: 28px; }
+}

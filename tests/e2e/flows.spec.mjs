@@ -20,7 +20,8 @@ test('on the Mac: jot, open, became a video, archive it saying where it went, se
   await card.click();
   await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('[data-became="video"]').click();
-  await expect(page.locator('[data-became="video"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.sheet [data-phase-keep]').click(); // a phase asks first: Keep it here (handoff 20)
+  await expect(page.locator('.sheet .trail .tstop.now')).toContainText('Video');
   await expect(page.locator('#became-note')).toHaveCount(0); // picking a phase only marks it (Starky, 2026-12-07)
   await expect(page.locator('.sheet [data-act="moved"]')).toHaveCount(0); // no Done: Archive is the one way to close
   await page.locator('.sheet [data-act="archive"]').click();

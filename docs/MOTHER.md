@@ -44,6 +44,13 @@ shoot" makes a new page in the same shelf and project. The new page says `came_f
 `became_pages: <id>, <id>`. Nothing is copied or moved between them: each page keeps its own log. A thread can run on
 (idea, shoot, video). Mother may read these lines; she should leave them as they are.
 
+Phases kept here (handoff 20, 2026-12-13): "Keep it here" on a Next phase keeps the idea in one file. A small note turns
+into a page in place (`kind: page`, same id, writing untouched) and the phase goes into `became` as before. Its page's
+`## Log` gains plain dated app lines: `### 2026-12-13 09:00 (-05:00) · STKRS` then `Next phase: a newsletter` where that
+phase's part starts, and `Started as a line: <first line>` dated the day the note was made. STKRS reads the log in parts
+from these lines (each update belongs to the phase current when it was written). Taking a phase off removes its
+`Next phase:` line and the word from `became`. Mother may read these lines; she should leave them as they are.
+
 A note or page in a project can be pinned to one of the project's stages (handoff 13, 2026-12-13): `stage: Creation
 2026-12-13T03:00:00.000Z`, the stage's name and the moment it started, as in the project's `stages:` line. It sits in
 that stage whatever its date; with no line it goes by its date. STKRS rewrites the line when the stage is renamed and

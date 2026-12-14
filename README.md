@@ -46,8 +46,9 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   log. Archive project, in its settings, puts it away whole, with Undo.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
 - **A scrap.** One quiet line at the top: a small dot (press it to change the kind) and what it is, where it came
-  from and when. "Next phase" folded to one small line that opens a path of rings (on a note picking one
-  only marks it; on a page it asks: New page for the phase, a page of its own joined to this one, or Just mark it. A page
+  from and when. "Next phase" folded to one small line that opens a path of rings. Picking one asks: Keep it here (the
+  idea stays one piece; a small note becomes a page in place and its log reads in parts, one per phase) or Give the
+  shoot its own page (a page of its own joined to this one). A page
   shows its path as one line of dots instead: the pages of its thread, this page, and the "Next phase" ring; the log shows the whole thread, and in a project the new page offers
   to start a stage of that name), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
   buttons: Pin, Grow (Read on a page), Attach, Move, Archive (Restore when archived), Bin (press twice). There is no
