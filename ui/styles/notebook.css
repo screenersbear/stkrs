@@ -21,6 +21,8 @@ html.mac[data-book="notebook"] #view-wall { overflow: hidden; }
 
 .notebook { padding: 14px var(--gut) 24px; }
 .notebook.mac { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; height: 100%; box-sizing: border-box; padding-bottom: 18px; }
+.notebook.mac:not(.dock) { grid-template-columns: minmax(0, 1fr); } /* the Small window: the list alone, a page opens over it */
+.notebook.mac:not(.dock) .nb-sheet { display: none; }
 .nb-side { min-width: 0; }
 .notebook.mac .nb-side { overflow-y: auto; border: 1px solid var(--ink); border-radius: 10px; background: transparent; background: color-mix(in srgb, var(--white) 55%, transparent); padding: 4px 8px 12px; }
 .nb-index > .sh { margin: 18px 8px 8px; }
