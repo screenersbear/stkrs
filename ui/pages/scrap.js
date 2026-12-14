@@ -7,7 +7,7 @@ import { openSheet } from '../components/sheet.js';
 import '../components/page-words.js'; // a page's words, written as they look
 import { toast } from '../components/toast.js';
 import { checklistHtml, scrapHtml, topHtml } from '../logic/scrap-html.mjs';
-import { KIND_WORDS, CUTS } from '../logic/dots.mjs';
+import { KIND_WORDS, CUTS, tintHex, TINTS, withTint } from '../logic/dots.mjs';
 import { edited } from '../logic/ids.mjs';
 import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/words.mjs';
 import { showPageTab } from '../components/page-tabs.js';
@@ -65,7 +65,9 @@ export function openScrap(id, ctx) {
     if (bar) sheet.el.querySelector('.sheet-body').after(bar);
     sheet.el.classList.toggle('on-log', scrap.kind === 'page' && view.tab === 'log');
   };
-  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); barPinned(); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
+  const tinted = () => sheet.el.style.setProperty('--paper', tintHex(scrap)); // his colour for the note, or the plain paper
+  tinted();
+  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); tinted(); barPinned(); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
     scrap = next;
     paint();
@@ -210,12 +212,12 @@ export function openScrap(id, ctx) {
     const act = hit.dataset.act;
     if (act !== 'bin') view.armed = false;
     if (hit.dataset.tick !== undefined) return keep({ ...scrap, text: toggleItem(scrap.text, Number(hit.dataset.tick)), changed: iso() });
-    if (act === 'move' || act === 'kind' || act === 'phase') {
+    if (act === 'move' || act === 'kind' || act === 'phase' || act === 'colour') {
       view.open = view.open === act ? '' : act;
       view.projects = projectsOf(ctx.all());
       paint();
       // The shelves show at the top of the note, so bring them into view (Move is at the bottom).
-      return view.open === 'move' ? sheet.el.querySelector('.move-panel')?.scrollIntoView?.({ block: 'nearest' }) : undefined;
+      return view.open === 'move' || view.open === 'colour' ? sheet.el.querySelector('.move-panel, .tint-panel')?.scrollIntoView?.({ block: 'nearest' }) : undefined;
     }
     if (hit.dataset.kind) {
       const kind = hit.dataset.kind;
@@ -229,6 +231,7 @@ export function openScrap(id, ctx) {
       return keep(next, said);
     }
     if (hit.dataset.shelf !== undefined) { view.open = ''; return keep(moveTo(scrap, hit.dataset.shelf), hit.dataset.shelf ? `Moved to ${hit.dataset.shelf}.` : 'STKRS sorts it again.'); }
+    if (hit.dataset.tint !== undefined) { view.open = ''; return keep(withTint(scrap, hit.dataset.tint, iso()), `${TINTS.find((t) => t.id === hit.dataset.tint)?.name ?? 'Shelf'} colour.`); }
     if (hit.dataset.pinStage !== undefined) { view.open = ''; return import('./stage-move.js').then((m) => m.stagePinPressed(hit.dataset.pinStage, { scrap, ctx, keep, iso })); }
     const phase = phasePressed(hit, { scrap, view, ctx, keep, paint, sheet, iso }); // Next phase, its ask, the thread (handoff 12)
     if (phase !== false) return phase;

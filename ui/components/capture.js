@@ -9,7 +9,7 @@
 // first word. Only one switch is on. The X closes: an empty box is not kept; one with words stays as a draft.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
-import { backInRing, composed, draftFrom, draftText, keepRings, newRingLine, nothingIn, ringed, titleLine } from '../logic/jot.mjs';
+import { backInRing, boxFit, composed, draftFrom, draftText, keepRings, mayDrag, newRingLine, nothingIn, ringed, titleLine } from '../logic/jot.mjs';
 import { pickedHtml } from '../logic/attachments.mjs';
 
 const BODY_HINT = 'Return to write more. Or just Save.'; // the empty body (Checklist on shows its ring instead)
@@ -128,8 +128,19 @@ function wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, ha
   // Phone: the box ends at the keyboard, the visible part of the screen. Mac: it drops from where the bar was, and
   // the band keeps the bar's height so nothing under it moves.
   const fit = () => {
-    root.style.setProperty('--vvh', `${Math.round(view ? view.height : innerHeight)}px`);
-    root.style.setProperty('--vvt', `${Math.round(view ? view.offsetTop : 0)}px`);
+    const at = boxFit({ inner: innerHeight, height: view ? view.height : innerHeight, top: view ? view.offsetTop : 0 });
+    root.style.setProperty('--vvh', `${at.height}px`);
+    root.style.setProperty('--vvt', `${at.top}px`);
+    root.toggleAttribute('data-keys', at.keys);
+    if (!at.keys && scrollY) scrollTo(0, 0); // the keyboard went down: put back any scroll it left behind
+  };
+  const later = () => setTimeout(fit, 300); // iOS reports the keyboard leaving a moment late
+  // A drag scrolls only the body's own words or the picked files; nothing under the box moves.
+  const hold = (event) => {
+    if (!root.classList.contains('phone')) return;
+    const t = event.target;
+    const inBody = t === box;
+    if (!mayDrag({ inBody, bodyScrolls: inBody && box.scrollHeight > box.clientHeight, inPicked: !!t.closest?.('.jot-picked') })) event.preventDefault();
   };
   const tall = () => { title.style.height = 'auto'; title.style.height = `${title.scrollHeight}px`; };
   // A click on the wall closes it, like the X, and does only that: the card under it does not open too.
@@ -149,6 +160,9 @@ function wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, ha
     root.dataset.composing = '';
     view?.addEventListener('resize', fit);
     view?.addEventListener('scroll', fit);
+    addEventListener('scroll', fit);
+    form.addEventListener('focusout', later);
+    document.addEventListener('touchmove', hold, { passive: false });
     document.addEventListener('pointerdown', outside, true);
     if (document.activeElement !== box) title.focus();
     tall();
@@ -159,6 +173,10 @@ function wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, ha
     band.style.minHeight = '';
     view?.removeEventListener('resize', fit);
     view?.removeEventListener('scroll', fit);
+    removeEventListener('scroll', fit);
+    form.removeEventListener('focusout', later);
+    document.removeEventListener('touchmove', hold);
+    root.removeAttribute('data-keys');
     document.removeEventListener('pointerdown', outside, true);
     stored(draftText({ title: title.value, body: box.value, list: isList(), page: isPage() }));
     title.blur();
