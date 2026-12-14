@@ -131,6 +131,15 @@ test('a page with a log asks what goes first: just the log travels without the w
   await expect(page.locator('.ask-title')).toHaveText('Your PDF is ready');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect.poll(() => out.names[0]).toBe('Manifesto lines.pdf');
+  // Just the page as a link: the writing travels, the log stays behind.
+  await share();
+  await page.locator('.ask [data-ask-pick="page"]').click();
+  await page.locator('.ask [data-ask-pick="link"]').click();
+  await expect.poll(() => page.evaluate(() => window.copied.length)).toBe(2);
+  const pageLink = await page.evaluate(() => window.copied[1]);
+  await page.goto(`/read.html${new URL(pageLink).hash}`);
+  await expect(page.locator('.read-words')).toContainText('Direct with situations');
+  await expect(page.locator('.read-words')).not.toContainText('Made-up: tested the lines on set');
   await page.goto(`/read.html${new URL(link).hash}`);
   await expect(page.locator('.read-title')).toHaveText('Manifesto lines');
   await expect(page.locator('.read-words')).toContainText('Made-up: tested the lines on set');
