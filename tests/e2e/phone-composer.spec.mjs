@@ -184,3 +184,38 @@ test('on the Mac the box drops down from the bar, over the wall, and a click on 
   await expect(page.locator('.ask')).toHaveCount(0);
   await expect(page.locator('#view-wall .card', { hasText: 'Mac idea' }).locator('.card-title')).toHaveText('Mac idea');
 });
+
+// Starky, 2026-12-14: "trying to scroll on mobile pills from the top and breaks the window. the note should have a
+// clear end at the bottom of the screen too".
+const dragOn = (page, selector) => page.evaluate((sel) => {
+  const el = document.querySelector(sel);
+  const move = new Event('touchmove', { bubbles: true, cancelable: true }); // WebKit won't build a Touch by hand
+  el.dispatchEvent(move);
+  return move.defaultPrevented;
+}, selector);
+
+test('phone: a drag on the pills or the title moves nothing under the box; long words in the body still scroll', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a finger drag is the phone');
+  await page.goto('/?phone');
+  await page.locator('#jot-title').click();
+  await page.keyboard.type('the doubt');
+  expect(await dragOn(page, '#capture .jot-list')).toBe(true);
+  expect(await dragOn(page, '#jot-title')).toBe(true);
+  expect(await dragOn(page, '#capture .jot-box')).toBe(true); // the green, with nothing to scroll
+  await page.locator('#capture-text').fill(Array.from({ length: 80 }, (_, i) => `line ${i}`).join('\n'));
+  expect(await dragOn(page, '#capture-text')).toBe(false);
+  await page.locator('#capture .jot-x').click();
+  expect(await dragOn(page, '#jot-title')).toBe(false); // closed: the wall scrolls as before
+});
+
+test('phone: the green box has a clear end above the bottom of the screen', async ({ page }) => {
+  await page.goto('/?phone');
+  await page.locator('#jot-title').click();
+  const box = await page.locator('#capture .jot-box').boundingBox();
+  const screen = page.viewportSize();
+  expect(screen.height - (box.y + box.height)).toBeGreaterThanOrEqual(12);
+  const corner = await page.locator('#capture .jot-box').evaluate((el) => getComputedStyle(el).borderBottomLeftRadius);
+  expect(parseFloat(corner)).toBeGreaterThan(0);
+  const clip = await page.locator('#capture .jot-attach').boundingBox();
+  expect(clip.y + clip.height).toBeLessThanOrEqual(box.y + box.height); // the paperclip stays inside the green
+});

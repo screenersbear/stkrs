@@ -96,3 +96,19 @@ export function draftFrom(text) {
     return null;
   }
 }
+
+// Phone: where the open box sits, from the screen's inner height and the part the keyboard leaves (visualViewport
+// height and offsetTop). { top, height, keys }: keys is true while the keyboard is up. The top never goes past what
+// the keyboard covers, so a scroll that iOS reports late can't push the box down the screen (Starky, 2026-12-14).
+export function boxFit({ inner, height, top } = {}) {
+  const whole = Number(inner) > 0 ? Number(inner) : 0;
+  const shown = Number(height) > 0 ? Math.min(Number(height), whole || Number(height)) : whole;
+  const room = Math.max(0, whole - shown);
+  const at = Number(top) > 0 ? Math.min(Number(top), room) : 0;
+  return { top: Math.round(at), height: Math.round(shown), keys: room > 120 };
+}
+
+// While the box is open, a finger drag scrolls only the body's own words (when they run past the box) or the row of
+// picked files. Anywhere else, the pills, the title, the green around it, it moves nothing, so the page under the box
+// never scrolls (Starky, 2026-12-14: "trying to scroll on mobile pills from the top and breaks the window").
+export const mayDrag = ({ inBody = false, bodyScrolls = false, inPicked = false } = {}) => (inBody && bodyScrolls) || inPicked;
