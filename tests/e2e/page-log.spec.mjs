@@ -22,12 +22,12 @@ for (const where of ['/']) { // both projects: the Mac and the phone
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     const log = await openManifesto(page);
-    await expect(log.locator('.sh')).toHaveText('Log · 0 updates');
+    await expect(log.locator(':scope > .sh')).toHaveText('Log · 0 updates');
     await log.locator('.log-file-pick').setInputFiles([sheet]);
     await expect(log.locator('.log-picked')).toContainText('made-up shot list.txt');
     await log.locator('#log-words').fill('Made-up: tried the opening line on the team');
     await log.locator('#log-words').press('Enter');
-    await expect(log.locator('.sh')).toHaveText('Log · 1 update');
+    await expect(log.locator(':scope > .sh')).toHaveText('Log · 1 update');
     const entry = log.locator('.log-entry:not(.app)').first();
     await expect(entry.locator('.log-text')).toHaveValue('Made-up: tried the opening line on the team');
     await expect(entry.locator('.log-when')).toHaveText(/^\d{1,2} [A-Z][a-z]{2} · \d{1,2}:\d{2}$/);
@@ -37,7 +37,7 @@ for (const where of ['/']) { // both projects: the Mac and the phone
     await entry.locator('.log-text').blur();
     await page.locator('.sheet [data-act="close"]').click();
     const card = page.locator('#view-wall .card', { hasText: 'Manifesto lines' });
-    await expect(card.locator('.card-foot > span').first()).toHaveText('Page · 1 update');
+    await expect(card.locator('.card-foot > span').first()).toHaveText('Page · now a newsletter'); // its phase kept here (handoff 20)
     await page.reload();
     await openManifesto(page);
     const kept = page.locator('.sheet .log-entry:not(.app)').first();
@@ -49,7 +49,7 @@ for (const where of ['/']) { // both projects: the Mac and the phone
     await kept.locator('[data-log="drop"]').click();
     await page.locator('.ask [data-ask="yes"]').click();
     await expect(page.locator('.sheet .log-entry:not(.app)')).toHaveCount(0);
-    await expect(page.locator('.sheet .page-log .sh')).toHaveText('Log · 0 updates');
+    await expect(page.locator('.sheet .page-log > .sh')).toHaveText('Log · 0 updates');
     expect(problems).toEqual([]);
   });
 }
@@ -78,7 +78,7 @@ test('the ring plus on a page card adds an update from the wall', async ({ page 
   await card.locator('.card-log-add').click();
   await card.locator('.card-log-words').fill('Made-up: quick word from the wall');
   await card.locator('.card-log-words').press('Enter');
-  await expect(card.locator('.card-foot > span').first()).toHaveText('Page · 1 update');
+  await expect(card.locator('.card-foot > span').first()).toHaveText('Page · now a newsletter'); // its phase kept here (handoff 20)
   await openManifesto(page);
   await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue('Made-up: quick word from the wall');
 });
@@ -96,35 +96,36 @@ test('Grow starts the log with where the page came from; a picked phase writes a
   const app = page.locator('.sheet .log-entry.app');
   await expect(app).toHaveCount(1);
   await expect(app.locator('.log-text')).toHaveValue('Started as a note: Made-up mood board idea');
-  await expect(page.locator('.sheet .page-log .sh')).toHaveText('Log · 0 updates');
+  await expect(page.locator('.sheet .page-log > .sh')).toHaveText('Log · 0 updates');
   await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('.sheet [data-became="newsletter"]').click();
-  await page.locator('.sheet [data-phase-mark]').click(); // on a page a phase asks first (handoff 12): only mark it
-  // The new line pops in with the cursor at its end, ready for his own words (Starky, 2026-12-12).
-  const line = page.locator('.sheet .log-entry.app').first().locator('.log-text');
-  await expect(line).toHaveValue(/^Next phase: /);
-  await expect(line).toBeFocused();
-  await page.keyboard.type(' Made-up: shoot it Saturday');
+  await page.locator('.sheet [data-phase-keep]').click(); // a phase asks first; Keep it here (handoff 20)
+  // The log now reads in parts: the Newsletter part with its bar, ready for his words (Starky, 2026-12-13).
+  const now = page.locator('.sheet .phase-part.now');
+  await expect(now.locator('.sh')).toHaveText('Phase 2 · now');
+  await expect(now.locator('.pp-name')).toHaveText('Newsletter');
+  await expect(page.locator('#log-words')).toBeFocused();
+  await page.keyboard.type('Made-up: shoot it Saturday');
   await page.keyboard.press('Enter'); // Return keeps it
-  await expect(line).toHaveValue(/^Next phase: .+ Made-up: shoot it Saturday$/);
+  await expect(now.locator('.log-text')).toHaveValue('Made-up: shoot it Saturday');
   await page.reload();
   await page.locator('#view-wall .card[data-grew]', { hasText: 'Made-up mood board idea' }).locator('.card-open').click(); // the page, not the note it grew from (their order on the wall can change)
   await expect(page.locator('.sheet .page-cols')).toBeAttached();
   await showLog(page);
-  const kept = page.locator('.sheet .log-entry.app', { has: page.locator('.log-text') }).first();
-  await expect(kept.locator('.log-text')).toHaveValue(/Made-up: shoot it Saturday$/);
-  // The x asks in the popup before the line goes.
-  await kept.locator('[data-log="drop"]').click();
+  await expect(page.locator('.sheet .phase-part.now .log-text')).toHaveValue('Made-up: shoot it Saturday');
+  await expect(page.locator('.sheet .phase-part:not(.now) .log-text')).toHaveValue(/^Started as a note: /);
+  // The x asks in the popup before the update goes.
+  await page.locator('.sheet .phase-part.now [data-log="drop"]').click();
   await page.locator('.ask [data-ask="yes"]').click();
-  await expect(page.locator('.sheet .log-entry.app')).toHaveCount(1);
-  await expect(page.locator('.sheet .log-entry.app .log-text')).toHaveValue(/^Started as a note: /);
+  await expect(page.locator('.sheet .phase-part.now .thread-none')).toHaveText('Nothing in this part yet.');
 });
 
 test('a note\'s Next phase heading reads bigger than the small labels; a page shows its phase path instead', async ({ page }) => {
   await page.goto('/');
   await openManifesto(page);
   await expect(page.locator('.sheet .phase-line')).toHaveCount(0); // a page: the path line (handoff 14)
-  await expect(page.locator('.sheet .trail .tstop.this')).toContainText('this page');
+  await expect(page.locator('.sheet .trail .tstop.this .tname')).toHaveText('Idea'); // its newsletter mark counts as kept here (20)
+  await expect(page.locator('.sheet .trail .tstop.now')).toContainText('Newsletter');
   await page.locator('.sheet [data-act="close"]').click();
   await jot(page, 'Made-up heading note');
   await page.locator('#view-wall .card', { hasText: 'Made-up heading note' }).locator('.card-open').click();

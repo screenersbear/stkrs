@@ -17,7 +17,7 @@ import { MOST_TITLE } from './titles.mjs';
 import { wordsOfPage } from './page-log.mjs';
 import { logHtml, PAGE_BAR, pageTabsHtml } from './log-html.mjs';
 import { stageMoveHtml } from './stage-html.mjs';
-import { phaseAskHtml, stageOfferHtml, threadLogHtml, trailHtml } from './thread-html.mjs';
+import { phaseAskHtml, phaseLogHtml, stageOfferHtml, threadLogHtml, trailHtml } from './thread-html.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -111,7 +111,9 @@ export function becameHtml(scrap, { open = false, scraps = [], more = false } = 
   const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => stop(w, labelOf(w)));
   const picked = scrap.became.map((w) => shortLabel(w)).join(', ');
   // A page shows its phase path as one line, always (handoff 14); the ring at its end unfolds the choices.
-  if (scrap.kind === 'page') return `${trailHtml(scrap, scraps, { open, more })}${open ? `<div class="path picks">${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>` : ''}`;
+  // A note marked before handoff 20 ("Just mark it") counts as kept here: it shows the path too. An archived note's
+  // "what did it become" is not a phase: it keeps its folded row.
+  if (scrap.kind === 'page' || (scrap.became.length && !isClosed(scrap))) return `${trailHtml(scrap, scraps, { open, more })}${open ? `<div class="path picks">${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>` : ''}`;
   const fold = `<button type="button" class="phase-line" data-act="phase" aria-expanded="${open}"><span class="sh">Next phase</span><span class="phase-picked">${esc(picked || 'Not yet')}</span>${SHELF_MARK}</button>`;
   if (!open) return fold;
   return `${fold}<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
@@ -152,6 +154,6 @@ export function filedHtml(scrap) {
 // A page's writing and its log: one under the other on the phone, side by side on the Mac (ui/styles/log.css).
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
-  const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || logHtml(scrap, { bar: view.docked ? PAGE_BAR : undefined })}</div>` : writing;
+  const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || phaseLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || logHtml(scrap, { bar: view.docked ? PAGE_BAR : undefined })}</div>` : writing;
   return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${filedHtml(scrap)}${main}</div>${actionsHtml(scrap, view)}`;
 }

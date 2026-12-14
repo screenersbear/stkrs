@@ -75,7 +75,7 @@ test('Mac: an open page holds its head still while the writing and the log scrol
     body: getComputedStyle(el.querySelector('.sheet-body')).overflowY,
     main: getComputedStyle(el.querySelector('.page-main')).overflowY,
     log: getComputedStyle(el.querySelector('.page-log')).overflowY,
-    list: getComputedStyle(el.querySelector('.page-log .log-list')).overflowY,
+    list: getComputedStyle(el.querySelector('.page-log .phase-body') ?? el.querySelector('.page-log .log-list')).overflowY, // a log in parts scrolls its parts (20)
     bar: getComputedStyle(el.querySelector('.page-log .log-add')).position,
   }));
   // The log's heading and bar hold still; only its updates scroll, never under the bar (Starky, 2026-12-12).

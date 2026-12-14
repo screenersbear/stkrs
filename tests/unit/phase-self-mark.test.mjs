@@ -38,7 +38,10 @@ describe('the path on a page made by a phase', () => {
   });
   it('never draws two dots in a row for one phase when the second has no page', () => {
     const twice = pg('post', 2, { title: 'Post', became: ['post'] }); // a page named like its own mark
-    expect(labels(trailOf(twice, [twice]))).toEqual(['[Post]']);
+    // Since handoff 20 the mark is a phase kept here: this page's dot reads what it started as, so nothing doubles.
+    expect(labels(trailOf(twice, [twice]))).toEqual(['[Idea]', '(Post)']);
+    const made = trailOf({ ...shoot, became: ['shoot'] }, [shoot]); // the self mark itself never shows
+    expect(labels(made)).toEqual(['Gone', '[Shoot]']);
   });
 });
 

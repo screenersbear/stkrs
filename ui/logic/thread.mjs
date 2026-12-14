@@ -4,9 +4,9 @@
 // out of it. Each file keeps a plain header line: the new page `came_from: <id>` and `came_as: shoot`, the first
 // `became_pages: <id>`. So a thread can run idea, shoot, video, one page each. Pure; thread-html.mjs draws it.
 import { newId } from './ids.mjs';
-import { addUpdate, wordsOfPage } from './page-log.mjs';
+import { addUpdate, entriesOf, joinLog, splitLog, timeOf, wordsOfPage } from './page-log.mjs';
 import { onWall } from './scrap-format.mjs';
-import { addBecame, labelOf, shortLabel } from './became.mjs';
+import { addBecame, dropBecame, labelOf, shortLabel } from './became.mjs';
 import { placeBeside } from './grow.mjs';
 import { shownTitle } from './words.mjs';
 
@@ -113,7 +113,10 @@ export function trailOf(page, scraps) {
   }
   const later = walk.slice(1).sort((a, b) => a.made.localeCompare(b.made));
   const after = [...later.map((s) => stopOf(s)), ...gone];
-  const stops = [...up, stopOf(page, true), ...marks, ...after];
+  // Phases kept here (handoff 20): this page's own dot reads what it started as ("Idea"), the last kept one is "now".
+  const me = marks.length ? { ...stopOf(page, true), label: phaseOf(page), kept: true } : stopOf(page, true);
+  if (marks.length) marks[marks.length - 1] = { ...marks[marks.length - 1], now: true };
+  const stops = [...up, me, ...marks, ...after];
   // Never two dots in a row for one phase when the second has no page behind it (handoff 18).
   return { stops: stops.filter((s, i) => !(s.mark && i > 0 && stops[i - 1].label === s.label)), ring: !after.length };
 }
@@ -143,6 +146,84 @@ export function foldTrail(stops, ring, { open = false, most = MOST_SHOWN } = {})
     if (keep.has(i)) { out.push(stops[i]); continue; }
     const last = out[out.length - 1];
     if (last?.more) last.more += 1; else out.push({ more: 1 });
+  }
+  return out;
+}
+
+// KEEP IT HERE (handoff 20, Starky, 2026-12-13: "what's the point of having it make a new one rather than growing as a
+// stage does?"). A Next phase can keep the idea in one note: a small note becomes a page in place (same file, same card,
+// writing untouched), and its log gains a dated "Next phase: a newsletter" line where that phase's part starts. The
+// log then reads in parts, one per phase, like a project's stages. "Just mark it" marks count as kept here.
+const phaseLine = (what) => `Next phase: ${aOf(what)}`;
+const isLineOf = (e, what) => e.app && e.text.toLowerCase() === phaseLine(what).toLowerCase();
+const STARTED = { note: 'a line', points: 'points', list: 'a checklist' };
+
+// The phases this note or page keeps here, in the order picked: every mark but those with a page of their own, and
+// never a page's own phase (handoff 18).
+export function keptHere(page, scraps) {
+  const list = scraps ?? [];
+  const own = selfMark(page, list);
+  return (page?.became ?? []).filter((w) => w !== own && !list.some((s) => s.cameFrom === page.id && s.cameAs === w));
+}
+
+// The note kept here as that phase. date: a Date. A small note turns into a page, its log starting with "Started as a
+// line: <its first line>" on the day it was made. Already that phase: the note as it was.
+export function keepHere(scrap, what, { date, offset } = {}) {
+  const at = date.toISOString();
+  const marked = addBecame(scrap, what, at);
+  if (marked === scrap) return scrap;
+  let text = String(scrap.text ?? '');
+  if (scrap.kind !== 'page') {
+    const first = (shownTitle(scrap) || text.split('\n')[0] || '').trim().slice(0, 120);
+    const made = new Date(scrap.made);
+    text = addUpdate(text, { words: `Started as ${STARTED[scrap.kind] ?? 'a note'}: ${first}`, app: true }, Number.isNaN(made.getTime()) ? date : made, offset);
+  }
+  return { ...marked, kind: 'page', text: addUpdate(text, { words: phaseLine(marked.became[marked.became.length - 1]), app: true }, date, offset), changed: at };
+}
+
+// The phase taken off: off the path, and its "Next phase" line goes, so its part folds into the one before with every
+// update kept. A note that became a page stays a page.
+export function takeOff(scrap, what, now) {
+  const dropped = dropBecame(scrap, what, now);
+  if (dropped === scrap) return scrap;
+  const { words, entries } = splitLog(scrap.text);
+  const kept = entries.filter((e) => !isLineOf(e, what));
+  return kept.length === entries.length ? dropped : { ...dropped, text: joinLog(words, kept) };
+}
+
+// The log in parts, newest first: [{ n, name, what, start, end, now, entries: [{ e, i }] }], i being each update's
+// place in the file's log. The first part is what it started as, from the day it was made. A phase's part starts at its
+// "Next phase" line (an old mark with no line: the day it was last changed). Each update sits in the part that was
+// current when it was written. No phase kept here: [] (the log is drawn whole, as before).
+export function phaseParts(page, scraps) {
+  const kept = keptHere(page, scraps);
+  if (!page || !kept.length) return [];
+  const entries = entriesOf(page.text).map((e, i) => ({ e, i, t: timeOf(e.at) }));
+  const fallback = Date.parse(page.changed) || Date.parse(page.made) || 0;
+  const phases = kept.map((what) => {
+    const line = entries.find((x) => isLineOf(x.e, what));
+    return { name: shortLabel(what), what, start: line ? line.t : fallback, line: line ? line.i : -1 };
+  }).sort((a, b) => a.start - b.start);
+  const all = [{ name: phaseOf(page), what: '', start: Date.parse(page.made) || 0, line: -1 }, ...phases];
+  const parts = all.map((p, n) => ({ n: n + 1, name: p.name, what: p.what, start: p.start, end: n + 1 < all.length ? all[n + 1].start : null, now: n === all.length - 1, entries: [] }));
+  const lines = new Set(all.map((p) => p.line));
+  for (const x of entries) {
+    if (lines.has(x.i)) continue;
+    let k = 0;
+    if (x.e.app && /^Started as /.test(x.e.text)) { parts[0].entries.push(x); continue; } // always where it began
+    for (let j = 1; j < parts.length; j += 1) if (x.t >= parts[j].start) k = j;
+    parts[k].entries.push(x);
+  }
+  return parts.reverse();
+}
+
+// For the wall's cards: id to the phase a note is now, "a newsletter" ("Page · now a newsletter").
+export function phasesNow(scraps) {
+  const out = new Map();
+  for (const s of scraps ?? []) {
+    if (s.kind !== 'page' || !s.became?.length) continue;
+    const kept = keptHere(s, scraps);
+    if (kept.length) out.set(s.id, aOf(kept[kept.length - 1]));
   }
   return out;
 }

@@ -29,22 +29,21 @@ const close = async (page) => {
 };
 
 for (const where of ['/', '/?phone']) {
-  test(`${where}: Just mark it marks the page as before; a new page from a main-wall page asks nothing more`, async ({ page, baseURL }) => {
+  test(`${where}: Keep it here keeps one page; its own page from a main-wall page asks nothing more`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await newPage(page, 'Made-up wall idea', 'Made-up words for it');
     await openCard(page, 'Made-up wall idea');
     await pickPhase(page, 'post');
     await expect(page.locator('.sheet .phase-ask-title')).toHaveText('This idea is becoming a post.');
-    await page.locator('.sheet [data-phase-mark]').click();
+    await page.locator('.sheet [data-phase-keep]').click();
     await expect(page.locator('.sheet .phase-ask')).toHaveCount(0);
     await expect(page.locator('.sheet .picks')).toHaveCount(0); // the choices fold away after a pick
-    await expect(page.locator('.sheet .trail .tstop.marked')).toHaveText('Post'); // marked: a dot with no link
+    await expect(page.locator('.sheet .trail .tstop.marked')).toHaveText('Postnow'); // kept here: a dot with no link, "now"
     await showLog(page);
-    await expect(page.locator('.sheet .log-entry.app .log-text').first()).toHaveValue(/^Next phase: /);
-    await expect(page.locator('.sheet .trail button[data-open]')).toHaveCount(0); // no thread: only marked
+    await expect(page.locator('.sheet .phase-part.now .pp-name')).toHaveText('Post');
+    await expect(page.locator('.sheet .trail button[data-open]')).toHaveCount(0); // no thread: kept here
     await pickPhase(page, 'video');
-    await page.locator('#phase-words').fill('Made-up: a reel of it');
     await page.locator('.sheet [data-phase-new]').click();
     await expect(page.locator('.sheet #title-words')).toHaveValue('Made-up wall idea [video]');
     await expect(page.locator('.sheet .trail button[data-open]')).toHaveText('Made-up wall idea');

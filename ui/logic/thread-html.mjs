@@ -7,23 +7,43 @@ import { addBarHtml, entryHtml } from './log-html.mjs';
 import { entriesOf, updateCount } from './page-log.mjs';
 import { shortLabel } from './became.mjs';
 import { dayOf } from './stages.mjs';
-import { aOf, foldTrail, pageName, phaseOf, threadOf, trailOf } from './thread.mjs';
+import { aOf, foldTrail, pageName, phaseOf, phaseParts, threadOf, trailOf } from './thread.mjs';
 import { dotColor, dotSvg, lookOfScrap, ringSvg } from './dots.mjs';
 import { stagesOf } from './stage-column.mjs';
 import { nameOf } from './projects.mjs';
 
 const ARROW = '<svg class="thread-arrow" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-// The ask, under the Next phase row. page: the open page. what: the phase picked.
+// The ask, under the Next phase row (handoff 20, mockup 14-phase-keep-here). page: the open note or page. what: the
+// phase picked. Two choices only: Keep it here (the main one: it stays one piece, its log starts a part) or its own page.
 export function phaseAskHtml(page, what) {
   const name = shortLabel(what);
   const lower = name.toLowerCase();
   return `<div class="phase-ask" role="group" aria-label="${esc(`Next phase: ${name}`)}"><p class="sh">Next phase · ${esc(name)}</p>`
     + `<p class="phase-ask-title">This ${esc(phaseOf(page).toLowerCase())} is becoming ${esc(aOf(what))}.</p>`
-    + `<p class="phase-ask-words">Give the ${esc(lower)} its own page? This page stays as it is, and the two stay joined.</p>`
-    + `<label class="visually-hidden" for="phase-words">First words for the ${esc(lower)} page</label><input id="phase-words" class="phase-words" maxlength="300" placeholder="${esc(`First words for the ${lower} (or leave it)`)}" enterkeyhint="done">`
-    + `<div class="b-row"><button type="button" class="b-main phase-new" data-phase-new="${esc(what)}">New page for the ${esc(lower)}</button>`
-    + `<button type="button" class="b-second phase-mark" data-phase-mark="${esc(what)}">Just mark it</button></div></div>`;
+    + `<p class="phase-ask-words">Keep it in this note? It stays one piece, and its log starts a ${esc(name)} part from today.</p>`
+    + `<div class="phase-choices"><button type="button" class="b-main phase-keep" data-phase-keep="${esc(what)}">Keep it here</button>`
+    + `<button type="button" class="b-second phase-new" data-phase-new="${esc(what)}">Give the ${esc(lower)} its own page</button></div></div>`;
+}
+
+// THE LOG IN PARTS (handoff 20): one part per phase kept here, newest first, drawn like a project's stages: "PHASE 2 ·
+// NOW", its name, "since 13 Dec"; the current part has the update bar and its updates, older ones their dates and
+// updates. '' when no phase is kept here (the log is drawn whole).
+const dayAt = (ms) => dayOf(new Date(ms).toISOString());
+export function phaseLogHtml(page, scraps, { bar } = {}) {
+  const parts = phaseParts(page, scraps);
+  if (!parts.length) return '';
+  const n = updateCount(page.text);
+  const when = (p) => {
+    if (p.now) return `since ${dayAt(p.start)}`;
+    return dayAt(p.start) === dayAt(p.end) ? dayAt(p.start) : `${dayAt(p.start)} to ${dayAt(p.end)}`;
+  };
+  const list = (p) => (p.entries.length ? `<ol class="log-list">${p.entries.map(({ e, i }) => entryHtml(e, i)).join('')}</ol>` : '');
+  const part = (p) => `<section class="phase-part${p.now ? ' now' : ''}"><p class="sh">Phase ${p.n}${p.now ? ' · now' : ''}</p>`
+    + `<p class="pp-name">${esc(p.name)}</p><p class="pp-when">${esc(when(p))}</p>`
+    + `${p.now ? addBarHtml('log-words', bar) : ''}${list(p) || (p.now ? '<p class="thread-none">Nothing in this part yet.</p>' : '')}</section>`;
+  return `<aside class="page-log phase-log" aria-label="Log"><h3 class="sh">Log · ${n} ${n === 1 ? 'update' : 'updates'}</h3>`
+    + `<div class="phase-body">${parts.map(part).join('')}</div></aside>`;
 }
 
 // The log as one thread, or '' when the page is in no thread (its own log shows as in 8B).
@@ -70,10 +90,11 @@ const stopHtml = (s, page) => {
   if (s.more) return `<li class="tstop tmore"><button type="button" class="tstop-in" data-trail-more aria-label="${s.more} more"><span class="pad"><span class="tmore-n">+${s.more}</span></span></button></li>`;
   if (s.me) {
     return `<li class="tstop this" aria-current="page"><span class="tstop-in"><span class="pad">${dotSvg({ ...lookOfScrap(page), pinned: false }, 20)}</span>`
-      + `<span class="tname">${esc(s.label)}</span><small>this page</small></span></li>`;
+      + `<span class="tname">${esc(s.label)}</span>${s.kept ? '' : '<small>this page</small>'}</span></li>`; // kept here: one page, so no "this page" (20)
   }
   const dot = `<span class="pad">${dotSvg({ color: s.shelf ? dotColor(s.shelf) : 'var(--grey)', cut: 'full' }, 14)}</span><span class="tname">${esc(s.label)}</span>`;
   if (s.live) return `<li class="tstop"><button type="button" class="tstop-in" data-open="${esc(s.id)}" aria-label="${esc(`Open ${s.label}`)}">${dot}</button></li>`;
+  if (s.now) return `<li class="tstop plain marked now"><span class="tstop-in">${dot}<small>now</small></span></li>`; // the phase it is now (20)
   return `<li class="tstop plain${s.mark ? ' marked' : ''}"><span class="tstop-in">${dot}</span></li>`;
 };
 

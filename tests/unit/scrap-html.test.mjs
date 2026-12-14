@@ -100,7 +100,8 @@ describe('one scrap', () => {
   });
   it('what it became: this scrap, then a ring for each answer, the chosen ones full and bold', () => {
     const html = becameHtml(mk(1, { kind: 'list', shelf: 'Clients & calls', became: ['client job', 'zine'], becameNote: 'Job <42>' }), { open: true });
-    expect(html).toContain('<span>This checklist</span>');
+    expect(becameHtml(mk(1, { kind: 'list' }), { open: true })).toContain('<span>This checklist</span>');
+    expect(html).toContain('<span class="tname">Idea</span>'); // marked: its path, what it started as first (handoff 20)
     expect(becameHtml(mk(1, { kind: 'points' }), { open: true })).toContain('<span>These points</span>');
     expect(html).toContain('data-became="client job" aria-pressed="true"');
     expect(html).toContain('data-became="shoot" aria-pressed="false"');
@@ -108,7 +109,7 @@ describe('one scrap', () => {
     expect(html).toContain('<span>Full page</span>');
     expect(html).toContain('data-became="zine" aria-pressed="true"');
     expect(html).not.toContain('Job &lt;42&gt;'); // where it went shows under "Where it went", not in a box here
-    expect(html.match(/class="stop"/g)).toHaveLength(8);
+    expect(html.match(/class="stop"/g)).toHaveLength(8); // seven phases and his own
     expect(becameHtml(mk(1, { kind: 'page' }), { open: true })).toContain('<small>this page</small>'); // a page: its phase path (handoff 14)
     expect(becameHtml(mk(1), { open: true })).toContain('<span>This line</span>');
     expect(becameHtml(mk(1, { pinned: true }), { open: true })).not.toContain('class="hair"');
@@ -118,20 +119,24 @@ describe('one scrap', () => {
   it('the next phase folded: one line naming the picks, "Not yet" with none, the path only when open', () => {
     const shut = becameHtml(mk(1));
     expect(shut).toBe(`<button type="button" class="phase-line" data-act="phase" aria-expanded="false"><span class="sh">Next phase</span><span class="phase-picked">Not yet</span>${SHELF_MARK}</button>`);
-    expect(becameHtml(mk(1, { became: ['shoot', 'client job'] }))).toContain('<span class="phase-picked">Shoot, Client job</span>');
-    expect(becameHtml(mk(1, { became: ['a <zine>'] }))).toContain('<span class="phase-picked">A &lt;zine&gt;</span>');
+    const marked = becameHtml(mk(1, { became: ['shoot', 'client job'] })); // marked: the path instead (handoff 20)
+    expect(marked).toContain('<span class="tname">Shoot</span>');
+    expect(marked).toContain('<span class="tname">Client job</span>');
+    expect(becameHtml(mk(1, { became: ['a <zine>'] }))).toContain('<span class="tname">A &lt;zine&gt;</span>');
     const open = becameHtml(mk(1), { open: true });
     expect(open.startsWith('<button type="button" class="phase-line" data-act="phase" aria-expanded="true">')).toBe(true);
     expect(open).toContain('<div class="path">');
     expect(shut).not.toContain('class="path"');
   });
   it('the open path: this scrap\'s own dot first, then the phases and his own, nothing between them', () => {
-    const one = mk(1, { kind: 'points', shelf: 'Writing', pinned: true, became: ['a zine'] });
+    const one = mk(1, { kind: 'points', shelf: 'Writing', pinned: true });
     const open = becameHtml(one, { open: true });
     expect(open).toContain(`<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(one), pinned: false }, 20)}</span><span>These points</span></span><button type="button" class="stop" data-became="${BECAME[0].id}"`);
-    expect(open).toContain('</span></button><button type="button" class="stop" data-became="a zine" aria-pressed="true">');
-    expect(open.endsWith('<span>a zine</span></button></div>')).toBe(true);
+    expect(open.endsWith('<span>Full page</span></button></div>')).toBe(true);
     expect(open).toContain(`</span></button><button type="button" class="stop" data-became="${BECAME[1].id}"`);
+    const marked = becameHtml({ ...one, became: ['a zine'] }, { open: true }); // marked: the path, then the choices with his own last
+    expect(marked).toContain('</span></button><button type="button" class="stop" data-became="a zine" aria-pressed="true">');
+    expect(marked.endsWith('<span>a zine</span></button></div>')).toBe(true);
     const two = becameHtml(mk(1, { became: ['a zine', 'a mural'] }), { open: true });
     expect(two).toContain('<span>a zine</span></button><button type="button" class="stop" data-became="a mural"');
   });

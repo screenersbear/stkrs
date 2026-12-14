@@ -102,8 +102,8 @@ export function dropUpdate(text, index) {
   return joinLog(page, entries.filter((_, i) => i !== index));
 }
 
-// How many updates the card's foot counts: every line but "Started as a note".
-export const updateCount = (text) => entriesOf(text).filter((e) => !(e.app && /^Started as a note:/.test(e.text))).length;
+// How many updates the card's foot counts: every line but "Started as a note" / "Started as a line" (handoff 20).
+export const updateCount = (text) => entriesOf(text).filter((e) => !(e.app && /^Started as /.test(e.text))).length;
 
 // Every file named in the log (for numbering new ones so names never clash).
 export const logFiles = (text) => entriesOf(text).flatMap((e) => e.files);

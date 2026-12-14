@@ -40,7 +40,8 @@ export function openingOf(text, { titled = false } = {}) {
 }
 
 // The small grey line at the foot, or '' when there is nothing to say.
-export function footOf(scrap, now = Date.now()) {
+// phase: the phase a page is now, kept here (handoff 20): "Page · now a newsletter".
+export function footOf(scrap, now = Date.now(), phase = '') {
   const more = (count) => (count > MOST_ITEMS ? `, and ${count - MOST_ITEMS} more` : '');
   if (scrap.kind === 'list') {
     const { todo, done } = splitItems(scrap.text);
@@ -51,6 +52,7 @@ export function footOf(scrap, now = Date.now()) {
     if (points) return `${points} ${points === 1 ? 'point' : 'points'}${more(points)}`;
   }
   if (scrap.kind === 'page') { // "Page", its updates, where it came from or how long it is (Starky, 2026-12-06/07)
+    if (phase) return `Page · now ${phase}`;
     const updates = updateCount(scrap.text);
     if (updates) return `Page · ${updates} ${updates === 1 ? 'update' : 'updates'}`;
     if (scrap.grewFrom) return 'Page · grew from a note';
@@ -122,11 +124,11 @@ export const cardPinHtml = (scrap, title) => `<button type="button" class="ring-
 // One card. The title is the button that opens the note; a press anywhere else on the card opens it too.
 // no: its running number (the Mac shows the label; the phone hides it, where it would wrap). query: search words.
 // grown: the id of the page this note grew, for the folded corner. thread: "became a shoot" / "from the idea" for a page
-// in a thread (handoff 12, ui/logic/thread.mjs threadFeet), added to its foot.
-export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = '', thread = '' } = {}) {
+// in a thread (handoff 12, ui/logic/thread.mjs threadFeet), added to its foot. phase: what it is now, kept here (20).
+export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = '', thread = '', phase = '' } = {}) {
   const title = shownTitle(scrap) || 'Empty scrap';
   const look = lookOfScrap(scrap);
-  const foot = [footOf(scrap, now), thread].filter(Boolean).join(' · ');
+  const foot = [footOf(scrap, now, phase), thread].filter(Boolean).join(' · ');
   const shelf = scrap.shelf || 'Ideas';
   const size = typeSizeOf(scrap); // a short plain note is set big (ui/logic/note-type.mjs)
   const sized = size ? ` data-want="${size}" data-size="${size}"` : '';

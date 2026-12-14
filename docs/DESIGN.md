@@ -123,10 +123,22 @@ behind the cards, a big dot cropped at each card's corner.
    between cards, with square corners, never over a card; when there is no way through, nothing is drawn. Drawn again,
    without animation, after a filter, a search or a change of width; never
    pressable.
-   **A thread of pages** (handoff 12, mockup 14, `ui/logic/thread.mjs`, `thread-html.mjs`, `ui/pages/phase.js`): on a
-   page, a Next phase asks under the path (a white box, 1px ink, 10px corners): "This idea is becoming a shoot.", an
-   optional first-words line, "New page for the shoot" (chartreuse, ring plus) and "Just mark it" (outlined, the old
-   mark and its log line). The new page is named "noise:MCHN [shoot]", sits beside the first in the same shelf and project
+   **Keep it here** (handoff 20, mockup 14-phase-keep-here, `keepHere`, `takeOff`, `phaseParts` in `ui/logic/thread.mjs`):
+   on every kind of note and on pages, a Next phase asks under the path (a white box, 1px ink, 10px corners): "This
+   idea is becoming a newsletter.", "Keep it in this note? It stays one piece, and its log starts a Newsletter part from
+   today.", then "Keep it here" (main action) over "Give the newsletter its own page" (second action). Keep it here
+   turns a line, points or a checklist into a page in place (same file, same card, the writing untouched; its log starts
+   "Started as a line: <first line>" on the day it was made) and writes a dated "Next phase: a newsletter" line where the
+   phase's part starts. The path reads Idea, then each phase kept, the last with chartreuse behind its name and "NOW"
+   under it; those dots are not links. The log reads in parts like a project's stages, newest first: "PHASE 2 · NOW",
+   the name, "SINCE 13 DEC", the update bar and that part's updates; then "PHASE 1", "Idea", its dates and updates.
+   An update sits in the part current when it was written. Pressing a picked phase takes it off: its line goes and its
+   part folds into the one before, every update kept; it stays a page. Old "Just mark it" marks count as kept here (a
+   mark with no line starts on the day it was last changed). The card's foot reads "Page · now a newsletter". The stage
+   offer follows only its own page. The short message is a paper box with radius 8 that sits above an open note's
+   action rings. **A thread of pages** (handoff 12, mockup 14, `ui/logic/thread.mjs`, `thread-html.mjs`,
+   `ui/pages/phase.js`): "Give the shoot its own page" (it was "New page for the shoot", with a first-words line that
+   is gone). The new page is named "noise:MCHN [shoot]", sits beside the first in the same shelf and project
    (`came_from:`/`came_as:` on it, `became_pages:` on the first) and opens in its place; its log starts with the app line
    "Started from the idea." and his words. **The phase path** (handoff 14, Claude's suggestion, no mockup): on a page the
    Next phase row is one line, always shown: the thread's pages left to right in time, each a 14px filled dot in its
@@ -298,7 +310,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   Pin / Grow / Attach / Move / Share / Archive / Bin / Close (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
   Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
-  and its Next phase ring (ring); phase picks (choices); "New page for the shoot" (main) and "Just mark it" (second);
+  and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);
   the stage offer's "Start Shoot stage" (main) and "Not now" (second); a log update's x and the bar's clip and plus
   (rings); a file's name (link) and Remove (second); Usual size (second).
 - **Move:** "Start a project from this" (ring with its words beside it); stage, shelf, kind and project rows (choices as
