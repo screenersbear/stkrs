@@ -76,3 +76,14 @@ describe('lookExtras', () => {
     expect(lookExtras('phone', 'tablet')).toEqual([]);
   });
 });
+
+describe('fromOf', () => {
+  it('marks a new note from the phone, the PC or the Mac', async () => {
+    const { fromOf } = await import('../../ui/logic/screen-look.mjs');
+    expect(fromOf('phone', 'pc')).toBe('phone');
+    expect(fromOf('mac', 'pc')).toBe('pc');
+    expect(fromOf('mac', 'mac')).toBe('mac');
+    expect(fromOf('mac', undefined)).toBe('mac');
+    expect(fromOf(undefined, 'PC')).toBe('mac');
+  });
+});

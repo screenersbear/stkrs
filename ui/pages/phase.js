@@ -26,7 +26,7 @@ const takeOffPhase = (what, s) => s.keep(takeOff(s.scrap, what, s.iso()), `Took 
 // The new page for the phase, saved with the first page's mark and link, then opened in its place.
 async function newPage(what, s) {
   const { scrap, ctx } = s;
-  const from = document.documentElement.dataset.mode === 'phone' ? 'phone' : 'mac';
+  const from = document.documentElement.dataset.from;
   const { page, child } = phasePage(scrap, what, ctx.all(), { date: ctx.now(), from });
   try { await ctx.save(child); await ctx.save(page); } catch (error) { toast(error.message, true); return; }
   toast(`New page for the ${shortLabel(what).toLowerCase()}. This one stays as it is.`);

@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { makeFolderStore, makeMemoryStore } from '../../engine/folder-store.mjs';
+import { makeFolderStore, makeMemoryStore, swapIn } from '../../engine/folder-store.mjs';
 import { makeGitSync } from '../../engine/sync.mjs';
 import { makeApp, checkKeyOnGitHub } from '../../engine/app.mjs';
 import { makeMother } from '../../engine/io/mother.mjs';
@@ -41,6 +41,26 @@ const phoneWrites = (phone, s) => {
   sh(phone, 'commit', '-q', '-m', 'From the phone');
   sh(phone, 'push', '-q', 'origin', 'HEAD:main');
 };
+
+describe('swapIn (a file held for a moment on the PC)', () => {
+  const held = (times, code = 'EBUSY') => { let n = 0; const calls = []; return { calls, rename: (a, b) => { calls.push([a, b]); n += 1; if (n <= times) throw Object.assign(new Error('held'), { code }); } }; };
+  it('puts the file in place at once when nothing holds it', () => {
+    const r = held(0);
+    swapIn('a', 'b', r.rename);
+    expect(r.calls).toEqual([['a', 'b']]);
+  });
+  it('tries again while Windows holds it, up to five times', () => {
+    const r = held(4, 'EPERM');
+    swapIn('a', 'b', r.rename);
+    expect(r.calls).toHaveLength(5);
+    expect(() => swapIn('a', 'b', held(5).rename)).toThrow('held');
+  });
+  it('fails at once for anything else', () => {
+    const r = held(1, 'ENOENT');
+    expect(() => swapIn('a', 'b', r.rename)).toThrow('held');
+    expect(r.calls).toHaveLength(1);
+  });
+});
 
 describe('the notes folder', () => {
   it('saves, lists, notices outside edits and removes', () => {
@@ -161,6 +181,15 @@ describe('sync through git', () => {
     expect(said.join('\n')).toMatch(/pushed: From the Mac: 1 thrown away/);
     expect(sh(t.mac, 'log', '-1', '--format=%s').trim()).toBe('From the Mac: 1 thrown away');
   });
+  it('the PC names itself in what it sends (2026-12-15: his PC syncs like the Mac)', async () => {
+    const t = setup('pc');
+    const pc = makeGitSync({ dir: t.mac, store: t.store, place: 'the PC' });
+    t.store.save(scrap('typed on the PC', 5));
+    await pc.tick();
+    expect(sh(t.phone, 'fetch', '-q', 'origin') ?? '').toBe('');
+    expect(sh(t.mac, 'log', '-1', '--format=%s %an').trim()).toBe('From the PC: 1 scrap STKRS on the PC');
+    expect(sh(t.phone, 'log', '-1', '--format=%s', 'origin/main').trim()).toBe('From the PC: 1 scrap');
+  });
   it('loops, pokes and stops', async () => {
     const t = setup('loop');
     t.sync.loop();
@@ -175,7 +204,8 @@ describe('the engine\'s answers (demo parts)', () => {
   const app = makeApp({ ...demo, demo: true, now: () => new Date('2026-12-02T15:00:00Z') });
   const r = app.routes;
   it('hello, scraps, version, status', async () => {
-    expect(await r['GET /api/hello']()).toMatchObject({ ok: true, app: 'stkrs', mode: 'demo', syncs: false, mother: true });
+    expect(await r['GET /api/hello']()).toMatchObject({ ok: true, app: 'stkrs', mode: 'demo', machine: 'mac', syncs: false, mother: true });
+    expect((await makeApp({ ...makeDemo(), demo: true, machine: 'pc' }).routes['GET /api/hello']()).machine).toBe('pc');
     expect((await r['GET /api/scraps']()).scraps.length).toBe(demoScraps().length);
     expect((await r['GET /api/version']()).sync).toBe(null);
     expect(await r['GET /api/status']()).toMatchObject({ ok: true, app: 'stkrs' });

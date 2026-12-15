@@ -1,7 +1,8 @@
 # Runs on GitHub's computers, in the background: a second opinion. Every check here also runs where Claude Code works
 # (npm audit + npm run test:all) before a change merges. This repo is PUBLIC, so the runs are free: every push, every
 # pull request and a nightly run (rule of 2026-12-01), with the same skip for notes-only pushes and a time cap on every
-# job. Every job stays on ubuntu-latest and nothing here is paid.
+# job. Every job runs on GitHub's standard free runners (ubuntu-latest, and windows-latest for the PC install check,
+# free too on a public repo) and nothing here is paid.
 name: Safety checks
 
 on:
@@ -120,3 +121,22 @@ jobs:
             reports/playwright
             reports/lighthouse
           retention-days: 14
+
+  windows:
+    name: The PC install line, run on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15 # a stuck run stops here instead of using up the month's minutes
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      # Runs windows/install.ps1 as his one line does, against a made-up notes repo in a temp folder (never his).
+      # It fetches STKRS from GitHub at this branch, so it runs on pushes and pull requests from this repo.
+      - shell: powershell
+        run: ./tests/windows/install-check.ps1 -Ref "${{ github.head_ref || github.ref_name }}"
+      - if: always()
+        shell: powershell
+        run: Get-Content "$env:RUNNER_TEMP\stkrs-check\support\engine.log" -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: windows-report, path: reports/windows, retention-days: 14, if-no-files-found: ignore }

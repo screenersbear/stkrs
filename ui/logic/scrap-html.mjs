@@ -21,7 +21,7 @@ import { phaseAskHtml, phaseLogHtml, stageOfferHtml, threadLogHtml, trailHtml } 
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
-const FROM = { phone: 'From your phone', mac: 'From your Mac', keep: 'From Google Keep', mother: 'Written by Mother' };
+const FROM = { phone: 'From your phone', mac: 'From your Mac', pc: 'From your PC', keep: 'From Google Keep', mother: 'Written by Mother' };
 const dayOf = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const short = (label) => label.replace(/^(A|An) /, '').replace(/^./, (c) => c.toUpperCase());
 

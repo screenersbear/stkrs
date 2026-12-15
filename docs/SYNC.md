@@ -1,4 +1,4 @@
-# How the phone and the Mac stay in step
+# How the phone, the Mac and the PC stay in step
 
 The goal (handoff): a thought typed on the phone is on the Mac in seconds, with nothing to tap, while the app itself is
 served from a public repo and the notes stay private.
@@ -19,6 +19,12 @@ served from a public repo and the notes stay private.
   8) the engine asks GitHub whether `main` moved (`git ls-remote`, tiny), pulls when it did, and commits and pushes
   whatever changed in `scraps/`. A save in the window pokes it at once. git signs in through `gh` (`gh auth setup-git`),
   so there is no password on the Mac.
+
+- **The PC** (Starky, 2026-12-15). Exactly the Mac's way: `Documents\STKRS` is the same sparse, partial clone, and the
+  same engine runs the same beat (`windows/install.ps1` sets it up; `bin/stkrs-keeper.mjs` keeps it running). git signs
+  in through `gh` for that folder only (a credential helper in its own `.git/config`), notes are kept with plain LF line
+  ends (`core.autocrlf=false`), so the files are byte for byte the Mac's. Its commits say "From the PC". Three
+  computers syncing through one repo is the same as two: each one pulls, merges (below) and pushes.
 
 ## Photos and files
 

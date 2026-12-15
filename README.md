@@ -97,6 +97,24 @@ Double-click `Setup.command` (App Hub runs it by itself after every merged chang
 Control-Option-N from any app brings up the jot box. Closing the window leaves STKRS in the menu bar (it opens at
 login and keeps syncing); Cmd-Q, Option-Q, the Dock's Quit or the menu bar's Quit STKRS quit it. You need the Command Line Tools (`swiftc`), Node 22 or newer, git, and `gh` signed in.
 
+## On the PC
+
+Open PowerShell (Start menu, type PowerShell), paste this line and press Enter:
+
+```powershell
+irm https://raw.githubusercontent.com/screenersbear/stkrs/main/windows/install.ps1 | iex
+```
+
+It installs git, Node and GitHub's `gh` with winget if they aren't there (winget may ask once to accept its terms),
+asks you to sign in to GitHub in the browser once if `gh` isn't signed in, makes `Documents\STKRS` a private copy of the
+same `stkrs` folder the Mac and the phone use, and adds STKRS to the Start menu, the desktop and the login items. Run
+it again any time; it changes nothing that is already right.
+
+STKRS on the PC is the same engine and page as on the Mac, in Edge's app window (no tabs, no address bar). At login it
+starts with no window and keeps syncing while the PC is on. A small keeper (`bin/stkrs-keeper.mjs`) starts the engine
+again if it stops, and every half hour fetches the newest STKRS from this repo, so a merged change reaches the PC with
+nothing to run. A note typed there says "From your PC". The Mac and the phone need nothing new.
+
 ## On the phone
 
 Open https://screenersbear.github.io/stkrs/ and add it to the Home Screen. Pair it once: on the Mac, Options >
@@ -116,7 +134,8 @@ read. Nothing in `ui/` may need a Safari newer than 15 (`tests/unit/old-safari.t
 | --- | --- |
 | `mac/` | The Swift shell: window, small form, menu bar, Control-Option-N, login item. It starts the engine and shows its page. |
 | `bin/stkrs-engine.mjs` | Starts the engine. `--demo` uses made-up scraps and writes, opens and sends nothing (tests and screenshots). Started by the app (`--app`) it always listens on 127.0.0.1:4386, so the page keeps its memory (How it works seen, Text size) between starts; if that port is busy it takes a free one. |
-| `engine/` | The Mac side: the notes folder, the git beat that syncs it, Mother's connected folder, the little server. |
+| `windows/` | The PC: the one-line install, the shortcut's start script and the icon. `bin/stkrs-keeper.mjs` keeps the engine running and up to date there. |
+| `engine/` | The computer side (Mac and PC): the notes folder, the git beat that syncs it, Mother's connected folder, the little server. |
 | `engine/logic/`, `ui/logic/` | Plain rules with no side effects: the scrap file format, sorting, what it became, merging, routes, pairing. 100% tested. |
 | `ui/` | The page, the same on the Mac and the phone. `ui/data/` talks to the engine (Mac) or to GitHub (phone). |
 | `tests/` | Unit tests (with real git in a temp folder), click-every-button, the jobs end to end, speed. |

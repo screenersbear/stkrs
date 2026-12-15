@@ -25,6 +25,17 @@ function fileShelf(dir) {
   };
 }
 
+// Puts a freshly written file in place. On the PC a virus check or git can hold a file for a moment, so a busy swap is
+// tried again a few times, 50 ms apart, before it counts as failed. rename: renameSync, or a stand-in in the tests.
+export function swapIn(from, to, rename = renameSync) {
+  for (let tries = 1; ; tries += 1) {
+    try { return rename(from, to); } catch (error) {
+      if (tries >= 5 || !['EPERM', 'EBUSY', 'EACCES'].includes(error?.code)) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+}
+
 export function makeFolderStore(dir) {
   const folder = join(dir, FOLDER);
   mkdirSync(folder, { recursive: true });
@@ -70,7 +81,7 @@ export function makeFolderStore(dir) {
       if (!names.has(scrap.id)) names.set(scrap.id, fileNameFor(scrap));
       const tmp = join(folder, `.${scrap.id}.md.tmp`);
       writeFileSync(tmp, writeScrap(scrap));
-      renameSync(tmp, fileOf(scrap.id));
+      swapIn(tmp, fileOf(scrap.id));
       cache.set(scrap.id, { mtime: statSync(fileOf(scrap.id)).mtimeMs, scrap });
       version += 1;
       stamp = scrap.changed;
