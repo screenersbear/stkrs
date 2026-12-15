@@ -18,6 +18,7 @@ import { wordsOfPage } from './page-log.mjs';
 import { logHtml, PAGE_BAR, pageTabsHtml } from './log-html.mjs';
 import { stageMoveHtml } from './stage-html.mjs';
 import { phaseAskHtml, phaseLogHtml, stageOfferHtml, threadLogHtml, trailHtml } from './thread-html.mjs';
+import { startedAs } from './thread.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -31,7 +32,9 @@ export function aboutLines(scrap) {
   const words = scrap.kind === 'page' ? `${wordCount(wordsOfPage(scrap.text))} words`
     : scrap.kind === 'list' && tally(scrap.text) ? `${tally(scrap.text)} done`
       : scrap.kind === 'points' && points ? `${points} ${points === 1 ? 'point' : 'points'}` : '';
-  return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${isClosed(scrap) ? ', archived' : ''}`, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
+  // A page a note turned into still says what it began as (handoff 21): "A page · started as a line · 70 words".
+  const began = startedAs(scrap) ? `started as ${startedAs(scrap)}` : '';
+  return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${isClosed(scrap) ? ', archived' : ''}`, began, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
 }
 
 // The shelf's name at the top is a button: it opens Move, the shelves to put it on (Starky, 2026-12-07: "an ability
@@ -65,8 +68,8 @@ export function kindsHtml(scrap) {
 // Colour (Starky, 2026-12-14): the note's paper, as choices (item 19's `.b-choice`, like a project's wall colours): a
 // small round dot of the colour beside its name. "Shelf" first (its shelf wash, no tint), then the light papers. The
 // chosen one is chartreuse with its name in bold, so colour is never the only sign. (Without `.b-choice` the dots had
-// collapsed to thin lines: Starky, 2026-12-15.) It sits in the
-// kind panel's place, so the Mac popup gives it the whole view like Move and Kind (ui/styles/log.css).
+// collapsed to thin lines: Starky, 2026-12-15.) It sits in the kind panel's place, so the Mac popup gives it the whole
+// view like Move and Kind (ui/styles/log.css).
 export function tintHtml(scrap) {
   const on = TINTS.some((t) => t.id === scrap.tint) ? scrap.tint : '';
   const wash = `color-mix(in srgb, ${dotColor(scrap.shelf)} 13%, #fff)`;
@@ -143,10 +146,10 @@ export function moveHtml(scrap, projects = []) {
 
 const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra}>${icon(iconId)}</button><span class="sh">${word}</span></div>`;
 
-// Grow asks first, in a popup in the middle of the screen (ui/components/ask.js); Bin turns to Sure? on the first
-// press and throws it away on the second, with no line at the bottom (Starky, 2026-12-07).
+// Page (Grow until handoff 21) asks first, in a popup in the middle of the screen (ui/components/ask.js), then turns the
+// note into a page in place; Bin turns to Sure? on the first press and throws it away on the second (Starky, 2026-12-07).
 export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
-  const grow = scrap.kind === 'page' ? '' : act('grow', 'grow', 'Grow'); // a page is already grown, and has no read mode
+  const grow = scrap.kind === 'page' ? '' : act('grow', 'grow', 'Page'); // already a page: nothing to turn
   // Archive is the one way to close (Starky, 2026-12-07; there is no Done button): off the wall and kept. An archived
   // note, or one checked off before, offers Restore instead.
   const put = isClosed(scrap) ? act('restore', 'undo', 'Restore') : act('archive', 'archive', 'Archive');

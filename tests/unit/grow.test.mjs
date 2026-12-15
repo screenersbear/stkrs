@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { grownPage, placeBeside } from '../../ui/logic/grow.mjs';
+import { placeBeside } from '../../ui/logic/grow.mjs';
+import { startedAs, turnToPage } from '../../ui/logic/thread.mjs';
 import { byPlace } from '../../ui/logic/order.mjs';
 import { entriesOf, wordsOfPage } from '../../ui/logic/page-log.mjs';
 
@@ -41,42 +42,49 @@ describe('placeBeside', () => {
   it('no list at all', () => expect(placeBeside(undefined, at(1))).toBe(Date.parse(at(1).made) - 1000));
 });
 
-describe('grownPage', () => {
-  const note = at(1, { kind: 'list', shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone', text: 'Pack\n- [ ] tape', pinned: true, became: ['video'] });
-  const page = grownPage(note, [note], { date: DATE, random: () => 0, offset: 0 });
-  it('is a page with the note’s words, shelf and who sorted it', () => {
-    expect(wordsOfPage(page.text)).toBe('Pack\n- [ ] tape');
-    expect(page).toMatchObject({ kind: 'page', shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone' });
-  });
-  it('remembers the note and is new itself', () => {
-    expect(page.grewFrom).toBe(note.id);
-    expect(page.id).toBe('20261206-150000-aaaa');
-    expect(page.made).toBe(DATE.toISOString());
+// Handoff 21 (Starky, 2026-12-15: "keep it in place"): Page turns the note itself into a page.
+describe('turnToPage', () => {
+  const note = at(1, { kind: 'list', shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone', text: 'Pack\n- [ ] tape', pinned: true, became: ['video'], place: 7, project: '20261207-090000-pppp', tint: 'rose', files: ['a.jpg'] });
+  const page = turnToPage(note, { date: DATE, offset: 0 });
+  it('is the same note, now a page: same id, place, shelf, pin, project, phase, colour and files', () => {
+    expect(page).toMatchObject({ id: note.id, kind: 'page', place: 7, shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone', pinned: true, became: ['video'], project: '20261207-090000-pppp', tint: 'rose', files: ['a.jpg'], made: note.made });
     expect(page.changed).toBe(DATE.toISOString());
   });
-  it('starts loose and plain: not pinned, nothing it became, on the wall', () => {
-    expect(page).toMatchObject({ pinned: false, became: [], becameNote: '', movedOn: '', archived: '' });
+  it('keeps the writing untouched, items as lines', () => expect(wordsOfPage(page.text)).toBe('Pack\n- [ ] tape'));
+  it('its log starts with what it was, dated when the note was made', () => {
+    expect(entriesOf(page.text)).toEqual([{ at: '2026-12-05 10:01 (+00:00)', app: true, text: 'Started as a checklist: Pack', files: [] }]);
   });
-  it('lands beside the note', () => expect(page.place).toBe(Date.parse(note.made)));
-  it('stays in the note’s project, so it shows in that project’s notebook (Starky, 2026-12-10)', () => {
-    const inside = at(5, { text: 'Shot list', project: '20261207-090000-pppp' });
-    expect(grownPage(inside, [inside], { date: DATE, offset: 0 }).project).toBe('20261207-090000-pppp');
+  it('a line and a points note say so', () => {
+    expect(entriesOf(turnToPage(at(2, { kind: 'note', text: 'Fog at dawn' }), { date: DATE, offset: 0 }).text)[0].text).toBe('Started as a line: Fog at dawn');
+    expect(entriesOf(turnToPage(at(2, { kind: 'points', text: 'Kit\n- haze' }), { date: DATE, offset: 0 }).text)[0].text).toBe('Started as points: Kit');
   });
-  it('a note on the main wall grows a page on the main wall', () => expect(page.project).toBe(''));
-  it('a note with no project field grows a page with none', () => expect(grownPage(at(6, { project: undefined, text: 'z' }), [], { date: DATE, offset: 0 }).project).toBe(''));
-  it('an empty note gives a page with no writing, only its first log line', () => {
-    const empty = grownPage(at(2, { text: '' }), [], { date: DATE, offset: 0 });
-    expect(wordsOfPage(empty.text)).toBe('');
-    expect(entriesOf(empty.text)).toEqual([{ at: '2026-12-05 10:02 (+00:00)', app: true, text: 'Started as a note: a note', files: [] }]);
+  it('an unknown kind is a note; an empty note starts with nothing after the colon', () => {
+    expect(entriesOf(turnToPage(at(2, { kind: 'odd', text: '' }), { date: DATE, offset: 0 }).text)[0].text).toBe('Started as a note:'); // the log trims the space
   });
-  // A page's log (handoff item 8B) starts with the note it grew from, dated when the note was made.
-  it('its log starts with "Started as a note", dated when the note was made', () => {
-    expect(entriesOf(page.text)).toEqual([{ at: '2026-12-05 10:01 (+00:00)', app: true, text: 'Started as a note: Pack', files: [] }]);
-    expect(page.text).toBe('Pack\n- [ ] tape\n\n## Log\n\n### 2026-12-05 10:01 (+00:00) · STKRS\nStarted as a note: Pack\n');
+  it('uses his title over the first line', () => {
+    expect(entriesOf(turnToPage(at(2, { kind: 'note', title: 'Bus stop', text: 'actor at 5am' }), { date: DATE, offset: 0 }).text)[0].text).toBe('Started as a line: Bus stop');
   });
-  it('a note with a bad made time is dated when the page was made, in the device clock unless told', () => {
-    const odd = grownPage(at(3, { made: 'never', text: 'x' }), [], { date: DATE, offset: 300 });
-    expect(entriesOf(odd.text)[0].at).toBe('2026-12-06 10:00 (-05:00)');
-    expect(entriesOf(grownPage(at(4, { text: 'y' }), [], { date: DATE }).text)).toHaveLength(1);
+  it('a bad made time is dated now, in the device clock unless told', () => {
+    expect(entriesOf(turnToPage(at(3, { kind: 'note', made: 'never', text: 'x' }), { date: DATE, offset: 300 }).text)[0].at).toBe('2026-12-06 10:00 (-05:00)');
+    expect(entriesOf(turnToPage(at(4, { kind: 'note', text: 'y' }), { date: DATE }).text)).toHaveLength(1);
+  });
+  it('a page, or nothing, is left as it is', () => {
+    const already = at(5, { kind: 'page', text: 'x' });
+    expect(turnToPage(already, { date: DATE })).toBe(already);
+    expect(turnToPage(undefined, { date: DATE })).toBeUndefined();
+  });
+});
+
+describe('startedAs', () => {
+  it('reads what a page started as from its log', () => {
+    expect(startedAs(turnToPage(at(1, { kind: 'note', text: 'Fog' }), { date: DATE, offset: 0 }))).toBe('a line');
+    expect(startedAs(turnToPage(at(1, { kind: 'list', text: '- [ ] a' }), { date: DATE, offset: 0 }))).toBe('a checklist');
+  });
+  it('an old grown page started as a note', () => expect(startedAs({ kind: 'page', text: 'x\n\n## Log\n\n### 2026-12-05 10:01 (+00:00) · STKRS\nStarted as a note: x\n' })).toBe('a note'));
+  it('a page made as a page, a note, or nothing: empty', () => {
+    expect(startedAs({ kind: 'page', text: 'just words' })).toBe('');
+    expect(startedAs({ kind: 'page', text: 'x\n\n## Log\n\n### 2026-12-05 10:01 (+00:00)\nStarted as a joke: mine\n' })).toBe(''); // his own words, not the app's
+    expect(startedAs({ kind: 'note', text: 'x' })).toBe('');
+    expect(startedAs(null)).toBe('');
   });
 });

@@ -9,10 +9,13 @@ async function jot(page, text) {
   await expect(page.locator('#view-wall .card', { hasText: text }).first()).toBeVisible();
 }
 
+// A page of its own beside the note (Next phase > "Give the video its own page", items 12 and 20C): since handoff 21
+// that is the one way a note gets a second card joined to it by a route.
 async function grow(page, words) {
-  await page.locator('#view-wall .card:not([data-grew])', { hasText: words }).locator('.card-open').click();
-  await page.locator('.sheet [data-act="grow"]').click();
-  await page.locator('.ask [data-ask="yes"]').click();
+  await page.locator('#view-wall .card:not([data-grew])', { hasText: words }).first().locator('.card-open').click();
+  await page.locator('.sheet [data-act="phase"]').first().click();
+  await page.locator('.sheet [data-became="video"]').click();
+  await page.locator('.sheet [data-phase-new]').click();
   await expect(page.locator('.sheet .about b')).toHaveText('A page');
   await page.locator('.sheet [data-act="close"]').click();
   await expect(page.locator('.sheet')).toHaveCount(0);
@@ -48,7 +51,7 @@ test('the phone: a note and its page side by side, joined edge to edge through t
   await grow(page, 'Tomatoes');
   const note = page.locator('#view-wall .card:not([data-grew])', { hasText: 'Tomatoes' });
   const grown = page.locator('#view-wall .card[data-grew]');
-  await expect(grown.locator('.card-foot > span').first()).toHaveText('Page · grew from a note');
+  await expect(grown.locator('.card-foot > span').first()).toContainText('Page');
   const [route] = await measure(page);
   expect(route.over).toBe(false);
   const ys = [await dotY(page, note), await dotY(page, grown)];

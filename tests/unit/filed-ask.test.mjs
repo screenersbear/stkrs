@@ -59,7 +59,7 @@ describe('the filing note', () => {
 
 describe('Grow and Bin ask without a line at the bottom', () => {
   it('Grow is never armed in place any more; Bin turns to Sure? on the first press', () => {
-    expect(actionsHtml(base, { growing: true })).toContain('data-act="grow" aria-label="Grow"');
+    expect(actionsHtml(base, { growing: true })).toContain('data-act="grow" aria-label="Page"');
     expect(actionsHtml(base, { armed: true })).toContain('data-act="bin" aria-label="Sure?" data-armed="true"');
   });
 });

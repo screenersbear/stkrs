@@ -61,9 +61,9 @@ test('Mac: stickers sit under the pages and open beside the list', async ({ page
   await expect(page.locator('.nb-sheet .sheet.docked')).toContainText('What if the hub had a lounge');
 });
 
-// Starky, 2026-12-10: "turned a sticker into a page, and nothing appeared in that notebook section". The grown page
-// stays in the project, so it is listed under Pages and also on the project's wall, never on the main wall.
-test('Mac: Grow on a sticker in the notebook lists the new page under Pages', async ({ page }) => {
+// Starky, 2026-12-10: "turned a sticker into a page, and nothing appeared in that notebook section". Since handoff 21
+// Page turns the sticker itself into a page: it stays in the project, listed under Pages, never on the main wall.
+test('Mac: Page on a sticker in the notebook lists it under Pages', async ({ page }) => {
   await page.goto('/');
   await intoProject(page, 'What if the hub had a lounge');
   await page.locator('.nb-tab[data-nb="notebook"]').click();
@@ -73,11 +73,11 @@ test('Mac: Grow on a sticker in the notebook lists the new page under Pages', as
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('.nb-page')).toHaveCount(1);
   await expect(page.locator('.nb-page b')).toHaveText(/What if the hub had a lounge/);
-  await expect(page.locator('.nb-sticker')).toHaveCount(1); // the note stays a sticker
+  await expect(page.locator('.nb-sticker')).toHaveCount(0); // the sticker is that page now
   await page.locator('.nb-tab[data-nb="wall"]').click();
-  await expect(page.locator('#view-wall .card')).toHaveCount(2);
+  await expect(page.locator('#view-wall .card')).toHaveCount(1); // no second card
   await page.locator('[data-proj="back"]').click();
-  await expect(page.locator('#view-wall .card[data-grew]')).toHaveCount(0); // not on the main wall
+  await expect(page.locator('#view-wall .card:not(.folder)', { hasText: 'What if the hub had a lounge' })).toHaveCount(0); // not on the main wall
 });
 
 test('Phone: the jot bar makes a page, and a page opens full screen with Add an update at the foot of its Log tab', async ({ page, baseURL }) => {

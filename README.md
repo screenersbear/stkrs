@@ -24,7 +24,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **A page's log.** Beside a page's writing on the Mac (under it on the phone): dated updates, newest first, each with
   words, photos and files (`ui/logic/page-log.mjs`, kept under `## Log` at the end of the page as `### 2026-12-07 09:12
   (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
-  be changed in place and Remove takes two presses. Grow writes "Started as a note" and a picked phase writes "Next
+  be changed in place and Remove takes two presses. Page (turning a note into a page) writes "Started as a line" (or a checklist, points) and a picked phase writes "Next
   phase" (marked `· STKRS`, not counted). The card says "Page · 4 updates"; its small ring plus adds one from the wall.
 - **Projects.** A project holds stickers that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it
   is a folder in the Projects row (handoff 9A), filled with a deeper step of its wall colour: "Project", its name, its
@@ -51,7 +51,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   shoot its own page (a page of its own joined to this one). A page
   shows its path as one line of dots instead: the pages of its thread, this page, and the "Next phase" ring; the log shows the whole thread, and in a project the new page offers
   to start a stage of that name), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
-  buttons: Pin, Grow (Read on a page), Attach, Move, Archive (Restore when archived), Bin (press twice). There is no
+  buttons: Pin, Page (turns the note into a page where it is; none on a page), Attach, Move, Archive (Restore when archived), Bin (press twice). There is no
   Done button since 2026-12-07: Archive is the one way to close.
 - **Photos and files.** The paperclip on the jot bar, or Attach in an open note, adds a photo or any file (20 MB at
   most; a photo is made a 2000px JPEG first). The note lists them in its header (`files:`), and they sit beside the notes
@@ -64,7 +64,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   open note shows the answer under "Where it went", with an old note's `became_note:` (the retired "Where is it now?"
   box) as written. Notes checked off with the old Done button (`moved_on:`) count as archived. Options shows how many
   are put away and opens the archive on the wall, until Back to the wall. Restore brings any of them back.
-- **Asking first.** Anything that needs a yes asks in a popup in the middle of the screen (Grow, Archive, a photo's caption). Bin turns to
+- **Asking first.** Anything that needs a yes asks in a popup in the middle of the screen (Page, Archive, a photo's caption). Bin turns to
   Sure? on the first press and throws the note away on the second, with no line at the bottom.
 - **Sharing** (Share on an open note). A page with a log first asks "What should go?": Page + log, Just the page or
   Just the log; a note with no log goes straight to how. Then PDF, Card (a picture, a set of them when it doesn't fit)

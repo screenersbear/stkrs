@@ -83,19 +83,19 @@ test('the ring plus on a page card adds an update from the wall', async ({ page 
   await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue('Made-up: quick word from the wall');
 });
 
-test('Grow starts the log with where the page came from; a picked phase writes a line', async ({ page }) => {
+test('Page starts the log with what the note was; a picked phase writes a line', async ({ page }) => {
   await page.goto('/');
   await jot(page, 'Made-up mood board idea');
   await expect(page.locator('.ask')).toHaveCount(0); // the title popup has gone before the next press
   await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).locator('.card-open').click();
   await page.locator('.sheet [data-act="grow"]').click();
-  await expect(page.locator('.ask')).toContainText('Grow this note into a page?');
+  await expect(page.locator('.ask')).toContainText('Turn this note into a page?');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('.sheet .page-cols')).toBeAttached();
   await showLog(page);
   const app = page.locator('.sheet .log-entry.app');
   await expect(app).toHaveCount(1);
-  await expect(app.locator('.log-text')).toHaveValue('Started as a note: Made-up mood board idea');
+  await expect(app.locator('.log-text')).toHaveValue('Started as a line: Made-up mood board idea');
   await expect(page.locator('.sheet .page-log > .sh')).toHaveText('Log · 0 updates');
   await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('.sheet [data-became="newsletter"]').click();
@@ -109,11 +109,11 @@ test('Grow starts the log with where the page came from; a picked phase writes a
   await page.keyboard.press('Enter'); // Return keeps it
   await expect(now.locator('.log-text')).toHaveValue('Made-up: shoot it Saturday');
   await page.reload();
-  await page.locator('#view-wall .card[data-grew]', { hasText: 'Made-up mood board idea' }).locator('.card-open').click(); // the page, not the note it grew from (their order on the wall can change)
+  await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).locator('.card-open').click(); // one card: the note is the page now
   await expect(page.locator('.sheet .page-cols')).toBeAttached();
   await showLog(page);
   await expect(page.locator('.sheet .phase-part.now .log-text')).toHaveValue('Made-up: shoot it Saturday');
-  await expect(page.locator('.sheet .phase-part:not(.now) .log-text')).toHaveValue(/^Started as a note: /);
+  await expect(page.locator('.sheet .phase-part:not(.now) .log-text')).toHaveValue(/^Started as a line: /);
   // The x asks in the popup before the update goes.
   await page.locator('.sheet .phase-part.now [data-log="drop"]').click();
   await page.locator('.ask [data-ask="yes"]').click();
