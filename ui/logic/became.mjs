@@ -60,3 +60,13 @@ export function becameLine(scrap) {
   const joined = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   return `Became ${joined}`;
 }
+
+// The weekly review of old notes (Starky, 2026-12-15; ui/logic/review.mjs): STKRS asks once a week, on each device.
+// last: when it last asked (the page's storage, ISO), '' when it never has. Never for an automated browser (the tests).
+export const REVIEW_LAST_KEY = 'stkrs-review-last';
+export const REVIEW_DAYS = 7;
+export function reviewDue({ last = '', now = Date.now(), automated = false } = {}) {
+  if (automated) return false;
+  const t = Date.parse(last);
+  return Number.isNaN(t) || now - t >= REVIEW_DAYS * 86_400_000;
+}

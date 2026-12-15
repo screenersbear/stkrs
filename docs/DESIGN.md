@@ -325,7 +325,11 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **Stages column:** the update bar's clip and plus (rings); a stage's name (shows it alone: a quiet chooser, boxed
   when picked); Next stage (ring); Rename and Remove (second actions; Remove keeps its two presses, crimson when armed);
   what came in (links).
-- **Options and How it works:** How STKRS works, Open the archive, Sync now, Unpair this phone, Copy the link, Make a
+- **Weekly review** (`ui/pages/review.js`): the weekly popup's One by one / All in a list (choices, big) and Not this
+  week (second); in the sheet One by one / All in a list (switch), Archive and "Archive N ticked" (main), Keep it,
+  Back, Open the note, Next, Open, Bring it back, Undo, Tick all and Finish the review (second); a note's tick (ring);
+  the bar on the wall while he steps out: Back to the review (main) and Finish (second).
+- **Options and How it works:** How STKRS works, Open the archive, Review old notes now, Sync now, Unpair this phone, Copy the link, Make a
   phone key, Show the folder in Finder, Got it (second actions); back (ring).
 - **The toast:** Undo (second action).
 - **Routes:** each route row (link to its note).

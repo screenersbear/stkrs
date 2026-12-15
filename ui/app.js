@@ -12,7 +12,7 @@ import { renderRoutes } from './pages/routes.js';
 import { renderNotebook } from './pages/notebook.js';
 import { viewKey, viewOf } from './logic/notebook.mjs';
 import { openScrap } from './pages/scrap.js';
-import { openSettings } from './pages/settings.js';
+import { openReviewNow, openSettings, weeklyReview } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
 import { showTextSize } from './components/text-size.js';
 import { wireSideToggle } from './components/side-toggle.js';
@@ -237,7 +237,9 @@ async function keep(text, { list = false, page = false, files = [], title = '' }
 // The archive: the wall shows only the notes put away, until "Back to the wall".
 function showArchive() { state.archive = true; state.shelf = ''; state.project = ''; state.view = 'wall'; render(); }
 
-function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive }); }
+// Options, and the weekly review of old notes it holds (Starky, 2026-12-15), which also asks by itself once a week.
+const reviewCtx = { ...ctx, open: (id) => open(id, { typeNow: false }), refresh: () => { if (!sheetOpen()) render(); } };
+function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive, onReview: () => openReviewNow(reviewCtx) }); }
 
 async function start() {
   const picked = await pickStore();
@@ -290,7 +292,8 @@ async function start() {
   await reload();
   state.store.watch(reload);
   if (state.mode !== 'phone') capture.focus();
-  openHowFirstTime();
+  if (!openHowFirstTime()) weeklyReview(reviewCtx); // a new device sees How it works first
+  document.addEventListener('visibilitychange', () => weeklyReview(reviewCtx)); // the Mac app stays open for days
 }
 
 if (!window.stkrsOld || import.meta.url.includes('/old/')) start(); // the copy for older Safari runs alone (index.html)

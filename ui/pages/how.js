@@ -14,6 +14,8 @@ export function openHow() {
   return sheet;
 }
 
+// Gives the sheet when it opened, else undefined.
 export function openHowFirstTime() {
-  if (opensByItself({ seen: seen(), automated: navigator.webdriver === true })) openHow();
+  if (opensByItself({ seen: seen(), automated: navigator.webdriver === true })) return openHow();
+  return undefined;
 }

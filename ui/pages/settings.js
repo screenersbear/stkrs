@@ -1,6 +1,6 @@
 // Options: the shelves, pairing the phone, the notes folder, bringing in Keep, Mother, the key to the dots.
-// ctx: { store, mode, scraps() -> the scraps now, refresh(), onArchive() }
-import { openSheet } from '../components/sheet.js';
+// ctx: { store, mode, scraps() -> the scraps now, refresh(), onArchive(), onReview() }
+import { openSheet, sheetOpen } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { macSettingsHtml, phoneSettingsHtml } from '../logic/settings-html.mjs';
 import { readPair, looksLikeKey, DATA_REPO } from '../logic/pair.mjs';
@@ -8,6 +8,18 @@ import { forgetConfig, saveConfig } from '../data/phone-store.js';
 import { openHow } from './how.js';
 import { defaultSize } from '../logic/text-size.mjs';
 import { keepTextSize, textSize } from '../components/text-size.js';
+import { REVIEW_LAST_KEY, reviewDue } from '../logic/became.mjs';
+
+// The weekly review of old notes (ui/pages/review.js, loaded only when it is needed). ctx: as review.js says.
+const review = (run) => import('./review.js').then(run);
+export const openReviewNow = (ctx) => review((m) => m.openReview(ctx));
+// Once a week, as STKRS opens or comes back to the front, unless something is open over the wall.
+export function weeklyReview(ctx) {
+  let last = '';
+  try { last = localStorage.getItem(REVIEW_LAST_KEY) ?? ''; } catch { /* a private window: it asks each time */ }
+  const busy = document.hidden || sheetOpen() || document.querySelector('.ask-back');
+  if (!busy && reviewDue({ last, now: Date.now(), automated: navigator.webdriver === true })) review((m) => m.weekly(ctx));
+}
 
 async function qrSvg(link) {
   const { default: qrcode } = await import('../vendor/qrcode.js');
@@ -22,8 +34,10 @@ export async function openSettings(ctx) {
   const hello = mac ? await ctx.store.hello() : {};
   const state = { folder: hello.folder ?? '', mother: !!hello.mother, line: ctx.store.status(), pairLink: '', pairError: '', qr: '' };
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const html = () => (mac ? macSettingsHtml({ ...state, scraps: ctx.scraps(), textSize: textSize(ctx.mode) })
-    : phoneSettingsHtml({ scraps: ctx.scraps(), paired: ctx.store.paired(), line: ctx.store.status(), standalone, textSize: textSize(ctx.mode) }));
+  const { settingsPart } = await import('./review.js'); // the weekly review's part, loaded with Options
+  const review = () => settingsPart(ctx.scraps());
+  const html = () => (mac ? macSettingsHtml({ ...state, scraps: ctx.scraps(), textSize: textSize(ctx.mode), review: review() })
+    : phoneSettingsHtml({ scraps: ctx.scraps(), paired: ctx.store.paired(), line: ctx.store.status(), standalone, textSize: textSize(ctx.mode), review: review() }));
   // Closing Options shows the wall as it is now.
   const sheet = openSheet({ html: html(), label: 'Options', onClose: () => ctx.refresh?.() });
   const paint = () => { sheet.el.innerHTML = html(); };
@@ -59,6 +73,7 @@ export async function openSettings(ctx) {
     if (act === 'text-usual') { keepTextSize(defaultSize(ctx.mode), ctx.mode); return paint(); }
     if (act === 'how') { sheet.close(true); return openHow(); }
     if (act === 'archive') { sheet.close(true); return ctx.onArchive?.(); }
+    if (act === 'review') { sheet.close(true); return ctx.onReview?.(); }
     if (act === 'new-key') { await ctx.store.open('new-key'); return toast('GitHub is opening in your browser.'); }
     if (act === 'folder') { await ctx.store.open('folder'); return toast('Opening the notes folder.'); }
     if (act === 'copy-link') {
