@@ -160,7 +160,7 @@ describe('one scrap', () => {
     const a = actionsHtml(mk(1));
     expect(a).toContain('data-act="pin" aria-label="Pin" data-on="false"');
     expect(actionsHtml(mk(1, { pinned: true }))).toContain('data-act="pin" aria-label="Unpin" data-on="true"');
-    expect(a).toContain('data-act="grow" aria-label="Grow"');
+    expect(a).toContain('data-act="grow" aria-label="Page"');
     expect(a).toContain('data-act="move" aria-label="Move" aria-expanded="false"');
     expect(a).not.toContain('data-act="moved"');
     expect(a).toContain('data-act="bin" aria-label="Bin">');
@@ -178,7 +178,7 @@ describe('one scrap', () => {
     expect(a.indexOf('data-act="move"')).toBeLessThan(a.indexOf('data-act="archive"'));
     expect(a.indexOf('data-act="archive"')).toBeLessThan(a.indexOf('data-act="bin"'));
     expect(actionsHtml(mk(1), { armed: true })).toContain('aria-label="Sure?" data-armed="true"');
-    expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Grow">'); // Grow asks in a popup now
+    expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="grow" aria-label="Page">'); // Grow asks in a popup now
     expect(actionsHtml(mk(1), { growing: true })).toContain('data-act="bin" aria-label="Bin">');
     expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="pin"');
     expect(actionsHtml(mk(1), { open: 'move' })).toContain('aria-expanded="true"');

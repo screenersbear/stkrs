@@ -50,7 +50,7 @@ export function notebookHtml(scraps, id, { open, mac = false } = {}) {
   const sticker = (s) => `<li><button type="button" class="nb-sticker" data-open="${esc(s.id)}"><span>${title(s)}</span><span class="nb-meta">${esc(shortDate(s))}</span></button></li>`;
   const add = mac ? `<button type="button" class="nb-new" data-new-page><span class="ring-btn" aria-hidden="true">${icon('add')}</span><span>New page</span></button>` : '';
   const start = mac ? 'Press New page to start one' : 'Type above to start one';
-  const pagesPart = pages.length ? `<ul class="nb-list">${pages.map(page).join('')}</ul>` : `<p class="nb-empty">No pages yet. ${start}, or open a sticker and press Grow.</p>`;
+  const pagesPart = pages.length ? `<ul class="nb-list">${pages.map(page).join('')}</ul>` : `<p class="nb-empty">No pages yet. ${start}, or open a sticker and press Page.</p>`;
   const stickersPart = stickers.length ? `<h3 class="sh">Stickers · not pages yet</h3><ul class="nb-list">${stickers.map(sticker).join('')}</ul>` : '';
   return `<nav class="nb-index" aria-label="The project's pages">${add}<h3 class="sh">Pages</h3>${pagesPart}${stickersPart}</nav>`;
 }

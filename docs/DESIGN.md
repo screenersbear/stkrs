@@ -116,9 +116,14 @@ behind the cards, a big dot cropped at each card's corner.
    1.9 times today's card title; up to 34, 1.5 times; up to 60, 1.2 times; longer, the normal title. The big sizes are
    700, line height 1.12, tracked -0.01em, and about 15% bigger again on the Mac. A big title never breaks a word or runs
    past three lines: it steps down a size until it fits its card (`ui/pages/fit-type.js`).
-   **Routes on the wall** (Starky, 2026-12-06, `ui/logic/wall-routes.mjs`): Grow keeps the note and makes a new page
-   beside it with the note's words (`ui/logic/grow.mjs`; the page's `grew_from:` names the note; Undo throws the page
-   away). While both cards are on the wall a dotted ink line joins them: #313D45, 1.5px, round dots (dash 1, gap 5),
+   **Page turns a note into a page in place** (handoff 21, Starky, 2026-12-15: "keep it in place"; it was Grow, which
+   from 2026-12-06 made a second page beside the note). The ring reads Page; it asks first ("Turn this note into a
+   page?", Make it a page / Not now), then the same file, id, card, place, shelf, project, stage, pin, colour and files
+   become a page, words untouched, its log starting "Started as a line: …" (`turnToPage` in `ui/logic/thread.mjs`, the
+   same turn as Next phase's Keep it here). The top line says "A page · started as a line · …". "Now a page." with Undo,
+   which turns it back while nothing has been written since. A Next phase's "Give the X its own page" is now the one
+   way to start a separate page. **Routes on the wall** (Starky, 2026-12-06, `ui/logic/wall-routes.mjs`): a page made
+   beside a note (old Grow pages, `grew_from:`; or a phase's own page, `came_from:`) keeps a route to it. While both cards are on the wall a dotted ink line joins them: #313D45, 1.5px, round dots (dash 1, gap 5),
    with a 7px solid ink dot where it meets each card's side, level with the shelf dot. It runs only through the gaps
    between cards, with square corners, never over a card; when there is no way through, nothing is drawn. Drawn again,
    without animation, after a filter, a search or a change of width; never
@@ -263,13 +268,13 @@ behind the cards, a big dot cropped at each card's corner.
    The title 26px 600, a checklist's items as fields to type straight into (Return adds an item under it, Backspace in
    an empty one takes it away, "Edit it all as text" for the rest), each with its dot (a thin ring to do, a full dot done and struck through), "What it
    became" as a hairline path (this scrap's dot, then a ring per answer from `ui/logic/became.mjs`, the chosen ones full
-   with a bold name), then the ring buttons: Pin, Grow (a new page beside it), Attach, Move, Archive (Restore), Bin. **One way to close**
+   with a bold name), then the ring buttons: Pin, Page (turns it into a page in place; handoff 21), Attach, Move, Archive (Restore), Bin. **One way to close**
    (2026-12-07, handoff item 8C): no Done button and no "Where is it now?" box; picking a phase only marks it. Archive's
    popup asks "What did it become?" (rings, a full dot in the shelf colour once ticked), "Where did it go?" (one line)
    and "Add a file" (an ink-edged chip with the paperclip; picked files as pills). **Where the answers are written:**
    the rings to `became:`, where it went to `filed_note:` (the one place for it from now on), the file to `files:`.
    `became_note:` is no longer written; an old one shows, as written, under "Where it went" with `filed_note:`.
-3. **Page.** The same, with the thick ring; body 16px on 25px lines; Grow reads Read (and Write while reading). While writing, the
+3. **Page.** The same, with the thick ring; body 16px on 25px lines; no Page ring (it is one already). While writing, the
    plain writing tools sit over the words as quiet capitals (Heading, Bullet, Checkbox, Bold, Italic; they only type
    markdown, `ui/logic/write-tools.mjs`), and the words grow with the page so the whole sheet scrolls as one, comfortable
    past 2,000 words. Every kind grows into a page, Points and checklists included, keeping what it became.
@@ -307,7 +312,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **The open green box:** X (ring), Checklist / Page (switch), Save (main action, drawn in ink because the box itself is
   chartreuse), the paperclip (ring), a picked file's x (ring-sized press).
 - **A note or page:** back (ring), the shelf name (opens Move: a quiet chooser, never underlined), the kind dot (ring),
-  Pin / Grow / Attach / Move / Share / Archive / Bin / Close (rings with words under them), Bin's armed "Sure?" (ring,
+  Pin / Page / Attach / Move / Share / Archive / Bin / Close (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
   Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);

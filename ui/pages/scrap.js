@@ -16,7 +16,7 @@ import { moveTo } from '../logic/sort.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { phasePressed } from './phase.js';
 import { applyTool } from '../logic/write-tools.mjs';
-import { grownPage } from '../logic/grow.mjs';
+import { turnToPage } from '../logic/thread.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
 import { MOST_CAPTION, photosToCaption, withCaption } from '../logic/captions.mjs';
 import { withTitle } from '../logic/titles.mjs';
@@ -26,11 +26,11 @@ import { ask } from '../components/ask.js';
 import { projectsOf } from '../logic/projects.mjs';
 import { moveToProject } from './projects.js';
 
-// What Grow will do, asked in the popup before it does it: a new page beside this note, with its words. The note
-// stays as it is.
-const growWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
-  ? 'It makes a page beside this note for long writing. Every item comes with it, as a line. The note stays as it is.'
-  : 'It makes a page beside this note for long writing, with its words. The note stays as it is.');
+// What Page will do, asked in the popup before it does it (handoff 21, Starky: "don't drop the confirm box"): the note
+// itself becomes a page, where it is.
+const pageWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
+  ? 'It becomes a page for long writing, with its words. It stays where it is. Every item comes with it, as a line.'
+  : 'It becomes a page for long writing, with its words. It stays where it is.');
 
 export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
@@ -75,7 +75,7 @@ export function openScrap(id, ctx) {
   };
   async function flush() {
     if (!typing) return;
-    if (!ctx.get(scrap.id)) { clearTimeout(typing.timer); typing = null; return; } // thrown away (Undo on Grow)
+    if (!ctx.get(scrap.id)) { clearTimeout(typing.timer); typing = null; return; } // thrown away
     clearTimeout(typing.timer);
     const { text, from } = typing;
     typing = null;
@@ -246,16 +246,19 @@ export function openScrap(id, ctx) {
       return toast(`Took off ${shownName(name)}.`, false, { label: 'Undo', run: () => keep(withFile(scrap, name, iso())) });
     }
     if (act === 'pin') return keep({ ...scrap, pinned: !scrap.pinned, changed: iso() }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top of its shelf.');
-    if (act === 'grow') {
-      const sure = await ask({ title: 'Grow this note into a page?', words: growWords(scrap), yes: 'Grow it', no: 'Not now' });
+    if (act === 'grow') { // the Page ring (handoff 21): the note turns into a page in place
+      const sure = await ask({ title: 'Turn this note into a page?', words: pageWords(scrap), yes: 'Make it a page', no: 'Not now' });
       if (!sure.ok) return undefined;
-      const page = grownPage(scrap, ctx.all(), { date: ctx.now() });
-      try { await ctx.save(page); } catch (error) { return toast(error.message, true); }
-      const note = scrap.id;
-      ctx.open(page.id);
-      // Undo throws the new page away and opens the note again (it was never changed).
-      const undo = async () => { await ctx.remove(page.id); ctx.open(note); };
-      return toast('A new page, beside the note.', false, { label: 'Undo', run: undo });
+      const was = scrap;
+      const turned = turnToPage(scrap, { date: ctx.now() });
+      await keep(turned);
+      // Undo turns it back into the note it was, while nothing has been written since.
+      const undo = async () => {
+        await flush(); // words still being typed count as written
+        const same = ctx.get(was.id)?.changed === turned.changed && scrap.changed === turned.changed;
+        return same ? keep(was, 'Back to a note.') : toast('It has changed since, so it stays a page.', true);
+      };
+      return toast('Now a page.', false, { label: 'Undo', run: undo });
     }
     if (act === 'archive') {
       // The one way to close (Starky, 2026-12-07, handoff item 8C): what it became, where it went, and a file. Nothing

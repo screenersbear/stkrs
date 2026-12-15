@@ -166,18 +166,33 @@ export function keptHere(page, scraps) {
   return (page?.became ?? []).filter((w) => w !== own && !list.some((s) => s.cameFrom === page.id && s.cameAs === w));
 }
 
-// The note kept here as that phase. date: a Date. A small note turns into a page, its log starting with "Started as a
-// line: <its first line>" on the day it was made. Already that phase: the note as it was.
+// THE ONE WAY A NOTE BECOMES A PAGE (handoff 20's "Keep it here", and since handoff 21 the Page ring too; Starky,
+// 2026-12-15: "should growing just transform a sticker into a page... keep it in place"). Same file, same id, same
+// card and place, every header line kept, the writing untouched (a checklist's or points note's items stay as its lines).
+// Its log starts "Started as a line: <its first line>", dated the day it was made. date: a Date. A page: as it was.
+export function turnToPage(scrap, { date, offset } = {}) {
+  if (!scrap || scrap.kind === 'page') return scrap;
+  const text = String(scrap.text ?? '');
+  const first = (shownTitle(scrap) || text.split('\n')[0] || '').trim().slice(0, 120);
+  const made = new Date(scrap.made);
+  const started = addUpdate(text, { words: `Started as ${STARTED[scrap.kind] ?? 'a note'}: ${first}`, app: true }, Number.isNaN(made.getTime()) ? date : made, offset);
+  return { ...scrap, kind: 'page', text: started, changed: date.toISOString() };
+}
+
+// What a page started as, from its log's first "Started as" line ("a line", "a checklist", "points", "a note"), or ''.
+export function startedAs(page) {
+  if (page?.kind !== 'page') return '';
+  const line = entriesOf(page.text).find((e) => e.app && /^Started as [^:]+:/.test(e.text));
+  return line ? line.text.slice('Started as '.length, line.text.indexOf(':')) : '';
+}
+
+// The note kept here as that phase. date: a Date. A small note turns into a page (turnToPage). Already that phase:
+// the note as it was.
 export function keepHere(scrap, what, { date, offset } = {}) {
   const at = date.toISOString();
   const marked = addBecame(scrap, what, at);
   if (marked === scrap) return scrap;
-  let text = String(scrap.text ?? '');
-  if (scrap.kind !== 'page') {
-    const first = (shownTitle(scrap) || text.split('\n')[0] || '').trim().slice(0, 120);
-    const made = new Date(scrap.made);
-    text = addUpdate(text, { words: `Started as ${STARTED[scrap.kind] ?? 'a note'}: ${first}`, app: true }, Number.isNaN(made.getTime()) ? date : made, offset);
-  }
+  const { text } = turnToPage(marked, { date, offset });
   return { ...marked, kind: 'page', text: addUpdate(text, { words: phaseLine(marked.became[marked.became.length - 1]), app: true }, date, offset), changed: at };
 }
 

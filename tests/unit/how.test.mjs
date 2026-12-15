@@ -5,7 +5,7 @@ import { icon } from '../../ui/logic/icons.mjs';
 
 describe('how it works', () => {
   it('names each thing he can do, in plain words', () => {
-    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The dot', 'Tick', 'Order', 'Attach', 'Archive', 'Weekly review', 'Grow', 'Log', 'Projects', 'Notebook', 'Stages', 'Project updates', 'Next phase', 'Rings']);
+    expect(HOW.map((h) => h.name)).toEqual(['Jot', 'Title and shelf', 'The dot', 'Tick', 'Order', 'Attach', 'Archive', 'Weekly review', 'Page', 'Log', 'Projects', 'Notebook', 'Stages', 'Project updates', 'Next phase', 'Rings']);
     for (const h of HOW) expect(h.words.length).toBeGreaterThan(40);
     expect(Object.isFrozen(HOW)).toBe(true);
   });
@@ -31,7 +31,7 @@ describe('how it works', () => {
   });
   it('the words for each, in full', () => {
     expect(HOW.map((h) => h.words.split(' ').slice(0, 4).join(' '))).toEqual([
-      'Tap the green bar', 'Open a note to', 'Open a note and', 'Tick items right on', 'Pinned notes come first,', 'The paperclip at the', 'Archive is how a', 'Once a week STKRS', 'Grow makes a page', 'A page keeps a', 'A project holds stickers', 'Inside a project, the', 'A project can have', 'The green bar at', 'Tap what the idea', 'One ring for each',
+      'Tap the green bar', 'Open a note to', 'Open a note and', 'Tick items right on', 'Pinned notes come first,', 'The paperclip at the', 'Archive is how a', 'Once a week STKRS', 'Page turns a note', 'A page keeps a', 'A project holds stickers', 'Inside a project, the', 'A project can have', 'The green bar at', 'Tap what the idea', 'One ring for each',
     ]);
     expect(HOW.every((h) => /[.]$/.test(h.words))).toBe(true);
   });

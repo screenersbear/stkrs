@@ -93,7 +93,7 @@ describe('notebookHtml', () => {
     expect(notebookHtml(all, P)).not.toContain('data-new-page');
   });
   it('no pages yet: says how to start one; no stickers: no stickers heading; an empty page is named', () => {
-    expect(notebookHtml([project], P)).toContain('No pages yet. Type above to start one, or open a sticker and press Grow.');
+    expect(notebookHtml([project], P)).toContain('No pages yet. Type above to start one, or open a sticker and press Page.');
     expect(notebookHtml([project], P, { mac: true })).toContain('No pages yet. Press New page to start one');
     expect(notebookHtml([project], P)).not.toContain('Stickers');
     expect(notebookHtml([page(1, 3, { text: '' })], P)).toContain('<b>Empty page</b>');
@@ -136,7 +136,7 @@ describe('the notebook, word for word', () => {
       + `<li><button type="button" class="nb-sticker" data-open="${d.id}"><span>Made-up 4</span><span class="nb-meta">1 Dec</span></button></li></ul></nav>`);
   });
   it('nothing to list: only the heading and the words', () => {
-    expect(notebookHtml([], P)).toBe('<nav class="nb-index" aria-label="The project\'s pages"><h3 class="sh">Pages</h3><p class="nb-empty">No pages yet. Type above to start one, or open a sticker and press Grow.</p></nav>');
+    expect(notebookHtml([], P)).toBe('<nav class="nb-index" aria-label="The project\'s pages"><h3 class="sh">Pages</h3><p class="nb-empty">No pages yet. Type above to start one, or open a sticker and press Page.</p></nav>');
   });
   it('the switch, whole', () => {
     expect(viewSwitchHtml('wall')).toBe('<div class="nb-switch" role="group" aria-label="Show the project as"><button type="button" class="nb-tab" data-nb="wall" aria-pressed="true">Wall</button><button type="button" class="nb-tab" data-nb="notebook" aria-pressed="false">Notebook</button></div>');
