@@ -46,7 +46,7 @@ export function ageWords(scrap, now = Date.now()) {
 }
 
 // A review as he goes: the notes it started with (ids), where he is, the way he is looking (one by one or the list),
-// the ones ticked in the list, and what he did with each ('archived' or 'kept').
+// the ones ticked in the list, and what he did with each ('archived', 'kept' or 'deleted').
 export const startReview = (ids, mode = 'one') => ({ ids: [...(ids ?? [])], at: 0, mode: mode === 'list' ? 'list' : 'one', picked: [], done: {} });
 
 // How many are still to look at.
@@ -72,18 +72,34 @@ export function marked(review, id, what) {
   return { ...review, done, picked: review.picked.filter((p) => p !== id) };
 }
 
-// A note ticked or unticked in the list (only one not yet archived).
+// Archived or deleted: off the wall, so never ticked again.
+const gone = (what) => what === 'archived' || what === 'deleted';
+
+// A note ticked or unticked in the list (only one still on the wall).
 export function toggled(review, id) {
-  if (!review.ids.includes(id) || review.done[id] === 'archived') return review;
+  if (!review.ids.includes(id) || gone(review.done[id])) return review;
   const picked = review.picked.includes(id) ? review.picked.filter((p) => p !== id) : [...review.picked, id];
   return { ...review, picked };
 }
 
-// Pick all: every one not yet archived; pressed again with all picked, none.
+// Pick all: every one still on the wall; pressed again with all picked, none.
 export function allPicked(review) {
-  const open = review.ids.filter((id) => review.done[id] !== 'archived');
+  const open = review.ids.filter((id) => !gone(review.done[id]));
   const every = open.length > 0 && open.every((id) => review.picked.includes(id));
   return { ...review, picked: every ? [] : open };
+}
+
+// Back from a note he opened from the review (Starky, 2026-12-15: "it should go back to the review screen"): what he did
+// to it there counts. notes: { id: scrap } for the ones still there. A note gone is deleted, one put away is archived;
+// when the note he was on is done now, on to the next.
+export function synced(review, notes, isPutAway) {
+  let next = review;
+  for (const id of review.ids) {
+    if (next.done[id]) continue;
+    if (!notes?.[id]) next = marked(next, id, 'deleted');
+    else if (isPutAway(notes[id])) next = marked(next, id, 'archived');
+  }
+  return next.done[next.ids[next.at]] && !review.done[review.ids[review.at]] ? onToNext(next) : next;
 }
 
 // The weekly popup: how many are waiting, and the two ways to look. It always says the review is in Options too.
@@ -93,7 +109,7 @@ export function promptOptions(count) {
     title: 'Time for the weekly review?',
     words: `${n} ${n === 1 ? 'note has' : 'notes have'} sat untouched for two weeks or more. Look through them and archive what is done. You can open any note on the way and come back. The review is always in Options too, whenever you want it.`,
     picks: [
-      { id: 'one', label: 'One by one', words: 'Each note on its own: archive it or keep it.' },
+      { id: 'one', label: 'One by one', words: 'Each note on its own: archive it, keep it or delete it.' },
       { id: 'list', label: 'All in a list', words: 'Tick the ones to archive, then archive them together.' },
     ],
     yes: '', no: 'Not this week',

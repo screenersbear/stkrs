@@ -23,21 +23,24 @@ const doneHtml = (id, what) => (what === 'archived'
   ? `<p class="review-done"><b>Archived.</b> <button type="button" class="b-second" data-review-back="${esc(id)}">Bring it back</button></p>`
   : `<p class="review-done"><b>Kept on the wall.</b> <button type="button" class="b-second" data-review-back="${esc(id)}">Undo</button></p>`);
 
+// Back and Next, under every note (a deleted one too, so he can go on).
+const navHtml = (review, open) => `<div class="review-nav"><button type="button" class="b-second" data-review="prev"${review.at === 0 ? ' disabled' : ''}>Back</button>${open}`
+  + `<button type="button" class="b-second" data-review="next"${review.at >= review.ids.length - 1 ? ' disabled' : ''}>Next</button></div>`;
+
 // One note: its title, shelf and age, its first words, then Archive / Keep, and Back / Open / Next.
 export function oneHtml(review, notes, now) {
   const id = review.ids[review.at];
   const scrap = notes[id];
-  if (!scrap) return '<p class="dim review-empty">This note is gone.</p>';
+  const count = `<p class="sh review-count">${review.at + 1} of ${review.ids.length} · ${left(leftOf(review))}</p>`;
+  if (!scrap) return `${count}<p class="review-done review-empty"><b>${review.done[id] === 'deleted' ? 'Deleted.' : 'This note is gone.'}</b></p>${navHtml(review, '')}`;
   const what = review.done[id];
   const rest = restOf(scrap.text, 400);
   const acts = what ? doneHtml(id, what)
-    : `<div class="b-row"><button type="button" class="b-main" data-review="archive">Archive</button><button type="button" class="b-second" data-review="keep">Keep it</button></div>`;
-  return `<p class="sh review-count">${review.at + 1} of ${review.ids.length} · ${left(leftOf(review))}</p>`
+    : '<div class="b-row"><button type="button" class="b-main" data-review="archive">Archive</button><button type="button" class="b-second" data-review="keep">Keep it</button>'
+      + '<button type="button" class="b-second" data-review="delete">Delete</button></div>';
+  return count
     + `<article class="review-note" style="${cardStyle(scrap)}">${shelfLine(scrap, now)}<h2>${esc(shownTitle(scrap) || 'Empty scrap')}</h2>${rest ? `<p>${esc(rest)}</p>` : ''}</article>`
-    + acts
-    + `<div class="review-nav"><button type="button" class="b-second" data-review="prev"${review.at === 0 ? ' disabled' : ''}>Back</button>`
-    + `<button type="button" class="b-second" data-review-open="${esc(id)}">Open the note</button>`
-    + `<button type="button" class="b-second" data-review="next"${review.at >= review.ids.length - 1 ? ' disabled' : ''}>Next</button></div>`;
+    + acts + navHtml(review, `<button type="button" class="b-second" data-review-open="${esc(id)}">Open the note</button>`);
 }
 
 // Every note in a list: a ring to tick each one, Open, and Archive for the ticked ones together.
@@ -66,7 +69,7 @@ export function reviewHtml(review, notes, now = Date.now()) {
   const body = none ? '<p class="dim review-empty">No old notes to look at. Everything on the wall was touched in the last two weeks, or kept in a review lately.</p>'
     : review.mode === 'list' ? listHtml(review, notes, now) : oneHtml(review, notes, now);
   return `${head}<div class="sheet-body review">${none ? '' : switchHtml(review.mode)}${body}`
-    + '<p class="dim review-foot">Archive keeps a note in your files; Restore in the archive brings it back. The back arrow steps out to the wall and the review waits for you.</p>'
+    + '<p class="dim review-foot">Archive keeps a note in your files; Restore in the archive brings it back. Delete throws it away for good. A note you open comes back here when you close it; the back arrow steps out to the wall and the review waits for you.</p>'
     + '<button type="button" class="b-second review-finish" data-review="finish">Finish the review</button></div>';
 }
 

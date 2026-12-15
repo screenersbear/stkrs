@@ -39,13 +39,16 @@ test('from Options, one by one: archive one, step out to another note, come back
   await expect(sheet.locator('[data-review-back]')).toHaveText('Bring it back');
   await sheet.locator('[data-review="next"]').click();
 
-  // Step out to look at the note itself, then come back to the review where he was.
+  // Open the note itself: closing it comes straight back to the review (Starky, 2026-12-15).
   await sheet.locator('[data-review-open]').click();
-  await expect(page.locator('.sheet.note, .sheet').first()).toContainText('photo books');
+  await expect(page.locator('.sheet').first()).toContainText('photo books');
   await page.locator('.sheet [data-act="close"]').first().click();
+  await expect(sheet.locator('h2')).toHaveText(BOOKS);
   const bar = page.locator('#review-bar');
+  await expect(bar).toHaveCount(0);
+  // The back arrow steps out to the wall: any other note, while the review waits in the bar.
+  await page.locator('.sheet [data-act="close"]').first().click();
   await expect(bar).toContainText('Weekly review · 1 note left');
-  // Any other note too, while the review waits.
   await page.locator('#view-wall .card').first().locator('.card-open').click();
   await expect(bar).toBeHidden(); // under the open note
   await page.locator('.sheet [data-act="close"]').first().click();
@@ -133,4 +136,51 @@ test('not asked again within the week, and the back arrow steps out with the rev
   await page.locator('#review-bar [data-review="finish"]').click();
   await expect(page.locator('#review-bar')).toHaveCount(0);
   await expect(page.locator('.toast')).toContainText('Review done.');
+});
+
+test('Delete on each note, and archiving inside an opened note comes back to the review', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  await page.locator('#settings-btn').click();
+  await page.locator('.sheet [data-act="review"]').click();
+  const sheet = page.locator('.sheet .review');
+  await expect(sheet.locator('h2')).toHaveText(LENS);
+
+  // Open it, archive it there: back in the review, marked, and on to the next.
+  await sheet.locator('[data-review-open]').click();
+  await page.locator('.sheet [data-act="archive"]').click();
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect(sheet.locator('h2')).toHaveText(BOOKS);
+  await expect(sheet).toContainText('2 of 2 · 1 note left');
+  await sheet.locator('[data-review="prev"]').click();
+  await expect(sheet).toContainText('Archived.');
+  await sheet.locator('[data-review="next"]').click();
+
+  // Delete asks first; Not now leaves it.
+  await sheet.locator('[data-review="delete"]').click();
+  await expect(page.locator('.ask')).toContainText('Delete this note?');
+  await page.locator('.ask [data-ask="no"]').click();
+  await expect(sheet.locator('h2')).toHaveText(BOOKS);
+  await sheet.locator('[data-review="delete"]').click();
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect(sheet).toContainText('Deleted.');
+  await expect(sheet).toContainText('0 notes left');
+  await sheet.locator('[data-review="finish"]').click();
+  await expect(page.locator('#view-wall')).not.toContainText(BOOKS);
+  await expect(page.locator('#view-wall')).not.toContainText(LENS);
+  expect(problems).toEqual([]);
+});
+
+test('Bin inside an opened note counts as deleted when it comes back to the review', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#settings-btn').click();
+  await page.locator('.sheet [data-act="review"]').click();
+  const sheet = page.locator('.sheet .review');
+  await sheet.locator('[data-review-open]').click();
+  await page.locator('.sheet [data-act="bin"]').click();
+  await page.locator('.sheet [data-act="bin"]').click();
+  await expect(sheet.locator('h2')).toHaveText(BOOKS);
+  await expect(sheet).toContainText('2 of 2 · 1 note left');
+  await sheet.locator('[data-review="prev"]').click();
+  await expect(sheet).toContainText('Deleted.');
 });

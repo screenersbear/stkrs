@@ -3,7 +3,8 @@
 import { describe, it, expect } from 'vitest';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 import { REVIEW_DAYS, REVIEW_LAST_KEY, reviewDue } from '../../ui/logic/became.mjs';
-import { ageWords, allPicked, KEPT_DAYS, KEPT_KEY, keptFrom, leftOf, marked, oldNotes, onToNext, promptOptions, startReview, stepped, toggled, withKept } from '../../ui/logic/review.mjs';
+import { ageWords, allPicked, KEPT_DAYS, KEPT_KEY, keptFrom, leftOf, marked, oldNotes, onToNext, promptOptions, startReview, stepped, synced, toggled, withKept } from '../../ui/logic/review.mjs';
+import { isClosed } from '../../ui/logic/became.mjs';
 import { listHtml, oneHtml, reviewBarHtml, reviewHtml, reviewSettingsHtml } from '../../ui/logic/review-html.mjs';
 import { macSettingsHtml, phoneSettingsHtml } from '../../ui/logic/settings-html.mjs';
 
@@ -123,12 +124,39 @@ describe('a review as he goes', () => {
     expect(toggled(r(), 'zz').picked).toEqual([]);
     expect(toggled(marked(r(), 'a', 'archived'), 'a').picked).toEqual([]);
     expect(toggled(marked(r(), 'a', 'kept'), 'a').picked).toEqual(['a']);
+    expect(toggled(marked(r(), 'a', 'deleted'), 'a').picked).toEqual([]);
   });
-  it('Tick all takes every one not archived, and pressed again none', () => {
+  it('Tick all takes every one not archived or deleted, and pressed again none', () => {
     const v = allPicked(marked(r(), 'a', 'archived'));
     expect(v.picked).toEqual(['b', 'c']);
+    expect(allPicked(marked(r(), 'c', 'deleted')).picked).toEqual(['a', 'b']);
     expect(allPicked(v).picked).toEqual([]);
     expect(allPicked(startReview([])).picked).toEqual([]);
+  });
+});
+
+describe('synced: back from a note opened in the review', () => {
+  const put = (s) => !!s.archived;
+  const notes = { a: { id: 'a' }, b: { id: 'b', archived: 'x' }, c: { id: 'c' } };
+  it('a note gone is deleted, one put away archived, the rest as they were', () => {
+    const v = synced(startReview(['a', 'b', 'c', 'd']), notes, put);
+    expect(v.done).toEqual({ b: 'archived', d: 'deleted' });
+    expect(v.at).toBe(0);
+  });
+  it('the note he was on, done in it now, moves him on to the next', () => {
+    const v = synced({ ...startReview(['a', 'b', 'c']), at: 1 }, notes, put);
+    expect(v.at).toBe(2);
+    const gone = synced(startReview(['x', 'a']), { a: notes.a }, put);
+    expect(gone.done).toEqual({ x: 'deleted' });
+    expect(gone.at).toBe(1);
+  });
+  it('what he already did stays, and he stays where he is', () => {
+    const v = { ...marked(startReview(['a', 'b']), 'b', 'kept'), at: 1 };
+    expect(synced(v, { a: notes.a, b: { id: 'b', archived: 'x' } }, put)).toEqual(v);
+    expect(synced(startReview(['a']), null, put).done).toEqual({ a: 'deleted' });
+  });
+  it('works with the real put-away test', () => {
+    expect(synced(startReview(['a']), { a: mk(1, 30, { movedOn: ago(1) }) }, isClosed).done).toEqual({ a: 'archived' });
   });
 });
 
@@ -163,6 +191,7 @@ describe('review HTML', () => {
     expect(html).toContain('Shoots · Untouched for 4 weeks');
     expect(html).toContain('data-review="archive">Archive</button>');
     expect(html).toContain('data-review="keep">Keep it</button>');
+    expect(html).toContain('data-review="delete">Delete</button>');
     expect(html).toContain('data-review="prev" disabled>Back</button>');
     expect(html).toContain(`data-review-open="${a.id}">Open the note</button>`);
     expect(html).toContain('data-review="next">Next</button>');
@@ -180,7 +209,12 @@ describe('review HTML', () => {
     expect(oneHtml(marked(start('one'), a.id, 'kept'), notes, NOW)).toContain('>Undo</button>');
   });
   it('a note gone since, an empty one and one with no shelf', () => {
-    expect(oneHtml(startReview(['gone']), notes, NOW)).toContain('This note is gone.');
+    expect(oneHtml(startReview(['gone']), notes, NOW)).toContain('<b>This note is gone.</b>');
+    const deleted = oneHtml({ ...marked(start('one'), 'gone', 'deleted'), ids: [a.id, 'gone'], at: 1 }, notes, NOW);
+    expect(deleted).toContain('2 of 2 · 1 note left');
+    expect(deleted).toContain('<b>Deleted.</b>');
+    expect(deleted).toContain('data-review="prev">Back</button>');
+    expect(deleted).not.toContain('data-review-open');
     const empty = mk(3, 30, { text: '', shelf: '' });
     const html = oneHtml(startReview([empty.id]), { [empty.id]: empty }, NOW);
     expect(html).toContain('<h2>Empty scrap</h2>');

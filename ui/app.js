@@ -194,10 +194,10 @@ function enterProject(id) {
 
 // One scrap open, over the wall (on the Mac too, since the cards came in). A project card opens the project's wall.
 // inside: the notebook's page column, to open it docked there (the Mac's notebook).
-function open(id, { typeNow = false, inside = null, offer = null } = {}) { // offer: handoff 12B's stage offer
+function open(id, { typeNow = false, inside = null, offer = null, after = null } = {}) { // offer: handoff 12B's stage offer; after: runs once it closes
   if (isProject(ctx.get(id))) return enterProject(id);
   state.open = id;
-  openScrap(id, { ...ctx, typeNow, inside, offer, open: (other, more = {}) => open(other, { typeNow: state.mode !== 'phone', inside, ...more }), onClose: () => { if (state.open === id) { state.open = ''; render(); } } });
+  openScrap(id, { ...ctx, typeNow, inside, offer, open: (other, more = {}) => open(other, { typeNow: state.mode !== 'phone', inside, ...more }), onClose: () => { if (state.open === id) { state.open = ''; render(); } after?.(); } });
   if (inside) render(); // the list marks the page open now
 }
 
@@ -238,7 +238,7 @@ async function keep(text, { list = false, page = false, files = [], title = '' }
 function showArchive() { state.archive = true; state.shelf = ''; state.project = ''; state.view = 'wall'; render(); }
 
 // Options, and the weekly review of old notes it holds (Starky, 2026-12-15), which also asks by itself once a week.
-const reviewCtx = { ...ctx, open: (id) => open(id, { typeNow: false }), refresh: () => { if (!sheetOpen()) render(); } };
+const reviewCtx = { ...ctx, open: (id, after) => open(id, { typeNow: false, after }), refresh: () => { if (!sheetOpen()) render(); } };
 function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive, onReview: () => openReviewNow(reviewCtx) }); }
 
 async function start() {
