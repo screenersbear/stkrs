@@ -62,13 +62,15 @@ export function kindsHtml(scrap) {
   return `<div class="kind-panel"><h3 class="sh">What kind of note</h3><ul class="kind-picks">${KINDS_SHOWN.map((k) => `<li><button type="button" class="pick" data-kind="${k.kind}" aria-pressed="${k.kind === scrap.kind}">${dotSvg({ color, cut: k.cut }, 16)}<span>${esc(k.name.replace(/^./, (c) => c.toUpperCase()))}</span></button></li>`).join('')}</ul></div>`;
 }
 
-// Colour (Starky, 2026-12-14): the note's paper, as round swatches. "Shelf" first (its shelf wash, no tint), then the
-// light papers. The chosen one has a thick ring and its name in bold, so colour is never the only sign. It sits in the
+// Colour (Starky, 2026-12-14): the note's paper, as choices (item 19's `.b-choice`, like a project's wall colours): a
+// small round dot of the colour beside its name. "Shelf" first (its shelf wash, no tint), then the light papers. The
+// chosen one is chartreuse with its name in bold, so colour is never the only sign. (Without `.b-choice` the dots had
+// collapsed to thin lines: Starky, 2026-12-15.) It sits in the
 // kind panel's place, so the Mac popup gives it the whole view like Move and Kind (ui/styles/log.css).
 export function tintHtml(scrap) {
   const on = TINTS.some((t) => t.id === scrap.tint) ? scrap.tint : '';
   const wash = `color-mix(in srgb, ${dotColor(scrap.shelf)} 13%, #fff)`;
-  const swatch = (id, name, fill) => `<button type="button" class="swatch" data-tint="${id}" aria-pressed="${id === on}" aria-label="${name}"><span style="background:#fff;background:${fill}"></span><b>${name}</b></button>`;
+  const swatch = (id, name, fill) => `<button type="button" class="b-choice swatch" data-tint="${id}" aria-pressed="${id === on}" aria-label="${name}"><span style="background:#fff;background:${fill}"></span><b>${name}</b></button>`;
   return `<div class="kind-panel tint-panel"><h3 class="sh">Colour</h3><div class="swatches" role="group" aria-label="Colour">${swatch('', 'Shelf', wash)}${TINTS.map((t) => swatch(t.id, t.name, t.hex)).join('')}</div></div>`;
 }
 

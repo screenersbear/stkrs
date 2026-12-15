@@ -107,8 +107,16 @@ html.phone .stop:nth-child(4n)::before { right: 50%; }
 .acts { flex: none; display: flex; justify-content: space-between; padding: 12px var(--gut) 20px; background: var(--paper); }
 .act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .act .sh { color: var(--ink); }
-/* Seven buttons with Attach (2026-12-06): on a narrow screen they sit in two rows of four, so no word runs into the next. */
+/* Seven buttons with Attach (2026-12-06): in a narrow Mac window they sit in two rows of four, so no word runs into the next. */
 @media (max-width: 520px) { .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; justify-items: center; } }
+/* On the phone every button sits in ONE short row (Starky, 2026-12-15: "the buttons on the bottom are taking up too
+   much space"; it had been two rows of four, about 200px): smaller rings and small words, the same for every text size
+   so the row never wraps or runs one word into the next. */
+html.phone .acts { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 8px 12px 10px; }
+html.phone .act { gap: 4px; }
+html.phone .acts .ring-btn { width: 36px; height: 36px; border-width: 1.25px; }
+html.phone .acts .ring-btn svg { width: 18px; height: 18px; }
+html.phone .act .sh { font-size: 8.5px; line-height: 11px; letter-spacing: .04em; }
 html.mac .stop { width: 52px; font-size: calc(10.5px + var(--plus)); }
 
 /* A page being written: the plain writing tools as quiet capitals over the words; the words grow as he writes. */

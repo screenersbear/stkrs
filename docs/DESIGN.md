@@ -249,7 +249,7 @@ behind the cards, a big dot cropped at each card's corner.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The green box has a paperclip ring at its foot (handoff 15); picked files wait beside it as white pills with an
-   ink edge. With Attach the open note has seven buttons: on a narrow screen they sit in two rows of four. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
+   ink edge. With Attach the open note has seven buttons (eight with Colour): on the phone they sit in ONE short row of 36px rings with 8.5px words (Starky, 2026-12-15: two rows of four took too much space); in a narrow Mac window, two rows of four. Colour opens its papers as choices (`.b-choice`), a round dot of the colour beside each name, like a project's wall colours. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
    round cards, ovals, cards overlapping, a wide pinned card, tilted cards.
    **The order** (`ui/logic/wall-sections.mjs`): pinned first, then the most recently changed, so changing an old note
    brings it back up. Dragging went on 2026-12-08; a note's old `place:` line stays readable in its file but no longer
