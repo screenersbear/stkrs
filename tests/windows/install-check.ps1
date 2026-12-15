@@ -87,7 +87,10 @@ $reached = Within 40 {
 if (-not $reached) { Fail "the note saved on the PC didn't reach the repo" }
 # The bytes as they are in the repo (cmd's > keeps them exactly; PowerShell would drop any `r it saw).
 $bytes = Join-Path $tmp "from-the-pc.md"
-cmd /c "git -C `"$seed`" show origin/main:stkrs/scraps/20261215-150100-bbbb.md > `"$bytes`""
+# (A note's file is named by its first words and its id, so it is found by its id.)
+$path = G -C $seed ls-tree -r --name-only origin/main stkrs/scraps | Where-Object { $_ -like "*20261215-150100-bbbb.md" } | Select-Object -First 1
+if (-not $path) { Fail "no file for the note typed on the PC in the repo" }
+cmd /c "git -C `"$seed`" show `"origin/main:$path`" > `"$bytes`""
 $file = [IO.File]::ReadAllText($bytes)
 if (-not ($file -match "typed on the PC")) { Fail "the note in the repo isn't the one typed on the PC" }
 if ($file.Contains("`r")) { Fail "the note reached the repo with Windows line ends" }
