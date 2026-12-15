@@ -19,6 +19,11 @@ for (const where of ['/', '/?phone']) {
     await colour.click();
     await expect(sheet.locator('.tint-panel')).toBeVisible();
     await expect(sheet.locator('[data-tint=""]')).toHaveAttribute('aria-pressed', 'true');
+    // Each colour is a choice with a round dot of the colour (Starky, 2026-12-15: they had shrunk to thin lines).
+    const dot = await sheet.locator('[data-tint="rose"] span').boundingBox();
+    expect(dot.width).toBeGreaterThanOrEqual(14);
+    expect(dot.height).toBeGreaterThanOrEqual(14);
+    await expect(sheet.locator('[data-tint="rose"]')).toHaveClass(/b-choice/);
     await sheet.locator('[data-tint="rose"]').click();
     await expect(page.locator('#toast')).toContainText('Rose colour.');
     await expect(sheet.locator('.tint-panel')).toHaveCount(0);
@@ -37,3 +42,19 @@ for (const where of ['/', '/?phone']) {
     expect(problems).toEqual([]);
   });
 }
+
+// The bottom row on a phone is one short row (Starky, 2026-12-15: "the buttons on the bottom are taking up too much
+// space"), every word inside its own column.
+test('Phone: the buttons at the foot of an open note sit in one short row', async ({ page }) => {
+  await page.goto('/?phone');
+  await jot(page, 'Made-up: one row');
+  await page.locator('#view-wall .card', { hasText: 'Made-up: one row' }).locator('.card-open').first().click();
+  const acts = page.locator('.sheet.note > .acts .act');
+  const boxes = await acts.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  expect(boxes.length).toBeGreaterThanOrEqual(7);
+  expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1); // one row
+  const row = await page.locator('.sheet.note > .acts').boundingBox();
+  expect(row.height).toBeLessThanOrEqual(80);
+  const words = await page.locator('.sheet.note > .acts .act .sh').evaluateAll((els) => els.map((e) => e.scrollWidth <= e.parentElement.getBoundingClientRect().width + 1));
+  expect(words.every(Boolean)).toBe(true);
+});
