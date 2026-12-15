@@ -1,6 +1,6 @@
 // PHONE TO MAC IN SECONDS, WITH NOTHING TO TAP (docs/SYNC.md). The phone writes each scrap straight into his private
 // sync repo (rounds-data, its stkrs/scraps folder). Here, every few seconds, the engine asks GitHub for main's latest commit (one tiny request);
-// only when it moved does it fetch and merge. Changes made on this Mac (by STKRS, by Mother, by him in any editor)
+// only when it moved does it fetch and merge. Changes made on this computer (by STKRS, by Mother, by him in any editor)
 // are committed and pushed on the same beat. Two copies of one scrap changed at once are merged the plain way
 // (ui/logic/merge.mjs): the newer wins and the older words come back as a scrap of their own.
 import { join } from 'node:path';
@@ -18,9 +18,10 @@ const SCRAPS = `:(glob)${FOLDER}/*.md`;
 const FILED = `:(glob)${FILES}/[0-9]*`;
 
 // onSynced(): after a beat that pulled or pushed (the app refreshes its status file then).
-export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, git = realGit, now = () => new Date() }) {
+// place: how commits name this computer, 'the Mac' or 'the PC' (engine/logic/platform.mjs).
+export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, git = realGit, now = () => new Date(), place = 'the Mac' }) {
   const state = { lastPull: null, lastPush: null, lastLook: null, error: '', quiet: 0, busy: false };
-  const who = ['-c', 'user.name=STKRS on the Mac', '-c', 'user.email=stkrs@users.noreply.github.com'];
+  const who = ['-c', `user.name=STKRS on ${place}`, '-c', 'user.email=stkrs@users.noreply.github.com']; // secret-check: ok (GitHub's no-reply address, no one's own)
 
   async function commitHere() {
     const status = await git(dir, ['status', '--porcelain', '--untracked-files=all', '--', SCRAPS, FILED]);
@@ -29,7 +30,7 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
     // One pathspec at a time: git adds nothing at all when one of them matches no file.
     if (paths.some((p) => p.startsWith(`${FOLDER}/`))) await git(dir, ['add', '-A', '--', SCRAPS]);
     if (paths.some((p) => p.startsWith(`${FILES}/`))) await git(dir, ['add', '-A', '--', FILED]);
-    const message = commitMessage(paths, 'the Mac', gonePaths(status.out));
+    const message = commitMessage(paths, place, gonePaths(status.out));
     const done = await git(dir, [...who, 'commit', '-q', '-m', message]);
     return done.code === 0 ? message : '';
   }
@@ -75,10 +76,10 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
       }
       if (committed || ahead > 0 || (behind > 0 && ahead > 0)) {
         const sent = await git(dir, ['push', '-q', 'origin', 'HEAD:main'], { timeoutMs: 60_000 });
-        if (sent.code !== 0) throw new Error('GitHub did not take the Mac\'s changes yet. They wait here and go next time.');
+        if (sent.code !== 0) throw new Error(`GitHub did not take ${place}'s changes yet. They wait here and go next time.`);
         pushed = true;
         state.lastPush = now().toISOString();
-        log(`pushed: ${committed || 'the Mac\'s waiting changes'}`);
+        log(`pushed: ${committed || `${place}'s waiting changes`}`);
       }
       state.error = '';
     } catch (error) {
@@ -94,7 +95,7 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
     return { pulled, pushed };
   }
 
-  // Keeps going by itself. poke(): look again soon (a save on this Mac, or the window coming to the front).
+  // Keeps going by itself. poke(): look again soon (a save on this computer, or the window coming to the front).
   let timer = null;
   const loop = () => {
     clearTimeout(timer);

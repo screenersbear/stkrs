@@ -27,7 +27,7 @@ import { isProject, mainWallOf, nameOf, projectWallOf } from './logic/projects.m
 import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
 import { newStage, showStageHead } from './pages/stages.js';
 import { idsInStage, stageShown } from './logic/stages.mjs';
-import { lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs';
+import { fromOf, lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
@@ -40,7 +40,7 @@ async function pickStore() {
   if (local) {
     const store = makeEngineStore({ key: params.get('k') ?? '' });
     const hello = await store.hello().catch(() => ({}));
-    if (hello.ok && hello.app === 'stkrs') return { store, mode: hello.mode };
+    if (hello.ok && hello.app === 'stkrs') return { store, mode: hello.mode, machine: hello.machine };
   }
   pairFromAddress();
   return { store: makePhoneStore(), mode: 'phone' };
@@ -204,7 +204,7 @@ function open(id, { typeNow = false, inside = null, offer = null } = {}) { // of
 // A card pressed on the Mac's wall opens with the cursor already in its words (Starky, 2026-12-03: "click on the
 // sticker itself and immediately start typing"). On the phone it opens to read, so the keyboard does not cover it.
 const openToType = (id) => open(id, { typeNow: state.mode !== 'phone' });
-const projectCtx = { all: () => state.scraps, save: (s) => ctx.save(s), remove: (id) => ctx.remove(id), now: () => new Date(), store: () => state.store, get from() { return state.mode === 'phone' ? 'phone' : 'mac'; } };
+const projectCtx = { all: () => state.scraps, save: (s) => ctx.save(s), remove: (id) => ctx.remove(id), now: () => new Date(), store: () => state.store, get from() { return root.dataset.from; } };
 
 // Only one shelf's cards (a shelf pressed in the left column), or every shelf (''). "Back to the wall" leaves the archive.
 function filter(shelf) {
@@ -218,7 +218,7 @@ function filter(shelf) {
 // page: the box's Page switch.
 async function keep(text, { list = false, page = false, files = [], title = '' } = {}) {
   const words = list ? jotAsList(text) : text;
-  let scrap = newScrap(words, { date: new Date(), from: state.mode === 'phone' ? 'phone' : 'mac', kind: list ? 'list' : page ? 'page' : '' });
+  let scrap = newScrap(words, { date: new Date(), from: root.dataset.from, kind: list ? 'list' : page ? 'page' : '' });
   if (files.length) scrap = await attachTo(scrap, files, state.store, scrap.made, (why) => toast(why, true));
   if (!scrap.text.trim() && !scrap.files?.length) return; // every file was left out, and there were no words
   if (title) scrap = withTitle(scrap, title, scrap.made);
@@ -246,6 +246,7 @@ async function start() {
   state.look = lookFor(state.mode, screen.width, screen.height, touchesOf(navigator, window)); // an iPad keeps notes like the phone, looks like the Mac
   root.classList.add(state.look, ...lookExtras(state.mode, state.look));
   root.dataset.mode = state.mode;
+  root.dataset.from = fromOf(state.mode, picked.machine); // 'phone', 'mac' or 'pc': where a new note says it came from
   showTextSize(state.mode);
   // The rings go in with the class, before the notes arrive, so nothing under them jumps once they do.
   renderSide($('side'), { scraps: [], shelf: '', small: state.look === 'phone' || innerWidth <= 900, onFilter: () => {} });

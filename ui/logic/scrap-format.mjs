@@ -49,7 +49,7 @@ import { stagesFrom, stagesLine, tidyStages } from './stage-line.mjs';
 
 export const KINDS = ['note', 'points', 'list', 'page', 'project'];
 export const SORTERS = ['app', 'mother', 'you'];
-export const FROMS = ['phone', 'mac', 'keep', 'mother']; // mother: a new note Mother wrote when he asked her (docs/MOTHER.md)
+export const FROMS = ['phone', 'mac', 'keep', 'mother', 'pc']; // mother: a new note Mother wrote when he asked her (docs/MOTHER.md); pc: his Windows PC
 // In his one private sync repository (rounds-data), STKRS keeps its scraps in their own folder (Starky, 2026-12-03).
 export const FOLDER = 'stkrs/scraps';
 const ID = /^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$/;

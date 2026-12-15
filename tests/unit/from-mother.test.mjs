@@ -73,3 +73,14 @@ describe('a note Mother wrote', () => {
     expect(his).not.toContain('by Mother');
   });
 });
+
+describe('a note written on the PC', () => {
+  it('reads and writes back as from the PC, and says so when open', () => {
+    const pc = HERS.replace('from: mother', 'from: pc').replace('sorted_by: mother', 'sorted_by: app');
+    const s = readScrap(pc);
+    expect(FROMS).toContain('pc');
+    expect(s.from).toBe('pc');
+    expect(writeScrap(s)).toBe(pc);
+    expect(aboutLines(s)).toContain('From your PC');
+  });
+});

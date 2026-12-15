@@ -10,7 +10,8 @@ import { lessonsFor, statusOf } from './logic/mother-notes.mjs';
 import { isFileName, MOST_BYTES, typeOf } from '../ui/logic/attachments.mjs';
 import { isShareName } from '../ui/logic/share-note.mjs';
 
-export function makeApp({ store, sync = null, mother, opener, shareOut = async () => false, checkKey, demo = false, now = () => new Date(), log = () => {} }) {
+// machine: 'mac' or 'pc' (engine/logic/platform.mjs), so the page marks a new note as from this computer.
+export function makeApp({ store, sync = null, mother, opener, shareOut = async () => false, checkKey, demo = false, now = () => new Date(), log = () => {}, machine = 'mac' }) {
   const status = () => statusOf({ scraps: store.list(), sync: sync?.state() ?? {}, at: now().toISOString(), syncs: !!sync });
   let statusTimer = null;
   const noteStatus = () => {
@@ -26,7 +27,7 @@ export function makeApp({ store, sync = null, mother, opener, shareOut = async (
   }
 
   const routes = {
-    'GET /api/hello': () => ({ ok: true, app: 'stkrs', mode: demo ? 'demo' : 'mac', folder: store.dir, syncs: !!sync, mother: mother.connected() }),
+    'GET /api/hello': () => ({ ok: true, app: 'stkrs', mode: demo ? 'demo' : 'mac', machine, folder: store.dir, syncs: !!sync, mother: mother.connected() }),
     'GET /api/scraps': () => ({ ok: true, version: store.version(), scraps: store.list() }),
     'GET /api/version': () => ({ ok: true, version: store.version(), sync: sync?.state() ?? null }),
     'GET /api/status': () => ({ ok: true, ...status() }),

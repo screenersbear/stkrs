@@ -161,6 +161,15 @@ describe('sync through git', () => {
     expect(said.join('\n')).toMatch(/pushed: From the Mac: 1 thrown away/);
     expect(sh(t.mac, 'log', '-1', '--format=%s').trim()).toBe('From the Mac: 1 thrown away');
   });
+  it('the PC names itself in what it sends (2026-12-15: his PC syncs like the Mac)', async () => {
+    const t = setup('pc');
+    const pc = makeGitSync({ dir: t.mac, store: t.store, place: 'the PC' });
+    t.store.save(scrap('typed on the PC', 5));
+    await pc.tick();
+    expect(sh(t.phone, 'fetch', '-q', 'origin') ?? '').toBe('');
+    expect(sh(t.mac, 'log', '-1', '--format=%s %an').trim()).toBe('From the PC: 1 scrap STKRS on the PC');
+    expect(sh(t.phone, 'log', '-1', '--format=%s', 'origin/main').trim()).toBe('From the PC: 1 scrap');
+  });
   it('loops, pokes and stops', async () => {
     const t = setup('loop');
     t.sync.loop();
@@ -175,7 +184,8 @@ describe('the engine\'s answers (demo parts)', () => {
   const app = makeApp({ ...demo, demo: true, now: () => new Date('2026-12-02T15:00:00Z') });
   const r = app.routes;
   it('hello, scraps, version, status', async () => {
-    expect(await r['GET /api/hello']()).toMatchObject({ ok: true, app: 'stkrs', mode: 'demo', syncs: false, mother: true });
+    expect(await r['GET /api/hello']()).toMatchObject({ ok: true, app: 'stkrs', mode: 'demo', machine: 'mac', syncs: false, mother: true });
+    expect((await makeApp({ ...makeDemo(), demo: true, machine: 'pc' }).routes['GET /api/hello']()).machine).toBe('pc');
     expect((await r['GET /api/scraps']()).scraps.length).toBe(demoScraps().length);
     expect((await r['GET /api/version']()).sync).toBe(null);
     expect(await r['GET /api/status']()).toMatchObject({ ok: true, app: 'stkrs' });

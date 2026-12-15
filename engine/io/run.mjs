@@ -1,9 +1,10 @@
 // Running a program and getting what it printed, with a time limit, never through a shell unless asked (runShell).
 import { spawn } from 'node:child_process';
+import { pathFor } from '../logic/platform.mjs';
 
-const PATHS = ['/opt/homebrew/bin', '/usr/local/bin', `${process.env.HOME}/.local/node/bin`, '/usr/bin', '/bin', '/usr/sbin', '/sbin'];
 // The PATH every program gets: the Mac's usual places first, so git, gh and node are found when the app starts at login.
-export const PATH = [...new Set([...PATHS, ...String(process.env.PATH ?? '').split(':').filter(Boolean)])].join(':');
+// On the PC it is null: Windows' own Path is kept as it is (engine/logic/platform.mjs).
+export const PATH = pathFor(process.platform, process.env.PATH, process.env.HOME);
 
 // { code, out, err }. code is null when it was stopped for taking too long (timeoutMs) or could not start.
 export function run(cmd, args, { cwd, timeoutMs = 60_000, env, logTo } = {}) {
@@ -12,7 +13,7 @@ export function run(cmd, args, { cwd, timeoutMs = 60_000, env, logTo } = {}) {
     let err = '';
     let child;
     try {
-      child = spawn(cmd, args, { cwd, env: { ...process.env, PATH, GIT_TERMINAL_PROMPT: '0', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawn(cmd, args, { cwd, env: { ...process.env, ...(PATH ? { PATH } : {}), GIT_TERMINAL_PROMPT: '0', ...env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     } catch (error) {
       return done({ code: null, out: '', err: String(error.message ?? error) });
     }

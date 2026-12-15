@@ -14,6 +14,10 @@ See README.md, docs/SYNC.md, docs/MOTHER.md and docs/DESIGN.md.
   made up (`engine/demo.mjs`, the unit tests).
 - One job per file, no file over 300 lines, written so a beginner can follow it.
 - Logic goes in `engine/logic/` or `ui/logic/` (pure, 100% tested). Anything that touches the Mac goes in `engine/io/`.
+- **STKRS runs on his Windows PC too** (Starky, 2026-12-15): the same engine and page, installed by `windows/install.ps1`
+  and kept running and up to date by `bin/stkrs-keeper.mjs`. What differs between the two computers is only in
+  `engine/logic/platform.mjs`; keep `engine/` free of Mac-only programs or paths outside it. The `windows` job in
+  `safety-checks.yml` runs the install line on a real Windows runner against a made-up notes repo.
 - Scraps are plain markdown with a small header (`ui/logic/scrap-format.mjs`). Keep the format readable by hand and by
   Mother; add header fields, never rename them.
 - A shelf with `sorted_by: mother` or `you` is never moved by the rules.

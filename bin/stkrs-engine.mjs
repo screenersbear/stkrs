@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Starts STKRS' engine on this Mac. The Mac app runs it and waits for the READY line, then shows that address.
+// Starts STKRS' engine on this computer. The Mac app runs it and waits for the READY line, then shows that address; on
+// the PC, bin/stkrs-keeper.mjs runs it and keeps that address for the window (windows/start.ps1).
 //   node bin/stkrs-engine.mjs [--port 4380] [--token test] [--notes ~/Documents/STKRS] [--demo] [--app]
 // --demo: made-up scraps kept in memory, nothing written, opened or sent (the browser tests and screenshots use it).
 import { randomBytes } from 'node:crypto';
@@ -10,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from '../engine/server.mjs';
 import { makeApp } from '../engine/app.mjs';
 import { portFor } from '../engine/logic/ports.mjs';
+import { machineOf, placeOf } from '../engine/logic/platform.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -35,10 +37,10 @@ if (demo) {
   const notes = flag('notes', notesFolder(homedir(), existsSync));
   const store = makeFolderStore(notes);
   const syncs = existsSync(join(notes, '.git')) && (await isClone(notes));
-  if (!syncs) log(`${notes} is not a copy of the sync repo yet: scraps stay on this Mac until Setup makes it one.`);
-  parts = { store, sync: syncs ? makeGitSync({ dir: notes, store, log, onSynced: () => app?.noteStatus() }) : null, mother: makeMother(), opener: makeOpener(notes), shareOut: makeShareOut(), checkKey: checkKeyOnGitHub };
+  if (!syncs) log(`${notes} is not a copy of the sync repo yet: scraps stay on this computer until Setup makes it one.`);
+  parts = { store, sync: syncs ? makeGitSync({ dir: notes, store, log, onSynced: () => app?.noteStatus(), place: placeOf(process.platform) }) : null, mother: makeMother(), opener: makeOpener(notes), shareOut: makeShareOut(), checkKey: checkKeyOnGitHub };
 }
-app = makeApp({ ...parts, demo, log });
+app = makeApp({ ...parts, demo, log, machine: demo ? (flag('machine', 'mac') === 'pc' ? 'pc' : 'mac') : machineOf(process.platform) });
 let routesFor;
 if (demo) { // a fresh made-up world for each browser (see engine/server.mjs)
   const { makeDemo } = await import('../engine/demo.mjs');

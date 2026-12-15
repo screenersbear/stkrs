@@ -27,3 +27,10 @@ export function touchesOf(nav, win) {
 export function lookExtras(mode, look) {
   return mode === 'phone' && look === 'mac' ? ['full', 'tablet'] : [];
 }
+
+// Where a new note says it came from (Starky, 2026-12-15: STKRS on the PC too): the phone site writes 'phone'; the
+// engine says which computer it runs on (machine: 'pc' on Windows), and anything else is the Mac, as before.
+export function fromOf(mode, machine) {
+  if (mode === 'phone') return 'phone';
+  return machine === 'pc' ? 'pc' : 'mac';
+}
