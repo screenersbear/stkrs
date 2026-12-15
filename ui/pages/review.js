@@ -1,11 +1,11 @@
 // The weekly review of old notes (ui/logic/review.mjs): the popup once a week, the review sheet, and the bar on the
 // wall while he steps out to look at other notes. The review waits until he presses Finish. Loaded only when needed.
-// ctx: { all(), get(id), save(scrap), open(id), now() }
-import { openSheet } from '../components/sheet.js';
+// ctx: { all(), get(id), save(scrap), remove(id), open(id, after), now(), refresh() }
+import { openSheet, sheetOpen } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { ask } from '../components/ask.js';
-import { archive, REVIEW_LAST_KEY, unarchive } from '../logic/became.mjs';
-import { allPicked, KEPT_KEY, keptFrom, marked, oldNotes, onToNext, promptOptions, startReview, stepped, toggled, withKept } from '../logic/review.mjs';
+import { archive, isClosed, REVIEW_LAST_KEY, unarchive } from '../logic/became.mjs';
+import { allPicked, KEPT_KEY, keptFrom, marked, oldNotes, onToNext, promptOptions, startReview, stepped, synced, toggled, withKept } from '../logic/review.mjs';
 import { reviewBarHtml, reviewHtml, reviewSettingsHtml } from '../logic/review-html.mjs';
 
 let review = null; // the review he is in, until Finish
@@ -37,9 +37,11 @@ export function openReview(ctx, mode) {
   else if (mode) review = { ...review, mode };
   showBar(ctx, false);
   const notes = () => Object.fromEntries(review.ids.map((id) => [id, ctx.get(id)]).filter(([, s]) => s));
+  review = synced(review, notes(), isClosed); // what he did in a note he opened from here counts
   sheet = openSheet({ html: reviewHtml(review, notes(), now), label: 'Weekly review', onClose: () => { sheet = null; if (review) showBar(ctx, true); } });
   const el = sheet.el;
   const paint = () => {
+    review = synced(review, notes(), isClosed);
     const at = el.querySelector('.sheet-body')?.scrollTop ?? 0;
     el.innerHTML = reviewHtml(review, notes(), ctx.now().getTime());
     el.querySelector('.sheet-body').scrollTop = at;
@@ -60,7 +62,11 @@ export function openReview(ctx, mode) {
     const id = review?.ids[review.at];
     const act = hit.dataset.review ?? hit.dataset.act;
     if (hit.dataset.tick) { review = toggled(review, hit.dataset.tick); return paint(); }
-    if (hit.dataset.reviewOpen) { const other = hit.dataset.reviewOpen; sheet.close(true); return ctx.open(other); } // the review waits
+    if (hit.dataset.reviewOpen) { // closing the note, whatever he did in it, comes straight back here (Starky, 2026-12-15)
+      const other = hit.dataset.reviewOpen;
+      sheet.close(true);
+      return ctx.open(other, () => setTimeout(() => { if (review && !sheetOpen()) openReview(ctx); }, 250)); // after its own close, and a Bin's removal
+    }
     if (hit.dataset.reviewBack) {
       const back = hit.dataset.reviewBack;
       const scrap = ctx.get(back);
@@ -79,6 +85,14 @@ export function openReview(ctx, mode) {
     if (act === 'keep' && id) {
       write(KEPT_KEY, JSON.stringify(withKept(kept(Date.now()), id, Date.now())));
       review = onToNext(marked(review, id, 'kept'));
+      return paint();
+    }
+    if (act === 'delete' && id) {
+      const sure = await ask({ title: 'Delete this note?', words: 'It is thrown away for good, not archived. Archive keeps it in your files instead.', yes: 'Delete', no: 'Not now' });
+      if (!sure.ok) return undefined;
+      await ctx.remove(id);
+      review = onToNext(marked(review, id, 'deleted'));
+      toast('Deleted.');
       return paint();
     }
     if (act === 'pick-all') { review = allPicked(review); return paint(); }
