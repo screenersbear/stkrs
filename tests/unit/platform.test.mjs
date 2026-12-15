@@ -88,7 +88,7 @@ describe('opening something', () => {
 
 describe('the PC keeper', () => {
   it('keeps its files in one folder', () => {
-    expect(keeperFiles('/s')).toEqual({ app: join('/s', 'app'), key: join('/s', 'key.txt'), ready: join('/s', 'ready.txt'), log: join('/s', 'engine.log'), oldLog: join('/s', 'engine.old.log'), follow: join('/s', 'follow.txt') });
+    expect(keeperFiles('/s')).toEqual({ app: join('/s', 'app'), key: join('/s', 'key.txt'), ready: join('/s', 'ready.txt'), log: join('/s', 'engine.log'), oldLog: join('/s', 'engine.old.log'), follow: join('/s', 'follow.txt'), skip: join('/s', 'skip.txt') });
     expect(keeperFiles(undefined).key).toBe(join('', 'key.txt'));
     expect([KEEPER_PORT, UPDATE_EVERY_MS, LOG_MOST]).toEqual([4387, 1_800_000, 2_000_000]);
   });
@@ -113,6 +113,14 @@ describe('the PC keeper', () => {
     expect(needsUpdate(a, `x${b}`)).toBe(false);
     expect(needsUpdate(`${a}x`, b)).toBe(false);
     expect(needsUpdate(undefined, null)).toBe(false);
+  });
+  it('never takes the one version that once didn\'t start here', () => {
+    const a = 'a'.repeat(40);
+    const b = 'b'.repeat(40);
+    expect(needsUpdate(a, b, `${b}\n`)).toBe(false);
+    expect(needsUpdate(a, b, 'c'.repeat(40))).toBe(true);
+    expect(needsUpdate(a, b, null)).toBe(true);
+    expect(needsUpdate(a, b, '')).toBe(true);
   });
   it('waits longer after each quick stop, never past 5 minutes', () => {
     expect([0, 1, 2, 3, 4, 5, 6, 7, 50].map(restartAfterMs)).toEqual([5000, 10000, 20000, 40000, 80000, 160000, 300000, 300000, 300000]);

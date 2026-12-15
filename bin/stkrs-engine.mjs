@@ -61,3 +61,7 @@ if (!demo) {
 // Started by the app: when the app is gone, stop too, so two engines never write the folder at once.
 const parent = process.ppid;
 if (!demo && args.includes('--app')) setInterval(() => { if (process.ppid !== parent) process.exit(0); }, 5_000);
+// On the PC the keeper starts the engine with --keeper <its pid>: when the keeper is gone, the engine stops too, so a
+// new keeper never finds an old engine still syncing the same folder (Windows doesn't hand orphans on, as macOS does).
+const keeper = Number(flag('keeper', '0'));
+if (!demo && keeper > 0) setInterval(() => { try { process.kill(keeper, 0); } catch { process.exit(0); } }, 5_000);

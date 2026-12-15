@@ -11,7 +11,7 @@ export const LOG_MOST = 2_000_000; // the engine's log is started afresh past 2 
 // Where the keeper keeps its few files, all in AppData\Local\stkrs (support: that folder).
 export function keeperFiles(support) {
   const at = (name) => join(String(support ?? ''), name);
-  return { app: at('app'), key: at('key.txt'), ready: at('ready.txt'), log: at('engine.log'), oldLog: at('engine.old.log'), follow: at('follow.txt') };
+  return { app: at('app'), key: at('key.txt'), ready: at('ready.txt'), log: at('engine.log'), oldLog: at('engine.old.log'), follow: at('follow.txt'), skip: at('skip.txt') };
 }
 
 // The engine's READY line -> the window's address on this PC only, or null for any other line.
@@ -20,9 +20,11 @@ export function readyUrl(line) {
   return m ? m[1] : null;
 }
 
-// Is GitHub's copy (there) newer than the one here? Only two real commit ids that differ count.
+// Is GitHub's copy (there) newer than the one here? Only two real commit ids that differ count, and never the one
+// version that once didn't start on this PC (skip, from skip.txt): the PC stays on the one that works until a newer one.
 const isSha = (s) => /^[0-9a-f]{40}$/.test(String(s ?? '').trim());
-export const needsUpdate = (here, there) => isSha(here) && isSha(there) && String(here).trim() !== String(there).trim();
+export const needsUpdate = (here, there, skip = '') => isSha(here) && isSha(there) && String(here).trim() !== String(there).trim()
+  && String(there).trim() !== String(skip ?? '').trim();
 
 // How long to wait before starting the engine again after it stopped: 5 s, then 10, 20, 40, up to 5 minutes, so a
 // broken start never spins. fails: stops in a row that came sooner than a minute after their start.

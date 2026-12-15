@@ -44,18 +44,22 @@ log(`keeper started (STKRS in ${code})`);
 let key = read(files.key).trim();
 if (!/^[a-f0-9]{32,}$/.test(key)) { key = randomBytes(24).toString('hex'); writeFileSync(files.key, key); }
 
-// A lock left by a git that was stopped part way would stop every sync after it.
-const notes = notesFolder(homedir(), existsSync);
-const lock = join(notes, '.git', 'index.lock');
-try { if (staleLock(Date.now() - statSync(lock).mtimeMs)) { rmSync(lock); log('took away a git lock left from before'); } } catch { /* none */ }
+// A lock left by a git that was stopped part way (the PC shut down mid-sync) would stop every sync after it: taken away
+// before each start of the engine and every few minutes, once it is old enough to belong to no running git.
+const lock = join(notesFolder(homedir(), existsSync), '.git', 'index.lock');
+function clearLock() {
+  try { if (staleLock(Date.now() - statSync(lock).mtimeMs)) { rmSync(lock); log('took away a git lock left from before'); } } catch { /* none */ }
+}
+setInterval(clearLock, 3 * 60_000);
 
 // 2 and 3. The engine, kept running.
 let engine = null;
 let stopping = false;
 let fails = 0;
 function startEngine() {
+  clearLock();
   const began = Date.now();
-  engine = spawn(process.execPath, [join(code, 'bin', 'stkrs-engine.mjs'), '--port', '4386', '--token', key], { cwd: code, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  engine = spawn(process.execPath, [join(code, 'bin', 'stkrs-engine.mjs'), '--port', '4386', '--token', key, '--keeper', String(process.pid)], { cwd: code, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   let rest = '';
   engine.stdout.on('data', (chunk) => {
     const lines = (rest + chunk).split(/\r?\n/);
@@ -78,22 +82,37 @@ function startEngine() {
 }
 startEngine();
 
-// 4. A newer STKRS: fetched, then everything starts afresh with it.
+// 4. A newer STKRS: fetched, then everything starts afresh with it. If the new one doesn't get the engine up within a
+// minute, the PC goes back to the one that worked and skips that version (skip.txt), so it never stops syncing.
+const startKeeper = () => spawn(process.execPath, [join(code, 'bin', 'stkrs-keeper.mjs')], { cwd: code, detached: true, windowsHide: true, stdio: 'ignore' });
+async function cameUp(ms) {
+  for (let waited = 0; waited < ms; waited += 1000) {
+    if (existsSync(files.ready)) return true;
+    await new Promise((done) => setTimeout(done, 1000));
+  }
+  return false;
+}
 async function lookForUpdate() {
   const branch = followed(read(files.follow));
   const fetched = await git(code, ['fetch', '-q', '--depth', '1', 'origin', branch], { timeoutMs: 120_000 });
   if (fetched.code !== 0) return log(`no update look this time: ${fetched.err.trim().split('\n').pop() || 'GitHub did not answer'}`);
-  const here = (await git(code, ['rev-parse', 'HEAD'])).out;
-  const there = (await git(code, ['rev-parse', 'FETCH_HEAD'])).out;
-  if (!needsUpdate(here, there)) return undefined;
-  log(`a newer STKRS (${there.trim().slice(0, 7)}): updating`);
+  const here = (await git(code, ['rev-parse', 'HEAD'])).out.trim();
+  const there = (await git(code, ['rev-parse', 'FETCH_HEAD'])).out.trim();
+  if (!needsUpdate(here, there, read(files.skip))) return undefined;
+  log(`a newer STKRS (${there.slice(0, 7)}): updating`);
   stopping = true;
   if (engine) await new Promise((done) => { engine.once('exit', done); engine.kill(); });
-  const reset = await git(code, ['reset', '-q', '--hard', 'FETCH_HEAD']);
+  const reset = await git(code, ['reset', '-q', '--hard', there]);
   if (reset.code !== 0) log(`the update did not apply: ${reset.err.trim()}`);
   await new Promise((done) => holder.close(done));
-  spawn(process.execPath, [join(code, 'bin', 'stkrs-keeper.mjs')], { cwd: code, detached: true, windowsHide: true, stdio: 'ignore' }).unref();
-  log('started the new keeper; this one stops');
+  const next = startKeeper();
+  if (await cameUp(60_000)) { next.unref(); log('the new STKRS is running; this keeper stops'); return process.exit(0); }
+  log(`the new STKRS (${there.slice(0, 7)}) didn't start: going back to ${here.slice(0, 7)} and skipping it`);
+  try { process.kill(next.pid); } catch { /* already gone */ }
+  await new Promise((done) => setTimeout(done, 6_000)); // its port and its engine are let go first
+  writeFileSync(files.skip, there);
+  await git(code, ['reset', '-q', '--hard', here]);
+  startKeeper().unref();
   return process.exit(0);
 }
 setTimeout(function again() { lookForUpdate().catch((error) => log(`update look: ${error.message}`)).finally(() => setTimeout(again, UPDATE_EVERY_MS)); }, 20_000);

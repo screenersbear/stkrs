@@ -85,9 +85,12 @@ $reached = Within 40 {
   (G -C $seed log -1 --format=%s origin/main) -match "From the PC"
 }
 if (-not $reached) { Fail "the note saved on the PC didn't reach the repo" }
-$file = G -C $seed show "origin/main:stkrs/scraps/20261215-150100-bbbb.md"
-if (-not (($file -join "`n") -match "typed on the PC")) { Fail "the note in the repo isn't the one typed on the PC" }
-if (($file -join "`n") -match "`r") { Fail "the note reached the repo with Windows line ends" }
+# The bytes as they are in the repo (cmd's > keeps them exactly; PowerShell would drop any `r it saw).
+$bytes = Join-Path $tmp "from-the-pc.md"
+cmd /c "git -C `"$seed`" show origin/main:stkrs/scraps/20261215-150100-bbbb.md > `"$bytes`""
+$file = [IO.File]::ReadAllText($bytes)
+if (-not ($file -match "typed on the PC")) { Fail "the note in the repo isn't the one typed on the PC" }
+if ($file.Contains("`r")) { Fail "the note reached the repo with Windows line ends" }
 Write-Host "The note saved on the PC reached the repo: $(G -C $seed log -1 --format=%s origin/main)"
 
 # Pushed from elsewhere (the Mac or the phone) -> on the PC.
@@ -110,8 +113,7 @@ New-Item -ItemType Directory -Force -Path $shots | Out-Null
 $edge = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe" -ErrorAction SilentlyContinue).'(default)'
 if ($edge) {
   $url = (Get-Content (Join-Path $support "ready.txt") -Raw).Trim()
-  & $edge --headless=new --disable-gpu --hide-scrollbars --window-size=1280,860 "--screenshot=$shots\pc-window.png" $url 2>$null | Out-Null
-  Start-Sleep 3
+  Start-Process -FilePath $edge -ArgumentList "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1280,860", "--virtual-time-budget=5000", "`"--screenshot=$shots\pc-window.png`"", $url -PassThru -WindowStyle Hidden | ForEach-Object { $_.WaitForExit(30000) | Out-Null }
   Write-Host "Window picture: $(Test-Path "$shots\pc-window.png")"
 }
 

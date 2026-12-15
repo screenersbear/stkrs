@@ -74,6 +74,7 @@ if ($OnGitHub) {
   $ErrorActionPreference = $saved
   if (-not $signedIn) {
     Write-Host "A code shows below and your browser opens on GitHub. Type the code there and press Authorize, then come back here."
+    Write-Host "If it asks whether to authenticate Git with your GitHub credentials, either answer is fine."
     & gh auth login --hostname github.com --git-protocol https --web
     if ($LASTEXITCODE -ne 0) { throw "GitHub sign-in didn't finish. Run this line again when you're ready to sign in." }
   } else { Write-Host "Already signed in" }
@@ -129,7 +130,7 @@ if ($was -and (Same-Repo $was $NotesUrl)) {
   }
   $clone = @("-c", "core.autocrlf=false")
   if ($Helper) { $clone += @("-c", "credential.helper=", "-c", "credential.helper=$Helper") }
-  if ((Git-Run @clone clone -q --filter=blob:none --no-checkout $NotesUrl $Notes) -ne 0) { throw "Couldn't copy your notes from $NotesUrl. Check the internet and run this line again." }
+  if ((Git-Run @clone clone -q '--filter=blob:none' --no-checkout $NotesUrl $Notes) -ne 0) { throw "Couldn't copy your notes from $NotesUrl. Check the internet and run this line again." }
   Set-NotesGit
   if ((Git-Run -C $Notes sparse-checkout set --no-cone "/stkrs/") -ne 0) { throw "Couldn't set up the notes folder. Run this line again; if it stops here twice, tell Claude." }
   if ((Git-Run -C $Notes checkout -q main) -ne 0) { throw "Couldn't set up the notes folder. Run this line again; if it stops here twice, tell Claude." }
