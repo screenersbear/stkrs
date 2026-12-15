@@ -1,0 +1,101 @@
+// THE WEEKLY REVIEW OF OLD NOTES (Starky, 2026-12-15: "prompts you once weekly to review old notes and see if you want
+// to archive them one by one or in bulk"). Old = a loose note on the main wall that nobody has touched in two weeks
+// (the ones under Earlier), not pinned and not put away. A note he chose to keep is left out of the next reviews for a
+// while, so each week brings the ones he has not looked at yet. Pure; ui/logic/review-html.mjs draws it and
+// ui/pages/review.js runs it. When the prompt is due lives in ui/logic/became.mjs (it is read as STKRS starts).
+import { isClosed } from './became.mjs';
+import { isProject, mainWallOf } from './projects.mjs';
+import { lastTouched, RECENT_DAYS } from './wall-sections.mjs';
+
+const DAY = 86_400_000;
+export const KEPT_KEY = 'stkrs-review-kept'; // { id: when he kept it in a review }, on this device
+export const KEPT_DAYS = 56; // a kept note stays out of the review for 8 weeks
+
+// The kept notes from the page's storage: { id: ISO time } with only the ones kept in the last KEPT_DAYS.
+export function keptFrom(json, now = Date.now()) {
+  let raw = {};
+  try { raw = JSON.parse(json ?? '{}') ?? {}; } catch { raw = {}; }
+  if (typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const kept = {};
+  for (const [id, when] of Object.entries(raw)) {
+    const t = Date.parse(when);
+    if (!Number.isNaN(t) && now - t < KEPT_DAYS * DAY) kept[id] = new Date(t).toISOString();
+  }
+  return kept;
+}
+
+// One more kept note (a new map; now: a time in ms).
+export const withKept = (kept, id, now = Date.now()) => ({ ...(kept ?? {}), [id]: new Date(now).toISOString() });
+
+// The notes to review, oldest first: on the main wall, loose, not a project, not pinned, untouched for two weeks or
+// more, and not kept in a review lately.
+export function oldNotes(scraps, now = Date.now(), kept = {}) {
+  return mainWallOf(scraps)
+    .filter((s) => !isProject(s) && !isClosed(s) && !s.pinned && !kept?.[s.id] && now - lastTouched(s) >= RECENT_DAYS * DAY)
+    .sort((a, b) => lastTouched(a) - lastTouched(b) || (a.id < b.id ? -1 : 1));
+}
+
+// "Untouched for 3 weeks": how long it has sat, in plain words.
+export function ageWords(scrap, now = Date.now()) {
+  const days = Math.max(0, Math.floor((now - lastTouched(scrap)) / DAY));
+  const say = (n, unit) => (n === 1 ? `a ${unit}` : `${n} ${unit}s`);
+  if (days >= 365) return `Untouched for ${say(Math.floor(days / 365), 'year')}`;
+  if (days >= 60) return `Untouched for ${say(Math.floor(days / 30), 'month')}`;
+  if (days >= 14) return `Untouched for ${say(Math.floor(days / 7), 'week')}`;
+  return `Untouched for ${say(days, 'day')}`;
+}
+
+// A review as he goes: the notes it started with (ids), where he is, the way he is looking (one by one or the list),
+// the ones ticked in the list, and what he did with each ('archived' or 'kept').
+export const startReview = (ids, mode = 'one') => ({ ids: [...(ids ?? [])], at: 0, mode: mode === 'list' ? 'list' : 'one', picked: [], done: {} });
+
+// How many are still to look at.
+export const leftOf = (review) => review.ids.filter((id) => !review.done[id]).length;
+
+// Back (-1) or Next (+1), never past either end.
+export const stepped = (review, by) => ({ ...review, at: Math.min(Math.max(0, review.at + by), Math.max(0, review.ids.length - 1)) });
+
+// After he archives or keeps one: on to the next he has not looked at, after this one (or before it, when it was the
+// last), else stay.
+export function onToNext(review) {
+  const { ids, at, done } = review;
+  const after = ids.findIndex((id, i) => i > at && !done[id]);
+  const before = ids.findIndex((id) => !done[id]);
+  const next = after >= 0 ? after : before >= 0 ? before : at;
+  return { ...review, at: next };
+}
+
+// One note archived, kept, or brought back ('' forgets what he did with it).
+export function marked(review, id, what) {
+  const done = { ...review.done };
+  if (what) done[id] = what; else delete done[id];
+  return { ...review, done, picked: review.picked.filter((p) => p !== id) };
+}
+
+// A note ticked or unticked in the list (only one not yet archived).
+export function toggled(review, id) {
+  if (!review.ids.includes(id) || review.done[id] === 'archived') return review;
+  const picked = review.picked.includes(id) ? review.picked.filter((p) => p !== id) : [...review.picked, id];
+  return { ...review, picked };
+}
+
+// Pick all: every one not yet archived; pressed again with all picked, none.
+export function allPicked(review) {
+  const open = review.ids.filter((id) => review.done[id] !== 'archived');
+  const every = open.length > 0 && open.every((id) => review.picked.includes(id));
+  return { ...review, picked: every ? [] : open };
+}
+
+// The weekly popup: how many are waiting, and the two ways to look. It always says the review is in Options too.
+export function promptOptions(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  return {
+    title: 'Time for the weekly review?',
+    words: `${n} ${n === 1 ? 'note has' : 'notes have'} sat untouched for two weeks or more. Look through them and archive what is done. You can open any note on the way and come back. The review is always in Options too, whenever you want it.`,
+    picks: [
+      { id: 'one', label: 'One by one', words: 'Each note on its own: archive it or keep it.' },
+      { id: 'list', label: 'All in a list', words: 'Tick the ones to archive, then archive them together.' },
+    ],
+    yes: '', no: 'Not this week',
+  };
+}
