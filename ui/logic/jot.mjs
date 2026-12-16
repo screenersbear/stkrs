@@ -108,6 +108,14 @@ export function boxFit({ inner, height, top } = {}) {
   return { top: Math.round(at), height: Math.round(shown), keys: room > 120 };
 }
 
+// An open note's words reach down to its foot: the height left in the note's body under where the words start, less
+// the body's own bottom padding (foot). Never below zero, and 0 for bad input (Starky, 2026-12-16).
+export function roomBelow({ height, top, foot = 0 } = {}) {
+  const [h, t, f] = [height, top, foot].map(Number);
+  if (![h, t, f].every(Number.isFinite)) return 0;
+  return Math.max(0, Math.round(h - t - f));
+}
+
 // While the box is open, a finger drag scrolls only the body's own words (when they run past the box) or the row of
 // picked files. Anywhere else, the pills, the title, the green around it, it moves nothing, so the page under the box
 // never scrolls (Starky, 2026-12-14: "trying to scroll on mobile pills from the top and breaks the window").

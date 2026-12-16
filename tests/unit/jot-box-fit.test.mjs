@@ -1,6 +1,6 @@
 // The phone composer's place on the screen and what a finger drag may scroll (Starky, 2026-12-14).
 import { describe, expect, it } from 'vitest';
-import { boxFit, mayDrag } from '../../ui/logic/jot.mjs';
+import { boxFit, mayDrag, roomBelow } from '../../ui/logic/jot.mjs';
 
 describe('boxFit', () => {
   it('fills the screen when the keyboard is down', () => {
@@ -46,5 +46,27 @@ describe('mayDrag', () => {
     expect(mayDrag({})).toBe(false);
     expect(mayDrag()).toBe(false);
     expect(mayDrag({ bodyScrolls: true })).toBe(false);
+  });
+});
+
+// An open note's words reach down to its foot (Starky, 2026-12-16: cut off halfway down the phone).
+describe('roomBelow', () => {
+  it('gives the height under where the words start, less the foot', () => {
+    expect(roomBelow({ height: 700, top: 300, foot: 28 })).toBe(372);
+  });
+  it('rounds to whole pixels and takes numbers given as words', () => {
+    expect(roomBelow({ height: '700.6', top: 300, foot: '28' })).toBe(373);
+  });
+  it('has no foot unless one is given', () => {
+    expect(roomBelow({ height: 500, top: 100 })).toBe(400);
+  });
+  it('never goes below zero when the words start past the end', () => {
+    expect(roomBelow({ height: 300, top: 400, foot: 28 })).toBe(0);
+  });
+  it('gives 0 for bad input', () => {
+    expect(roomBelow()).toBe(0);
+    expect(roomBelow({ height: 'tall', top: 0 })).toBe(0);
+    expect(roomBelow({ height: 500, top: NaN })).toBe(0);
+    expect(roomBelow({ height: 500, top: 0, foot: Infinity })).toBe(0);
   });
 });

@@ -10,6 +10,11 @@
 .sheet.wide { width: min(640px, 100vw); }
 html.phone .sheet, .sheet { padding-top: env(safe-area-inset-top); padding-bottom: var(--safe-bottom); }
 html.phone .sheet { width: 100vw; border-left: 0; }
+/* It ends at the keyboard (--sheet-h, --sheet-t from ui/components/sheet.js), and the buttons step aside while the
+   keyboard is up, so the words being written stay in sight (Starky, 2026-12-16). */
+html.phone .sheet:not(.docked) { top: var(--sheet-t, 0px); bottom: auto; height: var(--sheet-h, 100%); }
+html.phone .sheet[data-keys] { padding-bottom: 0; }
+html.phone .sheet[data-keys] > .acts, html.phone .sheet[data-keys] > .tint-panel { display: none; }
 html.phone .sheet-back { display: none; }
 html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); border-radius: 0 0 11px 0; }
 @media (min-width: 901px) {

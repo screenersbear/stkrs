@@ -83,7 +83,7 @@ describe('ageWords', () => {
   });
   it('a date ahead is no time at all', () => {
     expect(ageWords(mk(1, -3), NOW)).toBe('Untouched for 0 days');
-    expect(ageWords(mk(1, 0))).toBe('Untouched for 0 days');
+    expect(ageWords(mk(1, -3650))).toBe('Untouched for 0 days');
   });
 });
 

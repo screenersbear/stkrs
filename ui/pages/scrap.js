@@ -22,6 +22,7 @@ import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
 import { MOST_CAPTION, photosToCaption, withCaption } from '../logic/captions.mjs';
 import { withTitle } from '../logic/titles.mjs';
 import { withWords } from '../logic/page-log.mjs';
+import { roomBelow } from '../logic/jot.mjs';
 import { attachTo, showFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 import { projectsOf } from '../logic/projects.mjs';
@@ -47,14 +48,19 @@ export function openScrap(id, ctx) {
   sheet.el.classList.add('note'); // the Mac opens a note as a popup in the middle (scrap.css)
   const iso = () => ctx.now().toISOString();
 
-  // A page's words grow with what is written, so the whole page scrolls as one (never a small box inside it). So do
-  // a note's with photos or files, whose box starts small so the photo sits close under it (Starky, 2026-12-07).
-  // Only ever taller, so the page never jumps while he types.
+  // The words grow with what is written, so the whole note scrolls as one, never a small box inside it. A note with
+  // photos or files starts small so the photo sits close under it (Starky, 2026-12-07); a plain note's box reaches
+  // down to the buttons (Starky, 2026-12-16: cut off halfway down the phone). Only ever taller while he types.
   const fit = () => {
     const box = sheet.el.querySelector('#words');
-    const grows = scrap.kind === 'page' || scrap.files.length > 0;
-    if (box && grows && box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + 2}px`;
+    if (!box) return;
+    const body = box.parentElement;
+    if (body.classList.contains('sheet-body') && box === body.lastElementChild) {
+      box.style.minHeight = `${roomBelow({ height: body.clientHeight, top: box.offsetTop - body.offsetTop, foot: parseFloat(getComputedStyle(body).paddingBottom) })}px`;
+    }
+    if (box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + 2}px`;
   };
+  sheet.el.addEventListener('fit', fit); // the screen or the keyboard changed (ui/components/sheet.js)
   // A checklist item wraps onto as many lines as its words need, so it never runs off the screen (Starky, 2026-12-07).
   const sizeItem = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
   const sizeItems = () => sheet.el.querySelectorAll('.item-words, .file-caption, .title-words, .log-text, .log-words').forEach(sizeItem);
