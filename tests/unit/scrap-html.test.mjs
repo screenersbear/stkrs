@@ -206,7 +206,7 @@ describe('one scrap', () => {
 
 
 describe('the folded done items and the next phase, exactly', () => {
-  it('each row sits right after the last, done ones as full dots in the shelf colour', () => {
+  it('each row sits right after the last, done ones as full dots in the shelf color', () => {
     const list = checklistHtml(mk(1, { kind: 'list', text: 'T\n- [ ] a\n- [ ] b\n- [x] c\n- [x] d' }));
     expect(list).toContain('</li><li class=""><button type="button" class="tick" data-tick="2"');
     expect(list).toContain('</li><li class="done"><button type="button" class="tick" data-tick="4"');

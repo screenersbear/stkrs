@@ -1,8 +1,8 @@
 /* PROJECTS (handoff item 8A; as folders since item 9A, mockups 06, 07 and 12 of 2026-12-08). On the main wall each
    project is a folder in its own row at the top: a tab at its top left (about 86 by 12), rounded corners, the ink
-   edge, filled with a deeper step of its wall colour (--folder, ui/logic/project-html.mjs), and its words straight on
-   the colour. Two across on the phone, the row wraps; a dashed New project folder always ends it. Inside a project the
-   wall is its own light colour (--project-wall, ui/pages/projects.js); the band at the top stays faux white. */
+   edge, filled with a deeper step of its wall color (--folder, ui/logic/project-html.mjs), and its words straight on
+   the color. Two across on the phone, the row wraps; a dashed New project folder always ends it. Inside a project the
+   wall is its own light color (--project-wall, ui/pages/projects.js); the band at the top stays faux white. */
 .folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 14px; margin: 0 var(--gut); padding-top: 22px; align-items: start; }
 .folders:has(.folder:not(.folder-new)) { align-items: stretch; }
 html.phone .folders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 10px; padding-top: 18px; }
@@ -51,16 +51,16 @@ html.phone .win-bar > .project-head { flex: 1; min-width: 0; padding: 0; }
 html.mac .top-band > .project-head { margin: 0 var(--gut); padding-top: 14px; }
 
 
-/* The project's own wall colour, down to the bottom of the screen (taste.md: the phone's edges). */
+/* The project's own wall color, down to the bottom of the screen (taste.md: the phone's edges). */
 html[data-project] .view.wall, html.phone[data-project] main { background: var(--project-wall, var(--paper)); }
 
 /* Project settings: a sheet at the foot of the phone, a popup on the Mac. Name and description on ink lines, the wall
-   colours as choices with a small dot; the chosen one is chartreuse with its name in bold, so colour is not the only sign. */
+   colors as choices with a small dot; the chosen one is chartreuse with its name in bold, so color is not the only sign. */
 .project-set h2.sh { margin-bottom: 4px; }
 .set-line { display: block; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: none; resize: none; font: 400 calc(16px + var(--plus))/1.35 var(--sans); color: var(--ink); }
 .set-line:focus { outline: none; border-bottom-width: 2px; padding-bottom: 7px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-/* Wall colours are choices (19): the colour as a small dot beside its name. */
+/* Wall colors are choices (19): the color as a small dot beside its name. */
 .swatch { gap: 8px; }
 .swatch span { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1px solid var(--ink); }
 .swatch b { font-weight: inherit; }

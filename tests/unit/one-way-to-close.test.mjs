@@ -18,7 +18,7 @@ describe('choicesHtml', () => {
     expect(html).toContain('<span>A &lt;post&gt;</span>');
     expect(html.match(/<circle /g)).toHaveLength(2);
   });
-  it('ink when no colour is given, and no heading words when none are given', () => {
+  it('ink when no color is given, and no heading words when none are given', () => {
     expect(choicesHtml({ items })).toContain('style="--ring: currentColor"');
     expect(choicesHtml({ items })).toContain('id="ask-choices"></h3>');
   });

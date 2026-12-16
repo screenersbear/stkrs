@@ -83,7 +83,7 @@ function emptyWords({ searching, project, archive, shelf }) {
 // the list with its name. Nothing is dragged: pinned first, then the most recently changed first.
 // paired: false on a phone not paired yet. shelf: show only that shelf's notes. query: the search words, on the
 // highlighter in the cards (a search, and the archive, show whole cards as before). every: all his scraps, for the
-// running numbers and the halftone's colours (scraps may be only the ones a search found). archive: show only the
+// running numbers and the halftone's colors (scraps may be only the ones a search found). archive: show only the
 // archived notes instead (with the ones checked off before 7 December 2026). project: the project whose own wall this
 // is. all: every scrap, for the folders to find what is inside them.
 export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps, archive = false, project = null, all = every } = {}) {

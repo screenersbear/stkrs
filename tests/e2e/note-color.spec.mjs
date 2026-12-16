@@ -1,11 +1,11 @@
-// A NOTE'S OWN COLOUR (Starky, 2026-12-14: "maybe the last button here could be a color to change the color of the
-// page/sticker"). Colour is the last ring on an open note's bottom row: it opens light papers, a pick paints the open
+// A NOTE'S OWN COLOR (Starky, 2026-12-14: "maybe the last button here could be a color to change the color of the
+// page/sticker"). Color is the last ring on an open note's bottom row: it opens light papers, a pick paints the open
 // note and its card on the wall, and Shelf takes it off. Made-up notes.
 import { test, expect } from '@playwright/test';
 import { watch, jot } from './_helpers.mjs';
 
 for (const where of ['/', '/?phone']) {
-  test(`${where === '/' ? 'Mac' : 'Phone'}: Colour paints a note and its card, and Shelf takes it off`, async ({ page, baseURL }) => {
+  test(`${where === '/' ? 'Mac' : 'Phone'}: Color paints a note and its card, and Shelf takes it off`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await jot(page, 'Made-up: the doubt');
@@ -14,12 +14,21 @@ for (const where of ['/', '/?phone']) {
     const plain = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
     await card.locator('.card-open').first().click();
     const sheet = page.locator('.sheet.note');
-    const colour = sheet.locator('.acts [data-act="colour"]');
-    await expect(colour).toBeVisible();
-    await colour.click();
+    const color = sheet.locator('.acts [data-act="color"]');
+    await expect(color).toBeVisible();
+    await color.click();
     await expect(sheet.locator('.tint-panel')).toBeVisible();
+    // It opens at the foot, over the bottom buttons, until a pick or its X (Starky, 2026-12-16).
+    await expect(sheet.locator('.acts')).toHaveCount(0);
+    const foot = await sheet.locator('.tint-panel').boundingBox();
+    const whole = await sheet.boundingBox();
+    expect(foot.y + foot.height).toBeGreaterThan(whole.y + whole.height - 60);
+    await sheet.locator('.tint-panel [data-act="color"]').click(); // its X
+    await expect(sheet.locator('.tint-panel')).toHaveCount(0);
+    await expect(sheet.locator('.acts [data-act="color"]')).toBeVisible();
+    await sheet.locator('.acts [data-act="color"]').click();
     await expect(sheet.locator('[data-tint=""]')).toHaveAttribute('aria-pressed', 'true');
-    // Each colour is a choice with a round dot of the colour (Starky, 2026-12-15: they had shrunk to thin lines).
+    // Each color is a choice with a round dot of the color (Starky, 2026-12-15: they had shrunk to thin lines).
     const dot = await sheet.locator('[data-tint="rose"] span').boundingBox();
     expect(dot.width).toBeGreaterThanOrEqual(14);
     expect(dot.height).toBeGreaterThanOrEqual(14);
@@ -27,6 +36,7 @@ for (const where of ['/', '/?phone']) {
     await sheet.locator('[data-tint="rose"]').click();
     await expect(page.locator('#toast')).toContainText('Rose color.');
     await expect(sheet.locator('.tint-panel')).toHaveCount(0);
+    await expect(sheet.locator('.acts')).toBeVisible(); // the buttons are back
     await expect(sheet).toHaveCSS('background-color', 'rgb(249, 211, 216)');
     await sheet.locator('[data-act="close"]').first().click();
     const same = page.locator(`#view-wall .card[data-id="${id}"]`);
@@ -34,7 +44,7 @@ for (const where of ['/', '/?phone']) {
     await page.reload();
     await expect(same).toHaveCSS('background-color', 'rgb(249, 211, 216)'); // kept
     await same.locator('.card-open').first().click();
-    await page.locator('.sheet.note .acts [data-act="colour"]').click();
+    await page.locator('.sheet.note .acts [data-act="color"]').click();
     await page.locator('.sheet.note [data-tint=""]').click();
     await expect(page.locator('.sheet.note')).toHaveCSS('background-color', 'rgb(250, 250, 247)');
     await page.locator('.sheet.note [data-act="close"]').first().click();

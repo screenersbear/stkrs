@@ -9,7 +9,7 @@ const RING = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"
 
 // choices: { heading, items: [{ id, label, on }] }: rings to tick, none, one or several (Archive's "What did it
 // become?"), each with its short name under it; a ticked one is a full ink dot (the 2026-12-07 mockup). color: the
-// full dot's colour (ink unless told).
+// full dot's color (ink unless told).
 export function choicesHtml(choices, color = 'currentColor') {
   if (!choices?.items?.length) return '';
   const one = (c) => `<button type="button" class="ask-ring" data-choice="${esc(c.id)}" aria-pressed="${!!c.on}">${RING}<span>${esc(c.label)}</span></button>`;

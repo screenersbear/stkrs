@@ -1,9 +1,9 @@
 // THE RINGS (Starky, 2026-12-05: "perfect, ship it"; they replace the dot field). One ring per shelf, always every
 // shelf, in his fixed order, then any shelf he or Mother added (in the own-shelf grey). A ring is outlined in its
-// shelf's colour and filled flat from the bottom to a set level: the WAVE, low at the ends and fullest in the middle
+// shelf's color and filled flat from the bottom to a set level: the WAVE, low at the ends and fullest in the middle
 // (Starky, 2026-12-07: with so many shelves a ring filled by its share never filled much, so the fills are for the
 // look now, not the counts). Rings touch but never overlap. Under them on the Mac the
-// shelf list, and at the bottom a halftone in the colours of the shelves in use. No total number anywhere.
+// shelf list, and at the bottom a halftone in the colors of the shelves in use. No total number anywhere.
 // Pure data and strings; ui/pages/wall.js puts them on the page.
 import { escapeHtml as esc } from './markdown.mjs';
 import { ALL_SHELVES } from './sort.mjs';
@@ -130,7 +130,7 @@ export function shelfRowsHtml(scraps, { on = '' } = {}) {
   return `<ul class="shelf-list">${rings.map(row).join('')}</ul>`;
 }
 
-// THE HALFTONE: the colours of the shelves in use, bottom to top (the last shelf in his order at the bottom), as a
+// THE HALFTONE: the colors of the shelves in use, bottom to top (the last shelf in his order at the bottom), as a
 // CSS gradient for the dots to show. '' when nothing is loose: then there is no halftone at all.
 export function halftoneOf(scraps) {
   const used = ringsOf(scraps).filter((r) => r.count).map((r) => r.color);

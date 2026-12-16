@@ -66,7 +66,7 @@ export function openScrap(id, ctx) {
     if (bar) sheet.el.querySelector('.sheet-body').after(bar);
     sheet.el.classList.toggle('on-log', scrap.kind === 'page' && view.tab === 'log');
   };
-  const tinted = () => sheet.el.style.setProperty('--paper', tintHex(scrap)); // his colour for the note, or the plain paper
+  const tinted = () => sheet.el.style.setProperty('--paper', tintHex(scrap)); // his color for the note, or the plain paper
   tinted();
   const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); tinted(); barPinned(); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
   const keep = async (next, said) => {
@@ -213,12 +213,12 @@ export function openScrap(id, ctx) {
     const act = hit.dataset.act;
     if (act !== 'bin') view.armed = false;
     if (hit.dataset.tick !== undefined) return keep({ ...scrap, text: toggleItem(scrap.text, Number(hit.dataset.tick)), changed: iso() });
-    if (act === 'move' || act === 'kind' || act === 'phase' || act === 'colour') {
+    if (act === 'move' || act === 'kind' || act === 'phase' || act === 'color') {
       view.open = view.open === act ? '' : act;
       view.projects = projectsOf(ctx.all());
       paint();
-      // The shelves show at the top of the note, so bring them into view (Move is at the bottom).
-      return view.open === 'move' || view.open === 'colour' ? sheet.el.querySelector('.move-panel, .tint-panel')?.scrollIntoView?.({ block: 'nearest' }) : undefined;
+      // The shelves show at the top of the note, so bring them into view (Move is at the bottom). Color opens at the foot.
+      return view.open === 'move' ? sheet.el.querySelector('.move-panel')?.scrollIntoView?.({ block: 'nearest' }) : undefined;
     }
     if (hit.dataset.kind) {
       const kind = hit.dataset.kind;

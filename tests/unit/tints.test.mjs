@@ -9,7 +9,7 @@ import { icon } from '../../ui/logic/icons.mjs';
 const ID = '20261214-011600-abcd';
 const note = (extra = {}) => tidy({ id: ID, made: '2026-12-14T01:16:00.000Z', changed: '2026-12-14T01:16:00.000Z', kind: 'note', shelf: 'Ideas', text: 'the doubt', ...extra });
 
-describe('the tints (a note\'s own colour)', () => {
+describe('the tints (a note\'s own color)', () => {
   it('are light papers with ids, names and hexes', () => {
     expect(TINT_IDS).toEqual(['butter', 'peach', 'rose', 'lilac', 'mist', 'mint', 'stone']);
     for (const t of TINTS) expect(t.hex).toMatch(/^#[0-9A-F]{6}$/);
@@ -22,7 +22,7 @@ describe('the tints (a note\'s own colour)', () => {
     expect(tintHex({})).toBe('');
     expect(tintHex(null)).toBe('');
   });
-  it('cardStyle keeps the shelf colour and adds the wash only with a tint', () => {
+  it('cardStyle keeps the shelf color and adds the wash only with a tint', () => {
     expect(cardStyle({ shelf: 'Ideas' })).toBe('--shelf: #57BDA2');
     expect(cardStyle({ shelf: 'Ideas', tint: 'butter' })).toBe('--shelf: #57BDA2; --wash: #FCEFA8');
     expect(cardStyle({ shelf: 'Ideas', tint: 'neon' })).toBe('--shelf: #57BDA2');
@@ -68,21 +68,21 @@ describe('tint: in the file', () => {
     expect(note({ tint: 42 }).tint).toBe('');
     expect(note().tint).toBe('');
   });
-  it('keeps a colour a newer version knows, so nothing is lost', () => {
+  it('keeps a color a newer version knows, so nothing is lost', () => {
     expect(readScrap(writeScrap(note({ tint: 'teal' }))).tint).toBe('teal');
   });
 });
 
-describe('the Colour button and panel', () => {
-  it('Colour is the last button on the bottom row', () => {
+describe('the Color button and panel', () => {
+  it('Color is the last button on the bottom row', () => {
     const html = actionsHtml(note());
-    expect(html).toContain('data-act="colour"');
-    expect(html.lastIndexOf('data-act="colour"')).toBeGreaterThan(html.indexOf('data-act="bin"'));
+    expect(html).toContain('data-act="color"');
+    expect(html.lastIndexOf('data-act="color"')).toBeGreaterThan(html.indexOf('data-act="bin"'));
     expect(html).toContain('aria-expanded="false"');
-    expect(actionsHtml(note(), { open: 'colour' })).toMatch(/data-act="colour" aria-label="Color" aria-expanded="true"/);
+    expect(actionsHtml(note(), { open: 'color' })).toMatch(/data-act="color" aria-label="Color" aria-expanded="true"/);
   });
   it('the icon is a half-filled circle', () => {
-    expect(icon('colour')).toContain('fill="currentColor"');
+    expect(icon('color')).toContain('fill="currentColor"');
   });
   it('the panel lists Shelf then every tint, the chosen one pressed', () => {
     const html = tintHtml(note({ tint: 'lilac' }));
@@ -98,11 +98,11 @@ describe('the Colour button and panel', () => {
   });
   it('opens in the note only when asked', () => {
     expect(scrapHtml(note(), {})).not.toContain('tint-panel');
-    expect(scrapHtml(note(), { open: 'colour' })).toContain('tint-panel');
+    expect(scrapHtml(note(), { open: 'color' })).toContain('tint-panel');
   });
 });
 
-describe('the colour on the wall', () => {
+describe('the color on the wall', () => {
   it('a card wears its tint', () => {
     expect(cardHtml(note({ tint: 'rose' }))).toContain('--wash: #F9D3D8');
     expect(cardHtml(note())).not.toContain('--wash');

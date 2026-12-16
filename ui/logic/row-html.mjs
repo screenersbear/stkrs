@@ -1,5 +1,5 @@
 // THE WALL'S SHORT FORMS (handoff item 9A, mockups 06, 07, 11, 12 of 2026-12-08). An older note under "Earlier" is one
-// row: its kind dot, its first line cut to one line, the date in small mono, washed in its shelf colour like a card. A
+// row: its kind dot, its first line cut to one line, the date in small mono, washed in its shelf color like a card. A
 // checklist that is nearly done is one line too: its dot, its title, a thin bar and what is left ("3 to go"). Pressing
 // either opens the note whole. And the heading over the wall when he picks a shelf: its dot, "Shelf · 10 loose", the
 // shelf's name big, and "All shelves" with a ring X. Pure strings.

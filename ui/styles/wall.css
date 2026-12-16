@@ -15,7 +15,7 @@
 .phone-rings:has([aria-pressed="true"]) .ring-pick[aria-pressed="false"] { opacity: .28; }
 .phone-rings .ring-pick[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 22px; height: 7px; margin-left: -11px; border-radius: 2px; background: var(--chartreuse); }
 
-/* The halftone: dots 13px apart, strongest at the bottom and fading upward, in the colours of the shelves in use
+/* The halftone: dots 13px apart, strongest at the bottom and fading upward, in the colors of the shelves in use
    (the gradient comes from ui/logic/rings.mjs). Decoration only, never behind words. */
 .halftone {
   height: calc(150px + var(--safe-bottom)); margin-top: 28px;
@@ -66,16 +66,16 @@ html.mac .jot textarea { font-size: calc(18px + var(--plus)); }
 .shelf-list .m { margin-left: auto; font-size: calc(11.5px + var(--plus)); color: var(--grey); }
 .fig { font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 
-/* The cards: washed in their shelf colour (handoff 9A, Starky 2026-12-08: "it needs colors for sure"; 13% of it in
+/* The cards: washed in their shelf color (handoff 9A, Starky 2026-12-08: "it needs colors for sure"; 13% of it in
    white), a 1px ink edge, 10px corners, packed into columns Keep-style (ui/pages/wall.js). The kind dot and the shelf
-   name stay, so colour is never the only signal. A section's caption runs on into a hairline. */
+   name stay, so color is never the only signal. A section's caption runs on into a hairline. */
 .card-group > .sh, .project-row > .sh { margin: 18px var(--gut) 8px; }
 .sh.rule { display: flex; align-items: center; gap: 12px; }
 .sh.rule::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .35; }
 .cards { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--route-gap); margin: 0 var(--gut); align-items: start; }
 .card-col { display: flex; flex-direction: column; gap: var(--route-gap); min-width: 0; }
 .card { background: #fff; background: color-mix(in srgb, var(--shelf, #fff) 13%, #fff); border: 1px solid var(--ink); border-radius: 10px; padding: 12px 12px 13px; cursor: pointer; overflow-wrap: anywhere; }
-/* A note he gave a colour (Colour on its bottom row, `tint:`): that light paper in place of the shelf wash. */
+/* A note he gave a color (Color on its bottom row, `tint:`): that light paper in place of the shelf wash. */
 .card[style*="--wash"] { background: var(--wash); }
 .card-top { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; font: 700 calc(12.5px + var(--plus)) var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
 .card-top .dot { overflow: visible; flex: none; }
@@ -158,7 +158,7 @@ html.mac { --route-gap: 10px; }
 .wall-routes .route-lines path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; stroke-linejoin: round; }
 .wall-routes .route-ends circle { fill: var(--ink); }
 
-/* A note that grew a page: its top right corner folded over in its shelf colour (ui/logic/card-html.mjs). The corner
+/* A note that grew a page: its top right corner folded over in its shelf color (ui/logic/card-html.mjs). The corner
    is a button that opens the page; the cut part is painted in the wall's paper. Starky, 2026-12-07. */
 .card[data-grown] { position: relative; }
 .card-grown { position: absolute; top: -1px; right: -1px; width: 44px; height: 44px; padding: 0; display: flex; justify-content: flex-end; align-items: flex-start; color: var(--ink); }

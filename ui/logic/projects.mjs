@@ -1,6 +1,6 @@
 // PROJECTS (handoff item 8A; Starky, 2026-12-07). A project holds stickers. It is kept as one file of its own beside
 // the notes (`kind: project`): its title is the project's name, its words are the description, and `wall_color:` is the
-// light colour of its wall. Each sticker inside says so in its own header (`project: <the project's id>`), so every
+// light color of its wall. Each sticker inside says so in its own header (`project: <the project's id>`), so every
 // note stays one plain file that any notes app and Mother still read. Stickers in a project leave the main wall and
 // keep their shelf, kind, pin and order. A note whose project is gone shows on the main wall again: no note is lost.
 // Pure; ui/pages/projects.js does the presses.
@@ -11,8 +11,8 @@ import { placeOf } from './order.mjs';
 import { tidyTitle } from './titles.mjs';
 import { wordsOfPage, withWords } from './page-log.mjs';
 
-// The wall colours, all light (handoff 8A). Mint unless he picks another. folder: the deeper step its folder on the main
-// wall is filled with (handoff 9A): a colour mixed 30% into white, as Mint's is print green and Peach's tangerine.
+// The wall colors, all light (handoff 8A). Mint unless he picks another. folder: the deeper step its folder on the main
+// wall is filled with (handoff 9A): a color mixed 30% into white, as Mint's is print green and Peach's tangerine.
 export const WALL_COLORS = Object.freeze([
   { id: 'mint', name: 'Mint', hex: '#E9F3EA', folder: '#13803F' },
   { id: 'butter', name: 'Butter', hex: '#FBF3D0', folder: '#F2B600' },
@@ -20,7 +20,7 @@ export const WALL_COLORS = Object.freeze([
   { id: 'peach', name: 'Peach', hex: '#FBE9DD', folder: '#FF8A3D' },
   { id: 'lilac', name: 'Lilac', hex: '#EEEAF4', folder: '#6B3FD9' },
 ]);
-export const FOLDER_MIX = 30; // percent of the folder colour in white
+export const FOLDER_MIX = 30; // percent of the folder color in white
 export const WALL_IDS = Object.freeze(WALL_COLORS.map((c) => c.id));
 export const MOST_DESCRIPTION = 500;
 
@@ -93,7 +93,7 @@ export function scatter(scraps, id, now) {
   return projectWallOf(scraps, id).map((s) => inProject(s, '', now));
 }
 
-// The project after his settings: name, description and wall colour (its log kept as it is). Unchanged when nothing
+// The project after his settings: name, description and wall color (its log kept as it is). Unchanged when nothing
 // changes.
 export function withSettings(project, { name, description, wallColor }, now) {
   if (!isProject(project)) return project;

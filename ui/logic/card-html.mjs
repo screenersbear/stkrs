@@ -1,5 +1,5 @@
 // A NOTE AS A CARD ON THE WALL (Starky, 2026-12-02: "part of the appeal of google keep is that you could see most of a
-// note or all of it at a glance"). Washed in its shelf colour (handoff 9A), a 1px ink edge, 10px corners. Top to bottom: its dot and shelf name, the
+// note or all of it at a glance"). Washed in its shelf color (handoff 9A), a 1px ink edge, 10px corners. Top to bottom: its dot and shelf name, the
 // title, the contents, one small grey line at the foot. A checklist shows what is left to do (ticking is done in the
 // open note); points show every bullet; a page shows its opening lines; a line shows its words. Very long notes are cut
 // and the foot says what is left. Pure strings and numbers; ui/pages/wall.js packs the cards into columns.
@@ -108,7 +108,7 @@ const footHtml = (foot, label) => (foot || label
   ? `<p class="card-foot${foot ? '' : ' only-no'}"><span>${esc(foot)}</span>${label ? `<span class="card-no">${esc(label)}</span>` : ''}</p>`
   : '');
 
-// A note that grew a page wears a folded corner in its shelf colour (Starky, 2026-12-07): no card of its own, and a
+// A note that grew a page wears a folded corner in its shelf color (Starky, 2026-12-07): no card of its own, and a
 // press on the corner opens the page. page: the page's id ('' for none).
 export function grownMarkHtml(scrap, page = '') {
   if (!page) return '';

@@ -12,7 +12,7 @@ const project = (over = {}) => tidy({ id: P, kind: 'project', title: 'Summoning 
 const sticker = (n, over = {}) => tidy({ id: `20261201-1000${String(n).padStart(2, '0')}-ab${String(n).padStart(2, '0')}`, made: `2026-12-01T10:00:${String(n).padStart(2, '0')}.000Z`, text: `Made-up ${n}`, shelf: 'Apps', project: P, ...over });
 
 describe('projectCardHtml (a folder)', () => {
-  it('"Project", the name, the start of its first note, the count and a dot per sticker, on its folder colour', () => {
+  it('"Project", the name, the start of its first note, the count and a dot per sticker, on its folder color', () => {
     const html = projectCardHtml(project(), [project(), sticker(1, { shelf: 'Ideas', kind: 'list', text: '- [ ] gaffer tape' }), sticker(2)]);
     expect(html).toContain(`<article class="card folder" data-id="${P}" data-project="true" style="--folder: color-mix(in srgb, #13803F 30%, #fff); --wall: #E9F3EA">`);
     expect(html).toContain('<p class="folder-cap">Project</p>');
@@ -51,7 +51,7 @@ describe('folderCount and folderFill', () => {
     expect(folderCount([])).toBe('0 stickers');
     expect(folderCount(undefined)).toBe('0 stickers');
   });
-  it("its wall colour's deeper step, 30% into white; Mint for an unknown colour", () => {
+  it("its wall color's deeper step, 30% into white; Mint for an unknown color", () => {
     expect(folderFill(project({ wallColor: 'peach' }))).toBe('color-mix(in srgb, #FF8A3D 30%, #fff)');
     expect(folderFill(project({ wallColor: 'lilac' }))).toBe('color-mix(in srgb, #6B3FD9 30%, #fff)');
     expect(folderFill(project({ wallColor: 'teal' }))).toBe('color-mix(in srgb, #13803F 30%, #fff)');
@@ -89,7 +89,7 @@ describe('projectHeadHtml', () => {
 });
 
 describe('projectSettingsHtml', () => {
-  it('name, description, the five colours with the chosen one pressed, put back, Save and Not now', () => {
+  it('name, description, the five colors with the chosen one pressed, put back, Save and Not now', () => {
     const html = projectSettingsHtml(project({ text: 'an app', wallColor: 'butter' }));
     expect(html).toContain('<input id="set-name" class="set-line" maxlength="120" value="Summoning &lt;sickness&gt;"');
     expect(html).toContain('placeholder="What it is about">an app</textarea>');

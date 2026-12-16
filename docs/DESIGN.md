@@ -2,7 +2,7 @@
 
 Starky's pick, 2026-12-02, from three directions, after turning down the sticker look ("the aesthetic is NOT working")
 and a mix of stickers with dots ("go back to the original dots"). It comes from two references he keeps: the Walter
-Marti-Süess 1960 card (coloured dots, thin diagonal strokes, tiny corner text, big empty paper) and a grid of split
+Marti-Süess 1960 card (colored dots, thin diagonal strokes, tiny corner text, big empty paper) and a grid of split
 circles (one circle, many cuts). The mockups are in his Drive (`Claude/loose-thoughts-mockups/dots-2026-12-02/`); none
 are copied here.
 
@@ -14,14 +14,14 @@ behind the cards, a big dot cropped at each card's corner.
 
 ## The idea: every scrap is a dot
 
-- **Colour is the shelf** (`ui/logic/dots.mjs`): Clients & calls crimson `#A1062A`, Shoots & looks tangerine `#FF8A3D`,
+- **Color is the shelf** (`ui/logic/dots.mjs`): Clients & calls crimson `#A1062A`, Shoots & looks tangerine `#FF8A3D`,
   Video violet `#6B3FD9` (cobalt until 2026-12-06, to match icon D), Writing print green `#13803F`, Apps ink `#313D45`, Lists & errands mango `#F6CF3A`, Ideas teal
   `#57BDA2` (the softer two from the rings mockup, 2026-12-05). A shelf he or Mother named is slate `#6B7780`.
 - **The cut is the kind**: a line is a full dot; points a thin ring (12% of the size) with a small full dot in the middle
   (42% of the radius); a checklist a thin ring with its left half filled; a page a thick ring (28%). The stored words are
   `note`, `points`, `list` (a checklist; the old word stays so older scraps load) and `page`. Mango's thin ring is drawn a step darker (`#E0B520`) so it reads on a phone, never with an outline.
 - **Pinned**: one 1px ink hairline at 45 degrees through the dot, running past it on both sides.
-- **Colour is never the only signal**: the shelf's name is always written beside it, and a card's foot says "2 of 5 done",
+- **Color is never the only signal**: the shelf's name is always written beside it, and a card's foot says "2 of 5 done",
   "4 points", "to a shoot", "412 words", "today". Every card has words for VoiceOver ("Kit. a checklist, Video, pinned,
   1 of 2 done").
 - Nothing prints over anything: rings touch but never overlap.
@@ -33,7 +33,7 @@ behind the cards, a big dot cropped at each card's corner.
 
 - One ring per shelf, always all of them, in his order (Clients & calls, Shoots & looks, Video, Writing, Apps, Lists &
   errands, Ideas), then any shelf he or Mother added, A to Z, in slate. No total number anywhere.
-- A ring is outlined in its shelf's colour (about 4.5% of its width, never under 3px) and filled flat from the bottom to a
+- A ring is outlined in its shelf's color (about 4.5% of its width, never under 3px) and filled flat from the bottom to a
   set level, a wave for the look (Starky, 2026-12-07): 30, 45, 60, 75, 60, 45, 30% across his seven, fullest in the
   middle row of the Mac's cluster; an added shelf starts the wave again. The fills never follow the counts.
 - Each ring is a button: it shows only that shelf, and again shows all. It says "Lists and errands, 3 of 4 loose".
@@ -45,8 +45,8 @@ behind the cards, a big dot cropped at each card's corner.
 
 ## The halftone
 
-- A grid of dots 13px apart, strongest at the bottom edge and fading to nothing going up, coloured by a bottom-to-top
-  blend of the colours of the shelves in use (the last in his order at the bottom). CSS masks only, no image, hidden from
+- A grid of dots 13px apart, strongest at the bottom edge and fading to nothing going up, colored by a bottom-to-top
+  blend of the colors of the shelves in use (the last in his order at the bottom). CSS masks only, no image, hidden from
   screen readers, never behind words. None when nothing is loose.
 - Mac: what is left at the foot of the left column under the shelf list, 40 to 200px. Phone: about 150px at the foot of
   the wall, after the key.
@@ -54,7 +54,7 @@ behind the cards, a big dot cropped at each card's corner.
 ## Chartreuse, the one accent
 
 - `#E2E600`, used like a highlighter: always a block behind ink words, never a line, never words on white, never a shelf
-  colour. It sits behind the open tab's word (Wall or Routes), the shelf he filtered to (the row on the Mac; a small
+  color. It sits behind the open tab's word (Wall or Routes), the shelf he filtered to (the row on the Mac; a small
   block under the ring on the phone), the words he searched for inside the cards (`ui/logic/highlight.mjs`). Nothing is
   dragged since 2026-12-08.
 
@@ -118,7 +118,7 @@ behind the cards, a big dot cropped at each card's corner.
    past three lines: it steps down a size until it fits its card (`ui/pages/fit-type.js`).
    **Page turns a note into a page in place** (handoff 21, Starky, 2026-12-15: "keep it in place"; it was Grow, which
    from 2026-12-06 made a second page beside the note). The ring reads Page; it asks first ("Turn this note into a
-   page?", Make it a page / Not now), then the same file, id, card, place, shelf, project, stage, pin, colour and files
+   page?", Make it a page / Not now), then the same file, id, card, place, shelf, project, stage, pin, color and files
    become a page, words untouched, its log starting "Started as a line: …" (`turnToPage` in `ui/logic/thread.mjs`, the
    same turn as Next phase's Keep it here). The top line says "A page · started as a line · …". "Now a page." with Undo,
    which turns it back while nothing has been written since. A Next phase's "Give the X its own page" is now the one
@@ -147,7 +147,7 @@ behind the cards, a big dot cropped at each card's corner.
    (`came_from:`/`came_as:` on it, `became_pages:` on the first) and opens in its place; its log starts with the app line
    "Started from the idea." and his words. **The phase path** (handoff 14, Claude's suggestion, no mockup): on a page the
    Next phase row is one line, always shown: the thread's pages left to right in time, each a 14px filled dot in its
-   shelf colour with its name under it (the phase word, the first page's own name), joined by the ink hairline; this
+   shelf color with its name under it (the phase word, the first page's own name), joined by the ink hairline; this
    page is the page ring with its name bold and "this page" in small grey; a phase only marked is a dot with no link;
    an archived or binned page is a plain grey name (a binned one named by its phase, else "Gone"). The last page of the
    thread ends with an empty ring, "Next phase", that unfolds the choices under the line; they fold after a pick, a
@@ -181,18 +181,18 @@ behind the cards, a big dot cropped at each card's corner.
    **Projects** (handoff 8A, mockups 01 and 02; folders since 9A, mockups 06, 07 and 12, `ui/styles/projects.css`): on
    the main wall projects leave the cards and sit in their own row under a small "PROJECTS" caption with a hairline. Each
    is a folder: a tab at its top left (86 by 12), 10px corners, the 1px ink edge, filled with a deeper step of its wall
-   colour (Mint's is #13803F, Butter's #F2B600, Mist's #0A4FD6, Peach's #FF8A3D, Lilac's #6B3FD9, each 30% into white),
-   and straight on the colour "PROJECT", the name (800, 24px, as he typed it), the description (two lines at most) and
+   color (Mint's is #13803F, Butter's #F2B600, Mist's #0A4FD6, Peach's #FF8A3D, Lilac's #6B3FD9, each 30% into white),
+   and straight on the color "PROJECT", the name (800, 24px, as he typed it), the description (two lines at most) and
    "5 STICKERS · 2 PAGES" in small mono; on the Mac one dot per sticker at the right of the count. Two across on the
    phone; the row wraps; the most recently changed project first. Every folder is the same size (Starky, 2026-12-09):
    the name takes two lines at most and the count sits at the foot. Only a ring plus (52px, no folder, no words; "New
    project" for VoiceOver) always ends the row: it asks only for a name and opens the empty project. The row hides while a shelf is picked.
    Inside, the band stays faux white: on the phone the project head (back ring, "PROJECT" over the name, settings ring)
-   takes the top bar's place; on the Mac it sits over the jot bar. The wall below is the project's light colour (Mint
+   takes the top bar's place; on the Mac it sits over the jot bar. The wall below is the project's light color (Mint
    #E9F3EA, Butter #FBF3D0, Mist #E8EEF4, Peach #FBE9DD, Lilac #EEEAF4), down to the bottom of the phone. Settings is a
    sheet at the foot of the phone and a popup on the Mac; the chosen swatch has a 3px ink ring and its name in bold ink.
    **The calmer wall** (handoff 9A, `ui/logic/wall-sections.mjs`, `ui/logic/row-html.mjs`): every card is washed in its
-   shelf colour (`color-mix(in srgb, <shelf> 13%, #fff)`; the ink edge, kind dot and shelf name stay). "LOOSE · LAST 2
+   shelf color (`color-mix(in srgb, <shelf> 13%, #fff)`; the ink edge, kind dot and shelf name stay). "LOOSE · LAST 2
    WEEKS" holds notes made or changed in the last 14 days as whole cards, pinned ones always here and first; "EARLIER · N"
    holds the rest as one-line rows (kind dot, first line cut to one line, the date in small mono, washed), four across on
    the Mac (two in a narrower window), one on the phone. A checklist of 10 or more items with 90% or more ticked (not
@@ -223,7 +223,7 @@ behind the cards, a big dot cropped at each card's corner.
    stage newest first, a hairline between them: its name (17px 700; the current one on a chartreuse chip; press it to
    show only that stage), "FROM 12 DEC" or "11 DEC TO 12 DEC" in small mono at the right, and beside the current one
    the ring plus for Next stage. Under it one row per thing that came in, newest first: notes and pages (their kind dot
-   in the shelf colour, the line, "PAGE · 12 DEC") and page updates (a thin ring, the words, "12 DEC · 12:19") open
+   in the shelf color, the line, "PAGE · 12 DEC") and page updates (a thin ring, the words, "12 DEC · 12:19") open
    them; the project's own updates are a box he can change, their day and time, and a small x that asks. Stage 1 ends
    with a ring and "Project started"; a later empty stage says "Nothing came in yet."; RENAME and REMOVE sit in quiet
    grey capitals under each stage he made (Remove asks by pressing twice and folds the time into the stage before).
@@ -254,7 +254,7 @@ behind the cards, a big dot cropped at each card's corner.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The green box has a paperclip ring at its foot (handoff 15); picked files wait beside it as white pills with an
-   ink edge. With Attach the open note has seven buttons (eight with Colour): on the phone they sit in ONE short row of 36px rings with 8.5px words (Starky, 2026-12-15: two rows of four took too much space); in a narrow Mac window, two rows of four. Colour opens its papers as choices (`.b-choice`), a round dot of the colour beside each name, like a project's wall colours. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
+   ink edge. With Attach the open note has seven buttons (eight with Color): on the phone they sit in ONE short row of 36px rings with 8.5px words (Starky, 2026-12-15: two rows of four took too much space); in a narrow Mac window, two rows of four. Color opens its papers as choices (`.b-choice`), a round dot of the color beside each name, like a project's wall colors. It opens at the foot of the note in the bottom row's place, with an X, until a pick or the X (Starky, 2026-12-16). American spelling everywhere (Starky, 2026-12-16: "no colour with a u"). A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
    round cards, ovals, cards overlapping, a wide pinned card, tilted cards.
    **The order** (`ui/logic/wall-sections.mjs`): pinned first, then the most recently changed, so changing an old note
    brings it back up. Dragging went on 2026-12-08; a note's old `place:` line stays readable in its file but no longer
@@ -270,7 +270,7 @@ behind the cards, a big dot cropped at each card's corner.
    became" as a hairline path (this scrap's dot, then a ring per answer from `ui/logic/became.mjs`, the chosen ones full
    with a bold name), then the ring buttons: Pin, Page (turns it into a page in place; handoff 21), Attach, Move, Archive (Restore), Bin. **One way to close**
    (2026-12-07, handoff item 8C): no Done button and no "Where is it now?" box; picking a phase only marks it. Archive's
-   popup asks "What did it become?" (rings, a full dot in the shelf colour once ticked), "Where did it go?" (one line)
+   popup asks "What did it become?" (rings, a full dot in the shelf color once ticked), "Where did it go?" (one line)
    and "Add a file" (an ink-edged chip with the paperclip; picked files as pills). **Where the answers are written:**
    the rings to `became:`, where it went to `filed_note:` (the one place for it from now on), the file to `files:`.
    `became_note:` is no longer written; an old one shows, as written, under "Where it went" with `filed_note:`.
@@ -325,7 +325,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   Link (choices, big, with a line under each).
 - **Project:** back and settings (rings); Wall / Notebook / Stages (switch); the stage path and its plus (ring);
   "All stages" (ring with words); in the notebook, New page (ring with words) and its pages and stickers (links).
-- **Project settings:** wall colours (choices with a small colour dot); "Put its stickers back on the main wall",
+- **Project settings:** wall colors (choices with a small color dot); "Put its stickers back on the main wall",
   "Archive project" / "Restore project" (second actions); Save (main) and Not now (second).
 - **Press and hold** (`ui/pages/hold-menu.js`, Starky 2026-12-16): holding a card or folder still for half a second (or
   right-clicking it on the Mac) gives it a 3px ink outline and opens its options, a popup in the middle on the Mac and a
