@@ -172,3 +172,7 @@ html.mac { --route-gap: 10px; }
 .card-top .card-by + .card-pin { margin-left: 8px; }
 .card-top .card-pin::after { content: ""; position: absolute; inset: -8px; }
 .card[data-grown] .card-top .card-pin { margin-right: 26px; }
+/* Press and hold (Starky, 2026-12-16): a held card is picked out with a thick ink edge while its options are open. The
+   phone's own long-press menu and text picking stay off the cards, so the hold is ours. */
+#view-wall .card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#view-wall .card.held { outline: 3px solid var(--ink); outline-offset: 2px; }

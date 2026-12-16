@@ -53,7 +53,9 @@ export function renderWall(el, ctx) {
   el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, all: ctx.all ?? ctx.scraps, archive: ctx.archive, project: ctx.project });
   packCards(el, ctx.phone);
   el.scrollTop = kept;
+  wireHold(el, ctx.hold);
   el.onclick = (event) => {
+    if (el.justHeld) { el.justHeld = false; return undefined; } // the press that opened a card's options opens nothing else
     if (event.target.closest('[data-pair]')) return ctx.onPair();
     if (event.target.closest('[data-new-project]')) return ctx.onNewProject();
     const all = event.target.closest('[data-filter]');
@@ -69,4 +71,23 @@ export function renderWall(el, ctx) {
     const card = event.target.closest('.card');
     return card ? ctx.onOpen(card.dataset.id) : undefined;
   };
+}
+
+// PRESS AND HOLD (Starky, 2026-12-16): a card or folder held still (or right-clicked on the Mac) is picked out and shows
+// its options. Its code (ui/pages/wall-hold.js) loads on the first press on a card, so the wall starts as fast as
+// before; that first press is handed on to it. `hold` (the options' ctx) is the newest one each time the wall is drawn.
+function wireHold(el, hold) {
+  el.holdCtx = hold;
+  if (el.holdWired || !hold) return;
+  el.holdWired = true;
+  const kinds = [window.PointerEvent ? 'pointerdown' : 'touchstart', 'contextmenu'];
+  const first = (event) => {
+    if (!event.target.closest('.card[data-id]')) return;
+    if (event.type === 'contextmenu') event.preventDefault(); // never the browser's menu, even before the code is in
+    kinds.forEach((kind) => el.removeEventListener(kind, first));
+    let released = false; // a quick tap is over before the code is in: then it is a tap, not the start of a hold
+    ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach((kind) => el.addEventListener(kind, () => { released = true; }, { once: true }));
+    import('./wall-hold.js').then((m) => m.wireHold(el, released && event.type !== 'contextmenu' ? null : event));
+  };
+  kinds.forEach((kind) => el.addEventListener(kind, first));
 }

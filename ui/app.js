@@ -87,7 +87,7 @@ function render() {
     showNotebook(project, only);
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id),
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), hold: { ...ctx, open: openToType },
       onNewProject: () => makeProject(projectCtx, enterProject) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {

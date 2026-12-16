@@ -327,6 +327,11 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   "All stages" (ring with words); in the notebook, New page (ring with words) and its pages and stickers (links).
 - **Project settings:** wall colors (choices with a small color dot); "Put its stickers back on the main wall",
   "Archive project" / "Restore project" (second actions); Save (main) and Not now (second).
+- **Press and hold** (`ui/pages/hold-menu.js`, Starky 2026-12-16): holding a card or folder still for half a second (or
+  right-clicking it on the Mac) gives it a 3px ink outline and opens its options, a popup in the middle on the Mac and a
+  sheet from the foot on the phone: Color (choices with a small color dot: Shelf and the papers for a sticker, the wall
+  colors for a folder); Open, Pin / Unpin (stickers only), Archive / Restore and Delete (second actions, Delete's words
+  crimson); Not now (second). Delete always asks in the popup; deleting a folder puts its stickers back on the main wall.
 - **Stages column:** the update bar's clip and plus (rings); a stage's name (shows it alone: a quiet chooser, boxed
   when picked); Next stage (ring); Rename and Remove (second actions; Remove keeps its two presses, crimson when armed);
   what came in (links).

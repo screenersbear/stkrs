@@ -38,3 +38,13 @@
 @media (hover: hover) { .ask-pick:hover { background: var(--band); } }
 /* A card or a PDF page made just now: shown whole, on paper. */
 .ask-picture { border: 1px solid var(--band); background: var(--paper); }
+/* A card's options after a press and hold (ui/pages/hold-menu.js): its name, Color, then the actions as second buttons.
+   On the phone it rises from the foot like Project settings. */
+.hold-cap { margin-top: 0; }
+.hold-menu .ask-title { margin-top: 4px; overflow-wrap: anywhere; }
+.hold-count { margin: 4px 0 0; font-size: calc(13px + var(--plus)); color: var(--grey); }
+.hold-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 18px; }
+.hold-acts .b-second[data-hold="delete"] { color: var(--crimson); }
+html.phone .hold-back { align-items: end; padding: 0; }
+html.phone .hold-back .hold-menu { width: 100%; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: calc(16px + var(--safe-bottom)); }
+.hold-menu .ask-buttons > .b-second { flex: 1 1 auto; }
