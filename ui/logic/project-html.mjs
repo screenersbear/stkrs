@@ -78,7 +78,7 @@ export function projectSettingsHtml(project) {
   return `<div class="ask project-set" role="dialog" aria-modal="true" aria-labelledby="set-title"><h2 class="sh" id="set-title">Project settings</h2>`
     + `<label class="ask-sh" for="set-name">Name</label><input id="set-name" class="set-line" maxlength="${MOST_TITLE}" value="${esc(nameOf(project))}" enterkeyhint="done">`
     + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(ownDescription(project))}</textarea>`
-    + `<h3 class="ask-sh" id="set-wall">Wall colour</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
+    + `<h3 class="ask-sh" id="set-wall">Wall color</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
     + '<button type="button" class="b-second set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
     + (project.archived ? '<button type="button" class="b-second set-scatter" data-set="restore">Restore project</button>' : '<button type="button" class="b-second set-scatter" data-set="archive">Archive project</button>')
     + '<div class="ask-buttons"><button type="button" class="b-main ask-yes" data-set="save">Save</button><button type="button" class="b-second" data-set="no">Not now</button></div></div>';

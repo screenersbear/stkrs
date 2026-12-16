@@ -13,7 +13,8 @@ import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/word
 import { showPageTab } from '../components/page-tabs.js';
 import { addItemAfter, addItemBefore, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
-import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
+import { unarchive } from '../logic/became.mjs';
+import { askArchive } from './wall-acts.js';
 import { phasePressed } from './phase.js';
 import { applyTool } from '../logic/write-tools.mjs';
 import { turnToPage } from '../logic/thread.mjs';
@@ -231,7 +232,7 @@ export function openScrap(id, ctx) {
       return keep(next, said);
     }
     if (hit.dataset.shelf !== undefined) { view.open = ''; return keep(moveTo(scrap, hit.dataset.shelf), hit.dataset.shelf ? `Moved to ${hit.dataset.shelf}.` : 'STKRS sorts it again.'); }
-    if (hit.dataset.tint !== undefined) { view.open = ''; return keep(withTint(scrap, hit.dataset.tint, iso()), `${TINTS.find((t) => t.id === hit.dataset.tint)?.name ?? 'Shelf'} colour.`); }
+    if (hit.dataset.tint !== undefined) { view.open = ''; return keep(withTint(scrap, hit.dataset.tint, iso()), `${TINTS.find((t) => t.id === hit.dataset.tint)?.name ?? 'Shelf'} color.`); }
     if (hit.dataset.pinStage !== undefined) { view.open = ''; return import('./stage-move.js').then((m) => m.stagePinPressed(hit.dataset.pinStage, { scrap, ctx, keep, iso })); }
     const phase = phasePressed(hit, { scrap, view, ctx, keep, paint, sheet, iso }); // Next phase, its ask, the thread (handoff 12)
     if (phase !== false) return phase;
@@ -260,18 +261,10 @@ export function openScrap(id, ctx) {
       };
       return toast('Now a page.', false, { label: 'Undo', run: undo });
     }
-    if (act === 'archive') {
-      // The one way to close (Starky, 2026-12-07, handoff item 8C): what it became, where it went, and a file. Nothing
-      // in it is needed; it all stays with the note, even if he brings it back.
-      const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => ({ id: w, label: shortLabel(w), on: true }));
-      const put = await ask({ title: 'Archive this note?',
-        choices: { heading: 'What did it become?', items: [...BECAME.map((b) => ({ id: b.id, label: shortLabel(b.id), on: scrap.became.includes(b.id) })), ...theirs] },
-        field: { heading: 'Where did it go?', label: 'Where did it go?', value: scrap.filedNote || scrap.becameNote, placeholder: 'A link, a place, a date, or why it is put away', oneLine: true },
-        file: { label: 'Add a file' }, yes: 'Archive', no: 'Not now' });
-      if (!put.ok) return undefined;
-      let next = scrap;
-      if (put.files.length) next = await attachTo(next, put.files, ctx.store(), iso(), (why) => toast(why, true));
-      await keep(archive(next, iso(), put.text, put.picked), 'Archived. It shows in Routes, and in Options under Archive.');
+    if (act === 'archive') { // the one way to close (handoff 8C), asked as on the wall's press-and-hold (wall-acts.js)
+      const next = await askArchive(scrap, ctx.store(), iso());
+      if (!next) return undefined;
+      await keep(next, 'Archived. It shows in Routes, and in Options under Archive.');
       return sheet.close();
     }
     if (act === 'restore') return keep(unarchive(scrap, iso()), 'Back on the wall.');

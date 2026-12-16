@@ -74,7 +74,7 @@ export function tintHtml(scrap) {
   const on = TINTS.some((t) => t.id === scrap.tint) ? scrap.tint : '';
   const wash = `color-mix(in srgb, ${dotColor(scrap.shelf)} 13%, #fff)`;
   const swatch = (id, name, fill) => `<button type="button" class="b-choice swatch" data-tint="${id}" aria-pressed="${id === on}" aria-label="${name}"><span style="background:#fff;background:${fill}"></span><b>${name}</b></button>`;
-  return `<div class="kind-panel tint-panel"><h3 class="sh">Colour</h3><div class="swatches" role="group" aria-label="Colour">${swatch('', 'Shelf', wash)}${TINTS.map((t) => swatch(t.id, t.name, t.hex)).join('')}</div></div>`;
+  return `<div class="kind-panel tint-panel"><h3 class="sh">Color</h3><div class="swatches" role="group" aria-label="Color">${swatch('', 'Shelf', wash)}${TINTS.map((t) => swatch(t.id, t.name, t.hex)).join('')}</div></div>`;
 }
 
 // A checklist's items: a dot that ticks it, then its words to type straight into. The last row adds one more. What is
@@ -156,7 +156,7 @@ export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
   // Attach adds a photo or a file (Starky, 2026-12-06); the picker is the hidden input beside it.
   // Share: a PDF, a card or a link (Starky, 2026-12-12; ui/components/share.js), down here with the others (his ask).
   const attach = `${act('attach', 'attach', 'Attach')}<input type="file" class="file-pick" multiple hidden aria-hidden="true" tabindex="-1">`;
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}${act('colour', 'colour', 'Colour', ` aria-expanded="${open === 'colour'}"`)}</div>`;
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}${act('colour', 'colour', 'Color', ` aria-expanded="${open === 'colour'}"`)}</div>`;
 }
 
 // Where it went, as he said when he archived it (`filed_note`), kept with the note after Restore too. A note from

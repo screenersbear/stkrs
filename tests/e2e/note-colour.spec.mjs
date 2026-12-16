@@ -25,7 +25,7 @@ for (const where of ['/', '/?phone']) {
     expect(dot.height).toBeGreaterThanOrEqual(14);
     await expect(sheet.locator('[data-tint="rose"]')).toHaveClass(/b-choice/);
     await sheet.locator('[data-tint="rose"]').click();
-    await expect(page.locator('#toast')).toContainText('Rose colour.');
+    await expect(page.locator('#toast')).toContainText('Rose color.');
     await expect(sheet.locator('.tint-panel')).toHaveCount(0);
     await expect(sheet).toHaveCSS('background-color', 'rgb(249, 211, 216)');
     await sheet.locator('[data-act="close"]').first().click();

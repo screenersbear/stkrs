@@ -79,7 +79,7 @@ describe('the Colour button and panel', () => {
     expect(html).toContain('data-act="colour"');
     expect(html.lastIndexOf('data-act="colour"')).toBeGreaterThan(html.indexOf('data-act="bin"'));
     expect(html).toContain('aria-expanded="false"');
-    expect(actionsHtml(note(), { open: 'colour' })).toMatch(/data-act="colour" aria-label="Colour" aria-expanded="true"/);
+    expect(actionsHtml(note(), { open: 'colour' })).toMatch(/data-act="colour" aria-label="Color" aria-expanded="true"/);
   });
   it('the icon is a half-filled circle', () => {
     expect(icon('colour')).toContain('fill="currentColor"');

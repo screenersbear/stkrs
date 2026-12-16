@@ -1,6 +1,9 @@
-// Two presses on the wall's cards that do not open the card (moved out of app.js to keep it short).
+// Presses on the wall's cards that do not open the card (moved out of app.js to keep it short), and the Archive popup
+// that both an open note and a card's press-and-hold ask with.
 // ctx: { get(id), save(scrap), store() }
-import { storeFiles } from '../components/attach.js';
+import { attachTo, storeFiles } from '../components/attach.js';
+import { ask } from '../components/ask.js';
+import { archive, BECAME, shortLabel } from '../logic/became.mjs';
 import { addUpdate, logFiles } from '../logic/page-log.mjs';
 import { toast } from '../components/toast.js';
 
@@ -20,4 +23,17 @@ export async function pinFromWall(ctx, id) {
   const note = ctx.get(id);
   if (!note) return;
   try { await ctx.save({ ...note, pinned: !note.pinned, changed: new Date().toISOString() }); toast(note.pinned ? 'Unpinned.' : 'Pinned to the top.'); } catch (error) { toast(error.message, true); }
+}
+
+// Archive (Starky, 2026-12-07, handoff item 8C: the one way to close): what it became, where it went, and a file. Nothing
+// in it is needed; it all stays with the note, even if he brings it back. Gives the note archived, or null for Not now.
+export async function askArchive(scrap, store, now) {
+  const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => ({ id: w, label: shortLabel(w), on: true }));
+  const put = await ask({ title: 'Archive this note?',
+    choices: { heading: 'What did it become?', items: [...BECAME.map((b) => ({ id: b.id, label: shortLabel(b.id), on: scrap.became.includes(b.id) })), ...theirs] },
+    field: { heading: 'Where did it go?', label: 'Where did it go?', value: scrap.filedNote || scrap.becameNote, placeholder: 'A link, a place, a date, or why it is put away', oneLine: true },
+    file: { label: 'Add a file' }, yes: 'Archive', no: 'Not now' });
+  if (!put.ok) return null;
+  const next = put.files.length ? await attachTo(scrap, put.files, store, now, (why) => toast(why, true)) : scrap;
+  return archive(next, now, put.text, put.picked);
 }
