@@ -131,7 +131,9 @@ export function becameHtml(scrap, { open = false, scraps = [], more = false } = 
   // A note marked before handoff 20 ("Just mark it") counts as kept here: it shows the path too. An archived note's
   // "what did it become" is not a phase: it keeps its folded row.
   if (scrap.kind === 'page' || (scrap.became.length && !isClosed(scrap))) return `${trailHtml(scrap, scraps, { open, more })}${open ? `<div class="path picks">${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>` : ''}`;
-  const fold = `<button type="button" class="phase-line" data-act="phase" aria-expanded="${open}"><span class="sh">Next phase</span><span class="phase-picked">${esc(picked || 'Not yet')}</span>${SHELF_MARK}</button>`;
+  // A clear button (Starky, 2026-12-16: "can we make the next phase a clear button?"): item 19's second action, a plus,
+  // "Next phase", what is picked (an archived note's) and the chevron that turns while the choices show.
+  const fold = `<button type="button" class="b-second phase-line" data-act="phase" aria-expanded="${open}">${icon('add')}<span class="sh">Next phase</span>${picked ? `<span class="phase-picked">${esc(picked)}</span>` : ''}${SHELF_MARK}</button>`;
   if (!open) return fold;
   return `${fold}<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
 }
@@ -158,7 +160,15 @@ export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
   // Attach adds a photo or a file (Starky, 2026-12-06); the picker is the hidden input beside it.
   // Share: a PDF, a card or a link (Starky, 2026-12-12; ui/components/share.js), down here with the others (his ask).
   const attach = `${act('attach', 'attach', 'Attach')}<input type="file" class="file-pick" multiple hidden aria-hidden="true" tabindex="-1">`;
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}${act('color', 'color', 'Color', ` aria-expanded="${open === 'color'}"`)}</div>`;
+  // FOUR AND MORE (Starky, 2026-12-16, his pick "Four buttons + More"): the row keeps Pin, Attach, Move and Share; More
+  // opens the rest at the foot of the note, in the row's place like Color, until one is pressed or its X.
+  const color = act('color', 'color', 'Color', ` aria-expanded="${open === 'color'}"`);
+  const bin = act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '');
+  if (open === 'more') {
+    const head = `<div class="tint-head"><h3 class="sh">More</h3><button type="button" class="ring-btn small" data-act="more" aria-label="Close More">${icon('close')}</button></div>`;
+    return `<div class="tint-panel more-panel">${head}<div class="acts in-more">${grow}${put}${bin}${color}</div></div>`;
+  }
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${act('more', 'more', 'More', ' aria-expanded="false"')}</div>`;
 }
 
 // Where it went, as he said when he archived it (`filed_note`), kept with the note after Restore too. A note from

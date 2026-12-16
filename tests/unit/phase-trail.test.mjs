@@ -117,9 +117,9 @@ describe('in the open page', () => {
     expect(becameHtml({ ...news, became: ['zine'] }, { scraps: all, open: true })).toContain('data-became="zine"');
   });
   it('a note keeps its Next phase row; a note marked before handoff 20 shows its path', () => {
-    expect(becameHtml(tidy({ ...idea, kind: 'note', became: [] }))).toContain('class="phase-line"');
+    expect(becameHtml(tidy({ ...idea, kind: 'note', became: [] }))).toContain('class="b-second phase-line"');
     expect(becameHtml(tidy({ ...idea, kind: 'note', becamePages: [], became: ['post'] }), { scraps: [] })).toContain('class="trail"');
     const archived = tidy({ ...idea, kind: 'note', becamePages: [], became: ['post'], archived: '2026-12-09T09:00:00.000Z' });
-    expect(becameHtml(archived, { scraps: [] })).toContain('class="phase-line"'); // what it became when archived: not a phase
+    expect(becameHtml(archived, { scraps: [] })).toContain('class="b-second phase-line"'); // what it became when archived: not a phase
   });
 });

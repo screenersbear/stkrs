@@ -1,7 +1,7 @@
 // A THREAD OF PAGES (handoff item 12) and the stage offer (12B): a Next phase on a page can make the phase a page of
 // its own, joined to the first; in a project, the new page offers to start a stage of that name. Made-up pages only.
 import { test, expect } from '@playwright/test';
-import { watch, jotTitled } from './_helpers.mjs';
+import { watch, jotTitled, press } from './_helpers.mjs';
 
 async function newProject(page, name) {
   await page.locator('[data-new-project]').click();
@@ -86,7 +86,7 @@ test('a thread of three reads from each end; renaming keeps the links; archiving
   await page.locator('.sheet .trail button[data-open]', { hasText: 'Shoot' }).click();
   await expect(page.locator('.sheet .trail button[data-open]').first()).toHaveText('Made-up studio seed');
   // Archive the shoot page: the seed keeps a plain name where its dot was.
-  await page.locator('.sheet [data-act="archive"]').click();
+  await press(page, 'archive');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('.sheet')).toBeHidden();
   await openCard(page, 'Made-up studio seed');

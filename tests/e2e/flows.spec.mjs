@@ -3,7 +3,7 @@
 // so no test ever reaches the real one.
 import { test, expect } from '@playwright/test';
 import { pairLink } from '../../ui/logic/pair.mjs';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, press } from './_helpers.mjs';
 
 const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
@@ -24,7 +24,7 @@ test('on the Mac: jot, open, became a video, archive it saying where it went, se
   await expect(page.locator('.sheet .trail .tstop.now')).toContainText('Video');
   await expect(page.locator('#became-note')).toHaveCount(0); // picking a phase only marks it (Starky, 2026-12-07)
   await expect(page.locator('.sheet [data-act="moved"]')).toHaveCount(0); // no Done: Archive is the one way to close
-  await page.locator('.sheet [data-act="archive"]').click();
+  await press(page, 'archive');
   await expect(page.locator('.ask [data-choice="video"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.ask [data-choice="post"]').click();
   await page.locator('#ask-text').fill('reel cut, Dec');

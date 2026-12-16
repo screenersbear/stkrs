@@ -2,7 +2,7 @@
 // photos and files; Grow and a picked phase write their own lines; a ring plus on the card adds one from the wall.
 // Made-up pages and files only.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, press } from './_helpers.mjs';
 
 const sheet = { name: 'made-up shot list.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up shot list\n') };
 // Where the log has its own tab at the top (a narrow screen), Log shows it.
@@ -88,7 +88,7 @@ test('Page starts the log with what the note was; a picked phase writes a line',
   await jot(page, 'Made-up mood board idea');
   await expect(page.locator('.ask')).toHaveCount(0); // the title popup has gone before the next press
   await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).locator('.card-open').click();
-  await page.locator('.sheet [data-act="grow"]').click();
+  await press(page, 'grow');
   await expect(page.locator('.ask')).toContainText('Turn this note into a page?');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('.sheet .page-cols')).toBeAttached();

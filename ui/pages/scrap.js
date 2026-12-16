@@ -213,7 +213,7 @@ export function openScrap(id, ctx) {
     const act = hit.dataset.act;
     if (act !== 'bin') view.armed = false;
     if (hit.dataset.tick !== undefined) return keep({ ...scrap, text: toggleItem(scrap.text, Number(hit.dataset.tick)), changed: iso() });
-    if (act === 'move' || act === 'kind' || act === 'phase' || act === 'color') {
+    if (act === 'move' || act === 'kind' || act === 'phase' || act === 'color' || act === 'more') {
       view.open = view.open === act ? '' : act;
       view.projects = projectsOf(ctx.all());
       paint();
@@ -247,18 +247,16 @@ export function openScrap(id, ctx) {
       return toast(`Took off ${shownName(name)}.`, false, { label: 'Undo', run: () => keep(withFile(scrap, name, iso())) });
     }
     if (act === 'pin') return keep({ ...scrap, pinned: !scrap.pinned, changed: iso() }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top of its shelf.');
+    if (act === 'restore' || act === 'grow') view.open = ''; // More closes once one of its buttons is pressed
     if (act === 'grow') { // the Page ring (handoff 21): the note turns into a page in place
       const sure = await ask({ title: 'Turn this note into a page?', words: pageWords(scrap), yes: 'Make it a page', no: 'Not now' });
-      if (!sure.ok) return undefined;
+      if (!sure.ok) return paint();
       const was = scrap;
       const turned = turnToPage(scrap, { date: ctx.now() });
       await keep(turned);
       // Undo turns it back into the note it was, while nothing has been written since.
-      const undo = async () => {
-        await flush(); // words still being typed count as written
-        const same = ctx.get(was.id)?.changed === turned.changed && scrap.changed === turned.changed;
-        return same ? keep(was, 'Back to a note.') : toast('It has changed since, so it stays a page.', true);
-      };
+      const undo = async () => { await flush(); // words still being typed count as written
+        return ctx.get(was.id)?.changed === turned.changed && scrap.changed === turned.changed ? keep(was, 'Back to a note.') : toast('It has changed since, so it stays a page.', true); };
       return toast('Now a page.', false, { label: 'Undo', run: undo });
     }
     if (act === 'archive') { // the one way to close (handoff 8C), asked as on the wall's press-and-hold (wall-acts.js)
