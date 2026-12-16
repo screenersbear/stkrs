@@ -103,7 +103,7 @@ describe('the wall', () => {
     expect(wall).not.toContain('project-row');
     expect(wall).not.toContain('Loose · last 2 weeks');
   });
-  it('the halftone at the foot in the colours in use, running numbers and search marks from every scrap', () => {
+  it('the halftone at the foot in the colors in use, running numbers and search marks from every scrap', () => {
     const every = [mk(1, { made: '2026-11-30T10:00:00.000Z', shelf: 'Ideas', text: 'Fog lights' }), mk(2, { text: 'Reel fog' }), mk(3, { shelf: 'Writing', movedOn: '2026-12-01T00:00:00.000Z' })];
     const wall = wallHtml([every[1]], { now: NOW, searching: true, query: 'fog', every });
     expect(wall).toContain('<mark>fog</mark>');

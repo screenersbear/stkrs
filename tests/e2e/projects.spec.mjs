@@ -86,7 +86,7 @@ test('the New project folder ends the row, asks only for a name and opens the em
   await expect(page.locator('.sheet [data-act="new-project"]')).toHaveCount(0); // no longer in Options
 });
 
-test('Settings: name, description and wall colour; putting the stickers back asks first and loses nothing', async ({ page }) => {
+test('Settings: name, description and wall color; putting the stickers back asks first and loses nothing', async ({ page }) => {
   await page.goto('/');
   await moveInto(page, 'What if the hub had a lounge', 'new');
   await projectCard(page).locator('.card-open').click();

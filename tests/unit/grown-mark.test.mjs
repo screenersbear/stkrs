@@ -31,7 +31,7 @@ describe('grownPages', () => {
 });
 
 describe('the folded corner', () => {
-  it('a button that opens the page, in the shelf colour', () => {
+  it('a button that opens the page, in the shelf color', () => {
     const html = grownMarkHtml(note, page.id);
     expect(html).toContain('class="card-grown"');
     expect(html).toContain(`data-open="${page.id}"`);

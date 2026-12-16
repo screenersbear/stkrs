@@ -1,5 +1,5 @@
 // EVERY SCRAP IS A DOT (the Dots look, Starky's pick on 2026-12-02, after the Walter Marti-Süess card and the split
-// circles grid). The colour is the shelf, the cut is the kind, and a pinned scrap has one ink hairline through it at
+// circles grid). The color is the shelf, the cut is the kind, and a pinned scrap has one ink hairline through it at
 // 45 degrees. Pure data and SVG strings; the styles only place them.
 //   a line (note)      a full dot
 //   points             a thin ring with a small dot in its centre
@@ -9,7 +9,7 @@
 export const INK = '#313D45';
 export const PAPER = '#FAFAF7';
 
-// One colour per shelf. A shelf Mother or he named gets the slate, and its name is always written beside it.
+// One color per shelf. A shelf Mother or he named gets the slate, and its name is always written beside it.
 export const SHELF_DOTS = Object.freeze({
   'Clients & calls': '#A1062A',
   'Shoots & looks': '#FF8A3D',
@@ -26,9 +26,9 @@ const THIN = { '#F6CF3A': '#E0B520' };
 
 export const dotColor = (shelf) => SHELF_DOTS[shelf] ?? (shelf ? OWN_SHELF : SHELF_DOTS.Ideas);
 
-// A NOTE'S OWN COLOUR (Starky, 2026-12-14: "a color to change the color of the page/sticker"). Colour on the bottom row
+// A NOTE'S OWN COLOR (Starky, 2026-12-14: "a color to change the color of the page/sticker"). Color on the bottom row
 // of an open note paints the card on the wall and the open note in one of these light papers (header `tint:`). The dot
-// keeps its shelf colour, so the shelf still reads. No tint = washed in the shelf colour, as before.
+// keeps its shelf color, so the shelf still reads. No tint = washed in the shelf color, as before.
 export const TINTS = Object.freeze([
   { id: 'butter', name: 'Butter', hex: '#FCEFA8' },
   { id: 'peach', name: 'Peach', hex: '#FDDCC4' },
@@ -41,12 +41,12 @@ export const TINTS = Object.freeze([
 export const TINT_IDS = Object.freeze(TINTS.map((t) => t.id));
 // The paper of a scrap's tint, or '' when it has none (or one this version does not know).
 export const tintHex = (scrap) => TINTS.find((t) => t.id === scrap?.tint)?.hex ?? '';
-// The scrap with a tint picked ('' takes it off). An unknown colour changes nothing.
+// The scrap with a tint picked ('' takes it off). An unknown color changes nothing.
 export function withTint(scrap, id, now) {
   const tint = TINT_IDS.includes(id) ? id : id === '' ? '' : (scrap.tint ?? '');
   return tint === (scrap.tint ?? '') ? scrap : { ...scrap, tint, changed: now };
 }
-// The card's style: its shelf colour (the wash and the dot) and, with a tint, the paper that replaces the wash.
+// The card's style: its shelf color (the wash and the dot) and, with a tint, the paper that replaces the wash.
 export const cardStyle = (scrap) => `--shelf: ${dotColor(scrap?.shelf)}${tintHex(scrap) ? `; --wash: ${tintHex(scrap)}` : ''}`;
 
 export const CUTS = Object.freeze({ note: 'full', points: 'dot', list: 'half', page: 'ring' });

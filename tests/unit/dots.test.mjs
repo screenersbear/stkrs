@@ -6,8 +6,8 @@ import { icon, ICON_IDS } from '../../ui/logic/icons.mjs';
 
 const scrap = (n, shelf, extra = {}) => ({ id: `20261202-1400${String(n).padStart(2, '0')}-aaaa`, shelf, kind: 'note', pinned: false, ...extra });
 
-describe('colours and cuts', () => {
-  it('each shelf has its colour from the handoff', () => {
+describe('colors and cuts', () => {
+  it('each shelf has its color from the handoff', () => {
     expect(SHELF_DOTS).toEqual({ 'Clients & calls': '#A1062A', 'Shoots & looks': '#FF8A3D', Video: '#6B3FD9', Writing: '#13803F',
       Apps: '#313D45', 'Lists & errands': '#F6CF3A', Ideas: '#57BDA2' });
     expect(dotColor('Video')).toBe('#6B3FD9');
@@ -57,7 +57,7 @@ describe('drawing one dot', () => {
 });
 
 describe('a scrap\'s look', () => {
-  it('colour from the shelf, cut from the kind, pinned carried over', () => {
+  it('color from the shelf, cut from the kind, pinned carried over', () => {
     expect(lookOfScrap(scrap(1, 'Video', { pinned: true, kind: 'list' }))).toEqual({ color: '#6B3FD9', cut: 'half', pinned: true });
     expect(lookOfScrap(scrap(2, ''))).toEqual({ color: '#57BDA2', cut: 'full', pinned: false });
     expect(lookOfScrap({ shelf: 'Zines', kind: 'nope' })).toEqual({ color: OWN_SHELF, cut: 'full', pinned: false });
@@ -66,7 +66,7 @@ describe('a scrap\'s look', () => {
 
 describe('line icons', () => {
   it('each icon is one even line on a 24 grid; an unknown one is the plus', () => {
-    expect(ICON_IDS).toEqual(['search', 'options', 'add', 'back', 'pin', 'grow', 'write', 'move', 'done', 'undo', 'archive', 'attach', 'close', 'share', 'sidebar', 'colour', 'bin']);
+    expect(ICON_IDS).toEqual(['search', 'options', 'add', 'back', 'pin', 'grow', 'write', 'move', 'done', 'undo', 'archive', 'attach', 'close', 'share', 'sidebar', 'color', 'bin']);
     expect(icon('search')).toBe('<svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><line x1="15" y1="15" x2="19.5" y2="19.5"/></svg>');
     expect(icon('nope')).toBe(icon('add'));
     expect(icon('done', 18)).toContain('width="18" height="18"');

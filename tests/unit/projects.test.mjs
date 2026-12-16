@@ -20,8 +20,8 @@ const B = note('20261202-100000-bbbb', { project: P, text: 'lands tapped as dots
 const C = note('20261203-100000-cccc');
 const ALL = [project(), A, B, C];
 
-describe('the wall colours', () => {
-  it('five light colours, Mint first', () => {
+describe('the wall colors', () => {
+  it('five light colors, Mint first', () => {
     expect(WALL_IDS).toEqual(['mint', 'butter', 'mist', 'peach', 'lilac']);
     expect(WALL_COLORS[0]).toEqual({ id: 'mint', name: 'Mint', hex: '#E9F3EA', folder: '#13803F' });
     expect(WALL_COLORS.find((c) => c.id === 'peach').folder).toBe('#FF8A3D'); // its folder's deeper step (handoff 9A)
@@ -29,7 +29,7 @@ describe('the wall colours', () => {
     expect(FOLDER_MIX).toBe(30);
     expect(Object.isFrozen(WALL_COLORS)).toBe(true);
   });
-  it("a project's colour, Mint for none, an unknown one, or nothing", () => {
+  it("a project's color, Mint for none, an unknown one, or nothing", () => {
     expect(wallColorOf(project({ wallColor: 'peach' })).hex).toBe('#FBE9DD');
     expect(wallColorOf(project()).id).toBe('mint');
     expect(wallColorOf(project({ wallColor: 'teal' })).id).toBe('mint');
@@ -98,7 +98,7 @@ describe('newProject', () => {
     expect(p).toMatchObject({ kind: 'project', title: 'Made-up zine', wallColor: 'mint', shelf: '', sortedBy: 'you', made: NOW, place: null, pinned: false, from: 'mac' });
     expect(tidy(p)).toMatchObject({ kind: 'project', title: 'Made-up zine', wallColor: 'mint' });
   });
-  it('an empty name is "A project"; place, pin, device and colour as told', () => {
+  it('an empty name is "A project"; place, pin, device and color as told', () => {
     expect(newProject('', { date: DATE, random, place: 5, pinned: true, from: 'phone', wallColor: 'lilac' })).toMatchObject({ title: 'A project', place: 5, pinned: true, from: 'phone', wallColor: 'lilac' });
   });
 });
@@ -134,11 +134,11 @@ describe('startFrom (Move, "Start a project from this")', () => {
 });
 
 describe('withSettings', () => {
-  it('changes the name, description and colour', () => {
+  it('changes the name, description and color', () => {
     const got = withSettings(project(), { name: ' Lounge ', description: 'Where\r\nideas wait ', wallColor: 'butter' }, NOW);
     expect(got).toMatchObject({ title: 'Lounge', text: 'Where\nideas wait', wallColor: 'butter', changed: NOW });
   });
-  it('keeps what is not given, an empty name, and an unknown colour', () => {
+  it('keeps what is not given, an empty name, and an unknown color', () => {
     const p = project({ wallColor: 'mist', text: 'kept' });
     expect(withSettings(p, { name: '', wallColor: 'teal' }, NOW)).toBe(p);
     expect(withSettings(p, {}, NOW)).toBe(p);
@@ -156,13 +156,13 @@ describe('in the files', () => {
     expect(text).not.toContain('wall_color');
     expect(readScrap(text).project).toBe(P);
   });
-  it("a project's own file keeps its colour, and no project line of its own", () => {
+  it("a project's own file keeps its color, and no project line of its own", () => {
     const text = writeScrap(project({ wallColor: 'Peach', project: '20261201-100000-aaaa', text: 'an app' }));
     expect(text).toContain('\nkind: project\ntitle: Summoning sickness\n');
     expect(text).toContain('\nproject:\nwall_color: peach\nfiles:');
     expect(readScrap(text)).toMatchObject({ kind: 'project', wallColor: 'peach', text: 'an app', project: '' });
   });
-  it("a project's stages: one line after its colour, read back the same; none, no line", () => {
+  it("a project's stages: one line after its color, read back the same; none, no line", () => {
     const stages = [{ name: 'Idea', start: '2026-11-21T09:00:00.000Z' }, { name: 'With Code', start: '2026-12-08T10:00:00.000Z' }];
     const text = writeScrap(project({ wallColor: 'mint', stages }));
     expect(text).toContain('\nwall_color: mint\nstages: Idea 2026-11-21T09:00:00.000Z; With Code 2026-12-08T10:00:00.000Z\nfiles:');
@@ -175,10 +175,10 @@ describe('in the files', () => {
     expect(tidy({ id: P, kind: 'project', stages: 'Idea soon; Shoot 2026-12-08T10:00:00.000Z' }).stages).toEqual([{ name: 'Shoot', start: '2026-12-08T10:00:00.000Z' }]);
     expect(tidy({ id: P, kind: 'project' }).stages).toEqual([]);
   });
-  it('an odd project or colour is left out', () => {
+  it('an odd project or color is left out', () => {
     expect(tidy({ id: A.id, project: '../evil' }).project).toBe('');
     expect(tidy({ id: A.id, project: A.id }).project).toBe('');
-    expect(tidy({ id: A.id, wallColor: 'mint' }).wallColor).toBe(''); // only a project has a colour
+    expect(tidy({ id: A.id, wallColor: 'mint' }).wallColor).toBe(''); // only a project has a color
     expect(tidy({ id: P, kind: 'project', wallColor: 'red; x' }).wallColor).toBe('');
   });
   it("a project's file is named by its name; it stays a project whatever its words; it has no number and no shelf ring", () => {

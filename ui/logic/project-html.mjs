@@ -1,8 +1,8 @@
 // PROJECTS, DRAWN (handoff item 8A, the 01 and 02 mockups of 2026-12-07; as folders since item 9A, mockups 06, 07 and
 // 12 of 2026-12-08). On the main wall a project is a folder in the Projects row: a tab at its top left, the ink edge,
-// filled with a deeper step of its own wall colour, and straight on the colour (no white box) the word "Project", its
+// filled with a deeper step of its own wall color, and straight on the color (no white box) the word "Project", its
 // name in heavy type, its description (two lines at most), and the count in small mono ("5 stickers · 2 pages"); on the
-// Mac a dot per sticker in its shelf colour at the right of the count. A dashed folder, "New project", always ends the
+// Mac a dot per sticker in its shelf color at the right of the count. A dashed folder, "New project", always ends the
 // row. Inside, the band at the top shows a back button, "Project" and its name, and the settings button; the jot bar
 // reads "Add to this project". Pure strings; ui/pages/projects.js puts them on the page.
 import { escapeHtml as esc } from './markdown.mjs';
@@ -30,7 +30,7 @@ export function folderCount(inside) {
   return `${plural((inside ?? []).length, 'sticker')}${pages ? ` · ${plural(pages, 'page')}` : ''}`;
 }
 
-// The folder's fill: its wall colour's deeper step, mixed into white.
+// The folder's fill: its wall color's deeper step, mixed into white.
 export const folderFill = (project) => `color-mix(in srgb, ${wallColorOf(project).folder} ${FOLDER_MIX}%, #fff)`;
 
 // One project's folder on the main wall. scraps: all of them, to find its stickers. query: search words.
@@ -69,8 +69,8 @@ export function projectHeadHtml(project, view = 'wall', { mac = false } = {}) {
     + `<button type="button" class="ring-btn" data-proj="settings" aria-label="Project settings">${icon('options')}</button>`;
 }
 
-// Project settings (a sheet at the foot of the phone, a popup on the Mac): name, description, wall colour, and "Put its
-// stickers back on the main wall". The chosen colour is a chartreuse choice with its name in bold, so colour is never the
+// Project settings (a sheet at the foot of the phone, a popup on the Mac): name, description, wall color, and "Put its
+// stickers back on the main wall". The chosen color is a chartreuse choice with its name in bold, so color is never the
 // only sign. Save keeps it; Not now leaves it as it was.
 export function projectSettingsHtml(project) {
   const on = wallColorOf(project).id;
@@ -78,7 +78,7 @@ export function projectSettingsHtml(project) {
   return `<div class="ask project-set" role="dialog" aria-modal="true" aria-labelledby="set-title"><h2 class="sh" id="set-title">Project settings</h2>`
     + `<label class="ask-sh" for="set-name">Name</label><input id="set-name" class="set-line" maxlength="${MOST_TITLE}" value="${esc(nameOf(project))}" enterkeyhint="done">`
     + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(ownDescription(project))}</textarea>`
-    + `<h3 class="ask-sh" id="set-wall">Wall colour</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
+    + `<h3 class="ask-sh" id="set-wall">Wall color</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
     + '<button type="button" class="b-second set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
     + (project.archived ? '<button type="button" class="b-second set-scatter" data-set="restore">Restore project</button>' : '<button type="button" class="b-second set-scatter" data-set="archive">Archive project</button>')
     + '<div class="ask-buttons"><button type="button" class="b-main ask-yes" data-set="save">Save</button><button type="button" class="b-second" data-set="no">Not now</button></div></div>';

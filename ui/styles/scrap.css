@@ -94,7 +94,11 @@ html.phone .stop:nth-child(4n)::before { right: 50%; }
 .sheet-body > .line-form { margin: 6px var(--gut) 0; }
 
 .move-panel, .kind-panel { margin: 26px var(--gut) 0; }
-.tint-panel { margin-bottom: 18px; } /* Colour (a note's own paper): a breath before Next phase */
+/* Color (a note's own paper) opens at the foot, in the bottom row's place, until a pick or its X (Starky, 2026-12-16). */
+.tint-panel { flex: none; padding: 12px var(--gut) 18px; background: var(--paper); border-top: 1px solid var(--ink); }
+.tint-head { display: flex; align-items: center; justify-content: space-between; }
+.tint-panel .swatches { margin-top: 8px; }
+html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) > .tint-panel { padding-inline: calc(var(--side) + var(--gut)); }
 .kind-picks { list-style: none; margin: 4px 0 0; padding: 0; }
 /* Start a project from this: a ring with its words beside it (19), like New page in the notebook. */
 .start-project { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0 0 22px; padding: 0; color: var(--ink); font: 700 calc(16px + var(--plus)) var(--sans); text-align: left; }

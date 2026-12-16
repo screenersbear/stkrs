@@ -16,7 +16,7 @@ export function stepHtml(line, joined) {
   return `<p class="step-row">${dotSvg({ color: INK, cut: 'full' }, 20)}<span class="join${joined ? '' : ' off'}"></span>${joined ? dotSvg({ color: INK, cut: 'full' }, 20) : ringSvg(20)}<span>${esc(line)}</span></p>`;
 }
 
-const keyBlock = `<button type="button" class="b-second" data-act="how">How STKRS works</button><h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The colour is the shelf. The shelf's name is always written beside it too.</p>`;
+const keyBlock = `<button type="button" class="b-second" data-act="how">How STKRS works</button><h3 class="sh">How to read a dot</h3>${keyHtml(12)}<p class="dim">The color is the shelf. The shelf's name is always written beside it too.</p>`;
 // review: the weekly review's part (ui/logic/review-html.mjs), made by Options once it has loaded that.
 const shelves = (scraps, review = '') => `<h3 class="sh">Shelves</h3>${shelfListHtml(scraps, { s: 20 })}${projectsHtml(scraps)}${archiveHtml(scraps)}${review}`;
 

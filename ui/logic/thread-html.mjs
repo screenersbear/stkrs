@@ -83,13 +83,13 @@ export function stageOfferHtml(project, what) {
 }
 
 // A PAGE'S PHASE PATH, DRAWN (handoff item 14). One line where "Next phase" / "Came from" / "Became" was: a filled dot
-// per page in the shelf's colour, joined by hairlines, each name under it; the other pages open on press, this page
+// per page in the shelf's color, joined by hairlines, each name under it; the other pages open on press, this page
 // is the page ring with its name bold and "this page" in small grey; an archived or binned page, or a phase only
 // marked, is a plain name with no link. The empty ring at the end, "Next phase", unfolds the choices.
 const stopHtml = (s, page) => {
   if (s.more) return `<li class="tstop tmore"><button type="button" class="tstop-in" data-trail-more aria-label="${s.more} more"><span class="pad"><span class="tmore-n">+${s.more}</span></span></button></li>`;
   if (s.me) {
-    const own = s.kept ? dotSvg({ color: dotColor(page.shelf), cut: 'full' }, 14) : dotSvg({ ...lookOfScrap(page), pinned: false }, 20); // kept here: a plain dot in its shelf colour
+    const own = s.kept ? dotSvg({ color: dotColor(page.shelf), cut: 'full' }, 14) : dotSvg({ ...lookOfScrap(page), pinned: false }, 20); // kept here: a plain dot in its shelf color
     return `<li class="tstop this" aria-current="page"><span class="tstop-in"><span class="pad">${own}</span>`
       + `<span class="tname">${esc(s.label)}</span>${s.kept ? '' : '<small>this page</small>'}</span></li>`; // kept here: one page, so no "this page" (20)
   }
