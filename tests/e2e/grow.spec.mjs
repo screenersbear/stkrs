@@ -3,7 +3,7 @@
 // box"). It still asks first, in a popup in the middle of the screen (Starky, 2026-12-06: "I hit grow and it removed my
 // list"). Same card, same place; Undo turns it back. Notes that grew a page beside them before keep their corner and route.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, press, showMore } from './_helpers.mjs';
 
 for (const where of ['/', '/?phone']) {
   const look = where === '/' ? 'Mac' : 'Phone';
@@ -18,6 +18,7 @@ for (const where of ['/', '/?phone']) {
     const id = await card.getAttribute('data-id');
     await card.locator('.card-open').click();
     await page.locator('.sheet [data-act="pin"]').click(); // a pinned note stays pinned
+    await showMore(page); // Page sits behind More (2026-12-16)
     const ring = page.locator('.sheet [data-act="grow"]');
     await expect(ring).toHaveAttribute('aria-label', 'Page');
     await expect(page.locator('.sheet .acts .act:has([data-act="grow"]) .sh')).toHaveText('Page');
@@ -32,7 +33,9 @@ for (const where of ['/', '/?phone']) {
     await expect(page.locator('.sheet .about')).toContainText('A page, pinned');
     await expect(page.locator('.sheet .about')).toContainText('started as a checklist');
     await expect.poll(() => page.locator('#words').evaluate((el) => el.value)).toBe('Studio kit\n- [ ] haze\n- [x] sandbags');
+    await showMore(page);
     await expect(page.locator('.sheet [data-act="grow"]')).toHaveCount(0); // already a page
+    await page.locator('.sheet .more-panel [data-act="more"]').click();
     await expect(all).toHaveCount(before); // no new card
     const same = page.locator(`#view-wall .card[data-id="${id}"]`);
     await expect(same.locator('.card-foot > span').first()).toContainText('Page');
@@ -52,10 +55,10 @@ test('Page asked, then Not now or Escape: nothing changes, the note stays open',
   await page.locator('#view-wall .card', { hasText: 'Light ideas' }).locator('.card-open').click();
   const kind = await page.locator('.sheet .about b').innerText();
   const cards = page.locator('#view-wall .card', { hasText: 'Light ideas' });
-  await page.locator('.sheet [data-act="grow"]').click();
+  await press(page, 'grow');
   await page.locator('.ask [data-ask="no"]').click();
   await expect(page.locator('.ask')).toHaveCount(0);
-  await page.locator('.sheet [data-act="grow"]').click();
+  await press(page, 'grow');
   await page.keyboard.press('Escape');
   await expect(page.locator('.ask')).toHaveCount(0);
   await expect(page.locator('.sheet')).toBeVisible(); // Escape closed only the popup
@@ -67,7 +70,7 @@ test('Undo after writing on the new page: it stays a page, words kept', async ({
   await page.goto('/');
   await jot(page, 'Made-up: a line to write on');
   await page.locator('#view-wall .card', { hasText: 'Made-up: a line to write on' }).locator('.card-open').click();
-  await page.locator('.sheet [data-act="grow"]').click();
+  await press(page, 'grow');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('.sheet .about')).toContainText('started as a line');
   await page.locator('#words').evaluate(async (el) => { await customElements.whenDefined('page-words'); el.toEnd(); });

@@ -74,12 +74,11 @@ describe('tint: in the file', () => {
 });
 
 describe('the Color button and panel', () => {
-  it('Color is the last button on the bottom row', () => {
-    const html = actionsHtml(note());
-    expect(html).toContain('data-act="color"');
+  it('Color is the last button behind More', () => {
+    expect(actionsHtml(note())).not.toContain('data-act="color"');
+    const html = actionsHtml(note(), { open: 'more' });
     expect(html.lastIndexOf('data-act="color"')).toBeGreaterThan(html.indexOf('data-act="bin"'));
-    expect(html).toContain('aria-expanded="false"');
-    expect(actionsHtml(note(), { open: 'color' })).toMatch(/data-act="color" aria-label="Color" aria-expanded="true"/);
+    expect(html).toMatch(/data-act="color" aria-label="Color" aria-expanded="false"/);
   });
   it('the icon is a half-filled circle', () => {
     expect(icon('color')).toContain('fill="currentColor"');

@@ -2,7 +2,7 @@
 // to archive them one by one or in bulk ... let you review them and go back to see other notes before closing out").
 // The made-up demo has two loose notes untouched for over two weeks: the lens hire (40 days) and the book list (20).
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, press } from './_helpers.mjs';
 
 const LENS = 'Lens hire: ask about the 35mm for the winter shoot';
 const BOOKS = 'Book list: photo books to look through again';
@@ -148,7 +148,7 @@ test('Delete on each note, and archiving inside an opened note comes back to the
 
   // Open it, archive it there: back in the review, marked, and on to the next.
   await sheet.locator('[data-review-open]').click();
-  await page.locator('.sheet [data-act="archive"]').click();
+  await press(page, 'archive');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(sheet.locator('h2')).toHaveText(BOOKS);
   await expect(sheet).toContainText('2 of 2 · 1 note left');
@@ -177,8 +177,8 @@ test('Bin inside an opened note counts as deleted when it comes back to the revi
   await page.locator('.sheet [data-act="review"]').click();
   const sheet = page.locator('.sheet .review');
   await sheet.locator('[data-review-open]').click();
-  await page.locator('.sheet [data-act="bin"]').click();
-  await page.locator('.sheet [data-act="bin"]').click();
+  await press(page, 'bin');
+  await press(page, 'bin');
   await expect(sheet.locator('h2')).toHaveText(BOOKS);
   await expect(sheet).toContainText('2 of 2 · 1 note left');
   await sheet.locator('[data-review="prev"]').click();

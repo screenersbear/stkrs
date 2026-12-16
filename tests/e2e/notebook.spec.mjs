@@ -2,7 +2,7 @@
 // pages as a list with "Stickers · not pages yet" under them. On the Mac the page opens beside the list and New page
 // asks for its title; on the phone the jot bar makes a page and a page opens full screen. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, press } from './_helpers.mjs';
 
 const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 
@@ -69,7 +69,7 @@ test('Mac: Page on a sticker in the notebook lists it under Pages', async ({ pag
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await expect(page.locator('.nb-page')).toHaveCount(0);
   await page.locator('.nb-sticker').click();
-  await page.locator('.nb-sheet [data-act="grow"]').click();
+  await press(page, 'grow', '.nb-sheet');
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('.nb-page')).toHaveCount(1);
   await expect(page.locator('.nb-page b')).toHaveText(/What if the hub had a lounge/);

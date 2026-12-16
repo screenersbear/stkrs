@@ -8,7 +8,7 @@ let timer = null;
 function lift(el) {
   el.style.bottom = '';
   const box = el.getBoundingClientRect();
-  const under = [...document.querySelectorAll('.sheet .acts, .sheet .log-add')].map((a) => a.getBoundingClientRect())
+  const under = [...document.querySelectorAll('.sheet .acts, .sheet .tint-panel, .sheet .log-add')].map((a) => a.getBoundingClientRect())
     .filter((r) => r.height > 0 && box.bottom > r.top && box.top < r.bottom);
   if (under.length) el.style.bottom = `${Math.max(0, innerHeight - Math.min(...under.map((r) => r.top)) + 10)}px`;
 }

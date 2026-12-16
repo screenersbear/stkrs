@@ -1,7 +1,7 @@
 // Archive (Starky, 2026-12-06: "add an archive option"): a note leaves the wall but is kept; Options opens the archive,
 // where Restore puts it back on the wall.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, press, showMore } from './_helpers.mjs';
 
 test('archive a note, find it in the archive from Options, and restore it', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
@@ -9,20 +9,21 @@ test('archive a note, find it in the archive from Options, and restore it', asyn
   await jot(page, 'Put this one away');
   const card = page.locator('#view-wall .card', { hasText: 'Put this one away' });
   await card.locator('.card-open').click();
-  await page.locator('.sheet [data-act="archive"]').click();
+  await press(page, 'archive');
   await page.locator('.ask [data-ask="yes"]').click(); // the filing note can stay empty
   await expect(page.locator('.toast')).toContainText('Archived.');
   await expect(card).toHaveCount(0);
 
   await page.locator('#settings-btn').click();
   await expect(page.locator('.sheet')).toContainText('3 notes put away, kept in your files.'); // with the two made-up notes checked off before
-  await page.locator('.sheet [data-act="archive"]').click();
+  await press(page, 'archive');
   await expect(page.locator('#view-wall .wall-note')).toContainText('The archive');
   await expect(page.locator('#view-wall .card')).toHaveCount(3);
   await expect(card).toHaveCount(1);
 
   await card.locator('.card-open').click();
-  await page.locator('.sheet [data-act="restore"]').click();
+  await press(page, 'restore');
+  await showMore(page);
   await expect(page.locator('.sheet [data-act="archive"]')).toBeVisible();
   await page.locator('.sheet [data-act="close"]').first().click();
   await expect(card).toHaveCount(0); // out of the archive
@@ -39,11 +40,11 @@ test('archive with a filing note: kept in the archive and after Restore; Not now
   await jot(page, 'A made-up idea to file');
   const card = page.locator('#view-wall .card', { hasText: 'A made-up idea to file' });
   await card.locator('.card-open').click();
-  await page.locator('.sheet [data-act="archive"]').click();
+  await press(page, 'archive');
   await page.locator('.ask [data-ask="no"]').click();
   await expect(page.locator('.ask')).toHaveCount(0);
   await expect(page.locator('.sheet')).toBeVisible();
-  await page.locator('.sheet [data-act="archive"]').click();
+  await press(page, 'archive');
   const popup = page.locator('.ask');
   await expect(popup).toContainText('Archive this note?');
   await expect(popup.locator('[data-choice]').first()).toBeFocused(); // the rings first, so the phone's keyboard stays down
@@ -51,16 +52,16 @@ test('archive with a filing note: kept in the archive and after Restore; Not now
   await popup.locator('[data-ask="yes"]').click();
   await expect(card).toHaveCount(0);
   await page.locator('#settings-btn').click();
-  await page.locator('.sheet [data-act="archive"]').click();
+  await page.locator('.sheet [data-act="archive"]').click(); // Options' Open the archive
   await card.locator('.card-open').click();
   await expect(page.locator('.sheet .filed')).toContainText('Made-up reason: the shoot happened');
-  await page.locator('.sheet [data-act="restore"]').click();
+  await press(page, 'restore');
   await expect(page.locator('.sheet .filed')).toContainText('Made-up reason: the shoot happened');
   await page.reload();
   await page.locator('#view-wall .card', { hasText: 'A made-up idea to file' }).locator('.card-open').click();
   await expect(page.locator('.sheet .filed')).toContainText('Made-up reason: the shoot happened');
   // Archived again, the box starts with the note he left before.
-  await page.locator('.sheet [data-act="archive"]').click();
+  await press(page, 'archive');
   await expect(page.locator('#ask-text')).toHaveValue('Made-up reason: the shoot happened');
   await page.keyboard.press('Escape');
 });
@@ -70,10 +71,10 @@ test('Bin: the first press turns it to Sure?, with no line at the bottom; the se
   await jot(page, 'A made-up note to bin');
   const card = page.locator('#view-wall .card', { hasText: 'A made-up note to bin' });
   await card.locator('.card-open').click();
-  await page.locator('.sheet [data-act="bin"]').click();
+  await press(page, 'bin');
   await expect(page.locator('.sheet [data-act="bin"]')).toHaveAttribute('data-armed', 'true');
   await expect(page.locator('#toast')).not.toContainText('Press again');
-  await page.locator('.sheet [data-act="bin"]').click();
+  await press(page, 'bin');
   await expect(card).toHaveCount(0);
 });
 
@@ -86,7 +87,7 @@ for (const where of ['/', '/?phone']) {
     await jot(page, 'A made-up idea that became a post');
     const card = page.locator('#view-wall .card', { hasText: 'A made-up idea that became a post' });
     await card.locator('.card-open').click();
-    await page.locator('.sheet [data-act="archive"]').click();
+    await press(page, 'archive');
     const popup = page.locator('.ask');
     await expect(popup.locator('.ask-sh')).toHaveText(['What did it become?', 'Where did it go?']);
     await popup.locator('[data-choice="post"]').click();
@@ -103,6 +104,7 @@ for (const where of ['/', '/?phone']) {
     await expect(page.locator('.sheet [data-became="post"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.sheet .filed')).toContainText('Made-up: on the site');
     await expect(page.locator('.sheet .note-file .file-open')).toHaveText('made-up-call-sheet.txt');
+    await showMore(page);
     await expect(page.locator('.sheet [data-act="restore"]')).toBeVisible();
   });
 }
@@ -114,7 +116,7 @@ test('a note checked off before is in Routes and the archive, and Restore puts i
   await expect(old).toHaveCount(1);
   await old.click();
   await expect(page.locator('.sheet [data-act="moved"]')).toHaveCount(0);
-  await page.locator('.sheet [data-act="restore"]').click();
+  await press(page, 'restore');
   await expect(page.locator('#toast')).toContainText('Back on the wall.');
   await page.locator('.sheet [data-act="close"]').first().click();
   await page.locator('.tab[data-view="wall"]').click();

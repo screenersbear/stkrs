@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { pairLink } from '../../ui/logic/pair.mjs';
 import { readScrap } from '../../ui/logic/scrap-format.mjs';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, press } from './_helpers.mjs';
 
 const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
@@ -64,7 +64,7 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   for (const [words, text] of kinds) {
     await jot(page, words);
     await page.locator('#view-wall .card', { hasText: text.split('\n')[0] }).locator('.card-open').click();
-    await page.locator('[data-act="grow"]').click(); // asks first, in the popup
+    await press(page, 'grow'); // asks first, in the popup
     await page.locator('.ask [data-ask="yes"]').click();
     await expect(page.locator('.sheet .about b')).toHaveText('A page');
     await expect.poll(() => valueOf(page.locator('.sheet #words'))).toBe(text);
@@ -72,7 +72,7 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   }
   await jot(page, '○ Grow checklist test\n○ tape', { list: true }); // every line has its ring, the first too
   await page.locator('#view-wall .card', { hasText: 'Grow checklist test' }).locator('.card-open').click();
-  await page.locator('[data-act="grow"]').click(); // asks first, in the popup
+  await press(page, 'grow'); // asks first, in the popup
   await page.locator('.ask [data-ask="yes"]').click();
   const words = page.locator('.sheet page-words#words'); // the page's, never the checklist's own text box still on screen
   await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n- [ ] tape');

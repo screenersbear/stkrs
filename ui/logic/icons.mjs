@@ -18,6 +18,7 @@ const I = {
   share: '<path d="M9 9.5H7v10h10v-10h-2"/><line x1="12" y1="3.5" x2="12" y2="14"/><polyline points="8.5,7 12,3.5 15.5,7"/>',
   sidebar: '<rect x="4" y="5" width="16" height="14" rx="2"/><line x1="10" y1="5" x2="10" y2="19"/>',
   color: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>',
+  more: '<circle cx="6.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="17.5" cy="12" r="1.2" fill="currentColor"/>',
   bin: '<line x1="6" y1="8" x2="18" y2="8"/><path d="M9.5 8V5.5h5V8"/><path d="M7.5 8l1 11.5h7l1-11.5"/>',
 };
 

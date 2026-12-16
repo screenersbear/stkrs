@@ -13,7 +13,7 @@ html.phone .page-cols.on-log > .page-log { margin-top: 18px; }
    tab it is pinned at the foot of the page, one line tall, above the home bar, in the buttons' row's place
    (ui/pages/scrap.js moves it there). */
 html.phone .sheet > .log-add { flex: none; min-height: 48px; margin: 8px var(--gut) calc(12px + env(safe-area-inset-bottom)); padding: 4px 6px 4px 14px; }
-html.phone .sheet:not(.on-log) > .log-add, html.phone .sheet.on-log > .acts { display: none; }
+html.phone .sheet:not(.on-log) > .log-add, html.phone .sheet.on-log > .acts, html.phone .sheet.on-log > .tint-panel { display: none; }
 html.phone .sheet > .log-add .log-words { min-height: 36px; padding: 7px 0; }
 html.phone .sheet > .log-add .log-clip, html.phone .sheet > .log-add .log-go { width: 34px; height: 34px; }
 .page-log { margin: 30px var(--gut) 0; }

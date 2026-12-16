@@ -160,7 +160,15 @@ export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
   // Attach adds a photo or a file (Starky, 2026-12-06); the picker is the hidden input beside it.
   // Share: a PDF, a card or a link (Starky, 2026-12-12; ui/components/share.js), down here with the others (his ask).
   const attach = `${act('attach', 'attach', 'Attach')}<input type="file" class="file-pick" multiple hidden aria-hidden="true" tabindex="-1">`;
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${grow}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${put}${act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '')}${act('color', 'color', 'Color', ` aria-expanded="${open === 'color'}"`)}</div>`;
+  // FOUR AND MORE (Starky, 2026-12-16, his pick "Four buttons + More"): the row keeps Pin, Attach, Move and Share; More
+  // opens the rest at the foot of the note, in the row's place like Color, until one is pressed or its X.
+  const color = act('color', 'color', 'Color', ` aria-expanded="${open === 'color'}"`);
+  const bin = act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '');
+  if (open === 'more') {
+    const head = `<div class="tint-head"><h3 class="sh">More</h3><button type="button" class="ring-btn small" data-act="more" aria-label="Close More">${icon('close')}</button></div>`;
+    return `<div class="tint-panel more-panel">${head}<div class="acts in-more">${grow}${put}${bin}${color}</div></div>`;
+  }
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${act('more', 'more', 'More', ' aria-expanded="false"')}</div>`;
 }
 
 // Where it went, as he said when he archived it (`filed_note`), kept with the note after Restore too. A note from

@@ -141,3 +141,17 @@ export async function jotTitled(page, title, words, { asPage = false } = {}) {
 // The caret to the start of its line. A Mac browser takes Home as "scroll to the top" and leaves the caret where it
 // is, so on a Mac the tests press Command-Left, the key a Mac person uses (seen on Starky's Mac, 2026-12-14).
 export const LINE_START = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home';
+
+/** Press one of an open note's buttons. Page, Archive (Restore), Bin and Color sit behind More since 2026-12-16 (his
+ *  pick "Four buttons + More"): More opens first when the button is not showing. root: the open note. */
+export async function press(page, act, root = '.sheet') {
+  const button = page.locator(`${root} [data-act="${act}"]`).first();
+  if (!(await button.isVisible())) await page.locator(`${root} .acts [data-act="more"]`).click();
+  await button.click();
+}
+
+/** Open More, so its buttons show (for checks rather than presses). */
+export async function showMore(page, root = '.sheet') {
+  const more = page.locator(`${root} .acts [data-act="more"]`);
+  if (await more.isVisible()) await more.click();
+}
