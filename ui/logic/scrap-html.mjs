@@ -131,7 +131,9 @@ export function becameHtml(scrap, { open = false, scraps = [], more = false } = 
   // A note marked before handoff 20 ("Just mark it") counts as kept here: it shows the path too. An archived note's
   // "what did it become" is not a phase: it keeps its folded row.
   if (scrap.kind === 'page' || (scrap.became.length && !isClosed(scrap))) return `${trailHtml(scrap, scraps, { open, more })}${open ? `<div class="path picks">${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>` : ''}`;
-  const fold = `<button type="button" class="phase-line" data-act="phase" aria-expanded="${open}"><span class="sh">Next phase</span><span class="phase-picked">${esc(picked || 'Not yet')}</span>${SHELF_MARK}</button>`;
+  // A clear button (Starky, 2026-12-16: "can we make the next phase a clear button?"): item 19's second action, a plus,
+  // "Next phase", what is picked (an archived note's) and the chevron that turns while the choices show.
+  const fold = `<button type="button" class="b-second phase-line" data-act="phase" aria-expanded="${open}">${icon('add')}<span class="sh">Next phase</span>${picked ? `<span class="phase-picked">${esc(picked)}</span>` : ''}${SHELF_MARK}</button>`;
   if (!open) return fold;
   return `${fold}<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
 }

@@ -116,15 +116,17 @@ describe('one scrap', () => {
   });
   // One way to close (Starky, 2026-12-07): picking a phase only marks it; there is no "Where is it now?" box.
   // Folded to one small line until pressed (Starky, 2026-12-09), naming what is picked.
-  it('the next phase folded: one line naming the picks, "Not yet" with none, the path only when open', () => {
+  // A clear button since 2026-12-16 (his ask): a plus, "Next phase", and no "Not yet" when nothing is picked.
+  it('the next phase folded: a button naming the picks, nothing more with none, the path only when open', () => {
     const shut = becameHtml(mk(1));
-    expect(shut).toBe(`<button type="button" class="phase-line" data-act="phase" aria-expanded="false"><span class="sh">Next phase</span><span class="phase-picked">Not yet</span>${SHELF_MARK}</button>`);
+    expect(shut).toBe(`<button type="button" class="b-second phase-line" data-act="phase" aria-expanded="false">${icon('add')}<span class="sh">Next phase</span>${SHELF_MARK}</button>`);
+    expect(becameHtml(mk(1, { became: ['shoot'], archived: '2026-12-02T10:00:00.000Z' }))).toContain('<span class="phase-picked">Shoot</span>'); // an archived note names its pick
     const marked = becameHtml(mk(1, { became: ['shoot', 'client job'] })); // marked: the path instead (handoff 20)
     expect(marked).toContain('<span class="tname">Shoot</span>');
     expect(marked).toContain('<span class="tname">Client job</span>');
     expect(becameHtml(mk(1, { became: ['a <zine>'] }))).toContain('<span class="tname">A &lt;zine&gt;</span>');
     const open = becameHtml(mk(1), { open: true });
-    expect(open.startsWith('<button type="button" class="phase-line" data-act="phase" aria-expanded="true">')).toBe(true);
+    expect(open.startsWith('<button type="button" class="b-second phase-line" data-act="phase" aria-expanded="true">')).toBe(true);
     expect(open).toContain('<div class="path">');
     expect(shut).not.toContain('class="path"');
   });
@@ -187,8 +189,8 @@ describe('one scrap', () => {
     const s = scrapHtml(mk(1));
     expect(s).not.toContain('Kept as');
     expect(s).not.toContain('stkrs/scraps/');
-    expect(s.indexOf('class="phase-line"')).toBeLessThan(s.indexOf('<textarea'));
-    expect(s.indexOf('scrap-top')).toBeLessThan(s.indexOf('class="phase-line"'));
+    expect(s.indexOf('class="b-second phase-line"')).toBeLessThan(s.indexOf('<textarea'));
+    expect(s.indexOf('scrap-top')).toBeLessThan(s.indexOf('class="b-second phase-line"'));
     expect(s).not.toContain('class="path"');
     expect(scrapHtml(mk(1), { open: 'phase' })).toContain('class="path"');
     expect(scrapHtml(mk(1, { became: ['post'] }), { askWhere: true })).not.toContain('id="became-note"');
