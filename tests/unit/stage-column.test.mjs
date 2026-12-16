@@ -93,7 +93,7 @@ describe('stageColumnHtml', () => {
     expect(html.match(/data-stage-add/g)).toHaveLength(1); // Next stage only beside the current one
     expect(NEXT_STAGE).toBe(`<button type="button" class="ring-btn stage-add" data-stage-add aria-label="Next stage">${icon('add', 16)}</button>`);
   });
-  it('notes, pages and page updates are rows that open them, in their shelf colour; an update a ring with its day and time', () => {
+  it('notes, pages and page updates are rows that open them, in their shelf color; an update a ring with its day and time', () => {
     const html = stageColumnHtml(shoot, [page, note('20261207-100000-list', 7, { kind: 'list', shelf: 'Lists & errands', text: '- [ ] tape' }), note('20261207-110000-pnts', 7, { kind: 'points', text: 'x' }), note('20261207-120000-note', 7, { kind: 'other' })]);
     expect(html).toContain(`<li class="sc-row"><button type="button" class="sc-open" data-open="${page.id}" aria-label="A page: second, 8 Dec · 9:00">${RING}<span>second</span><small class="sc-meta">8 Dec · 9:00</small></button></li>`);
     expect(html).toContain(`${dotSvg({ color: dotColor('Lists & errands'), cut: 'half' }, 12)}<span>Checklist</span><small class="sc-meta">Checklist · 7 Dec</small>`);

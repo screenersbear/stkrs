@@ -1,5 +1,5 @@
 // PROJECTS, PRESSED (handoff item 8A; ui/logic/projects.mjs keeps them, ui/logic/project-html.mjs draws them).
-// Opening a project card shows its own wall: the same wall, on the project's light colour, with a back button, its
+// Opening a project card shows its own wall: the same wall, on the project's light color, with a back button, its
 // name and its settings in the band, and the jot bar reading "Add to this project". Making one: the New project folder
 // at the end of the main wall's Projects row, or "Start a project from this" in Move. Nothing is dragged (handoff 9A).
 // ctx: { all() -> every scrap, save(scrap), remove(id), now() -> Date, from: 'phone' or 'mac', render() }
@@ -81,7 +81,7 @@ export async function moveToProject(note, into, ctx) {
   return [inProject(note, project ? project.id : '', now), project ? `Moved to ${nameOf(project)}.` : 'Back on the main wall.'];
 }
 
-// Project settings: name, description, wall colour, and putting its stickers back (asks first; the project card
+// Project settings: name, description, wall color, and putting its stickers back (asks first; the project card
 // goes, no note is lost). onGone: run once the project is no more (back to the main wall).
 export function openProjectSettings(project, ctx, onGone) {
   const back = document.createElement('div');

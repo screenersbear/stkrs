@@ -81,7 +81,7 @@ describe('one ring', () => {
     expect(fillPath(100, 0.75)).toBe('<path d="M6.7 25A50 50 0 1 0 93.3 25Z"/>');
     expect(fillPath(100, 0.25)).toBe('<path d="M6.7 75A50 50 0 0 0 93.3 75Z"/>');
   });
-  it('an outline in the shelf colour over the fill, hidden from screen readers', () => {
+  it('an outline in the shelf color over the fill, hidden from screen readers', () => {
     const svg = ringFillSvg(98, '#A1062A', 0.5);
     expect(svg).toBe('<svg class="ring" width="98" height="98" viewBox="0 0 98 98" aria-hidden="true"><g fill="#A1062A"><path d="M0 49A49 49 0 0 0 98 49Z"/></g>'
       + '<circle cx="49" cy="49" r="46.8" fill="none" stroke="#A1062A" stroke-width="4.41"/></svg>');
@@ -182,11 +182,11 @@ describe('the Mac\'s shelf list', () => {
 });
 
 describe('the halftone', () => {
-  it('the colours of the shelves in use, the last in his order at the bottom', () => {
+  it('the colors of the shelves in use, the last in his order at the bottom', () => {
     expect(halftoneOf([mk(1), mk(2, { shelf: 'Ideas' })])).toBe('linear-gradient(to top,#57BDA2,#F6CF3A)');
     expect(halftoneOf([mk(1, { shelf: 'Video' }), mk(2, { shelf: 'Clients & calls' }), mk(3, { shelf: 'Writing' })])).toBe('linear-gradient(to top,#13803F,#6B3FD9,#A1062A)');
   });
-  it('one shelf is one colour; two shelves sharing a colour show it once', () => {
+  it('one shelf is one color; two shelves sharing a color show it once', () => {
     expect(halftoneOf([mk(1)])).toBe('linear-gradient(to top,#F6CF3A,#F6CF3A)');
     expect(halftoneOf([mk(1, { shelf: 'Zines' }), mk(2, { shelf: 'Books' })])).toBe(`linear-gradient(to top,${OWN_SHELF},${OWN_SHELF})`);
   });

@@ -28,13 +28,13 @@
 //                               own wall; or empty
 //   stage: Creation 2026-...Z  a note or page pinned to one of its project's stages (handoff 13): that stage's name
 //                               and start; it sits there whatever its date. Only written when pinned.
-//   wall_color: mint            on a project's own file (kind: project): its wall's light colour. Written only there.
+//   wall_color: mint            on a project's own file (kind: project): its wall's light color. Written only there.
 //   stages: Idea 2026-...Z; Shoot 2026-...Z   on a project's own file: its stages, each a name then when it started,
 //                               oldest first (ui/logic/stage-line.mjs). Written only there, and only once it has some.
 //   files: 2026...-1-beach.jpg  its photos and files, kept in stkrs/files/ beside the notes (ui/logic/attachments.mjs)
 //   caption_1: At the pier      a line about photo 1, one per captioned photo (ui/logic/captions.mjs), or no line
-//   tint: butter                his own colour for the note (Colour on the bottom row; TINTS in ui/logic/dots.mjs), or
-//                               no line: then it is washed in its shelf colour. Written only when picked.
+//   tint: butter                his own color for the note (Color on the bottom row; TINTS in ui/logic/dots.mjs), or
+//                               no line: then it is washed in its shelf color. Written only when picked.
 //   sticker: / color: / edge:   from the sticker look (Dec 2026). No longer read by the app, but kept exactly as
 //                               they are, so nothing in his files is lost.
 //   ---

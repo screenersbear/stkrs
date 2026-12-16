@@ -6,14 +6,14 @@ One place for loose thoughts. Every scrap is a dot (a line, points, a checklist,
 itself onto a shelf, remembers what it turned into (a shoot, a video, a newsletter, a client job), and gets checked off
 once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 
-- **The dots.** The colour is the shelf (Clients & calls crimson, Shoots & looks tangerine, Video cobalt, Writing green,
+- **The dots.** The color is the shelf (Clients & calls crimson, Shoots & looks tangerine, Video cobalt, Writing green,
   Apps ink, Lists & errands mango, Ideas teal). The cut is the kind: a line is a full dot, points a ring with a dot in it,
   a checklist a half dot, a page a thick ring. A pinned scrap has one ink hairline through it. The shelf's name is always written beside it too.
 - **The wall.** On top, one ring per shelf, each filled to a set level in a wave, for the look (press one to
   see only that shelf). Then the green jot bar ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
   and every line, the first too, gets a ring and becomes a thing to tick (Backspace never takes a ring; on an empty line it goes back up), Command-Return keeps it; bullets make points),
   then his projects as folders in their own row (New project always ends it), then "Loose · last 2 weeks" as whole
-  cards washed in their shelf colour (pinned first, then the most recently changed; the pin in each card's corner pins or unpins it without opening it), packed into columns like Keep,
+  cards washed in their shelf color (pinned first, then the most recently changed; the pin in each card's corner pins or unpins it without opening it), packed into columns like Keep,
   then "Earlier" as one-line rows, and the key to the dots. A long checklist that is nearly done (10 or more items, 90%
   ticked) is one line with a thin bar. Picking a shelf names it big above its notes, with All shelves to clear it.
   Nothing is dragged (Starky, 2026-12-08). A checklist ticks in the open note. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
@@ -27,10 +27,10 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   be changed in place and Remove takes two presses. Page (turning a note into a page) writes "Started as a line" (or a checklist, points) and a picked phase writes "Next
   phase" (marked `· STKRS`, not counted). The card says "Page · 4 updates"; its small ring plus adds one from the wall.
 - **Projects.** A project holds stickers that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it
-  is a folder in the Projects row (handoff 9A), filled with a deeper step of its wall colour: "Project", its name, its
+  is a folder in the Projects row (handoff 9A), filled with a deeper step of its wall color: "Project", its name, its
   description (or the start of its first note), "5 stickers · 2 pages" and, on the Mac, a dot per sticker; the most
   recently changed project first. Its stickers leave the main wall and keep their shelf, kind, pin and order. Opening
-  it shows the same wall on the project's light colour, with a back button, its name and its settings (name,
+  it shows the same wall on the project's light color, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
   "Add to this project". Made by the ring plus at the end of the row (it asks only for a name and
   opens the empty project), or by Move's "Start a project from this". In the files: the project is its own note file

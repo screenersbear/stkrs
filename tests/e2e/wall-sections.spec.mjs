@@ -26,7 +26,7 @@ test('the last 2 weeks as cards, Earlier as rows; a row opens the note, and chan
   expect(problems).toEqual([]);
 });
 
-test('cards are washed in their shelf colour; a nearly finished checklist is one line with what is left', async ({ page }, info) => {
+test('cards are washed in their shelf color; a nearly finished checklist is one line with what is left', async ({ page }, info) => {
   test.skip(info.project.name === 'iphone', 'the demo notes are on the Mac; the phone starts empty');
   await page.goto('/');
   const card = page.locator('#view-wall .card-group[aria-label="Loose"] .card:not(.card-nearly)').first();

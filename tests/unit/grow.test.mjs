@@ -46,7 +46,7 @@ describe('placeBeside', () => {
 describe('turnToPage', () => {
   const note = at(1, { kind: 'list', shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone', text: 'Pack\n- [ ] tape', pinned: true, became: ['video'], place: 7, project: '20261207-090000-pppp', tint: 'rose', files: ['a.jpg'] });
   const page = turnToPage(note, { date: DATE, offset: 0 });
-  it('is the same note, now a page: same id, place, shelf, pin, project, phase, colour and files', () => {
+  it('is the same note, now a page: same id, place, shelf, pin, project, phase, color and files', () => {
     expect(page).toMatchObject({ id: note.id, kind: 'page', place: 7, shelf: 'Shoots & looks', sortedBy: 'mother', from: 'phone', pinned: true, became: ['video'], project: '20261207-090000-pppp', tint: 'rose', files: ['a.jpg'], made: note.made });
     expect(page.changed).toBe(DATE.toISOString());
   });
