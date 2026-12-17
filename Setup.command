@@ -82,7 +82,7 @@ STAMP="$(cat "$REPO"/mac/*.swift "$REPO/mac/Info.plist" | shasum -a 256 | cut -d
 WAS_OPEN=0
 pgrep -f "$APP/Contents/MacOS/STKRS" >/dev/null && WAS_OPEN=1
 pgrep -f "$OLD_APP/Contents/MacOS/Bandwagon" >/dev/null && WAS_OPEN=1
-bash "$REPO/scripts/make-signing.sh" >/dev/null 2>&1 || true
+bash "$REPO/scripts/make-signing.sh" 2>&1 || echo "The signing certificate could not be made, so macOS will ask again for what it allowed."
 SIGN="-"
 if [ -f "$SIGNING/signing.keychain-db" ] && [ -f "$SIGNING/password" ]; then
   security unlock-keychain -p "$(cat "$SIGNING/password")" "$SIGNING/signing.keychain-db" 2>/dev/null \
@@ -105,6 +105,11 @@ else
   cp "$REPO/mac/Info.plist" "$NEW/Contents/Info.plist"
   echo "$STAMP" > "$NEW/Contents/Resources/shell-stamp"
   bash "$REPO/scripts/sign-app.sh" "$NEW"
+  # Signed ad hoc, macOS takes it for another app and asks for his Documents folder again, and STKRS waits for that
+  # answer with nobody there. So an update it installs by itself never swaps a signed app for an unsigned one.
+  if [ -n "${STKRS_UPDATE:-}" ] && codesign -dv "$NEW" 2>&1 | grep -q "Signature=adhoc" && ! codesign -dv "$APP" 2>&1 | grep -q "Signature=adhoc"; then
+    echo "The new app could not be signed, so nothing was changed."; rm -rf "$BUILD"; exit 1
+  fi
 fi
 
 say "[4 of 4] Putting it in place"
