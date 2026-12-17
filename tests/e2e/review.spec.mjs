@@ -2,7 +2,7 @@
 // to archive them one by one or in bulk ... let you review them and go back to see other notes before closing out").
 // The made-up demo has two loose notes untouched for over two weeks: the lens hire (40 days) and the book list (20).
 import { test, expect } from '@playwright/test';
-import { watch, press } from './_helpers.mjs';
+import { watch, press, started } from './_helpers.mjs';
 
 const LENS = 'Lens hire: ask about the 35mm for the winter shoot';
 const BOOKS = 'Book list: photo books to look through again';
@@ -19,6 +19,7 @@ async function asAPerson(page, lastAsked) {
 test('from Options, one by one: archive one, step out to another note, come back, keep one, finish', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await page.locator('#settings-btn').click();
   await expect(page.locator('.sheet')).toContainText('Once a week STKRS asks you to look through notes untouched for two weeks');
   await expect(page.locator('.sheet')).toContainText('2 notes are waiting now.');
@@ -141,6 +142,7 @@ test('not asked again within the week, and the back arrow steps out with the rev
 test('Delete on each note, and archiving inside an opened note comes back to the review', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await page.locator('#settings-btn').click();
   await page.locator('.sheet [data-act="review"]').click();
   const sheet = page.locator('.sheet .review');
@@ -173,6 +175,7 @@ test('Delete on each note, and archiving inside an opened note comes back to the
 
 test('Bin inside an opened note counts as deleted when it comes back to the review', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await page.locator('#settings-btn').click();
   await page.locator('.sheet [data-act="review"]').click();
   const sheet = page.locator('.sheet .review');

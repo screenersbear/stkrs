@@ -117,11 +117,17 @@ export async function clickIdx(page, idx) {
   await page.waitForTimeout(cfg.settleMs);
 }
 
+/** The page has started: its tabs, bar and buttons work (it asks the engine who it is first). On a busy Mac a press can beat that. */
+export const started = (page) => page.locator('html[data-view]').waitFor();
+/** An open note's log takes presses (its code loads the first time a note is opened). */
+export const logReady = (page) => page.locator('.sheet[data-log-ready]').waitFor();
+
 /**
  * Jot a note from the green bar and keep it with no title (handoff 15, phone and Mac): open the box, the words in the
  * body, Save. The title is asked first, in the box, so no popup comes after.
  */
 export async function jot(page, words, { list = false, asPage = false } = {}) {
+  await started(page);
   await page.locator('#jot-title').click();
   if (list) await page.locator('#capture .jot-list').click();
   if (asPage) await page.locator('#capture .jot-page').click();
@@ -131,6 +137,7 @@ export async function jot(page, words, { list = false, asPage = false } = {}) {
 
 /** The same, with a title typed first. */
 export async function jotTitled(page, title, words, { asPage = false } = {}) {
+  await started(page);
   await page.locator('#jot-title').click();
   if (asPage) await page.locator('#capture .jot-page').click();
   await page.locator('#jot-title').fill(title);

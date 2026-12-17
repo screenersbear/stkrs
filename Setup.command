@@ -1,7 +1,7 @@
 #!/bin/bash
 # STKRS (first called Bandwagon): puts the engine and the screens in place, makes sure the notes folder is a private copy of his
-# one sync repository (rounds-data, only its stkrs folder), and builds the app into Applications. Double-click this file, or let App Hub run it (it does,
-# by itself, whenever a change is merged). Run it again any time: it only changes what changed. Nothing is paid for, and
+# one sync repository (rounds-data, only its stkrs folder), and builds the app into Applications. Double-click this file once; after
+# that STKRS runs it by itself for each merged change (bin/stkrs-updater.mjs). Run it again any time: it only changes what changed. Nothing is paid for, and
 # his notes never go anywhere but his own private repo.
 set -e
 cd "$(dirname "$0")"
@@ -75,13 +75,9 @@ else
 fi
 mkdir -p "$NOTES/$FOLDER"
 
-say "[3 of 4] Updating the engine and the screens"
-# They live outside the app, so updating them never changes the app itself and macOS keeps what it allowed it.
-mkdir -p "$SUPPORT/app"
-for part in bin engine ui; do rsync -a --delete "$REPO/$part/" "$SUPPORT/app/$part/"; done
-cp "$REPO/package.json" "$SUPPORT/app/package.json"
-
-say "[4 of 4] Checking the app itself"
+# Anything that has to be built is built first, beside the app: if that fails, Setup stops here and the STKRS that was
+# running keeps running, all of it on the version it had.
+say "[3 of 4] Checking the app itself"
 STAMP="$(cat "$REPO"/mac/*.swift "$REPO/mac/Info.plist" | shasum -a 256 | cut -d' ' -f1)"
 WAS_OPEN=0
 pgrep -f "$APP/Contents/MacOS/STKRS" >/dev/null && WAS_OPEN=1
@@ -96,8 +92,7 @@ ADHOC=0
 [ "$SIGN" != "-" ] && codesign -dv "$APP" 2>&1 | grep -q "Signature=adhoc" && ADHOC=1
 if [ "$ADHOC" = 0 ] && [ "$(cat "$APP/Contents/Resources/shell-stamp" 2>/dev/null)" = "$STAMP" ]; then
   echo "The app is up to date."
-  # Only the engine or the screens changed: restart the app on them.
-  if [ "$WAS_OPEN" = 1 ]; then stop_app; fi
+  NEW=""
 else
   echo "Building the app."
   BUILD="$(mktemp -d)"
@@ -110,11 +105,22 @@ else
   cp "$REPO/mac/Info.plist" "$NEW/Contents/Info.plist"
   echo "$STAMP" > "$NEW/Contents/Resources/shell-stamp"
   bash "$REPO/scripts/sign-app.sh" "$NEW"
-  if [ "$WAS_OPEN" = 1 ]; then stop_app; fi
+fi
+
+say "[4 of 4] Putting it in place"
+# The engine and the screens live outside the app, so updating them never changes the app itself and macOS keeps what it
+# allowed it. The app is stopped first, so it never runs half of one version and half of another.
+if [ "$WAS_OPEN" = 1 ]; then stop_app; fi
+mkdir -p "$SUPPORT/app"
+for part in bin engine ui; do rsync -a --delete "$REPO/$part/" "$SUPPORT/app/$part/"; done
+cp "$REPO/package.json" "$SUPPORT/app/package.json"
+if [ -n "$NEW" ]; then
   rm -rf "$APP"
   mv "$NEW" "$APP"
   rm -rf "$BUILD"
 fi
+# The version now in place, which the app compares with GitHub to update itself (engine/update.mjs).
+git -C "$REPO" rev-parse HEAD > "$SUPPORT/version.txt" 2>/dev/null || rm -f "$SUPPORT/version.txt"
 if [ -d "$OLD_APP" ]; then
   echo "Taking away the old Bandwagon app (it is STKRS now)."
   stop_app
@@ -122,4 +128,5 @@ if [ -d "$OLD_APP" ]; then
 fi
 
 say "Done. Opening STKRS."
-open -g "$APP"
+# After an update it installed by itself, STKRS comes back as it was: closed, behind other apps, or in front.
+if [ -n "${STKRS_UPDATE:-}" ]; then open -g "$APP" --args --updated; else open -g "$APP"; fi

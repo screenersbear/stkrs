@@ -2,7 +2,7 @@
 // note to grow it from, and in a page a heading is big, a bullet a dot and a checkbox a ring, with no # or - [ ]
 // showing. Return carries a list on to the next line; the file is still plain markdown.
 import { test, expect } from '@playwright/test';
-import { watch, LINE_START } from './_helpers.mjs';
+import { watch, LINE_START, started } from './_helpers.mjs';
 
 const valueOf = (words) => words.evaluate((el) => el.value);
 
@@ -21,6 +21,7 @@ async function startPage(page, title, words) {
 test('the Page switch keeps a page straight away, with no note behind it and no dotted route', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   const card = await startPage(page, 'Treatment for the rooftop shoot', '## Mood\nBlue hour, wet streets');
   await expect(page.locator('#view-wall .card', { hasText: 'Blue hour' })).toHaveCount(1); // one card: the page, no note behind it
   await expect(card).not.toHaveAttribute('data-grew', /./);
@@ -33,6 +34,7 @@ test('the Page switch keeps a page straight away, with no note behind it and no 
 // In the green box (handoff 15) the Page switch always reads Page; on, it sits in a white box with a thin ink edge.
 test('the Page switch turns on and off, and Checklist turns it off', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await page.locator('#jot-title').click();
   const button = page.locator('#capture .jot-page');
   await expect(button).toHaveText('Page');
@@ -50,6 +52,7 @@ test('the Page switch turns on and off, and Checklist turns it off', async ({ pa
 
 test('with Page on, Return starts a new line in the bar; the Checklist switch turns it off', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   const box = page.locator('#capture-text');
   await page.locator('#jot-title').click();
   await page.locator('#capture .jot-page').click();
@@ -68,6 +71,7 @@ test('with Page on, Return starts a new line in the bar; the Checklist switch tu
 test('a page shows headings, bullets and boxes as they look, and lists carry on when Return is pressed', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   const card = await startPage(page, 'Shot list page', '# Plan\n- fog\n- [ ] tape');
   await card.locator('.card-open').click();
   const words = page.locator('.sheet #words');
@@ -109,6 +113,7 @@ test('a page shows headings, bullets and boxes as they look, and lists carry on 
 
 test('pasted lines keep their marks and land where the caret is', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   const card = await startPage(page, 'Paste page', 'Start');
   await card.locator('.card-open').click();
   const words = page.locator('.sheet #words');

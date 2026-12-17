@@ -3,7 +3,7 @@
 // parts; taking a phase off folds its part back; its own page still works, and the stage offer follows only that.
 // The short message never covers a button. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, jotTitled } from './_helpers.mjs';
+import { watch, jot, jotTitled, logReady } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 const openCard = (page, words) => card(page, words).first().locator('.card-open').click();
@@ -56,6 +56,7 @@ test('Phone: two phases in a row, then one taken off with and without updates; t
   await openCard(page, 'Made-up idea for a zine');
   await pick(page, 'newsletter');
   await page.locator('.sheet [data-phase-keep]').click();
+  await logReady(page);
   await page.locator('#log-words').fill('Made-up: newsletter draft');
   await page.locator('#log-words').press('Enter');
   await pick(page, 'video');

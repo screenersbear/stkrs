@@ -86,13 +86,21 @@ and never changes, even when its words do. Nothing in the folder belongs to any 
 
 ## On the Mac
 
-Double-click `Setup.command` (App Hub runs it by itself after every merged change). It:
+Double-click `Setup.command` once. It:
 
 1. Makes `~/Documents/STKRS` a private copy of the `stkrs` folder of `rounds-data` (any scraps already there are copied in,
    and an older notes folder is kept beside it untouched).
 2. Copies the engine and the screens to `~/Library/Application Support/stkrs/app` (moving any folders still under the first name, Bandwagon).
 3. Builds `/Applications/STKRS.app` (and takes away the old `Bandwagon.app`), only when the Swift shell changed, signed with this Mac's own certificate.
 4. Opens STKRS.
+
+After that STKRS updates itself (Starky, 2026-12-17). Every five minutes it asks GitHub for `main`. When the app changed,
+it waits until he has not touched STKRS for two minutes (half an hour with a note or the jot box open, and never while a
+popup is waiting or picked photos are not kept yet), then runs this same Setup from its own copy of the code
+(`~/Library/Application Support/stkrs/source`, never `~/Developer/stkrs`) and comes back as it was: closed, behind other
+apps, or in front. However long it waits, the change stays ready. If a new version does not come up, the one before goes
+back in, the menu bar says so, and the new one is tried again a day later. What it did is in `logs/update.log`.
+A Setup run by hand from another branch lasts until that next look: STKRS follows `main`.
 
 Control-Option-N from any app brings up the jot box. Closing the window leaves STKRS in the menu bar (it opens at
 login and keeps syncing); Cmd-Q, Option-Q, the Dock's Quit or the menu bar's Quit STKRS quit it. You need the Command Line Tools (`swiftc`), Node 22 or newer, git, and `gh` signed in.

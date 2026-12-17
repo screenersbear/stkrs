@@ -2,7 +2,7 @@
 // user to put a caption on it, something relating directly to it"). Made-up notes and a made-up photo only.
 import { test, expect } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, started } from './_helpers.mjs';
 
 function madeUpPng(width, height) {
   const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
@@ -65,6 +65,7 @@ test('Not now leaves the photo without a caption, and a note of only a photo is 
   await expect(page.locator('.ask')).toHaveCount(0);
   await expect(page.locator('.sheet .file-caption')).toHaveValue(''); // still there to fill in later
   await page.locator('.sheet [data-act="close"]').click();
+  await started(page);
   await page.locator('#jot-file').setInputFiles([photo]);
   await jot(page, '');
   const only = page.locator('#view-wall .card').filter({ has: page.locator('.card-title', { hasText: /^Photo$/ }) }).first();

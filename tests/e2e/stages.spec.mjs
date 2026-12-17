@@ -2,7 +2,7 @@
 // column, the phone's Stages tab), one stage only, renaming and removing a stage, then Archive project and Undo.
 // Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, started, logReady } from './_helpers.mjs';
 
 const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 const column = (page) => page.locator('.stage-col');
@@ -27,6 +27,7 @@ for (const where of ['/', '/?phone']) {
     const problems = watch(page, new URL(baseURL).origin);
     if (mac) await page.setViewportSize({ width: 1300, height: 860 });
     await page.goto(where);
+    await started(page);
     await page.locator('[data-new-project]').click();
     await page.keyboard.type('Made-up project');
     await page.keyboard.press('Enter');
@@ -100,6 +101,7 @@ for (const where of ['/', '/?phone']) {
 
 test('Phone: the stage path in the head opens the Stages tab, and never covers the jot bar', async ({ page }) => {
   await page.goto('/?phone');
+  await started(page);
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up');
   await page.keyboard.press('Enter');
@@ -122,6 +124,7 @@ test('Mac: a page\'s updates show in their stage, and its own log is unchanged',
   test.skip(info.project.name !== 'desktop-chrome', 'the Mac column');
   await page.setViewportSize({ width: 1300, height: 860 });
   await page.goto('/');
+  await started(page);
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up page project');
   await page.keyboard.press('Enter');
@@ -131,6 +134,7 @@ test('Mac: a page\'s updates show in their stage, and its own log is unchanged',
   await page.locator('.stage-head [data-stage-pick=""]').click(); // All stages
   await page.locator('#view-wall .card', { hasText: 'Made-up: the page' }).locator('.card-open').click();
   for (const words of ['Made-up: one', 'Made-up: two', 'Made-up: three']) {
+    await logReady(page);
     await page.locator('.sheet #log-words').fill(words);
     await page.locator('.sheet #log-words').press('Enter');
   }

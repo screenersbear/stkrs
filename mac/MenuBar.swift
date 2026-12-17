@@ -9,6 +9,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
     private let menu = NSMenu()
     private var open = false
     private var line = "Starting"
+    private var update = "" // what there is to say about updates (engine/logic/update.mjs), usually nothing
 
     var onOpen: (() -> Void)?
     var onCapture: (() -> Void)?
@@ -27,6 +28,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
     // status: { line, error } from /api/status.
     func update(_ status: [String: Any]) {
         line = status["line"] as? String ?? line
+        update = status["update"] as? String ?? ""
         let trouble = !((status["error"] as? String) ?? "").isEmpty
         item.button?.image = Glyph.menuBar(trouble: trouble)
         if !open { build() } // never change the list under his pointer
@@ -46,6 +48,11 @@ final class MenuBar: NSObject, NSMenuDelegate {
         let top = NSMenuItem(title: line, action: nil, keyEquivalent: "")
         top.isEnabled = false
         menu.addItem(top)
+        if !update.isEmpty {
+            let row = NSMenuItem(title: update, action: nil, keyEquivalent: "")
+            row.isEnabled = false
+            menu.addItem(row)
+        }
         menu.addItem(.separator())
         let jot = action("New scrap", #selector(capture), key: "n")
         jot.keyEquivalentModifierMask = [.control, .option]

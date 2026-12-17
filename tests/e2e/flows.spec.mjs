@@ -3,7 +3,7 @@
 // so no test ever reaches the real one.
 import { test, expect } from '@playwright/test';
 import { pairLink } from '../../ui/logic/pair.mjs';
-import { watch, jot, press } from './_helpers.mjs';
+import { watch, jot, press, started } from './_helpers.mjs';
 
 const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
@@ -12,6 +12,7 @@ const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
 test('on the Mac: jot, open, became a video, archive it saying where it went, see the route', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await jot(page, 'Chef portraits at the market\nbefore the stalls open');
   const card = page.locator('#view-wall .card', { hasText: 'Chef portraits at the market' });
   await expect(card).toBeVisible();
@@ -57,6 +58,7 @@ test('on the phone: a scrap goes up by itself, and the Mac\'s come down', async 
   });
   const link = pairLink({ key: KEY, repo: REPO, site: `${baseURL}/?phone` });
   await page.goto(link.replace(`${baseURL}`, ''));
+  await started(page);
   await expect(page.locator('#view-wall .card', { hasText: 'Reel cut from the Mac' })).toBeVisible({ timeout: 10_000 });
   await jot(page, 'Rooftop shoot at dusk');
   await expect(page.locator('#view-wall .card', { hasText: 'Rooftop shoot at dusk' })).toBeVisible();
@@ -71,6 +73,7 @@ test('on the phone, unpaired: scraps stay on the phone and nothing is sent', asy
   let calls = 0;
   await page.route('https://api.github.com/**', (route) => { calls += 1; return route.abort(); });
   await page.goto('/?phone');
+  await started(page);
   await jot(page, 'Only here for now');
   await expect(page.locator('#view-wall .card', { hasText: 'Only here for now' })).toBeVisible();
   await page.reload();
@@ -81,6 +84,7 @@ test('on the phone, unpaired: scraps stay on the phone and nothing is sent', asy
 test('Checklist on the jot line: every line, the first too, has its ring and becomes a thing to tick', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   const list = page.locator('#capture .jot-list');
   await page.locator('#jot-title').click();
   await expect(list).toHaveAttribute('aria-pressed', 'false');
@@ -109,6 +113,7 @@ test('Checklist on the jot line: every line, the first too, has its ring and bec
 test('dots: pressing a checklist on the wall opens it and ticks nothing; it ticks open, a scrap pins and moves, and the rings follow', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   const pick = page.locator('#side [data-filter]'); // the phone's rings, or the Mac's shelf list under the logo
   const total = async () => Number((await pick.first().getAttribute('aria-label')).match(/of (\d+) loose/)[1]);
   await expect(pick).toHaveCount(7);
@@ -145,6 +150,7 @@ test('dots: pressing a checklist on the wall opens it and ticks nothing; it tick
 test('points: bullets make points; the big dot changes the kind, and the words stay', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await jot(page, 'Looks for the zine\n- fog\n- neon\n- wet street');
   const card = page.locator('#view-wall .card', { hasText: 'Looks for the zine' });
   await expect(card.locator('.card-points li')).toHaveText(['fog', 'neon', 'wet street']);
@@ -171,6 +177,7 @@ test('the Mac: a shelf shows only its cards, and pressing it again shows them al
   const problems = watch(page, new URL(baseURL).origin);
   await page.setViewportSize({ width: 1280, height: 820 });
   await page.goto('/');
+  await started(page);
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   const all = await page.locator('#view-wall .card').count();
   const pick = page.locator('.side .shelf-pick').first();
@@ -190,6 +197,7 @@ test('the Mac: a shelf shows only its cards, and pressing it again shows them al
 test('a checklist is typed straight into: a card opens ready, Return adds an item, Backspace takes one away', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await page.locator('#jot-title').click();
   await page.locator('#capture .jot-list').click();
   await page.locator('#capture-text').pressSequentially('Lens bag');
@@ -224,6 +232,7 @@ test('a checklist is typed straight into: a card opens ready, Return adds an ite
 test('a line opens with the cursor at the end of its words', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await jot(page, 'Rooftop at dusk');
   await page.locator('#view-wall .card', { hasText: 'Rooftop at dusk' }).locator('.card-open').click();
   await expect(page.locator('.sheet #words')).toBeFocused();
@@ -236,6 +245,7 @@ test('a line opens with the cursor at the end of its words', async ({ page, base
 test('the Mac: the old app icon sits where the rings were; a narrow window brings the rings back', async ({ page }, info) => {
   test.skip(info.project.name === 'iphone', 'the phone keeps its row of rings');
   await page.goto('/');
+  await started(page);
   const logo = page.locator('#side .side-logo svg');
   await expect(logo).toBeVisible();
   await expect(logo.locator('rect')).toHaveAttribute('fill', '#E2E600');
@@ -249,6 +259,7 @@ test('the Mac: the old app icon sits where the rings were; a narrow window bring
 test('the rings: one per shelf, a ring shows only its shelf and again shows all; the halftone sits below the words', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   const all = await page.locator('#view-wall .card').count();
   // The Mac shows the logo where the rings were, so its shelf list picks; the phone's row of rings still does.
@@ -274,6 +285,7 @@ test('the rings: one per shelf, a ring shows only its shelf and again shows all;
 test('how it works: opens from Options, says what each thing does, and Got it closes it', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await expect(page.locator('.sheet')).toHaveCount(0); // the tests' browser never gets it by itself
   await page.locator('#settings-btn').click();
   await page.locator('[data-act="how"]').click();
@@ -289,6 +301,7 @@ test('how it works: opens from Options, says what each thing does, and Got it cl
 test('Pin: white while loose, the jot bar\'s green once pinned, never dark after a press', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   await jot(page, 'Window light test');
   await page.locator('#view-wall .card', { hasText: 'Window light test' }).locator('.card-open').click();
   const pin = page.locator('.sheet [data-act="pin"]');
@@ -311,6 +324,7 @@ test('Pin: white while loose, the jot bar\'s green once pinned, never dark after
 test('the bar at rest reads What’s loose?, and is empty and closed again once kept', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
+  await started(page);
   const title = page.locator('#jot-title');
   await expect(title).toHaveAttribute('placeholder', 'What’s loose?');
   await expect(page.locator('#capture-text')).toBeHidden();
@@ -346,6 +360,7 @@ test('a fresh phone install pulls every note down from the Mac, readable names a
   });
   const link = pairLink({ key: KEY, repo: REPO, site: `${baseURL}/?phone` });
   await page.goto(link.replace(`${baseURL}`, ''));
+  await started(page);
   await expect(page.locator('#view-wall .card').first()).toBeVisible({ timeout: 10_000 }); // the first ones show before the last arrive
   await expect.poll(() => page.evaluate(() => document.querySelectorAll('#view-wall .card').length), { timeout: 40_000 }).toBeGreaterThanOrEqual(Math.min(N, 300));
   await expect(page.locator('.side, .phone-rings').first()).toBeVisible();

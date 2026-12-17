@@ -1,7 +1,7 @@
 // THE PINNED TOP (Starky, 2026-12-06): the bar, the rings and the jot bar stay put on a faux white band (#F3F2EB) with
 // an ink hairline; the cards scroll under it, and a pull past the top never shows bare white.
 import { test, expect } from '@playwright/test';
-import { jot } from './_helpers.mjs';
+import { jot, started } from './_helpers.mjs';
 
 const BAND = 'rgb(243, 242, 235)';
 const PAPER = 'rgb(250, 250, 247)';
@@ -62,6 +62,7 @@ test('the Mac: the jot bar stays at the top of the wall column on the band; the 
 test('Routes shows no empty band', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
+  await started(page);
   await page.locator('.tab[data-view="routes"]').click();
   await expect(page.locator('.top-band')).toBeHidden();
 });

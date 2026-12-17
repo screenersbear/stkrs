@@ -2,12 +2,13 @@
 // first, in the green box, not asked in a popup after the plus), and the shelf's name at the top of an open note that opens Move ("an ability to change the shelf
 // a sticker is on if it got mislabeled"). Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, started } from './_helpers.mjs';
 
 for (const where of ['/', '/?phone']) {
   test(`${where}: the title comes first, in the box; it shows on the card, is kept, and can be changed in the note`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
+    await started(page);
     // The title is asked first, in the box (handoff 15), on the phone and the Mac alike.
     await page.locator('#capture').click();
     await page.keyboard.type('Made-up pier at dusk');
@@ -33,6 +34,7 @@ for (const where of ['/', '/?phone']) {
 
 test('with no title typed, a sticker is called by its first line, and nothing is asked after Save', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   for (const words of ['Made-up first thought', 'Made-up second thought\nand more']) {
     await jot(page, words);
     await expect(page.locator('.ask')).toHaveCount(0);
@@ -43,6 +45,7 @@ test('with no title typed, a sticker is called by its first line, and nothing is
 for (const where of ['/', '/?phone']) {
   test(`${where}: the shelf's name at the top of a note opens the shelves; picking one moves it`, async ({ page }) => {
     await page.goto(where);
+    await started(page);
     await jot(page, 'Made-up mislabeled thought');
     await page.locator('#view-wall .card', { hasText: 'Made-up mislabeled thought' }).locator('.card-open').click();
     const shelf = page.locator('.sheet .shelf-btn');

@@ -1,6 +1,7 @@
 // The composer (handoff 15, Starky, 2026-12-13: "I dont like giving the title last"; the Mac too, his pick). The bar opens into one
 // green box, title first; Checklist, Page and Save above it; the X keeps a draft. The checks the handoff lists.
 import { test, expect } from '@playwright/test';
+import { started } from './_helpers.mjs';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,6 +11,7 @@ const opener = (page, words) => card(page, words).locator('.card-open');
 
 test('a one-word note in two steps: type, Save. It is a plain line, first on the wall', async ({ page }) => {
   await page.goto('/?phone');
+  await started(page);
   await page.locator('#capture').click();
   await page.keyboard.type('gaffer');
   await page.locator('#capture .jot-save').click();
@@ -20,6 +22,7 @@ test('a one-word note in two steps: type, Save. It is a plain line, first on the
 
 test('Return moves from the title to the body; Save keeps the body with that title', async ({ page }) => {
   await page.goto('/?phone');
+  await started(page);
   await page.locator('#jot-title').click();
   await expect(page.locator('#capture-text')).toHaveAttribute('placeholder', 'Return to write more. Or just Save.');
   await page.keyboard.type('drum fill reel');
@@ -92,6 +95,7 @@ test('the X: empty keeps nothing; with words it keeps a draft for the next open,
 
 test('a long body scrolls inside the box while the title and Save stay put', async ({ page }) => {
   await page.goto('/?phone');
+  await started(page);
   await page.locator('#jot-title').click();
   await page.keyboard.type('A long one');
   await page.locator('#capture-text').fill(Array.from({ length: 80 }, (_, i) => `Made-up line ${i + 1}`).join('\n'));
@@ -109,6 +113,7 @@ test('a long body scrolls inside the box while the title and Save stay put', asy
 
 test('the box ends where the keyboard starts, so the keyboard never covers Save', async ({ page }) => {
   await page.goto('/?phone');
+  await started(page);
   await page.locator('#jot-title').click();
   // A keyboard takes the bottom 300px: the visible part of the screen shrinks, and the box follows it.
   await page.evaluate(() => {
@@ -128,11 +133,13 @@ test('the paperclip sits at the foot of the box; picked files wait there as pill
   const sheet = join(dir, 'call-sheet.txt');
   writeFileSync(sheet, 'Made-up call sheet');
   await page.goto('/?phone');
+  await started(page);
   await page.locator('#jot-title').click();
   const clip = await page.locator('#capture .jot-attach').boundingBox();
   const box = await page.locator('#capture').boundingBox();
   expect(clip.y).toBeGreaterThan(box.y + box.height - 80); // at the foot
   expect(clip.x).toBeGreaterThan(box.width / 2); // on the right
+  await started(page);
   await page.locator('#jot-file').setInputFiles([sheet]);
   await expect(page.locator('#jot-picked .picked')).toContainText('call-sheet.txt');
   const pill = await page.locator('#jot-picked .picked').boundingBox();
@@ -197,6 +204,7 @@ const dragOn = (page, selector) => page.evaluate((sel) => {
 test('phone: a drag on the pills or the title moves nothing under the box; long words in the body still scroll', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a finger drag is the phone');
   await page.goto('/?phone');
+  await started(page);
   await page.locator('#jot-title').click();
   await page.keyboard.type('the doubt');
   expect(await dragOn(page, '#capture .jot-list')).toBe(true);
@@ -210,6 +218,7 @@ test('phone: a drag on the pills or the title moves nothing under the box; long 
 
 test('phone: the green box has a clear end above the bottom of the screen', async ({ page }) => {
   await page.goto('/?phone');
+  await started(page);
   await page.locator('#jot-title').click();
   const box = await page.locator('#capture .jot-box').boundingBox();
   const screen = page.viewportSize();

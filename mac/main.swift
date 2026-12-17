@@ -37,11 +37,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         guard engine.ready else { return missing() }
         engine.start()
-        timer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in self?.refresh() }
+        timer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in self?.refresh(); self?.noteWindow() }
         // Started by the Mac at login: only the menu bar icon (scraps sync quietly). Opened by hand: the window.
         let event = NSAppleEventManager.shared().currentAppleEvent
         let atLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
-        if atLogin { NSApp.setActivationPolicy(.accessory) } else { showWindow() }
+        _ = AfterUpdate.before
+        if AfterUpdate.updated { comeBack() } else if atLogin { NSApp.setActivationPolicy(.accessory) } else { showWindow() }
     }
 
     func makeWindow() {
@@ -146,7 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func missing() {
         let alert = NSAlert()
         alert.messageText = "STKRS needs Node and its engine"
-        alert.informativeText = "Double-click Setup in the stkrs folder (or let App Hub install it), then open STKRS again."
+        alert.informativeText = "Double-click Setup in the stkrs folder, then open STKRS again."
         alert.runModal()
         NSApp.terminate(nil)
     }
@@ -193,7 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
 // The page finished loading: tell it whether it is full screen.
 extension AppDelegate: WKNavigationDelegate {
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { tellFull() }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { tellFull(); smallAgain() }
 }
 
 let app = NSApplication.shared

@@ -1,11 +1,12 @@
 // An open note gets to the writing at once (Starky, 2026-12-09: "the stuff at the top is too distracting ... show
 // more of your note"; "always open to the top of a list, not the bottom"; "make text font even bigger"). Made-up notes.
 import { test, expect } from '@playwright/test';
-import { jot } from './_helpers.mjs';
+import { jot, started } from './_helpers.mjs';
 
 test('a long checklist opens at its top on the Mac', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await page.goto('/');
+  await started(page);
   await page.locator('#jot-title').click();
   await page.locator('#capture .jot-list').click();
   const box = page.locator('#capture-text');

@@ -1,7 +1,7 @@
 // Archive (Starky, 2026-12-06: "add an archive option"): a note leaves the wall but is kept; Options opens the archive,
 // where Restore puts it back on the wall.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press, showMore } from './_helpers.mjs';
+import { watch, jot, press, showMore, started } from './_helpers.mjs';
 
 test('archive a note, find it in the archive from Options, and restore it', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
@@ -111,6 +111,7 @@ for (const where of ['/', '/?phone']) {
 
 test('a note checked off before is in Routes and the archive, and Restore puts it back on the wall', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await page.locator('.tab[data-view="routes"]').click();
   const old = page.locator('#view-routes .route-row', { hasText: 'Casting: need two actors' });
   await expect(old).toHaveCount(1);
