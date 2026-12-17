@@ -24,6 +24,7 @@ function keepFitted(root) {
 }
 
 export function wireLog(root, ctx) {
+  root.dataset.logReady = ''; // the log takes presses from here on
   keepFitted(root);
   let picked = [];
   const showPicked = () => { const box = root.querySelector('.log-picked'); if (box) box.innerHTML = chipsHtml(picked.map((f) => f.name)); };

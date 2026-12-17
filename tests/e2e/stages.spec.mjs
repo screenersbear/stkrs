@@ -2,7 +2,7 @@
 // column, the phone's Stages tab), one stage only, renaming and removing a stage, then Archive project and Undo.
 // Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, started } from './_helpers.mjs';
+import { watch, jot, started, logReady } from './_helpers.mjs';
 
 const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 const column = (page) => page.locator('.stage-col');
@@ -134,6 +134,7 @@ test('Mac: a page\'s updates show in their stage, and its own log is unchanged',
   await page.locator('.stage-head [data-stage-pick=""]').click(); // All stages
   await page.locator('#view-wall .card', { hasText: 'Made-up: the page' }).locator('.card-open').click();
   for (const words of ['Made-up: one', 'Made-up: two', 'Made-up: three']) {
+    await logReady(page);
     await page.locator('.sheet #log-words').fill(words);
     await page.locator('.sheet #log-words').press('Enter');
   }

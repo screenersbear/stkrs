@@ -43,6 +43,7 @@ for (const where of ['/', '/?phone']) {
     await page.locator('#toast .toast-act', { hasText: 'Undo' }).click();
     await expect(page.locator('.sheet .about b')).toHaveText('A checklist, pinned');
     await expect(page.locator('.sheet .checklist .tick')).toHaveCount(2);
+    await expect(same.locator('.card-foot > span').first()).toHaveText('1 of 2 done'); // the wall shows it once it is kept
     await page.reload();
     await expect(all).toHaveCount(before);
     await expect(page.locator(`#view-wall .card[data-id="${id}"] .card-foot > span`).first()).toHaveText('1 of 2 done');

@@ -1,7 +1,7 @@
 // A PROJECT'S UPDATES (Starky, 2026-12-12), in the Stages column since handoff 10: on the Mac down the right of the
 // project's wall; on the phone under the Stages tab. Made-up projects only.
 import { test, expect } from '@playwright/test';
-import { watch, started } from './_helpers.mjs';
+import { watch, started, logReady } from './_helpers.mjs';
 
 async function newProject(page, name) {
   await page.locator('[data-new-project]').click();
@@ -69,6 +69,7 @@ test('Mac: an open page holds its head still while the writing and the log scrol
   await expect(sheet.locator('.page-log')).toBeVisible();
   // A long update shows whole, with no words hidden inside its box (Starky, 2026-12-12).
   const long = 'Made-up: '.concat('a long update that wraps over many lines in the narrow log column. '.repeat(8));
+  await logReady(page);
   await sheet.locator('#log-words').fill(long);
   await sheet.locator('#log-words').press('Enter');
   const kept = sheet.locator('.log-entry:not(.app) .log-text').first();

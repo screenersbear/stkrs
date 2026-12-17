@@ -2,7 +2,7 @@
 // photos and files; Grow and a picked phase write their own lines; a ring plus on the card adds one from the wall.
 // Made-up pages and files only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press, started } from './_helpers.mjs';
+import { watch, jot, press, started, logReady } from './_helpers.mjs';
 
 const sheet = { name: 'made-up shot list.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up shot list\n') };
 // Where the log has its own tab at the top (a narrow screen), Log shows it.
@@ -24,6 +24,7 @@ for (const where of ['/']) { // both projects: the Mac and the phone
     await started(page);
     const log = await openManifesto(page);
     await expect(log.locator(':scope > .sh')).toHaveText('Log · 0 updates');
+    await logReady(page);
     await log.locator('.log-file-pick').setInputFiles([sheet]);
     await expect(log.locator('.log-picked')).toContainText('made-up shot list.txt');
     await log.locator('#log-words').fill('Made-up: tried the opening line on the team');
@@ -59,6 +60,7 @@ test('Shift-Return makes a new line in an update; Return keeps it', async ({ pag
   await page.goto('/');
   await started(page);
   const log = await openManifesto(page);
+  await logReady(page);
   await log.locator('#log-words').fill('Made-up first line');
   await log.locator('#log-words').press('Shift+Enter');
   await log.locator('#log-words').pressSequentially('second line');
@@ -210,6 +212,7 @@ test('Mac: a page\'s update bar is one line at the top of its log column, never 
   expect(barBox.y + barBox.height).toBeLessThan(acts.y); // the buttons keep the bottom row
   // A long update typed in the narrow bar wraps inside it and is kept whole.
   const long = 'Made-up: a long update that runs on well past the width of the narrow column so it has to wrap';
+  await logReady(page);
   await bar.locator('#log-words').fill(long);
   await bar.locator('#log-words').press('Enter');
   await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue(long);
@@ -228,6 +231,7 @@ test('phone: no bar on the Writing tab; on the Log tab it is pinned at the foot 
   await expect(bar).toBeVisible();
   await expect(sheet.locator(':scope > .acts')).toBeHidden();
   for (const words of ['Made-up one', 'Made-up two', 'Made-up three']) {
+    await logReady(page);
     await bar.locator('#log-words').fill(words);
     await bar.locator('#log-words').press('Enter');
   }
