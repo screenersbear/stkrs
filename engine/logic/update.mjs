@@ -17,6 +17,7 @@ export function updateFiles(support) {
     skip: at('skip.txt'), // a commit that did not start here
     updater: at('app', 'bin', 'stkrs-updater.mjs'),
     log: at('logs', 'update.log'),
+    lock: at('updating.txt'), // the updater at work now (its process id): one at a time
   };
 }
 

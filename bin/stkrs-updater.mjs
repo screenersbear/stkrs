@@ -3,7 +3,7 @@
 // (engine/update.mjs); it outlives the app, which Setup restarts. If the new version does not come up, the one before
 // goes back in and the new one is left alone for a day. Everything it does is in logs/update.log.
 //   node stkrs-updater.mjs <commit>      (STKRS_HOME: another place than Application Support/stkrs, for the tests)
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { git, run } from '../engine/io/run.mjs';
@@ -11,14 +11,19 @@ import { supportOf } from '../engine/logic/platform.mjs';
 import { updateFiles } from '../engine/logic/update.mjs';
 
 const files = updateFiles(process.env.STKRS_HOME || join(supportOf(process.platform, homedir()), 'stkrs'));
-const waitMs = Number(process.env.STKRS_WAIT_MS) || 90_000; // how long the new version gets to come up
+const waitMs = Number(process.env.STKRS_WAIT_MS) || 180_000; // how long the new version gets to come up (a busy Mac is slow)
 const read = (path) => { try { return readFileSync(path, 'utf8').trim(); } catch { return ''; } };
 mkdirSync(dirname(files.log), { recursive: true });
 const log = (line) => appendFileSync(files.log, `${new Date().toISOString()} ${line}\n`);
 
 const next = process.argv[2] ?? '';
-const before = read(files.version);
 if (!/^[0-9a-f]{40}$/.test(next)) { log(`not a version: ${next}`); process.exit(1); }
+// One at a time: a second would take the half-installed version for the one before (the Mac can sleep mid-update).
+const alive = (pid) => { try { return pid > 0 && (process.kill(pid, 0), true); } catch (error) { return error.code === 'EPERM'; } };
+if (alive(Number(read(files.lock)))) { log(`another update is still at work: ${next.slice(0, 7)} waits`); process.exit(0); }
+writeFileSync(files.lock, `${process.pid}\n`);
+process.on('exit', () => rmSync(files.lock, { force: true }));
+const before = read(files.version);
 
 // The engine of that version answered (it writes running.txt each time it starts).
 async function cameUp(sha) {

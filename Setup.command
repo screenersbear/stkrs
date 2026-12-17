@@ -19,8 +19,9 @@ CONNECTED="$HOME/Library/Application Support/shakusky-brain/connected"
 SIGNING="$HOME/Library/Application Support/STKRS Signing"
 OLD_SIGNING="$HOME/Library/Application Support/Bandwagon Signing"
 export PATH="$HOME/.local/node/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+# -a: when STKRS runs this itself, the app is one of its parents, which pgrep and pkill skip unless told.
 # Stops STKRS for its update: the app (it only quits from its menu bar otherwise), its old name, and its engine.
-stop_app() { pkill -x STKRS 2>/dev/null || true; pkill -x Bandwagon 2>/dev/null || true; pkill -f "bandwagon/app/bin/bandwagon-engine.mjs" 2>/dev/null || true; pkill -f "stkrs/app/bin/stkrs-engine.mjs" 2>/dev/null || true; sleep 2; }
+stop_app() { pkill -a -x STKRS 2>/dev/null || true; pkill -a -x Bandwagon 2>/dev/null || true; pkill -a -f "bandwagon/app/bin/bandwagon-engine.mjs" 2>/dev/null || true; pkill -a -f "stkrs/app/bin/stkrs-engine.mjs" 2>/dev/null || true; sleep 2; }
 # Moves a folder from its first name to its new one, once. Leaves both alone if the new one is already there.
 move_once() { if [ -d "$1" ] && [ ! -e "$2" ]; then mv "$1" "$2" && echo "Moved $1 to $2."; fi; }
 say() { printf "\n\033[1m%s\033[0m\n" "$1"; }
@@ -80,8 +81,8 @@ mkdir -p "$NOTES/$FOLDER"
 say "[3 of 4] Checking the app itself"
 STAMP="$(cat "$REPO"/mac/*.swift "$REPO/mac/Info.plist" | shasum -a 256 | cut -d' ' -f1)"
 WAS_OPEN=0
-pgrep -f "$APP/Contents/MacOS/STKRS" >/dev/null && WAS_OPEN=1
-pgrep -f "$OLD_APP/Contents/MacOS/Bandwagon" >/dev/null && WAS_OPEN=1
+pgrep -a -f "$APP/Contents/MacOS/STKRS" >/dev/null && WAS_OPEN=1
+pgrep -a -f "$OLD_APP/Contents/MacOS/Bandwagon" >/dev/null && WAS_OPEN=1
 bash "$REPO/scripts/make-signing.sh" 2>&1 || echo "The signing certificate could not be made, so macOS will ask again for what it allowed."
 SIGN="-"
 if [ -f "$SIGNING/signing.keychain-db" ] && [ -f "$SIGNING/password" ]; then
