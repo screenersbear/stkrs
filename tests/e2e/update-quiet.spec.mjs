@@ -19,6 +19,7 @@ async function openReady(page) {
     await page.clock.fastForward(ms);
     for (const step of [2000, 1600]) { await page.clock.runFor(step); await page.waitForTimeout(250); }
   };
+  await wait(0); // the first look, which loads the watch on whether he is using the page
   return { asked, wait };
 }
 

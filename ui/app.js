@@ -4,7 +4,6 @@
 import { makeEngineStore } from './data/engine-store.js';
 import { makePhoneStore, pairFromAddress } from './data/phone-store.js';
 import { makeWindowBar } from './components/window-bar.js';
-import { watchQuiet } from './components/quiet.js';
 import { wireCapture } from './components/capture.js';
 import { toast } from './components/toast.js';
 import { openNow, sheetOpen } from './components/sheet.js';
@@ -291,7 +290,7 @@ async function start() {
   addEventListener('stkrs-text-size', refit);
   addEventListener('resize', () => { if (Math.abs(innerWidth - width) > 40 && state.view === 'wall') { width = innerWidth; render(); } });
   await reload();
-  state.store.watch(reload, state.mode === 'phone' ? undefined : watchQuiet()); // the Mac app updates itself when he is not using it
+  state.store.watch(reload, () => import('./components/quiet.js').then((m) => m.watchQuiet())); // the Mac app updates itself when he is not using it
   if (state.mode !== 'phone') capture.focus();
   if (!openHowFirstTime()) weeklyReview(reviewCtx); // a new device sees How it works first
   document.addEventListener('visibilitychange', () => weeklyReview(reviewCtx)); // the Mac app stays open for days

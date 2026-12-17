@@ -35,10 +35,14 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a) } = 
     async lookNow() { return call('POST', './api/look', {}); },
     status: () => syncLine,
     // Asks every 2 seconds whether anything changed (the phone's scraps arriving, Mother filing one); onChange() then.
-    // quiet: the page's watch on whether he is using it (ui/components/quiet.js), so a newer STKRS goes in only then.
-    watch(onChange, quiet) {
+    // loadQuiet(): the page's watch on whether he is using it (ui/components/quiet.js), so a newer STKRS goes in only
+    // then. Loaded with the first look, two seconds in, so the page opens as fast without it.
+    watch(onChange, loadQuiet) {
       clearInterval(timer);
+      let loading = null;
       timer = setInterval(async () => {
+        loading = loading || Promise.resolve(loadQuiet?.()).catch(() => { loading = null; });
+        const quiet = await loading;
         try {
           const got = await call('GET', quiet?.half() ? './api/version?half=1' : './api/version');
           syncLine = got.sync?.error || (got.sync?.lastLook ? 'Syncing with your phone.' : '');
