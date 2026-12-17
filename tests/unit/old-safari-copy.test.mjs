@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gapOf, addFlexGaps, oldEntry, oldPathOf, splitValues, expandInset, oneMoreStepUp } from '../../engine/logic/old-safari.mjs';
+import { gapOf, addFlexGaps, boxKinds, lastName, pushedRight, oldEntry, oldPathOf, splitValues, expandInset, oneMoreStepUp } from '../../engine/logic/old-safari.mjs';
 
 describe('gapOf', () => {
   it('reads one gap for both ways', () => {
@@ -45,9 +45,74 @@ describe('addFlexGaps', () => {
     expect(addFlexGaps('.a { flex-flow: row; gap: 2px }')).toBe('.a { flex-flow: row; gap: 2px }');
     expect(addFlexGaps('.a { display: block; flex-wrap: wrap; gap: 2px }')).toBe('.a { display: block; flex-wrap: wrap; gap: 2px }');
   });
+  it('spaces a gap set apart from its display, when that box is a flex box elsewhere in the sheet', () => {
+    const css = '.acts { display: flex; } html.mac .sheet > .acts { gap: 30px; }';
+    expect(addFlexGaps(css)).toBe(`${css}\nhtml.mac .sheet > .acts > * + * { margin-left: 30px; }`);
+  });
+  it('spaces such a gap down a column when the box runs down one', () => {
+    expect(addFlexGaps('.k{display:flex;flex-direction:column}.x .k{gap:5px 9px}')).toContain('.x .k > * + * { margin-top: 5px; }');
+  });
+  it('leaves such a gap alone on a grid, a box nothing makes flex, or a list where one box is not flex', () => {
+    const css = '.g{display:grid}.a{display:flex}.x .g{gap:4px}.q{gap:4px}.a, .q{gap:2px}';
+    expect(addFlexGaps(css)).toBe(css);
+  });
+  it('reads the boxes from all the sheets when given them', () => {
+    expect(addFlexGaps('.x .acts{gap:3px}', boxKinds('.acts{display:flex}'))).toContain('.x .acts > * + * { margin-left: 3px; }');
+  });
+  it('keeps a box pushed right with margin-left: auto out of a row gap, but not out of a column', () => {
+    const css = '.bar{display:flex;gap:7px}.end{margin-left:auto}';
+    expect(addFlexGaps(css)).toBe('.bar{display:flex;gap:7px}\n.bar > * + * { margin-left: 7px; }\n.bar > .end { margin-left: auto; }.end{margin-left:auto}');
+    expect(addFlexGaps('.c{display:flex;flex-direction:column;gap:2px}.end{margin-left:auto}')).toBe('.c{display:flex;flex-direction:column;gap:2px}\n.c > * + * { margin-top: 2px; }.end{margin-left:auto}');
+  });
+  it('leaves a rule whose own display is not flex alone', () => {
+    expect(addFlexGaps('.a{display:flex}.b .a{display:block;gap:2px}')).toBe('.a{display:flex}.b .a{display:block;gap:2px}');
+  });
   it('gives nothing back for nothing', () => {
     expect(addFlexGaps('')).toBe('');
     expect(addFlexGaps(undefined)).toBe('');
+  });
+});
+
+describe('lastName', () => {
+  it('is the last class, id or tag of the box a selector styles', () => {
+    expect(lastName('.a > .b.c:not(.d)')).toBe('.c');
+    expect(lastName('main #view-wall')).toBe('#view-wall');
+    expect(lastName('.a p')).toBe('p');
+    expect(lastName('.a [data-x="y z"]')).toBe('');
+  });
+  it('is empty for nothing', () => {
+    expect(lastName('')).toBe('');
+    expect(lastName(undefined)).toBe('');
+  });
+});
+
+describe('pushedRight', () => {
+  it('finds the boxes with a left margin of auto, written out or in the shorthand', () => {
+    const css = '.a{margin-left:auto}.b{margin:0 auto}.c, #f{margin:1px 2px 3px auto !important}.d{margin:auto}.e{margin:0 1px 2px}';
+    expect([...pushedRight(css)]).toEqual(['.a', '.b', '.c', '#f', '.d']);
+  });
+  it('goes only by rules that name the box alone, so it is pushed right wherever it is', () => {
+    expect([...pushedRight('.x .a{margin-left:auto}.b.c{margin-left:auto}.d:last-child{margin-left:auto}')]).toEqual([]);
+  });
+  it('skips other margins, names it cannot go by, and nothing', () => {
+    expect([...pushedRight('.a{margin-left:4px}.b{margin:0 4px}[x]{margin-left:auto}p{margin:auto}.c{color:red}')]).toEqual([]);
+    expect([...pushedRight(undefined)]).toEqual([]);
+  });
+});
+
+describe('boxKinds', () => {
+  it('reads flex rows, flex columns and grids by last name', () => {
+    const kinds = boxKinds('.r{display:flex}.c{display:inline-flex;flex-direction:column}.g{display:grid}');
+    expect([...kinds]).toEqual([['.r', 'row'], ['.c', 'column'], ['.g', 'grid']]);
+  });
+  it('turns a flex row into a column from a later rule, and a grid stays a grid', () => {
+    const kinds = boxKinds('.r{display:flex}.x .r{flex-direction:column}.g{display:grid}.y .g{display:flex}');
+    expect(kinds.get('.r')).toBe('column');
+    expect(kinds.get('.g')).toBe('grid');
+  });
+  it('skips rules with no name to go by, and other rules', () => {
+    expect([...boxKinds('[x]{display:flex}.n{flex-direction:column}.m{color:red}')]).toEqual([]);
+    expect([...boxKinds(undefined)]).toEqual([]);
   });
 });
 

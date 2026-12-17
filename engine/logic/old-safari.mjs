@@ -13,16 +13,62 @@ export function gapOf(decls) {
   return { row, column };
 }
 
-export function addFlexGaps(css) {
-  return String(css ?? '').replace(BLOCK, (whole, selector, decls) => {
-    if (!/(?:^|;)\s*display\s*:\s*(?:inline-)?flex\b/.test(decls)) return whole;
-    const gap = gapOf(decls);
+// The box a selector styles, by its last name: `.b` for `.a > .b:not(.c)`, `#v` for `main #v`, `p` for `.a p`.
+export function lastName(selector) {
+  const last = String(selector ?? '').trim().replace(/\([^()]*\)|\[[^\]]*\]/g, '').split(/[\s>+~]+/).pop() || '';
+  const names = last.match(/[.#][\w-]+|^[a-z][\w-]*/gi) || [];
+  return names.length ? names[names.length - 1] : '';
+}
+
+// What each box is made, by its last name, from the rules that say it: 'row' or 'column' for a flex box, 'grid'.
+export function boxKinds(css) {
+  const kinds = new Map();
+  for (const [, selector, decls] of String(css ?? '').matchAll(BLOCK)) {
+    const display = /(?:^|;)\s*display\s*:\s*(?:inline-)?(flex|grid)\b/.exec(decls);
     const column = /flex-direction\s*:\s*column/.test(decls);
+    for (const part of selector.split(',')) {
+      const name = lastName(part);
+      if (!name) continue;
+      if (display) kinds.set(name, display[1] === 'grid' || kinds.get(name) === 'grid' ? 'grid' : column ? 'column' : 'row');
+      else if (column && kinds.get(name) === 'row') kinds.set(name, 'column');
+    }
+  }
+  return kinds;
+}
+
+// The boxes pushed to the far end of a row with `margin-left: auto` wherever they are (a rule naming only them, like
+// the top bar's `.bar-end`). A margin standing in for a gap must not take that from them, so it is given back after.
+export function pushedRight(css) {
+  const names = new Set();
+  for (const [, selector, decls] of String(css ?? '').matchAll(BLOCK)) {
+    const m = /(?:^|;)\s*margin(-left)?\s*:\s*([^;]+)/.exec(decls);
+    if (!m) continue;
+    const parts = splitValues(m[2].replace(/!important/, ''));
+    const left = m[1] ? parts[0] : parts[[0, 0, 1, 1, 3][parts.length]];
+    if (left !== 'auto') continue;
+    for (const part of selector.split(',')) if (/^[.#]/.test(part.trim()) && lastName(part) === part.trim()) names.add(part.trim());
+  }
+  return names;
+}
+
+// A rule with a gap and no display of its own (the box is made a flex box by another rule, like the Mac's note buttons
+// grouped with `gap: 30px`) is spaced too, when every box it names is a flex box somewhere in the sheets (kinds: from
+// boxKinds of all of them; this sheet alone when not given).
+export function addFlexGaps(css, kinds = boxKinds(css), pushed = pushedRight(css)) {
+  return String(css ?? '').replace(BLOCK, (whole, selector, decls) => {
+    const own = /(?:^|;)\s*display\s*:/.test(decls);
+    if (own && !/(?:^|;)\s*display\s*:\s*(?:inline-)?flex\b/.test(decls)) return whole;
+    const parts = selector.split(',');
+    const told = parts.map((part) => kinds.get(lastName(part)));
+    if (!own && !told.every((kind) => kind === 'row' || kind === 'column')) return whole;
+    const gap = gapOf(decls);
+    const column = /flex-direction\s*:\s*column/.test(decls) || (!own && told.every((kind) => kind === 'column'));
     const size = gap && (column ? gap.row : gap.column);
     if (!size || /^0(px)?$/.test(size)) return whole;
     const side = column ? 'top' : 'left';
-    const items = selector.split(',').map((s) => `${s.trim()} > * + *`).join(', ');
-    return `${whole}\n${items} { margin-${side}: ${size}; }`;
+    const items = parts.map((s) => `${s.trim()} > * + *`).join(', ');
+    const back = column ? [] : parts.flatMap((s) => [...pushed].map((name) => `${s.trim()} > ${name}`));
+    return `${whole}\n${items} { margin-${side}: ${size}; }${back.length ? `\n${back.join(', ')} { margin-left: auto; }` : ''}`;
   });
 }
 

@@ -37,7 +37,7 @@
 .review > * { margin-left: var(--gut); margin-right: var(--gut); }
 .review-switch { display: flex; gap: 6px; margin-top: 6px; margin-bottom: 10px; }
 .review-count { margin-top: 6px; margin-bottom: 10px; }
-.review-note { background: #fff; background: color-mix(in srgb, var(--shelf, #fff) 13%, #fff); border: 1px solid var(--ink); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 16px; overflow-wrap: anywhere; }
+.review-note { background: var(--shelf-wash, #fff); border: 1px solid var(--ink); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 16px; overflow-wrap: anywhere; }
 .review-note[style*="--wash"] { background: var(--wash); }
 .review-note h2 { margin: 6px 0 6px; font: 700 calc(21px + var(--plus))/1.25 var(--sans); }
 .review-note p:last-child { margin: 0; font-size: calc(15px + var(--plus)); line-height: 1.45; white-space: pre-wrap; }
@@ -47,7 +47,7 @@
 .review .b-second[disabled], .review .b-main[disabled] { opacity: .45; cursor: default; }
 .review-done { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; min-height: 48px; font-size: calc(15px + var(--plus)); }
 .review-list { list-style: none; padding: 0; margin-top: 0; margin-bottom: 14px; display: grid; gap: 8px; }
-.review-row { display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 4px; border: 1px solid var(--ink); border-radius: 10px; background: #fff; background: color-mix(in srgb, var(--shelf, #fff) 13%, #fff); }
+.review-row { display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 4px; border: 1px solid var(--ink); border-radius: 10px; background: var(--shelf-wash, #fff); }
 .review-row[style*="--wash"] { background: var(--wash); }
 .review-row > .b-second { flex: none; min-height: 40px; padding: 0 14px; }
 .review-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 8px; text-align: left; color: var(--ink); overflow-wrap: anywhere; }

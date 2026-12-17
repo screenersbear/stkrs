@@ -28,12 +28,12 @@ html.mac:not(.tablet) .sheet.note:not(.docked) {
   border: 1px solid var(--ink); border-radius: 12px; overflow: hidden; transform: translate(-50%, 12px) scale(.985);
 }
 html.mac:not(.tablet) .sheet.note.show:not(.docked) { transform: translateX(-50%); }
-/* Its ring buttons sit together at the left, not spread over the whole width (Starky, 2026-12-12). */
-html.mac:not(.tablet) .sheet.note:not(.docked) > .acts { justify-content: flex-start; gap: 30px; }
-html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) { --side: max(0px, calc((100% - 800px) / 2)); }
-html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) > .sheet-body { padding-inline: var(--side); }
-html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) > .sheet-head,
-html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) > .acts { padding-inline: calc(var(--side) + var(--gut)); }
+/* Its ring buttons sit together at the left, not spread over the whole width (Starky, 2026-12-12); the iPad too. */
+html.mac .sheet.note:not(.docked) > .acts { justify-content: flex-start; gap: 30px; }
+html.mac .sheet.note:not(.docked):not(.wide) { --side: max(0px, calc((100% - 800px) / 2)); }
+html.mac .sheet.note:not(.docked):not(.wide) > .sheet-body { padding-left: var(--side); padding-right: var(--side); }
+html.mac .sheet.note:not(.docked):not(.wide) > .sheet-head,
+html.mac .sheet.note:not(.docked):not(.wide) > .acts { padding-left: calc(var(--side) + var(--gut)); padding-right: calc(var(--side) + var(--gut)); }
 /* An iPad: a note opens over the whole screen, like the phone (Starky, 2026-12-10: at the side, a scroll moved the
    wall behind it). The wall holds still while it is open. A page docked in a notebook stays docked. */
 html.tablet .sheet:not(.docked) { top: 0; right: 0; bottom: 0; left: 0; width: auto !important; border-left: 0; border-radius: 0; }
@@ -109,7 +109,7 @@ html.phone .stop:nth-child(4n)::before { right: 50%; }
 /* More (Starky, 2026-12-16): the rest of the buttons in the same foot panel, rings in a row from the left. */
 .acts.in-more { display: flex; justify-content: flex-start; gap: 28px; padding: 8px 0 0; background: none; }
 html.phone .acts.in-more { display: flex; gap: 22px; padding: 6px 0 0; }
-html.mac:not(.tablet) .sheet.note:not(.docked):not(.wide) > .tint-panel { padding-inline: calc(var(--side) + var(--gut)); }
+html.mac .sheet.note:not(.docked):not(.wide) > .tint-panel { padding-left: calc(var(--side) + var(--gut)); padding-right: calc(var(--side) + var(--gut)); }
 .kind-picks { list-style: none; margin: 4px 0 0; padding: 0; }
 /* Start a project from this: a ring with its words beside it (19), like New page in the notebook. */
 .start-project { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0 0 22px; padding: 0; color: var(--ink); font: 700 calc(16px + var(--plus)) var(--sans); text-align: left; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardStyle, TINT_IDS, TINTS, tintHex, withTint } from '../../ui/logic/dots.mjs';
+import { cardStyle, shelfWash, TINT_IDS, TINTS, tintHex, withTint } from '../../ui/logic/dots.mjs';
 import { readScrap, tidy, writeScrap } from '../../ui/logic/scrap-format.mjs';
 import { actionsHtml, scrapHtml, tintHtml } from '../../ui/logic/scrap-html.mjs';
 import { cardHtml } from '../../ui/logic/card-html.mjs';
@@ -22,11 +22,20 @@ describe('the tints (a note\'s own color)', () => {
     expect(tintHex({})).toBe('');
     expect(tintHex(null)).toBe('');
   });
-  it('cardStyle keeps the shelf color and adds the wash only with a tint', () => {
-    expect(cardStyle({ shelf: 'Ideas' })).toBe('--shelf: #57BDA2');
-    expect(cardStyle({ shelf: 'Ideas', tint: 'butter' })).toBe('--shelf: #57BDA2; --wash: #FCEFA8');
-    expect(cardStyle({ shelf: 'Ideas', tint: 'neon' })).toBe('--shelf: #57BDA2');
-    expect(cardStyle(undefined)).toBe('--shelf: #57BDA2');
+  it('cardStyle keeps the shelf color and its wash, and adds the tint paper only with a tint', () => {
+    expect(cardStyle({ shelf: 'Ideas' })).toBe('--shelf: #57BDA2; --shelf-wash: #E9F6F3');
+    expect(cardStyle({ shelf: 'Ideas', tint: 'butter' })).toBe('--shelf: #57BDA2; --shelf-wash: #E9F6F3; --wash: #FCEFA8');
+    expect(cardStyle({ shelf: 'Ideas', tint: 'neon' })).toBe('--shelf: #57BDA2; --shelf-wash: #E9F6F3');
+    expect(cardStyle(undefined)).toBe('--shelf: #57BDA2; --shelf-wash: #E9F6F3');
+  });
+  it('shelfWash is 13% of the color in white, worked out without color-mix (iOS 12)', () => {
+    expect(shelfWash('#000000')).toBe('#DEDEDE');
+    expect(shelfWash('#FFFFFF')).toBe('#FFFFFF');
+    expect(shelfWash('#ff8a3d')).toBe('#FFF0E6'); // lowercase reads the same
+    expect(shelfWash('#A1062A')).toBe('#F3DFE3');
+  });
+  it('shelfWash turns anything that is not #RRGGBB to white', () => {
+    for (const bad of ['', 'red', '#FFF', '#GGGGGG', '#1234567', null, undefined, 42]) expect(shelfWash(bad)).toBe('#FFFFFF');
   });
 });
 

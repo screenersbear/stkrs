@@ -46,8 +46,13 @@ export function withTint(scrap, id, now) {
   const tint = TINT_IDS.includes(id) ? id : id === '' ? '' : (scrap.tint ?? '');
   return tint === (scrap.tint ?? '') ? scrap : { ...scrap, tint, changed: now };
 }
+// A card's wash: 13% of its shelf color in white (not color-mix: iOS 12, 2026-12-17). Not #RRGGBB: white.
+export function shelfWash(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex ?? ''));
+  return m ? `#${[0, 2, 4].map((at) => Math.round(parseInt(m[1].slice(at, at + 2), 16) * 0.13 + 221.85).toString(16).padStart(2, '0')).join('').toUpperCase()}` : '#FFFFFF';
+}
 // The card's style: its shelf color (the wash and the dot) and, with a tint, the paper that replaces the wash.
-export const cardStyle = (scrap) => `--shelf: ${dotColor(scrap?.shelf)}${tintHex(scrap) ? `; --wash: ${tintHex(scrap)}` : ''}`;
+export const cardStyle = (scrap) => `--shelf: ${dotColor(scrap?.shelf)}; --shelf-wash: ${shelfWash(dotColor(scrap?.shelf))}${tintHex(scrap) ? `; --wash: ${tintHex(scrap)}` : ''}`;
 
 export const CUTS = Object.freeze({ note: 'full', points: 'dot', list: 'half', page: 'ring' });
 export const cutOf = (kind) => CUTS[kind] ?? 'full';

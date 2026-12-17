@@ -83,4 +83,6 @@ button.sc-name[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-o
 .stage-head .shelf-head-clear { flex: none; margin-left: auto; }
 .nb-side .stage-head .shelf-head-clear { flex-basis: calc(100% - 44px); justify-content: flex-start; margin-left: 44px; }
 .stage-empty { flex-basis: calc(100% - 44px); margin: 6px 0 0 44px; font-size: calc(15px + var(--plus)); line-height: 1.5; color: var(--grey); }
+.stage-empty .below { display: none; }
+@media (max-width: 900px) { .stage-empty .on-right { display: none; } .stage-empty .below { display: inline; } }
 .stage-head:has(.stage-empty) ~ .wall-empty { display: none; } /* the stage head already says it (17) */

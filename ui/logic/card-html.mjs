@@ -146,6 +146,7 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = 
 export function columnsFor(width, phone = false) {
   if (phone) return 2;
   const w = Number(width) || 0;
+  if (w > 0 && w < 320) return 1;
   if (w < 560) return 2;
   return Math.max(3, Math.min(6, Math.floor(w / 260)));
 }
