@@ -1,12 +1,11 @@
 // STKRS COMES BACK AS IT WAS after it updates itself (Starky, 2026-12-17). Setup stops the app, so where its window is
-// is noted as he leaves it; the new copy, opened with --updated, reads it and never takes the screen from another app.
+// is noted while it runs; the new copy, opened with --updated, reads it and never takes the screen from another app.
 import AppKit
 
 enum AfterUpdate {
     static let key = "STKRSWindowWas"
     static var updated: Bool { CommandLine.arguments.contains("--updated") }
     static let before = UserDefaults.standard.dictionary(forKey: key) ?? [:] // read once, before anything is noted again
-
     static var back = false // the small form was put back once
 
     static func note(open: Bool, front: Bool, small: Bool) {

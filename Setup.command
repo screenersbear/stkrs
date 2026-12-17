@@ -1,8 +1,8 @@
 #!/bin/bash
 # STKRS (first called Bandwagon): puts the engine and the screens in place, makes sure the notes folder is a private copy of his
-# one sync repository (rounds-data, only its stkrs folder), and builds the app into Applications. Double-click this file once; after
-# that STKRS runs it by itself for each merged change (bin/stkrs-updater.mjs). Run it again any time: it only changes what changed. Nothing is paid for, and
-# his notes never go anywhere but his own private repo.
+# one sync repository (rounds-data, only its stkrs folder), and builds the app into Applications. Double-click this file
+# once; after that STKRS runs it by itself for each merged change (bin/stkrs-updater.mjs). Run it again any time: it only
+# changes what changed. Nothing is paid for, and his notes never go anywhere but his own private repo.
 set -e
 cd "$(dirname "$0")"
 REPO="$(pwd)"
