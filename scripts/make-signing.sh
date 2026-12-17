@@ -12,6 +12,7 @@ set -euo pipefail
 SIGNING="$HOME/Library/Application Support/STKRS Signing"
 KEYCHAIN="$SIGNING/signing.keychain-db"
 NAME="STKRS Local Signing"
+OPENSSL=/usr/bin/openssl # the Mac's own: Homebrew's newer one packs the certificate in a way the keychain cannot read
 
 HAVE_KEYCHAIN=0
 if [ -f "$KEYCHAIN" ] && [ -f "$SIGNING/password" ]; then
@@ -28,9 +29,9 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 # The keychain's password: random, kept beside it for Setup.command, readable only by you.
-[ "$HAVE_KEYCHAIN" = 1 ] || ( umask 077; openssl rand -hex 24 > "$SIGNING/password" )
+[ "$HAVE_KEYCHAIN" = 1 ] || ( umask 077; "$OPENSSL" rand -hex 24 > "$SIGNING/password" )
 PASSWORD="$(cat "$SIGNING/password")"
-PACK_PASSWORD="$(openssl rand -hex 24)" # only for moving the key into the keychain, then gone
+PACK_PASSWORD="$("$OPENSSL" rand -hex 24)" # only for moving the key into the keychain, then gone
 
 # A certificate for code signing only, good for ten years.
 cat > "$WORK/cert.cnf" <<EOF
@@ -45,9 +46,9 @@ basicConstraints = critical,CA:false
 keyUsage = critical,digitalSignature
 extendedKeyUsage = critical,codeSigning
 EOF
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$WORK/cert.cnf" \
+"$OPENSSL" req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$WORK/cert.cnf" \
   -keyout "$WORK/key.pem" -out "$WORK/cert.pem" 2>/dev/null
-openssl pkcs12 -export -inkey "$WORK/key.pem" -in "$WORK/cert.pem" -out "$WORK/identity.p12" -passout "pass:$PACK_PASSWORD"
+"$OPENSSL" pkcs12 -export -inkey "$WORK/key.pem" -in "$WORK/cert.pem" -out "$WORK/identity.p12" -passout "pass:$PACK_PASSWORD"
 
 # Its own keychain, left out of the keychains the Mac searches (the login keychain's list stays as it was), with
 # codesign allowed to use the key without asking.
