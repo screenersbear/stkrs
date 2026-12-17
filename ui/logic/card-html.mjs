@@ -142,14 +142,11 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = 
     + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}${cardLogButtonHtml(scrap)}</article>`;
 }
 
-// How many columns of cards: 2 on a phone; on the Mac 3, more as the window widens (one per 260px), 2 when narrow,
-// and 1 when the wall is very narrow (a project on an iPad held sideways: the shelves on the left and the Stages on
-// the right left the wall under 300px, and two columns of 120px broke "Shoots & looks" into four lines; 2026-12-17).
-// A box not laid out yet reads 0 wide and keeps 2.
+// How many columns of cards: 2 on a phone; on the Mac 3, more as the window widens (one per 260px), 2 when narrow.
 export function columnsFor(width, phone = false) {
   if (phone) return 2;
   const w = Number(width) || 0;
-  if (w > 0 && w < 400) return 1;
+  if (w > 0 && w < 320) return 1;
   if (w < 560) return 2;
   return Math.max(3, Math.min(6, Math.floor(w / 260)));
 }

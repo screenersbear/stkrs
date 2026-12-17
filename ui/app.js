@@ -96,7 +96,7 @@ function render() {
   if (only && !logTab) showStageHead($('view-wall'), project, shownStage, stickers.length, state.look === 'phone');
   paintLog(project, logTab);
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
-  renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.look === 'phone' || innerWidth <= 900, onFilter: filter });
+  renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.look === 'phone' || innerWidth <= 900, onFilter: filter }); repackCards($('view-wall'), state.look === 'phone');
   $('sync-line').textContent = state.store.status();
 }
 
@@ -153,7 +153,7 @@ function paintLog(project, logTab) {
   const small = state.look === 'phone' || innerWidth <= 900;
   if (!project || (state.look === 'phone' && !logTab)) { root.removeAttribute('data-plog'); $('plog').hidden = true; return undefined; }
   const deps = { ...ctx, onStage: (what) => onStage(project, what), onOpen: (id) => open(id, { typeNow: false }), picked: () => stageShown(project, state.stage) };
-  // Then the cards are packed again: the column took its width from the wall (an iPad held sideways, 2026-12-17).
+  // Then the cards again: the column took width from the wall.
   return import('./pages/project-log.js').then((m) => { if (openProject()?.id === project.id) { m.paintProjectLog(openProject(), { wall: $('view-wall'), side: $('plog'), small, deps }); repackCards($('view-wall'), state.look === 'phone'); } });
 }
 

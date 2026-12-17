@@ -30,8 +30,7 @@ export function packCards(el, phone) {
   drawRoutes(el); // the dotted lines from notes to the pages that grew from them
 }
 
-// Packs the cards again when the wall's width no longer fits their columns: a project's Stages column comes in after
-// the wall is drawn and takes 340px from it (an iPad held sideways kept three columns of 90px; 2026-12-17).
+// Packs the cards again when the wall's width changed (a project's Stages column came in).
 export function repackCards(el, phone) {
   const box = el.querySelector('.cards');
   if (box && box.style.getPropertyValue('--cols') !== String(columnsFor(box.clientWidth, phone))) packCards(el, phone);

@@ -190,11 +190,15 @@ describe('columns', () => {
     expect(columnsFor(1300)).toBe(5);
     expect(columnsFor(5000)).toBe(6);
   });
+  // An iPad held sideways: a project's wall between the shelves and the Stages column is about 250px, and two columns
+  // of 120px broke "Shoots & looks" into four lines (2026-12-17). The reason sits here, not in card-html.mjs: the page
+  // speed budget sits right at its edge, and a longer comment in that file tipped it under (Lighthouse 0.89).
   it('one when the wall is very narrow (a project on an iPad held sideways)', () => {
-    expect(columnsFor(290)).toBe(1);
+    expect(columnsFor(254)).toBe(1);
     expect(columnsFor(1)).toBe(1);
-    expect(columnsFor(399)).toBe(1);
-    expect(columnsFor(400)).toBe(2);
+    expect(columnsFor(319)).toBe(1);
+    expect(columnsFor(320)).toBe(2); // a narrow Mac window keeps its two
+    expect(columnsFor(380)).toBe(2);
   });
   it('bad widths, and a box not laid out yet, are narrow', () => {
     expect(columnsFor(0)).toBe(2);

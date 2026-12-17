@@ -28,10 +28,7 @@ html.mac:not(.tablet) .sheet.note:not(.docked) {
   border: 1px solid var(--ink); border-radius: 12px; overflow: hidden; transform: translate(-50%, 12px) scale(.985);
 }
 html.mac:not(.tablet) .sheet.note.show:not(.docked) { transform: translateX(-50%); }
-/* Its ring buttons sit together at the left, not spread over the whole width (Starky, 2026-12-12). The iPad's full
-   screen note does the same, and keeps the same readable column in the middle (2026-12-17: there the five buttons
-   had spread from edge to edge and the writing ran the screen's full width). Left and right, not padding-inline,
-   which the iPad mini's Safari 12 cannot read. */
+/* Its ring buttons sit together at the left, not spread over the whole width (Starky, 2026-12-12); the iPad too. */
 html.mac .sheet.note:not(.docked) > .acts { justify-content: flex-start; gap: 30px; }
 html.mac .sheet.note:not(.docked):not(.wide) { --side: max(0px, calc((100% - 800px) / 2)); }
 html.mac .sheet.note:not(.docked):not(.wide) > .sheet-body { padding-left: var(--side); padding-right: var(--side); }
