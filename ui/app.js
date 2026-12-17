@@ -4,6 +4,7 @@
 import { makeEngineStore } from './data/engine-store.js';
 import { makePhoneStore, pairFromAddress } from './data/phone-store.js';
 import { makeWindowBar } from './components/window-bar.js';
+import { watchQuiet } from './components/quiet.js';
 import { wireCapture } from './components/capture.js';
 import { toast } from './components/toast.js';
 import { openNow, sheetOpen } from './components/sheet.js';
@@ -31,10 +32,9 @@ import { fromOf, lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs'
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
-const root = document.documentElement;
+const root = document.documentElement, $ = (id) => document.getElementById(id);
 const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', stage: null, plog: false }; // stage: null = the project's current one (handoff 17)
 let capture = null;
-const $ = (id) => document.getElementById(id);
 
 async function pickStore() {
   if (local) {
@@ -291,7 +291,7 @@ async function start() {
   addEventListener('stkrs-text-size', refit);
   addEventListener('resize', () => { if (Math.abs(innerWidth - width) > 40 && state.view === 'wall') { width = innerWidth; render(); } });
   await reload();
-  state.store.watch(reload);
+  state.store.watch(reload, state.mode === 'phone' ? undefined : watchQuiet()); // the Mac app updates itself when he is not using it
   if (state.mode !== 'phone') capture.focus();
   if (!openHowFirstTime()) weeklyReview(reviewCtx); // a new device sees How it works first
   document.addEventListener('visibilitychange', () => weeklyReview(reviewCtx)); // the Mac app stays open for days

@@ -3,6 +3,7 @@
 //   store   the notes folder (engine/folder-store.mjs)        sync    the git beat (engine/sync.mjs), or null
 //   mother  Mother's connected folder + the status file       opener  opens the key page or the folder
 //   shareOut(name, bytes) -> true when a shared PDF or card was kept in Downloads and opened (engine/io/share-out.mjs)
+//   updater  looks for a newer STKRS (engine/update.mjs), or null
 //   checkKey(key, repo) -> { ok, why? }: can this key reach the private repo?
 import { tidy } from '../ui/logic/scrap-format.mjs';
 import { pairLink, DATA_REPO, looksLikeKey } from '../ui/logic/pair.mjs';
@@ -11,7 +12,7 @@ import { isFileName, MOST_BYTES, typeOf } from '../ui/logic/attachments.mjs';
 import { isShareName } from '../ui/logic/share-note.mjs';
 
 // machine: 'mac' or 'pc' (engine/logic/platform.mjs), so the page marks a new note as from this computer.
-export function makeApp({ store, sync = null, mother, opener, shareOut = async () => false, checkKey, demo = false, now = () => new Date(), log = () => {}, machine = 'mac' }) {
+export function makeApp({ store, sync = null, mother, opener, shareOut = async () => false, checkKey, updater = null, demo = false, now = () => new Date(), log = () => {}, machine = 'mac' }) {
   const status = () => statusOf({ scraps: store.list(), sync: sync?.state() ?? {}, at: now().toISOString(), syncs: !!sync });
   let statusTimer = null;
   const noteStatus = () => {
@@ -29,8 +30,9 @@ export function makeApp({ store, sync = null, mother, opener, shareOut = async (
   const routes = {
     'GET /api/hello': () => ({ ok: true, app: 'stkrs', mode: demo ? 'demo' : 'mac', machine, folder: store.dir, syncs: !!sync, mother: mother.connected() }),
     'GET /api/scraps': () => ({ ok: true, version: store.version(), scraps: store.list() }),
-    'GET /api/version': () => ({ ok: true, version: store.version(), sync: sync?.state() ?? null }),
-    'GET /api/status': () => ({ ok: true, ...status() }),
+    'GET /api/version': ({ half } = {}) => ({ ok: true, version: store.version(), sync: sync?.state() ?? null, update: updater?.heard(half === '1') ?? '' }),
+    'GET /api/status': () => ({ ok: true, ...status(), update: updater?.words() ?? '' }),
+    'POST /api/update': () => ({ ok: updater?.go() ?? false }), // the page: he is not using STKRS now
     'POST /api/save': ({ scrap }) => {
       if (!tidy(scrap)) return { code: 400, body: { ok: false, error: 'That scrap is missing its id.' } };
       const saved = save(scrap);

@@ -5,7 +5,7 @@ Loose thoughts that grow into finished work: a Swift shell in `mac/`, a Node eng
 See README.md, docs/SYNC.md, docs/MOTHER.md and docs/DESIGN.md.
 
 - **The name is STKRS everywhere** (Starky, 2026-12-02): the app, the repos (`screenersbear/stkrs`; the notes are in the
-  `stkrs/` folder of his private one sync repo `screenersbear/rounds-data` since 2026-12-03), `~/Documents/STKRS`, `~/Library/Application Support/stkrs`, the App Hub and Mother id
+  `stkrs/` folder of his private one sync repo `screenersbear/rounds-data` since 2026-12-03), `~/Documents/STKRS`, `~/Library/Application Support/stkrs`, the Mother id
   `stkrs`. Its first name was Bandwagon: Setup moves the old folders once, and only the phone's private storage
   (`ui/data/idb.js`) keeps that name so the scraps already on his phone stay.
 
@@ -24,7 +24,8 @@ See README.md, docs/SYNC.md, docs/MOTHER.md and docs/DESIGN.md.
 - Free tools only: no paid services, no Vercel or Netlify, no AI calls from the app.
 - `node bin/stkrs-engine.mjs --demo --port 4380` runs the page with made-up scraps (the browser tests use it).
   Each browser gets its own made-up world, so tests never change each other's scraps.
-- Push after each finished change. Merge to main once the full checks pass. App Hub then installs it on the Mac.
+- Push after each finished change. Merge to main once the full checks pass. The Mac app then installs it by itself (`engine/update.mjs`,
+  `bin/stkrs-updater.mjs`, README "On the Mac"). STKRS is not part of App Hub (Starky, 2026-12-15).
 
 ## Testing rules (from app-safety-kit)
 

@@ -3,15 +3,17 @@
 // the PC, bin/stkrs-keeper.mjs runs it and keeps that address for the window (windows/start.ps1).
 //   node bin/stkrs-engine.mjs [--port 4380] [--token test] [--notes ~/Documents/STKRS] [--demo] [--app]
 // --demo: made-up scraps kept in memory, nothing written, opened or sent (the browser tests and screenshots use it).
+import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from '../engine/server.mjs';
 import { makeApp } from '../engine/app.mjs';
 import { portFor } from '../engine/logic/ports.mjs';
-import { machineOf, placeOf } from '../engine/logic/platform.mjs';
+import { machineOf, placeOf, supportOf } from '../engine/logic/platform.mjs';
+import { updateFiles } from '../engine/logic/update.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -20,7 +22,11 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const token = flag('token', demo ? '' : randomBytes(18).toString('hex'));
 const log = (line) => console.error(`[stkrs] ${new Date().toISOString()} ${line}`);
 
+const inMacApp = !demo && args.includes('--app') && process.platform === 'darwin'; // only the installed Mac app updates itself
+const support = join(supportOf(process.platform, homedir(), process.env.LOCALAPPDATA), 'stkrs');
+
 let parts;
+let updater = null;
 let app; // made below; the sync beat refreshes its status file after each pull or push
 if (demo) {
   const { makeDemo } = await import('../engine/demo.mjs');
@@ -39,8 +45,13 @@ if (demo) {
   const syncs = existsSync(join(notes, '.git')) && (await isClone(notes));
   if (!syncs) log(`${notes} is not a copy of the sync repo yet: scraps stay on this computer until Setup makes it one.`);
   parts = { store, sync: syncs ? makeGitSync({ dir: notes, store, log, onSynced: () => app?.noteStatus(), place: placeOf(process.platform) }) : null, mother: makeMother(), opener: makeOpener(notes), shareOut: makeShareOut(), checkKey: checkKeyOnGitHub };
+  if (inMacApp) {
+    const { makeUpdater } = await import('../engine/update.mjs');
+    // Apart from the app (detached), since the app and this engine are stopped for the update.
+    updater = makeUpdater({ support, log, put: (sha) => spawn(process.execPath, [updateFiles(support).updater, sha], { detached: true, stdio: 'ignore' }).unref() });
+  }
 }
-app = makeApp({ ...parts, demo, log, machine: demo ? (flag('machine', 'mac') === 'pc' ? 'pc' : 'mac') : machineOf(process.platform) });
+app = makeApp({ ...parts, updater, demo, log, machine: demo ? (flag('machine', 'mac') === 'pc' ? 'pc' : 'mac') : machineOf(process.platform) });
 let routesFor;
 if (demo) { // a fresh made-up world for each browser (see engine/server.mjs)
   const { makeDemo } = await import('../engine/demo.mjs');
@@ -51,12 +62,18 @@ if (demo) { // a fresh made-up world for each browser (see engine/server.mjs)
     return worlds.get(id);
   };
 }
+// The version that came up, for the updater to see that an update took.
+function sayRunning() {
+  const files = updateFiles(support);
+  try { writeFileSync(files.running, readFileSync(files.version)); } catch { /* not put in place by Setup */ }
+}
 startServer({ uiDir: join(root, 'ui'), routes: app.routes, routesFor, token, port: portFor({ flagged: flag('port'), app: args.includes('--app') }),
-  onReady: (port) => console.log(`READY http://127.0.0.1:${port}/${token ? `?k=${token}` : ''}`) });
+  onReady: (port) => { console.log(`READY http://127.0.0.1:${port}/${token ? `?k=${token}` : ''}`); if (updater) sayRunning(); } });
 if (!demo) {
   app.introduce();
   app.noteStatus();
   parts.sync?.tick().then(() => parts.sync.loop());
+  updater?.loop();
 }
 // Started by the app: when the app is gone, stop too, so two engines never write the folder at once.
 const parent = process.ppid;

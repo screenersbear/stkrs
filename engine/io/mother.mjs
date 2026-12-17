@@ -3,7 +3,7 @@
 //   Mother's connected folder: ~/Library/Application Support/shakusky-brain/connected/stkrs/
 //     app.json (who it is) and notes.jsonl (one short lesson a line: what scraps became). Only written when Mother is
 //     installed on this Mac (her connected folder is there); her own pause switch decides whether she reads it.
-//   Its own status file: ~/Library/Application Support/stkrs/status.json (counts and the last sync, for App Hub).
+//   Its own status file: ~/Library/Application Support/stkrs/status.json (counts and the last sync).
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';

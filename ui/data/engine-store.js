@@ -35,13 +35,15 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a) } = 
     async lookNow() { return call('POST', './api/look', {}); },
     status: () => syncLine,
     // Asks every 2 seconds whether anything changed (the phone's scraps arriving, Mother filing one); onChange() then.
-    watch(onChange) {
+    // quiet: the page's watch on whether he is using it (ui/components/quiet.js), so a newer STKRS goes in only then.
+    watch(onChange, quiet) {
       clearInterval(timer);
       timer = setInterval(async () => {
         try {
-          const got = await call('GET', './api/version');
+          const got = await call('GET', quiet?.half() ? './api/version?half=1' : './api/version');
           syncLine = got.sync?.error || (got.sync?.lastLook ? 'Syncing with your phone.' : '');
           if (got.version !== undefined && got.version !== version) { version = got.version; onChange(); }
+          if (got.update) await quiet?.offer(() => call('POST', './api/update', {}));
         } catch { syncLine = 'The engine is restarting.'; }
       }, 2000);
     },
