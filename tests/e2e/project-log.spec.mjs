@@ -1,7 +1,7 @@
 // A PROJECT'S UPDATES (Starky, 2026-12-12), in the Stages column since handoff 10: on the Mac down the right of the
 // project's wall; on the phone under the Stages tab. Made-up projects only.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, started } from './_helpers.mjs';
 
 async function newProject(page, name) {
   await page.locator('[data-new-project]').click();
@@ -15,6 +15,7 @@ test('Mac: the Stages column beside the wall keeps project updates; New stage wr
   const problems = watch(page, new URL(baseURL).origin);
   await page.setViewportSize({ width: 1300, height: 860 });
   await page.goto('/');
+  await started(page);
   await newProject(page, 'Made-up log project');
   const col = page.locator('#plog .stage-col');
   await expect(col).toBeVisible();
@@ -62,6 +63,7 @@ test('Mac: an open page holds its head still while the writing and the log scrol
   test.skip(info.project.name !== 'desktop-chrome', 'the phone opens a note over the whole screen');
   await page.setViewportSize({ width: 1300, height: 860 });
   await page.goto('/');
+  await started(page);
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   const sheet = page.locator('.sheet');
   await expect(sheet.locator('.page-log')).toBeVisible();
@@ -94,6 +96,7 @@ test('Mac: an open page holds its head still while the writing and the log scrol
 test('Phone: the Stages tab shows the stages and project updates in the wall\'s place', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/?phone');
+  await started(page);
   await newProject(page, 'Made-up phone project');
   await expect(page.locator('.project-log')).toHaveCount(0); // not at the foot of the wall
   await page.locator('.nb-tab[data-nb="log"]').click();
@@ -115,6 +118,7 @@ test('Mac: the Stages column\'s line runs the full height, even when the stages 
   test.skip(info.project.name !== 'desktop-chrome', 'the Mac look');
   await page.setViewportSize({ width: 1400, height: 1100 });
   await page.goto('/');
+  await started(page);
   await newProject(page, 'Made-up short project');
   const col = page.locator('#plog .stage-col');
   await expect(col).toBeVisible();

@@ -21,6 +21,8 @@ for (const where of ['/', '/?phone']) {
     await expect(page.locator('#toast')).toContainText('Pinned to the top.');
     await expect(cards.first()).toHaveAttribute('data-id', id);
     await expect(card.locator('.card-pin')).toHaveAttribute('aria-pressed', 'true');
+    // The first press on the wall also fetches the press-and-hold options: let them land, or the reload cuts them off.
+    await page.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.endsWith('/logic/hold-html.mjs') && r.responseEnd > 0));
     await page.reload();
     await expect(card.locator('.card-pin')).toHaveAttribute('aria-pressed', 'true'); // kept
     await card.locator('.card-pin').click();

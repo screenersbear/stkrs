@@ -2,7 +2,7 @@
 // photos and files; Grow and a picked phase write their own lines; a ring plus on the card adds one from the wall.
 // Made-up pages and files only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press } from './_helpers.mjs';
+import { watch, jot, press, started } from './_helpers.mjs';
 
 const sheet = { name: 'made-up shot list.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up shot list\n') };
 // Where the log has its own tab at the top (a narrow screen), Log shows it.
@@ -21,6 +21,7 @@ for (const where of ['/']) { // both projects: the Mac and the phone
   test(`${where}: an update is kept with its date and file, changed, and x'd out after the popup asks`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
+    await started(page);
     const log = await openManifesto(page);
     await expect(log.locator(':scope > .sh')).toHaveText('Log · 0 updates');
     await log.locator('.log-file-pick').setInputFiles([sheet]);
@@ -56,6 +57,7 @@ for (const where of ['/']) { // both projects: the Mac and the phone
 
 test('Shift-Return makes a new line in an update; Return keeps it', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   const log = await openManifesto(page);
   await log.locator('#log-words').fill('Made-up first line');
   await log.locator('#log-words').press('Shift+Enter');
@@ -66,6 +68,7 @@ test('Shift-Return makes a new line in an update; Return keeps it', async ({ pag
 
 test('the ring plus on a page card adds an update from the wall', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   const card = page.locator('#view-wall .card', { hasText: 'Manifesto lines' });
   await expect(page.locator('#view-wall .card', { hasText: 'Call with Nadia' }).locator('.card-log-add')).toHaveCount(0); // a note has none
   const box = await card.boundingBox();
@@ -85,6 +88,7 @@ test('the ring plus on a page card adds an update from the wall', async ({ page 
 
 test('Page starts the log with what the note was; a picked phase writes a line', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await jot(page, 'Made-up mood board idea');
   await expect(page.locator('.ask')).toHaveCount(0); // the title popup has gone before the next press
   await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).locator('.card-open').click();
@@ -122,6 +126,7 @@ test('Page starts the log with what the note was; a picked phase writes a line',
 
 test('a note\'s Next phase heading reads bigger than the small labels; a page shows its phase path instead', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await openManifesto(page);
   await expect(page.locator('.sheet .phase-line')).toHaveCount(0); // a page: the path line (handoff 14)
   await expect(page.locator('.sheet .trail .tstop.this .tname')).toHaveText('Idea'); // its newsletter mark counts as kept here (20)
@@ -136,6 +141,7 @@ test('a note\'s Next phase heading reads bigger than the small labels; a page sh
 
 test('on the Mac the log sits beside the writing (under it in a narrow window), with no tabs', async ({ page }, info) => {
   await page.goto('/');
+  await started(page);
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await page.locator('.sheet').evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished))); // opened all the way
   await expect(page.locator('.sheet .page-tabs')).toBeHidden(); // the tabs are the phone's alone (Starky, 2026-12-13)
@@ -148,6 +154,7 @@ test('on the Mac the log sits beside the writing (under it in a narrow window), 
 
 test('the phone: Writing / Log tabs at the top of a page', async ({ page }) => {
   await page.goto('/?phone');
+  await started(page);
   await jot(page, 'Made-up phone page', { asPage: true });
   await page.locator('#view-wall .card', { hasText: 'Made-up phone page' }).locator('.card-open').click();
   // Starky, 2026-12-12: the log one press away at the top, never a scroll to the bottom.
@@ -167,6 +174,7 @@ test('the phone: Writing / Log tabs at the top of a page', async ({ page }) => {
 test('on the Mac, Move on a page is the whole view: no squashed log strip under it', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-chrome', 'the Mac popup only');
   await page.goto('/');
+  await started(page);
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
   await expect(page.locator('.sheet .move-panel .start-project')).toBeVisible();
@@ -181,6 +189,7 @@ test('Mac: a page\'s update bar is one line at the top of its log column, never 
   test.skip(info.project.name !== 'desktop-chrome', 'the Mac popup');
   await page.setViewportSize({ width: 1300, height: 860 });
   await page.goto('/');
+  await started(page);
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up bar project');
   await page.keyboard.press('Enter');
@@ -208,6 +217,7 @@ test('Mac: a page\'s update bar is one line at the top of its log column, never 
 
 test('phone: no bar on the Writing tab; on the Log tab it is pinned at the foot in the buttons\' place', async ({ page }) => {
   await page.goto('/?phone');
+  await started(page);
   await jot(page, 'Made-up phone bar page', { asPage: true });
   await page.locator('#view-wall .card', { hasText: 'Made-up phone bar page' }).locator('.card-open').click();
   const sheet = page.locator('.sheet.show');

@@ -2,7 +2,7 @@
 // that at the creation step and with editing later"). Made-up files only.
 import { test, expect } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, started } from './_helpers.mjs';
 
 // A made-up 8x6 photo (a plain violet PNG, built here), and a made-up text file.
 function madeUpPng(width, height) {
@@ -27,6 +27,7 @@ for (const where of ['/', '/?phone']) {
   test(`${where}: a photo picked on the jot bar goes on the new note's card and into the open note`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
+    await started(page);
     await page.locator('#jot-title').click(); // files are picked in the open box (handoff 15)
     await page.locator('#jot-file').setInputFiles([photo, sheet]);
     await expect(page.locator('#jot-picked .picked')).toHaveText(['Made Up Photo.png×', 'call sheet.txt×']);
@@ -66,6 +67,7 @@ for (const where of ['/', '/?phone']) {
 
 test('a note of only a photo is kept, and called Photo', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await page.locator('#jot-file').setInputFiles([photo]);
   await jot(page, '');
   await expect(page.locator('#view-wall .card .card-open', { hasText: /^Photo$/ })).toHaveCount(1);
@@ -77,6 +79,7 @@ for (const where of ['/?phone', '/']) {
   test(`opened at ${where}: a note of only a photo has no big empty space above the photo`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(where);
+    await started(page);
     await page.locator('#jot-file').setInputFiles([photo]);
     await jot(page, '');
     await page.locator('#view-wall .card .card-open', { hasText: /^Photo$/ }).click();

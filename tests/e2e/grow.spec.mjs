@@ -3,13 +3,14 @@
 // box"). It still asks first, in a popup in the middle of the screen (Starky, 2026-12-06: "I hit grow and it removed my
 // list"). Same card, same place; Undo turns it back. Notes that grew a page beside them before keep their corner and route.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press, showMore } from './_helpers.mjs';
+import { watch, jot, press, showMore, started } from './_helpers.mjs';
 
 for (const where of ['/', '/?phone']) {
   const look = where === '/' ? 'Mac' : 'Phone';
   test(`${look}: Page asks first, turns a checklist into a page where it is, and Undo turns it back`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
+    await started(page);
     await jot(page, 'Studio kit\n- [ ] haze\n- [x] sandbags');
     const all = page.locator('#view-wall .card');
     await expect(all.filter({ hasText: 'Studio kit' })).toHaveCount(1);
@@ -51,6 +52,7 @@ for (const where of ['/', '/?phone']) {
 
 test('Page asked, then Not now or Escape: nothing changes, the note stays open', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await jot(page, 'Light ideas\n- [ ] bounce');
   await page.locator('#view-wall .card', { hasText: 'Light ideas' }).locator('.card-open').click();
   const kind = await page.locator('.sheet .about b').innerText();
@@ -68,6 +70,7 @@ test('Page asked, then Not now or Escape: nothing changes, the note stays open',
 
 test('Undo after writing on the new page: it stays a page, words kept', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await jot(page, 'Made-up: a line to write on');
   await page.locator('#view-wall .card', { hasText: 'Made-up: a line to write on' }).locator('.card-open').click();
   await press(page, 'grow');
@@ -84,6 +87,7 @@ test('Undo after writing on the new page: it stays a page, words kept', async ({
 // Notes that grew a page beside them before handoff 21 keep their folded corner and dotted route (Starky, 2026-12-07).
 test('an old note with a page grown beside it still has its folded corner and its route', async ({ page }) => {
   await page.goto('/');
+  await started(page);
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
   const made = '2026-12-10T10:00:00.000Z';
   const note = { id: '20261210-100000-oldn', made, changed: made, kind: 'note', shelf: 'Ideas', text: 'Made-up old note' };
