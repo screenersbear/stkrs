@@ -59,7 +59,7 @@ describe('footOf: the small grey line', () => {
   it('a page Grow made says so, and its card names the note it grew from', () => {
     const page = mk({ kind: 'page', text: 'One two', grewFrom: '20261202-140000-n0te' });
     expect(footOf(page, NOW)).toBe('Page · grew from a note');
-    expect(cardHtml(page, NOW)).toContain('data-shelf="Video" style="--shelf: #6B3FD9" data-grew="20261202-140000-n0te">');
+    expect(cardHtml(page, NOW)).toContain('data-shelf="Video" style="--shelf: #6B3FD9; --shelf-wash: #ECE6FA" data-grew="20261202-140000-n0te">');
     expect(cardHtml(mk({ kind: 'page', text: 'x' }), NOW)).not.toContain('data-grew');
   });
   it('a checklist or points with nothing in them fall back to what it became, or today', () => {
@@ -121,7 +121,7 @@ describe('contentsOf: what the card shows', () => {
 describe('cardHtml: one card', () => {
   it('its dot and shelf, the title as the button that opens it, the contents, the foot', () => {
     const card = cardHtml(mk({ text: '<b>Reel</b> & more\nsecond' }), NOW);
-    expect(card.startsWith('<article class="card" data-id="20261202-140001-aaaa" data-shelf="Video" style="--shelf: #6B3FD9"><p class="card-top">')).toBe(true); // washed in its shelf color (handoff 9A)
+    expect(card.startsWith('<article class="card" data-id="20261202-140001-aaaa" data-shelf="Video" style="--shelf: #6B3FD9; --shelf-wash: #ECE6FA"><p class="card-top">')).toBe(true); // washed in its shelf color (handoff 9A)
     expect(card).toContain('fill="#6B3FD9"');
     expect(card).toContain('<span>Video</span><button type="button" class="ring-btn card-pin"');
     expect(card).toContain('<h3 class="card-title" data-want="l" data-size="l"><button type="button" class="card-open" data-open="20261202-140001-aaaa" aria-label="&lt;b&gt;Reel&lt;/b&gt; &amp; more. a line, Video, today">&lt;b&gt;Reel&lt;/b&gt; &amp; more</button></h3>');
@@ -190,7 +190,14 @@ describe('columns', () => {
     expect(columnsFor(1300)).toBe(5);
     expect(columnsFor(5000)).toBe(6);
   });
-  it('bad widths are narrow', () => {
+  it('one when the wall is very narrow (a project on an iPad held sideways)', () => {
+    expect(columnsFor(290)).toBe(1);
+    expect(columnsFor(1)).toBe(1);
+    expect(columnsFor(399)).toBe(1);
+    expect(columnsFor(400)).toBe(2);
+  });
+  it('bad widths, and a box not laid out yet, are narrow', () => {
+    expect(columnsFor(0)).toBe(2);
     expect(columnsFor(undefined)).toBe(2);
     expect(columnsFor('wide')).toBe(2);
     expect(columnsFor(-50)).toBe(2);

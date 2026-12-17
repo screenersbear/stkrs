@@ -44,6 +44,9 @@ for (const size of sizes) {
       expect(sheet.width).toBe(size.viewport.width);
       expect(sheet.height).toBe(size.viewport.height);
       await expect(page.locator('.sheet-back')).toBeHidden();
+      // Its buttons sit together at the left, like the Mac's popup, not spread edge to edge (2026-12-17).
+      const [first, second] = await Promise.all(['pin', 'attach'].map((act) => page.locator(`.sheet .acts [data-act="${act}"]`).boundingBox()));
+      expect(second.x - (first.x + first.width)).toBeLessThan(60);
       expect(await page.locator('#view-wall').evaluate((el) => getComputedStyle(el).overflowY)).toBe('hidden'); // the wall stays put
       await page.keyboard.press('Escape');
       await expect(page.locator('.sheet')).toHaveCount(0);
@@ -52,6 +55,27 @@ for (const size of sizes) {
     });
   });
 }
+
+// Held sideways, a project's wall sits between the shelves and the Stages column (2026-12-17): it took the phone's two
+// columns there, about 120px each, and broke "Shoots & looks" into four lines. The iPad counts columns like the Mac.
+test.describe('iPad landscape, a project', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, screen: { width: 1024, height: 768 }, hasTouch: true });
+  test('its wall has one column of cards, wide enough for a shelf name on one line', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }));
+    await page.goto('/?phone');
+    await jot(page, 'Made-up: a slow push-in by the window');
+    await page.locator('#view-wall .card .card-open').first().click();
+    await page.locator('.sheet .acts [data-act="move"]').click();
+    await page.locator('.sheet [data-into="new"]').click();
+    await page.locator('.sheet [data-act="close"]').first().click();
+    await page.locator('#view-wall .folder:not(.folder-new) .card-open').click();
+    await expect(page.locator('#plog')).toBeVisible(); // the Stages column on the right
+    const cards = page.locator('#view-wall .cards').first();
+    await expect(cards).toHaveCSS('--cols', '1');
+    const label = await page.locator('#view-wall .card .card-top span').first().boundingBox();
+    expect(label.height).toBeLessThan(24); // one line
+  });
+});
 
 test.describe('a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } });

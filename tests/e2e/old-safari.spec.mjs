@@ -51,6 +51,30 @@ test('the old copy runs the wall: notes kept once, a card opens, the pin pins', 
   expect(problems).toEqual([]);
 });
 
+// Safari 12 cannot read :has() or color-mix() (Starky, 2026-12-17: "look over the iPad version ... with all the new
+// changes"). The copy names a class in each :has()'s place and its code puts it on the boxes; the cards' wash is
+// worked out in the code, so no color-mix is needed.
+test('the old copy has no :has() and puts its classes on the right boxes; cards keep their shelf wash', async ({ page }) => {
+  await serveOld(page);
+  await page.goto('/?phone&old');
+  await expect(page.locator('html')).toHaveClass(/\bold\b/);
+  for (const file of ['wall.css', 'log.css', 'stages.css', 'projects.css']) {
+    expect(readFileSync(join(site, 'old/styles', file), 'utf8')).not.toContain(':has(');
+  }
+  const rules = await page.evaluate(() => window.stkrsHas);
+  expect(rules.length).toBeGreaterThan(5);
+  await jot(page, 'Made-up: a page with a log', { asPage: true });
+  const card = page.locator('#view-wall .card:not(.folder):not(.card-row)').first();
+  const logRule = rules.find((r) => r.subject === '.card' && r.arg === '.card-log-add');
+  await expect(card).toHaveClass(new RegExp(`\\b${logRule.cls}\\b`)); // the page card's ring plus sits in its corner
+  const wash = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(wash).not.toBe('rgb(255, 255, 255)'); // washed in its shelf color, not white
+  await card.locator('.card-open').click();
+  await expect(page.locator('.sheet.show .page-cols')).toBeVisible();
+  const colsRule = rules.find((r) => r.subject === '.sheet-body' && r.arg === '> .page-cols');
+  await expect(page.locator('.sheet.show > .sheet-body')).toHaveClass(new RegExp(`\\b${colsRule.cls}\\b`));
+});
+
 test('today\'s browsers never load the old copy', async ({ page }) => {
   const loaded = [];
   page.on('request', (r) => loaded.push(new URL(r.url()).pathname));

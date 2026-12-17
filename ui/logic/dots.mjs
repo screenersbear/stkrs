@@ -46,8 +46,20 @@ export function withTint(scrap, id, now) {
   const tint = TINT_IDS.includes(id) ? id : id === '' ? '' : (scrap.tint ?? '');
   return tint === (scrap.tint ?? '') ? scrap : { ...scrap, tint, changed: now };
 }
-// The card's style: its shelf color (the wash and the dot) and, with a tint, the paper that replaces the wash.
-export const cardStyle = (scrap) => `--shelf: ${dotColor(scrap?.shelf)}${tintHex(scrap) ? `; --wash: ${tintHex(scrap)}` : ''}`;
+// The wash a card takes from its shelf color: 13% of the color in white (handoff 9A), worked out here and not with
+// color-mix() in the styles, which the iPad mini's Safari 12 cannot read (it showed every card white, 2026-12-17).
+// A color that is not #RRGGBB washes to white.
+export function shelfWash(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex ?? ''));
+  if (!m) return '#FFFFFF';
+  const mix = (at) => Math.round(parseInt(m[1].slice(at, at + 2), 16) * 0.13 + 255 * 0.87);
+  return `#${[0, 2, 4].map((at) => mix(at).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+// The card's style: its shelf color (the dot), the wash from it and, with a tint, the paper that replaces the wash.
+export function cardStyle(scrap) {
+  const shelf = dotColor(scrap?.shelf);
+  return `--shelf: ${shelf}; --shelf-wash: ${shelfWash(shelf)}${tintHex(scrap) ? `; --wash: ${tintHex(scrap)}` : ''}`;
+}
 
 export const CUTS = Object.freeze({ note: 'full', points: 'dot', list: 'half', page: 'ring' });
 export const cutOf = (kind) => CUTS[kind] ?? 'full';

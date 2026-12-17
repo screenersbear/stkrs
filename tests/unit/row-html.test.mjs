@@ -23,7 +23,7 @@ describe('shortDate', () => {
 describe('rowHtml', () => {
   it('washed in its shelf color: its kind dot, its first line as the button that opens it, the date', () => {
     const html = rowHtml(mk());
-    expect(html.startsWith('<article class="card card-row" data-id="20261119-100000-aaaa" data-shelf="Shoots &amp; looks" style="--shelf: #FF8A3D"><svg class="dot"')).toBe(true);
+    expect(html.startsWith('<article class="card card-row" data-id="20261119-100000-aaaa" data-shelf="Shoots &amp; looks" style="--shelf: #FF8A3D; --shelf-wash: #FFF0E6"><svg class="dot"')).toBe(true);
     expect(html).toContain('<h3 class="row-title"><button type="button" class="card-open" data-open="20261119-100000-aaaa" aria-label="the models should be to help all of us. a line, Shoots &amp; looks, 19 Nov">the models should be to help all of us</button></h3>');
     expect(html).toContain('<span class="row-date">19 Nov</span></article>');
   });

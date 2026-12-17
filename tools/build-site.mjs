@@ -6,7 +6,8 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFi
 import { dirname, join, relative } from 'node:path';
 import { buildSync } from 'esbuild';
 import { transform as transformCss } from 'lightningcss';
-import { addFlexGaps, expandInset, oldEntry, oldPathOf, oneMoreStepUp } from '../engine/logic/old-safari.mjs';
+import { addFlexGaps, boxKinds, pushedRight, expandInset, oldEntry, oldPathOf, oneMoreStepUp } from '../engine/logic/old-safari.mjs';
+import { lowerHas } from '../engine/logic/old-has.mjs';
 
 const OLD_SAFARI = 12 << 16; // lightningcss writes versions as major << 16
 const out = process.argv[2];
@@ -15,23 +16,26 @@ rmSync(out, { recursive: true, force: true });
 cpSync('ui', out, { recursive: true });
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walk(join(dir, name)) : [join(dir, name)]));
-let count = 0;
-for (const file of walk('ui')) {
-  const path = relative('ui', file);
-  const to = oldPathOf(path);
-  if (!to || !path.endsWith('.css')) continue;
-  const text = readFileSync(file, 'utf8');
-  const made = oneMoreStepUp(expandInset(addFlexGaps(transformCss({ filename: path, code: Buffer.from(text), targets: { safari: OLD_SAFARI, ios_saf: OLD_SAFARI } }).code.toString())));
-  mkdirSync(dirname(join(out, to)), { recursive: true });
-  writeFileSync(join(out, to), made);
-  count += 1;
+// Every style sheet through lightningcss first, so a gap set in one sheet on a box made flex in another is still seen.
+const sheets = walk('ui').map((file) => ({ path: relative('ui', file), file })).filter(({ path }) => oldPathOf(path) && path.endsWith('.css'))
+  .map(({ path, file }) => ({ path, css: transformCss({ filename: path, code: readFileSync(file), targets: { safari: OLD_SAFARI, ios_saf: OLD_SAFARI } }).code.toString() }));
+const all = sheets.map((s) => s.css).join('\n');
+const kinds = boxKinds(all);
+const pushed = pushedRight(all);
+const hasRules = []; // each :has() of every sheet, as a class old/app.js puts on the boxes (engine/logic/old-has.mjs)
+for (const { path, css } of sheets) {
+  const made = oneMoreStepUp(expandInset(addFlexGaps(lowerHas(css, hasRules).css, kinds, pushed)));
+  mkdirSync(dirname(join(out, oldPathOf(path))), { recursive: true });
+  writeFileSync(join(out, oldPathOf(path)), made);
 }
+const count = sheets.length;
 
 // All the code, the fixes first, in one plain script: no modules, no import(), nothing for iOS 12 to fetch one by one.
 buildSync({
   stdin: { contents: oldEntry(), resolveDir: 'ui', sourcefile: 'old-entry.js' },
   bundle: true, format: 'iife', target: 'safari12', supported: { destructuring: true }, charset: 'utf8',
   define: { 'import.meta.url': '"/old/app.js"' }, // app.js starts only as the copy when the page chose it
+  banner: { js: `window.stkrsHas = ${JSON.stringify(hasRules)};` }, // read by the fixes, before the app starts
   outfile: join(out, 'old/app.js'), logLevel: 'error',
 });
-console.log(`Site built in ${out}: ${count} styles and one script (old/app.js) also written for older Safari in old/.`);
+console.log(`Site built in ${out}: ${count} styles (${hasRules.length} :has() made classes) and one script (old/app.js) also written for older Safari in old/.`);

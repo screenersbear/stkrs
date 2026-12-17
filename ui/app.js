@@ -7,7 +7,7 @@ import { makeWindowBar } from './components/window-bar.js';
 import { wireCapture } from './components/capture.js';
 import { toast } from './components/toast.js';
 import { openNow, sheetOpen } from './components/sheet.js';
-import { renderSide, renderWall } from './pages/wall.js';
+import { renderSide, renderWall, repackCards } from './pages/wall.js';
 import { renderRoutes } from './pages/routes.js';
 import { renderNotebook } from './pages/notebook.js';
 import { viewKey, viewOf } from './logic/notebook.mjs';
@@ -86,7 +86,7 @@ function render() {
   } else if (book === 'notebook') {
     showNotebook(project, only);
   } else if (state.view === 'wall') {
-    renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.mode === 'phone',
+    renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.look === 'phone',
       paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), hold: { ...ctx, open: openToType },
       onNewProject: () => makeProject(projectCtx, enterProject) });
     showFiles($('view-wall'), state.store); // the photos on the cards
@@ -153,7 +153,8 @@ function paintLog(project, logTab) {
   const small = state.look === 'phone' || innerWidth <= 900;
   if (!project || (state.look === 'phone' && !logTab)) { root.removeAttribute('data-plog'); $('plog').hidden = true; return undefined; }
   const deps = { ...ctx, onStage: (what) => onStage(project, what), onOpen: (id) => open(id, { typeNow: false }), picked: () => stageShown(project, state.stage) };
-  return import('./pages/project-log.js').then((m) => { if (openProject()?.id === project.id) m.paintProjectLog(openProject(), { wall: $('view-wall'), side: $('plog'), small, deps }); });
+  // Then the cards are packed again: the column took its width from the wall (an iPad held sideways, 2026-12-17).
+  return import('./pages/project-log.js').then((m) => { if (openProject()?.id === project.id) { m.paintProjectLog(openProject(), { wall: $('view-wall'), side: $('plog'), small, deps }); repackCards($('view-wall'), state.look === 'phone'); } });
 }
 
 async function reload() {

@@ -34,7 +34,7 @@ export function stageHeadHtml(project, i, count, { phone = false } = {}) {
   const s = tidyStages(project.stages)[i];
   if (!s) return '';
   const n = Math.max(0, Math.floor(Number(count) || 0));
-  const empty = n ? '' : `<p class="stage-empty">Nothing in this stage yet.${i > 0 ? `<br>Earlier stages are ${phone ? 'in Stages' : 'on the right'}.` : ''}</p>`;
+  const empty = n ? '' : `<p class="stage-empty">Nothing in this stage yet.${i > 0 ? `<br>Earlier stages are ${phone ? 'in Stages' : '<span class="on-right">on the right</span><span class="below">below</span>'}.` : ''}</p>`;
   return `<div class="shelf-head stage-head">${dotSvg({}, 30)}`
     + `<p class="shelf-head-name"><span class="sh">Stage ${i + 1} · ${n} ${n === 1 ? 'sticker' : 'stickers'}</span><b>${esc(s.name)}</b></p>`
     + `<button type="button" class="shelf-head-clear" data-stage-pick=""><span class="sh">All stages</span><span class="ring-btn" aria-hidden="true">${icon('close')}</span></button>${empty}</div>`;

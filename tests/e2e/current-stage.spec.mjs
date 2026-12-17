@@ -43,7 +43,11 @@ for (const where of ['/', '/?phone']) {
     if (!mac) await page.locator('.nb-tab[data-nb="wall"]').click();
     await expect(page.locator('.stage-head')).toContainText('Stage 2 · 0 stickers'); // the new stage at once, empty
     await expect(page.locator('.stage-head b')).toHaveText('Shoot');
-    await expect(page.locator('.stage-empty')).toHaveText(`Nothing in this stage yet.Earlier stages are ${mac ? 'on the right' : 'in Stages'}.`);
+    if (mac) { // a wide window: the Stages column is on the right (in a narrow one, below; 2026-12-17)
+      await expect(page.locator('.stage-empty')).toContainText('Nothing in this stage yet.Earlier stages are ');
+      await expect(page.locator('.stage-empty .on-right')).toBeVisible();
+      await expect(page.locator('.stage-empty .below')).toBeHidden();
+    } else await expect(page.locator('.stage-empty')).toHaveText('Nothing in this stage yet.Earlier stages are in Stages.');
     await expect(cards(page)).toHaveCount(0);
 
     await jot(page, 'Made-up: shoot sticker');
