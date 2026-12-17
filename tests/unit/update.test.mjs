@@ -39,7 +39,7 @@ describe('when STKRS may restart', () => {
 describe('the update rules', () => {
   it('keeps its files in the support folder, the code apart from ~/Developer', () => {
     const at = updateFiles('/s');
-    expect(at).toEqual({ source: '/s/source', version: '/s/version.txt', running: '/s/running.txt', skip: '/s/skip.txt', updater: '/s/app/bin/stkrs-updater.mjs', log: '/s/logs/update.log' });
+    expect(at).toEqual({ source: '/s/source', version: '/s/version.txt', running: '/s/running.txt', skip: '/s/skip.txt', updater: '/s/app/bin/stkrs-updater.mjs', log: '/s/logs/update.log', lock: '/s/updating.txt' });
     expect(updateFiles(undefined).skip).toBe('skip.txt');
     expect(REPO_URL).toBe('https://github.com/screenersbear/stkrs.git');
     expect([LOOK_EVERY_MS, SILENT_MS, SKIP_MS]).toEqual([5 * MIN, 30 * MIN, 24 * 60 * MIN]);
@@ -203,6 +203,24 @@ describe('putting it in place', () => {
     expect(w.install(bad).status).toBe(1);
     expect(w.has(w.files.version)).toBe(w.first);
     expect(w.has(w.files.log)).toMatch(/no swiftc[\s\S]*nothing was changed/);
+  });
+  it('works one at a time', () => {
+    const w = world('busy');
+    writeFileSync(w.files.lock, `${process.pid}\n`); // this test runner stands in for an updater at work
+    expect(w.install('a'.repeat(40)).status).toBe(0);
+    expect(w.has(w.files.log)).toMatch(/another update is still at work/);
+    expect(w.has(w.files.version)).toBe(w.first);
+    writeFileSync(w.files.lock, '999999999\n'); // one that is gone does not count
+    expect(w.install('b'.repeat(40)).status).toBe(1);
+    expect(w.has(w.files.log)).toMatch(/updating from/);
+    expect(existsSync(w.files.lock)).toBe(false);
+  });
+  // macOS' pgrep and pkill skip their own parents, and the app is one when STKRS runs Setup itself: without -a the
+  // update swapped the files under a running app, which never restarted (2026-12-17).
+  it('Setup finds and stops the app it runs under', () => {
+    const lines = readFileSync('Setup.command', 'utf8').split('\n').filter((line) => /\bp(grep|kill) /.test(line) && !line.trim().startsWith('#'));
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) for (const call of line.match(/\bp(?:grep|kill) [^;|&]*/g)) expect(call, call).toMatch(/^p(grep|kill) -a /);
   });
   it('takes only a version', () => {
     const w = world('odd');
