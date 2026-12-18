@@ -49,3 +49,22 @@ for (const width of [320, 390]) {
     for (const box of await page.locator('.sheet .path .stop').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right))) expect(box).toBeLessThanOrEqual(width);
   });
 }
+
+// With the keyboard up the note ends at the keyboard, but iPhone's own bar (up, down, done) floats see-through above
+// it: the strip under the note stays paper, never the wall's cards showing through (Starky, 2026-12-18).
+test('the strip between an open note and the keyboard is paper, not the wall', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/?phone');
+  await jot(page, 'Made-up: a note to copy a link from');
+  await jot(page, 'Made-up: a card that must stay hidden');
+  await page.locator('#view-wall .card', { hasText: 'a note to copy' }).locator('.card-open').click();
+  const sheet = page.locator('.sheet');
+  await expect(sheet).toBeVisible();
+  // What iOS does when the keyboard comes up: the note shrinks to the part of the screen left above it.
+  await sheet.evaluate((e) => { e.style.setProperty('--sheet-h', '400px'); e.setAttribute('data-keys', ''); });
+  const under = await page.evaluate(() => {
+    const at = document.elementFromPoint(195, 460);
+    return at?.closest('.sheet') ? 'sheet' : at?.className || at?.tagName;
+  });
+  expect(under).toBe('sheet');
+});

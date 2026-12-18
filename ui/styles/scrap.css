@@ -14,6 +14,9 @@ html.phone .sheet { width: 100vw; border-left: 0; }
    keyboard is up, so the words being written stay in sight (Starky, 2026-12-16). */
 html.phone .sheet:not(.docked) { top: var(--sheet-t, 0px); bottom: auto; height: var(--sheet-h, 100%); }
 html.phone .sheet[data-keys] { padding-bottom: 0; }
+/* Paper below it to the screen's foot: iPhone's own see-through bar above the keyboard never shows the wall's cards
+   (Starky, 2026-12-18). */
+html.phone .sheet:not(.docked)::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 100vh; background: var(--paper); }
 html.phone .sheet[data-keys] > .acts, html.phone .sheet[data-keys] > .tint-panel { display: none; }
 html.phone .sheet-back { display: none; }
 html.mac .sheet { top: var(--bar); right: var(--edge); bottom: var(--edge); border-radius: 0 0 11px 0; }
