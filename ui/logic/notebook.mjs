@@ -29,6 +29,14 @@ export function pageMeta(page) {
   return [plural(wordCount(wordsOfPage(page?.text)), 'word'), updates ? plural(updates, 'update') : '', day].filter(Boolean).join(' · ');
 }
 
+// Room for a page beside the list (2026-12-20: on half his PC screen it was a sliver). width: the window's; sideHidden:
+// the shelves folded to their spine. Narrower than DOCK_ROOM, a page opens over the window instead.
+export const DOCK_ROOM = 700;
+export function dockFits(width, sideHidden = false) {
+  const w = Number(width) || 0;
+  return (w <= 900 ? w : w - (sideHidden ? 46 : 390) - 340) >= DOCK_ROOM;
+}
+
 // The view he left a project in, read from where the page keeps it per device ('wall' unless it is 'notebook').
 export const viewKey = (id) => `stkrs-project-view-${id}`;
 export const viewOf = (saved) => (saved === 'notebook' ? 'notebook' : 'wall');
