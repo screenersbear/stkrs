@@ -167,6 +167,13 @@ function Make-Link($path, $more, $words) {
 foreach ($folder in @([Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("Desktop"))) {
   Make-Link (Join-Path $folder "STKRS.lnk") "" "Loose thoughts that grow into finished work"
 }
+# STKRS's own name and icon on the taskbar, not Edge's (windows/taskbar.ps1; start.ps1 marks the window itself).
+try {
+  . (Join-Path $App "windows\taskbar.ps1")
+  foreach ($folder in @([Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("Desktop"))) {
+    Set-StkrsShortcutId (Join-Path $folder "STKRS.lnk")
+  }
+} catch { Write-Host "STKRS works, but the taskbar may show it as Edge ($_)" }
 # At login STKRS starts with no window, so it keeps syncing while the PC is on (as the Mac's menu bar app does).
 Make-Link (Join-Path ([Environment]::GetFolderPath("Startup")) "STKRS.lnk") " -Background" "Keeps STKRS syncing"
 

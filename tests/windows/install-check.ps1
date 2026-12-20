@@ -5,7 +5,7 @@
 #   - a note already in the repo shows on the PC;
 #   - a note saved on the PC reaches the repo, as "From the PC";
 #   - a note pushed from elsewhere (as the Mac or the phone would) shows on the PC within seconds;
-#   - the Start menu, desktop and login shortcuts are there, and a second run of the install line changes nothing.
+#   - the Start menu, desktop and login shortcuts are there, the window shows as STKRS on the taskbar (not Edge), and a second run of the install line changes nothing.
 # Writes a picture of the window to reports/windows (uploaded with the run).
 param([string]$Ref = "main")
 $ErrorActionPreference = "Stop"
@@ -109,6 +109,17 @@ foreach ($folder in @([Environment]::GetFolderPath("Programs"), [Environment]::G
   if (-not (Test-Path (Join-Path $folder "STKRS.lnk"))) { Fail "no STKRS shortcut in $folder" }
 }
 Write-Host "Start menu, desktop and login shortcuts are there"
+
+# On the taskbar it is STKRS with its icon, not Microsoft Edge: the shortcuts and the window share STKRS's own app id.
+. (Join-Path $support "app\windows\taskbar.ps1")
+foreach ($folder in @([Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("Desktop"))) {
+  $id = Get-StkrsShortcutId (Join-Path $folder "STKRS.lnk")
+  if ($id -ne $StkrsAppId) { Fail "the shortcut in $folder isn't marked as STKRS for the taskbar (it says '$id')" }
+}
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $support "app\windows\start.ps1")
+$marked = Within 30 { $ids = Get-StkrsWindowIds; $ids.Count -gt 0 -and -not ($ids | Where-Object { $_ -ne $StkrsAppId }) }
+if (-not $marked) { Fail "the STKRS window isn't marked as STKRS for the taskbar (windows: $((Get-StkrsWindowIds) -join ', '))" }
+Write-Host "On the taskbar it is STKRS, not Edge"
 
 # A picture of the window, as the PC shows it (Edge, as the shortcut opens it).
 $shots = Join-Path $root "reports\windows"

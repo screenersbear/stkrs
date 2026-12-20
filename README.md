@@ -121,7 +121,8 @@ it again any time; it changes nothing that is already right.
 STKRS on the PC is the same engine and page as on the Mac, in Edge's app window (no tabs, no address bar). At login it
 starts with no window and keeps syncing while the PC is on. A small keeper (`bin/stkrs-keeper.mjs`) starts the engine
 again if it stops, and every half hour fetches the newest STKRS from this repo, so a merged change reaches the PC with
-nothing to run. A note typed there says "From your PC". The Mac and the phone need nothing new.
+nothing to run. A note typed there says "From your PC". On the taskbar it is STKRS with its own icon, not Edge
+(`windows/taskbar.ps1` gives the window and the shortcuts STKRS's own app id), so pinning it pins STKRS. The Mac and the phone need nothing new.
 
 ## On the phone
 
