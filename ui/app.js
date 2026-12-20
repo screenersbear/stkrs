@@ -10,7 +10,7 @@ import { openNow, sheetOpen } from './components/sheet.js';
 import { renderSide, renderWall, repackCards } from './pages/wall.js';
 import { renderRoutes } from './pages/routes.js';
 import { renderNotebook } from './pages/notebook.js';
-import { viewKey, viewOf } from './logic/notebook.mjs';
+import { dockFits, viewKey, viewOf } from './logic/notebook.mjs';
 import { openScrap } from './pages/scrap.js';
 import { openReviewNow, openSettings, weeklyReview } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
@@ -101,10 +101,11 @@ function render() {
 
 // A project's notebook (handoff 9B). On the Mac a page opens docked at the right, and the newest page is opened there
 // the first time the notebook is shown; on the phone a page opens full screen.
-// The Small window docks nothing: a page opens over it as a note does, and none opens by itself.
+// The Small window, or one too narrow for a page beside the list, docks nothing: a page opens over it as a note does.
 function showNotebook(project, only) {
   const mac = state.look !== 'phone';
-  const dock = mac && !root.classList.contains('small');
+  const dock = mac && !root.classList.contains('small') && dockFits(innerWidth, root.hasAttribute('data-side-hidden'));
+  if (!dock && openNow()?.docked) { const id = state.open; openNow().close(true); return open(id, { typeNow: false }); } // it stays open, over the window
   const pane = renderNotebook($('view-wall'), { scraps: only ? state.scraps.filter((s) => isProject(s) || only.has(s.id)) : state.scraps, project, open: openNow()?.docked ? state.open : '', mac, dock,
     onOpen: (id) => open(id, { typeNow: false, inside: dock ? pane : null }), onNewPage: () => newPage(project, dock ? pane : null) });
   showFiles($('view-wall'), state.store);

@@ -37,7 +37,7 @@ test('Mac Small window: a notebook page opens over the list, and Back closes it 
 });
 
 test('Mac: a page docked in the notebook closes when the window goes small, and stays closed back at full', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1600, height: 800 });
   await page.goto('/');
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
@@ -52,4 +52,42 @@ test('Mac: a page docked in the notebook closes when the window goes small, and 
   await expect(page.locator('html')).not.toHaveClass(/\bsmall\b/);
   await expect(page.locator('.sheet')).toHaveCount(0);
   await expect(page.locator('.nb-page')).toHaveCount(1);
+});
+
+// Starky, 2026-12-20, STKRS on half his PC screen: "look at how squished the page I opened was". With the shelves and
+// the Stages column out, a page docked beside the list was a sliver; there it opens over the window instead.
+async function intoNotebook(page) {
+  await page.goto('/');
+  await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
+  await page.locator('.sheet .acts [data-act="move"]').click();
+  await page.locator('.sheet [data-into="new"]').click();
+  await page.locator('.sheet [data-act="close"]').first().click();
+  await page.locator('#view-wall .folder:not(.folder-new) .card-open').click();
+  await page.locator('.nb-tab[data-nb="notebook"]').click();
+}
+
+test('Mac: in a half-screen window a notebook page opens over the window, wide enough to read', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.setViewportSize({ width: 1135, height: 800 });
+  await intoNotebook(page);
+  await expect(page.locator('.nb-page')).toHaveCount(1);
+  await expect(page.locator('.sheet')).toHaveCount(0); // nothing squeezed in beside the list
+  await page.locator('.nb-page').click();
+  const sheet = page.locator('.sheet.show');
+  await expect(sheet).not.toHaveClass(/docked/);
+  expect((await sheet.boundingBox()).width).toBeGreaterThan(600);
+  await sheet.locator('[data-act="close"]').click();
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('Mac: a docked page moves over the window when the window narrows, still open', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 800 });
+  await intoNotebook(page);
+  await expect(page.locator('.nb-sheet .sheet.docked')).toBeVisible();
+  await page.setViewportSize({ width: 1135, height: 800 });
+  const sheet = page.locator('.sheet.show');
+  await expect(sheet).not.toHaveClass(/docked/);
+  await expect(sheet).toBeVisible();
+  expect((await sheet.boundingBox()).width).toBeGreaterThan(600);
 });

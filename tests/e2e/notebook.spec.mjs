@@ -4,6 +4,9 @@
 import { test, expect } from '@playwright/test';
 import { watch, jot, press, logReady } from './_helpers.mjs';
 
+// A Mac window wide enough for a page beside the list (a narrower one opens it over the window: small-notebook.spec).
+test.use({ viewport: { width: 1440, height: 900 } });
+
 const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 
 // Puts a note from the made-up wall into a new project (Move, then New project) and opens that project.

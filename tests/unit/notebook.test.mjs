@@ -1,6 +1,6 @@
 // A PROJECT'S NOTEBOOK (handoff item 9B): its pages, then the stickers that are not pages yet. Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { VIEWS, notebookOf, pageMeta, viewKey, viewOf, viewSwitchHtml, notebookHtml } from '../../ui/logic/notebook.mjs';
+import { DOCK_ROOM, dockFits, VIEWS, notebookOf, pageMeta, viewKey, viewOf, viewSwitchHtml, notebookHtml } from '../../ui/logic/notebook.mjs';
 import { projectHeadHtml } from '../../ui/logic/project-html.mjs';
 import { headHtml } from '../../ui/logic/scrap-html.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
@@ -151,5 +151,32 @@ describe('a page with only updates', () => {
   it('is named Empty page, never by its Log heading', () => {
     const text = addUpdate('', { words: 'made-up update' }, new Date('2026-12-08T10:00:00.000Z'), 0);
     expect(notebookHtml([page(1, 3, { text })], P)).toContain('<b>Empty page</b>');
+  });
+});
+
+describe('dockFits (a page beside the list only where it has room)', () => {
+  it('docks in a wide window with the sidebar out', () => {
+    expect(dockFits(1600)).toBe(true);
+    expect(dockFits(390 + 340 + DOCK_ROOM)).toBe(true);
+  });
+  it('opens over a half-screen window, where the page would be a sliver', () => {
+    expect(dockFits(1135)).toBe(false);
+    expect(dockFits(1280)).toBe(false);
+    expect(dockFits(390 + 340 + DOCK_ROOM - 1)).toBe(false);
+  });
+  it('counts the thin spine, not the sidebar, once the sidebar is hidden', () => {
+    expect(dockFits(1280, true)).toBe(true);
+    expect(dockFits(1000, true)).toBe(false);
+  });
+  it('a narrow window (900 or less) has no sidebar or Stages column beside it', () => {
+    expect(dockFits(900)).toBe(true);
+    expect(dockFits(DOCK_ROOM)).toBe(true);
+    expect(dockFits(DOCK_ROOM - 1)).toBe(false);
+  });
+  it('bad input never docks', () => {
+    expect(dockFits()).toBe(false);
+    expect(dockFits('wide')).toBe(false);
+    expect(dockFits(-5)).toBe(false);
+    expect(dockFits(null, true)).toBe(false);
   });
 });
