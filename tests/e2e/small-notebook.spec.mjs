@@ -60,9 +60,8 @@ async function intoNotebook(page) {
   await page.goto('/');
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
-  await page.locator('.sheet [data-into="new"]').click();
-  await page.locator('.sheet [data-act="close"]').first().click();
-  await page.locator('#view-wall .folder:not(.folder-new) .card-open').click();
+  await page.locator('.sheet [data-into="new"]').click(); // it opens the new project by itself (handoff 22)
+  await expect(page.locator('#project-head')).toBeVisible();
   await page.locator('.nb-tab[data-nb="notebook"]').click();
 }
 
