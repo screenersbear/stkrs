@@ -1,22 +1,27 @@
 // A sheet: one scrap or Options. On the Mac it slides in over the wall from the right; on a phone it is the
 // whole screen. Escape, the back button or a press beside it closes it. One at a time. inside: an element to dock it in
 // instead (a project's notebook on the Mac, handoff 9B): no shade behind it, and the rest of the page stays usable.
-import { boxFit } from '../logic/jot.mjs';
+import { boxFit, revealBy } from '../logic/jot.mjs';
 
 let current = null;
 
 // A full phone sheet ends where the keyboard starts (the part visualViewport leaves), so the words being written stay
 // in sight; the buttons step aside while the keyboard is up (data-keys). Every sheet hears "fit" when the screen
-// changes, so an open note can size its words again (Starky, 2026-12-16).
+// changes, so an open note can size its words again (Starky, 2026-12-16). While the keyboard is up the page itself
+// never scrolls: iPhone scrolling it to show the line being typed carried the sheet up off the screen, leaving an empty
+// band above the keyboard, and made a new bullet at the foot jump up and down. The sheet keeps that line in sight
+// itself instead (Starky, 2026-12-20).
 function followScreen(el, phone) {
   const view = window.visualViewport;
   const fit = () => {
     if (phone) {
-      const at = boxFit({ inner: innerHeight, height: view ? view.height : innerHeight, top: view ? view.offsetTop : 0 });
+      const moved = scrollY > 0;
+      if (moved) scrollTo(0, 0); // the screen is back at its top now, whatever visualViewport still reports
+      const at = boxFit({ inner: innerHeight, height: view ? view.height : innerHeight, top: view && !moved ? view.offsetTop : 0 });
       el.style.setProperty('--sheet-h', `${at.height}px`);
       el.style.setProperty('--sheet-t', `${at.top}px`);
       el.toggleAttribute('data-keys', at.keys);
-      if (!at.keys && scrollY) scrollTo(0, 0); // the keyboard went down: put back any scroll it left behind
+      if (at.keys) requestAnimationFrame(() => reveal(el));
     }
     el.dispatchEvent(new Event('fit'));
   };
@@ -25,8 +30,37 @@ function followScreen(el, phone) {
   view?.addEventListener('scroll', fit);
   addEventListener('resize', fit);
   el.addEventListener('focusout', later);
-  if (phone) fit();
-  return () => { view?.removeEventListener('resize', fit); view?.removeEventListener('scroll', fit); removeEventListener('resize', fit); };
+  const show = () => requestAnimationFrame(() => reveal(el));
+  if (phone) { fit(); el.addEventListener('input', show); document.addEventListener('selectionchange', show); }
+  return () => { view?.removeEventListener('resize', fit); view?.removeEventListener('scroll', fit); removeEventListener('resize', fit); document.removeEventListener('selectionchange', show); };
+}
+
+// Where the line being typed is on screen: the caret's own box, or for an empty line or a text box its whole field.
+function caretBox(el) {
+  const field = document.activeElement;
+  if (!field || !el.contains(field)) return null;
+  if (field.tagName === 'TEXTAREA' || field.tagName === 'INPUT') {
+    if (field.selectionEnd < field.value.length) return null; // only the end is known without measuring every line
+    const r = field.getBoundingClientRect();
+    return { top: Math.max(r.top, r.bottom - 34), bottom: r.bottom };
+  }
+  const sel = getSelection();
+  if (!sel?.rangeCount) return null;
+  const range = sel.getRangeAt(0);
+  const r = range.getClientRects()[0] ?? range.getBoundingClientRect();
+  if (r.height) return r;
+  const node = sel.focusNode?.nodeType === 1 ? sel.focusNode : sel.focusNode?.parentElement;
+  return node && el.contains(node) ? node.getBoundingClientRect() : null;
+}
+
+// Scrolls the sheet's body so the line being typed stays in sight above the keyboard.
+function reveal(el) {
+  if (!el.hasAttribute('data-keys')) return;
+  const body = el.querySelector('.sheet-body');
+  const at = body && caretBox(el);
+  if (!at) return;
+  const box = body.getBoundingClientRect();
+  body.scrollTop += revealBy({ top: at.top, bottom: at.bottom, boxTop: box.top, boxBottom: box.bottom, margin: 16 });
 }
 
 // Gives { el, body, close }. onClose runs once, after it is gone.

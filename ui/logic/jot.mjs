@@ -120,3 +120,13 @@ export function roomBelow({ height, top, foot = 0 } = {}) {
 // picked files. Anywhere else, the pills, the title, the green around it, it moves nothing, so the page under the box
 // never scrolls (Starky, 2026-12-14: "trying to scroll on mobile pills from the top and breaks the window").
 export const mayDrag = ({ inBody = false, bodyScrolls = false, inPicked = false } = {}) => (inBody && bodyScrolls) || inPicked;
+
+// How far to scroll an open note so the line being typed (top/bottom) stays inside its box (boxTop/boxBottom) with
+// margin to spare: + down, - up, 0 when it is in sight or the input is bad (Starky, 2026-12-20).
+export function revealBy({ top, bottom, boxTop, boxBottom, margin = 0 } = {}) {
+  const [t, b, bt, bb, m] = [top, bottom, boxTop, boxBottom, margin].map(Number);
+  if (![t, b, bt, bb, m].every(Number.isFinite) || b <= t || bb <= bt) return 0;
+  if (b > bb - m) return Math.ceil(b - bb + m);
+  if (t < bt + m) return Math.floor(t - bt - m);
+  return 0;
+}
