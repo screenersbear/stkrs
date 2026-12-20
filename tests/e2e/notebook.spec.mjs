@@ -2,7 +2,7 @@
 // pages as a list with "Stickers · not pages yet" under them. On the Mac the page opens beside the list and New page
 // asks for its title; on the phone the jot bar makes a page and a page opens full screen. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press } from './_helpers.mjs';
+import { watch, jot, press, logReady } from './_helpers.mjs';
 
 const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 
@@ -11,7 +11,7 @@ async function intoProject(page, words) {
   await page.locator('#view-wall .card', { hasText: words }).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
   await page.locator('.sheet [data-into="new"]').click();
-  await page.locator('.sheet [data-act="close"]').first().click();
+  await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
   await folder(page).locator('.card-open').click();
   await expect(page.locator('#project-head')).toBeVisible();
 }
@@ -100,7 +100,8 @@ test('Phone: the jot bar makes a page, and a page opens full screen with Add an 
   await expect(sheet).not.toHaveClass(/docked/);
   await expect(sheet.locator('.head-project')).toHaveText('Made-up project');
   await expect(sheet.locator(':scope > .log-add')).toBeHidden(); // handoff 11: the bar lives with the log only
-  await sheet.locator('[data-page-tab="log"]').click();
+  await expect(sheet.locator('.page-tabs')).toHaveCount(0); // handoff 22: a new page is just writing
+  await sheet.locator('.acts [data-act="update"]').click(); // Update starts its log, on the Log tab
   await expect(sheet.locator(':scope > .log-add')).toBeVisible(); // pinned at the foot of the Log tab
   expect(problems).toEqual([]);
 });
@@ -117,6 +118,13 @@ test('Mac: a page docked in a project gets Writing / Log tabs; the Stages column
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await page.locator('.nb-page').first().click();
   const sheet = page.locator('.nb-sheet .sheet.docked');
+  await expect(sheet.locator('.page-tabs')).toHaveCount(0); // handoff 22: no tabs until it has a log
+  await sheet.locator('.acts [data-act="update"]').click(); // Update starts one, on the Log tab
+  await logReady(page);
+  await sheet.locator('#log-words').fill('Made-up: first update');
+  await sheet.locator('#log-words').press('Enter');
+  await expect(sheet.locator('[data-page-tab="log"]')).toHaveText('Log · 1');
+  await sheet.locator('[data-page-tab="words"]').click();
   await expect(sheet.locator('.trail')).toBeVisible(); // the phase path stays above the tabs
   await expect(sheet.locator('[data-page-tab="words"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(sheet.locator('.page-main')).toBeVisible();
@@ -135,7 +143,7 @@ test('Mac: a page docked in a project gets Writing / Log tabs; the Stages column
   expect(log.width).toBeLessThanOrEqual(561); // a reading column
   await words.fill('Made-up: tabs update');
   await words.press('Enter');
-  await expect(sheet.locator('[data-page-tab="log"]')).toHaveText('Log · 1');
+  await expect(sheet.locator('[data-page-tab="log"]')).toHaveText('Log · 2');
   await expect(page.locator('#plog .sc-stage.now')).toContainText('Made-up: tabs update'); // in the current stage
   await expect(page.locator('#plog .stage-col')).toBeVisible();
   await sheet.locator('[data-page-tab="words"]').click();

@@ -4,7 +4,7 @@
 // out of it. Each file keeps a plain header line: the new page `came_from: <id>` and `came_as: shoot`, the first
 // `became_pages: <id>`. So a thread can run idea, shoot, video, one page each. Pure; thread-html.mjs draws it.
 import { newId } from './ids.mjs';
-import { addUpdate, entriesOf, joinLog, splitLog, timeOf, wordsOfPage } from './page-log.mjs';
+import { addUpdate, entriesOf, joinLog, splitLog, timeOf, updateCount, wordsOfPage } from './page-log.mjs';
 import { onWall } from './scrap-format.mjs';
 import { addBecame, dropBecame, labelOf, shortLabel } from './became.mjs';
 import { placeBeside } from './grow.mjs';
@@ -242,3 +242,7 @@ export function phasesNow(scraps) {
   }
   return out;
 }
+
+// A page is just writing until it has a log (handoff 22): an update of his, a phase kept here (its parts) or a thread
+// of pages. Until then no tabs, no log, no update bar; the Update ring starts one.
+export const hasLog = (page, scraps) => page?.kind === 'page' && (updateCount(page.text) > 0 || phaseParts(page, scraps).length > 0 || threadOf(scraps, page).length > 1);

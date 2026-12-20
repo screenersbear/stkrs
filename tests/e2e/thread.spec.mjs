@@ -1,7 +1,7 @@
 // A THREAD OF PAGES (handoff item 12) and the stage offer (12B): a Next phase on a page can make the phase a page of
 // its own, joined to the first; in a project, the new page offers to start a stage of that name. Made-up pages only.
 import { test, expect } from '@playwright/test';
-import { watch, jotTitled, press } from './_helpers.mjs';
+import { watch, jotTitled, press, showLog } from './_helpers.mjs';
 
 async function newProject(page, name) {
   await page.locator('[data-new-project]').click();
@@ -19,10 +19,6 @@ async function pickPhase(page, what) {
   await page.locator(`.sheet [data-became="${what}"]`).click();
   await expect(page.locator('.sheet .phase-ask')).toBeVisible();
 }
-const showLog = async (page) => {
-  const tab = page.locator('.sheet [data-page-tab="log"]');
-  if (await tab.isVisible()) await tab.click();
-};
 const close = async (page) => {
   await page.locator('.sheet [data-act="close"]').click();
   await expect(page.locator('.sheet')).toBeHidden();

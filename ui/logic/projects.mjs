@@ -6,8 +6,6 @@
 // Pure; ui/pages/projects.js does the presses.
 import { newId } from './ids.mjs';
 import { onWall } from './scrap-format.mjs';
-import { shownTitle } from './words.mjs';
-import { placeOf } from './order.mjs';
 import { tidyTitle } from './titles.mjs';
 import { wordsOfPage, withWords } from './page-log.mjs';
 
@@ -32,6 +30,13 @@ export function projectsOf(scraps) {
   return (scraps ?? []).filter((s) => isProject(s) && onWall(s)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 }
 export const nameOf = (project) => project?.title || 'A project';
+
+// The project a press on this opens: a project itself, or the row a page left behind when it became its own project
+// (handoff 22) while that project is there. '' for anything else (it opens as a note).
+export function projectToOpen(scrap, scraps) {
+  if (isProject(scrap)) return scrap.id;
+  return scrap?.nowProject && (scraps ?? []).some((s) => s.id === scrap.nowProject && isProject(s)) ? scrap.nowProject : '';
+}
 
 // The ids of the projects there are, archived ones too (an archived project keeps its stickers with it, handoff 9C),
 // so a note pointing at one that is gone counts as loose.
@@ -58,11 +63,11 @@ export const ownDescription = (project) => wordsOfPage(project?.text).trim();
 export function descriptionOf(project, scraps) {
   const own = ownDescription(project);
   if (own) return own;
-  const first = [...stickersOf(scraps, project?.id)].sort((a, b) => a.made.localeCompare(b.made))[0];
+  const first = stickersOf(scraps, project?.id).filter((s) => !s.nowProject).sort((a, b) => a.made.localeCompare(b.made))[0];
   if (!first) return '';
   // Its lines joined with a dot, leaving out a line that only says the project's name again.
   const same = (line) => line.toLowerCase() === nameOf(project).toLowerCase();
-  const lines = [first.title, ...String(first.text).split('\n')].map((l) => l.replace(/^\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?|#+\s*)/, '').trim());
+  const lines = [first.title, ...wordsOfPage(first.text).split('\n')].map((l) => l.replace(/^\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?|#+\s*)/, '').trim());
   return lines.filter((l) => l && !same(l)).join(' · ');
 }
 
@@ -78,14 +83,6 @@ export function newProject(name, { date, random = Math.random, from = 'mac', pla
 export function inProject(scrap, id, now) {
   if (!scrap || isProject(scrap) || (scrap.project || '') === (id || '')) return scrap;
   return { ...scrap, project: id || '', stage: null, changed: now };
-}
-
-// "Start a project from this" (Move, in an open note): a project named after the note, its card where the note was,
-// with the note inside.
-export function startFrom(note, { date, random = Math.random, from = 'mac' }) {
-  if (!note || isProject(note)) return [];
-  const project = newProject(shownTitle(note), { date, random, from, place: placeOf(note), pinned: note.pinned });
-  return [project, inProject(note, project.id, date.toISOString())];
 }
 
 // "Put its stickers back on the main wall": every sticker in it, out of it (the project card itself then goes).

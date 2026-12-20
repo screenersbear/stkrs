@@ -193,9 +193,9 @@ describe('one scrap', () => {
     expect([...row.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['pin', 'attach', 'move', 'share', 'more']);
     const more = actionsHtml(mk(1), { open: 'more' });
     expect(more.startsWith('<div class="tint-panel more-panel">')).toBe(true);
-    expect([...more.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['more', 'grow', 'archive', 'bin', 'color']);
+    expect([...more.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['more', 'grow', 'project', 'archive', 'bin', 'color']); // Project: handoff 22
     expect(more).toContain('aria-label="Close More"');
-    expect([...actionsHtml(mk(1, { kind: 'page', archived: '2026-12-06T12:00:00.000Z' }), { open: 'more' }).matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['more', 'restore', 'bin', 'color']);
+    expect([...actionsHtml(mk(1, { kind: 'page', archived: '2026-12-06T12:00:00.000Z' }), { open: 'more' }).matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['more', 'project', 'restore', 'bin', 'color']);
   });
   it('the whole sheet', () => {
     const s = scrapHtml(mk(1));

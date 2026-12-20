@@ -12,7 +12,7 @@ test('Mac Small window: a notebook page opens over the list, and Back closes it 
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
   await page.locator('.sheet [data-into="new"]').click();
-  await page.locator('.sheet [data-act="close"]').first().click();
+  await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
   await page.locator('[data-window="compact"]').click();
   await expect(page.locator('html')).toHaveClass(/\bsmall\b/);
   await page.locator('#view-wall .folder:not(.folder-new) .card-open').click();
@@ -42,7 +42,7 @@ test('Mac: a page docked in the notebook closes when the window goes small, and 
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
   await page.locator('.sheet [data-into="new"]').click();
-  await page.locator('.sheet [data-act="close"]').first().click();
+  await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
   await page.locator('#view-wall .folder:not(.folder-new) .card-open').click();
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await expect(page.locator('.nb-sheet .sheet.docked')).toBeVisible();

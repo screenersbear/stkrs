@@ -41,7 +41,7 @@ export function stageHeadHtml(project, i, count, { phone = false } = {}) {
 }
 
 // MOVE TO A STAGE (handoff item 13): in Move, for a note or page inside a project with more than one stage, a small
-// "Stage" heading and the project's stages as rows, newest first. "By date" is first and puts a pinned note back. The
+// "Project stage" heading (handoff 22: "Stages" is only ever a project's word) and the project's stages as rows, newest first. "By date" is first and puts a pinned note back. The
 // stage it sits in now is marked. No drawing was made for this: Move's own list rows.
 // note: the open note. projects: the projects there are (its own is found among them). '' when there is nothing to pick.
 export function stageMoveHtml(note, projects = []) {
@@ -54,5 +54,5 @@ export function stageMoveHtml(note, projects = []) {
     + `${on ? dotSvg({ color: 'var(--ink)', cut: 'full' }, 16) : ringSvg(16)}<span>${esc(name)}</span>${words ? `<small class="pin-why">${esc(words)}</small>` : ''}</button></li>`;
   const rows = stages.map((s, i) => ({ s, i })).reverse()
     .map(({ s, i }) => row(s.start, s.name, pinned === i, pinned < 0 && i === byDate ? 'here by date' : ''));
-  return `<h3 class="sh move-sh">Stage</h3><ul class="shelf-picks stage-picks">${row('', 'By date', pinned < 0)}${rows.join('')}</ul>`;
+  return `<h3 class="sh move-sh">Project stage</h3><ul class="shelf-picks stage-picks">${row('', 'By date', pinned < 0)}${rows.join('')}</ul>`;
 }

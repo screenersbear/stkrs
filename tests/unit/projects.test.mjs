@@ -2,7 +2,7 @@
 // Made-up notes only.
 import { describe, it, expect } from 'vitest';
 import { WALL_COLORS, WALL_IDS, MOST_DESCRIPTION, isProject, wallColorOf, projectsOf, nameOf, mainWallOf, projectWallOf, stickersOf,
-  descriptionOf, newProject, inProject, startFrom, scatter, withSettings, FOLDER_MIX } from '../../ui/logic/projects.mjs';
+  descriptionOf, newProject, inProject, scatter, withSettings, FOLDER_MIX } from '../../ui/logic/projects.mjs';
 import { readScrap, writeScrap, tidy } from '../../ui/logic/scrap-format.mjs';
 import { fileNameFor } from '../../ui/logic/file-names.mjs';
 import { kindOf } from '../../ui/logic/words.mjs';
@@ -118,18 +118,6 @@ describe('in and out of a project', () => {
   it('putting the stickers back takes every one out, archived too', () => {
     expect(scatter([...ALL, { ...A, id: '20261201-100000-arch', archived: NOW }], P, NOW).map((s) => s.project)).toEqual(['', '', '']);
     expect(scatter(ALL, 'none', NOW)).toEqual([]);
-  });
-});
-
-describe('startFrom (Move, "Start a project from this")', () => {
-  it('a project named after the note, with the note inside', () => {
-    const [p, n] = startFrom({ ...C, title: 'Lounge' }, { date: DATE, random, from: 'phone' });
-    expect(p).toMatchObject({ kind: 'project', title: 'Lounge', from: 'phone', place: Date.parse(C.made) });
-    expect(n).toMatchObject({ project: p.id, changed: NOW });
-  });
-  it('nothing for a project or nothing', () => {
-    expect(startFrom(project(), { date: DATE })).toEqual([]);
-    expect(startFrom(null, { date: DATE })).toEqual([]);
   });
 });
 

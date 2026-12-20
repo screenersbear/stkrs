@@ -18,7 +18,7 @@ import { wordsOfPage } from './page-log.mjs';
 import { logHtml, PAGE_BAR, pageTabsHtml } from './log-html.mjs';
 import { stageMoveHtml } from './stage-html.mjs';
 import { phaseAskHtml, phaseLogHtml, stageOfferHtml, threadLogHtml, trailHtml } from './thread-html.mjs';
-import { startedAs } from './thread.mjs';
+import { hasLog, startedAs } from './thread.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -152,8 +152,11 @@ const act = (id, iconId, word, extra = '') => `<div class="act"><button type="bu
 
 // Page (Grow until handoff 21) asks first, in a popup in the middle of the screen (ui/components/ask.js), then turns the
 // note into a page in place; Bin turns to Sure? on the first press and throws it away on the second (Starky, 2026-12-07).
-export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
+export function actionsHtml(scrap, { armed = false, open = '', logOn = false, scraps = [] } = {}) {
   const grow = scrap.kind === 'page' ? '' : act('grow', 'grow', 'Page'); // already a page: nothing to turn
+  // A page with no log yet has Update, which starts one (handoff 22); Project makes the note its own project (22).
+  const update = scrap.kind === 'page' && !logOn && !hasLog(scrap, scraps) ? act('update', 'add', 'Update') : '';
+  const project = act('project', 'project', 'Project');
   // Archive is the one way to close (Starky, 2026-12-07; there is no Done button): off the wall and kept. An archived
   // note, or one checked off before, offers Restore instead.
   const put = isClosed(scrap) ? act('restore', 'undo', 'Restore') : act('archive', 'archive', 'Archive');
@@ -166,9 +169,9 @@ export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
   const bin = act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '');
   if (open === 'more') {
     const head = `<div class="tint-head"><h3 class="sh">More</h3><button type="button" class="ring-btn small" data-act="more" aria-label="Close More">${icon('close')}</button></div>`;
-    return `<div class="tint-panel more-panel">${head}<div class="acts in-more">${grow}${put}${bin}${color}</div></div>`;
+    return `<div class="tint-panel more-panel">${head}<div class="acts in-more">${grow}${project}${put}${bin}${color}</div></div>`;
   }
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${attach}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${act('more', 'more', 'More', ' aria-expanded="false"')}</div>`;
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${attach}${update}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${act('more', 'more', 'More', ' aria-expanded="false"')}</div>`;
 }
 
 // Where it went, as he said when he archived it (`filed_note`), kept with the note after Restore too. A note from
@@ -181,6 +184,8 @@ export function filedHtml(scrap) {
 // A page's writing and its log: one under the other on the phone, side by side on the Mac (ui/styles/log.css).
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
-  const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || phaseLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || logHtml(scrap, { bar: view.docked ? PAGE_BAR : undefined })}</div>` : writing;
+  // A page with no log is just its writing (handoff 22): no tabs, no log, no bar, until the Update ring or a first update.
+  const bare = scrap.kind === 'page' && !view.logOn && !hasLog(scrap, view.scraps);
+  const main = bare ? `<div class="page-cols no-log"><div class="page-main">${writing}</div></div>` : scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || phaseLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || logHtml(scrap, { bar: view.docked ? PAGE_BAR : undefined })}</div>` : writing;
   return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${filedHtml(scrap)}${main}</div>${view.open === 'color' ? tintHtml(scrap) : actionsHtml(scrap, view)}`;
 }

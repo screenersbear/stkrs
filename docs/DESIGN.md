@@ -168,6 +168,19 @@ behind the cards, a big dot cropped at each card's corner.
    like the note's title (24px phone, 21px Mac, 600), "Add a title" in grey when empty; on the card it is the title and
    every line of his words shows under it (a titled short note is never set as a poster). The shelf's name at the top
    of an open note is a button (its dot, its name, a small hairline chevron) that opens Move at the top of the note.
+   **A page is just writing** (handoff 22, Starky 2026-12-20: "should we simplify what pages are and then that way it
+   makes the project feel like the more obvious, robust option?"): a page with no updates shows no log anywhere: no
+   Writing / Log tabs, no log column, no green bar (`hasLog` in `ui/logic/thread.mjs`: an update, a phase kept here or a
+   thread of pages). Its row gets one more ring, Update (the plus), after Attach: it shows the log with the cursor in its
+   bar (the Log tab on the phone and in a docked page). From the first update on it looks as below. A note turned into
+   a page only has its "Started as" line, so it starts bare too.
+   **Make this a project** (handoff 22, `ui/logic/own-project.mjs`, `ui/pages/page-acts.js`): the Project ring (two
+   stacked squares) sits in More beside Page, on any note or page; Move's "Start a project from this" does the same.
+   One press, no question: a project named after its first line (its card where the note was on the main wall, or at
+   the top when it came from inside a project), the note moved in and pinned, the project opened, and "Now its own
+   project: X." with Undo. From inside a project the old one keeps one plain note where the page was (same date, same
+   stage): "X · now its own project", `now_project: <id>` in its header; pressing it, on the wall or in the notebook
+   (a plain row with "OPEN"), opens the new project. Bin it like any note.
    **A page's log** (handoff 8B, mockup 03, `ui/styles/log.css`): on a wide Mac window the page and its log sit in two
    columns (the log 340px, a 1px ink rule at its left, sticky); in the small window and on the phone it stacks under the
    writing. "Add an update" is a chartreuse bar with the clip and a ring plus; each update hangs on one hairline with a
@@ -203,7 +216,8 @@ behind the cards, a big dot cropped at each card's corner.
    **The notebook** (handoff 9B, mockups 04 and 08, `ui/logic/notebook.mjs`, `ui/pages/notebook.js`,
    `ui/styles/notebook.css`): inside a project a Wall / Notebook switch (two small caps words in an ink-edged box, the
    open one on chartreuse) sits beside the name on the Mac and in a row under it on the phone; the choice is kept per
-   project on that device. The notebook lists "PAGES" (title, then "38 WORDS · 2 UPDATES · 7 DEC" in small mono), most
+   project on that device. The notebook lists pinned pages first under "PINNED" (handoff 22: the page a project was made
+   from is pinned, so it heads the list and is the page the Mac opens first), then "PAGES" (title, then "38 WORDS · 2 UPDATES · 7 DEC" in small mono), most
    recently changed first, then "STICKERS · NOT PAGES YET" as one-line rows. On the Mac the list is a 290px ink-edged
    column with a New page row on top (it asks only for a title), and the open page is a white ink-edged sheet docked
    beside it (no dimmed wall), the first page opened on entry; the jot bar hides. On the phone the rings hide, the jot
@@ -237,7 +251,8 @@ behind the cards, a big dot cropped at each card's corner.
    under the tabs (dots joined by a hairline, the current name, a ring plus); pressing it opens the Stages tab. The
    folder shows the same dots and the stage it is in, above the count.
    **Move to a stage** (handoff 13, `ui/logic/stages.mjs`, `stage-html.mjs`): in Move, a note or page in a
-   project with more than one stage gets a small "STAGE" heading under "Start a project from this", then Move's own
+   project with more than one stage gets a small "PROJECT STAGE" heading (handoff 22: "Stages" is only ever a
+   project's word; on a note or page the phase control is always "Next phase") under "Start a project from this", then Move's own
    rows: "By date" first, then the stages newest first, the one it is pinned to bold with a full dot; with no pin, By
    date is marked and the stage its date falls in says "HERE BY DATE" in small grey mono. A pinned note and its
    updates (with their real dates) sit in that stage in the column and when the stage is shown alone. In its file:
@@ -312,7 +327,8 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **The open green box:** X (ring), Checklist / Page (switch), Save (main action, drawn in ink because the box itself is
   chartreuse), the paperclip (ring), a picked file's x (ring-sized press).
 - **A note or page:** back (ring), the shelf name (opens Move: a quiet chooser, never underlined), the kind dot (ring),
-  Pin / Page / Attach / Move / Share / Archive / Bin / Close (rings with words under them), Bin's armed "Sure?" (ring,
+  Pin / Attach / Update (a page with no log yet) / Move / Share / More, and in More Page / Project / Archive / Bin /
+  Color (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
   Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);

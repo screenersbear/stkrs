@@ -25,8 +25,8 @@ describe('notebookOf', () => {
     expect(stickers).toHaveLength(0);
   });
   it('nothing: two empty lists', () => {
-    expect(notebookOf(undefined, P)).toEqual({ pages: [], stickers: [] });
-    expect(notebookOf([page(1, 3)], '')).toEqual({ pages: [], stickers: [] });
+    expect(notebookOf(undefined, P)).toEqual({ pinned: [], pages: [], stickers: [] });
+    expect(notebookOf([page(1, 3)], '')).toEqual({ pinned: [], pages: [], stickers: [] });
   });
 });
 
@@ -112,12 +112,16 @@ describe('a note in a project names it over the shelf', () => {
 });
 
 describe('the notebook, word for word', () => {
-  it('a pinned page is not lifted over a newer one, either way round', () => {
+  // Handoff 22 (Starky, 2026-12-20): pinned pages head the notebook, under "Pinned", so the page a project was made from
+  // is the first thing seen. (Before, a pinned page was not lifted.)
+  it('pinned pages are lifted over newer ones, under their own caption, either way round', () => {
     const older = page(1, 3, { pinned: true });
     const newer = page(2, 6);
-    expect(notebookOf([older, newer], P).pages.map((s) => s.id)).toEqual([newer.id, older.id]);
-    expect(notebookOf([newer, older], P).pages.map((s) => s.id)).toEqual([newer.id, older.id]);
-    expect(notebookOf([page(3, 6), page(4, 3, { pinned: true })], P).pages.map((s) => s.id.slice(13, 15))).toEqual(['03', '04']);
+    expect(notebookOf([older, newer], P)).toMatchObject({ pinned: [older], pages: [newer] });
+    expect(notebookOf([newer, older], P)).toMatchObject({ pinned: [older], pages: [newer] });
+    const both = notebookOf([page(3, 6, { pinned: true }), page(4, 3, { pinned: true })], P);
+    expect(both.pinned.map((s) => s.id.slice(13, 15))).toEqual(['03', '04']);
+    expect(both.pages).toEqual([]);
   });
   it('counts words with numbers in them, and words that start with a number', () => {
     expect(pageMeta(page(1, 6, { text: '2 shoots, 10am and 4K' }))).toBe('5 words · 6 Dec');

@@ -118,7 +118,7 @@ describe('stageMoveHtml', () => {
   const projects = [P];
   it('By date first, then the stages newest first; where it sits by date says so', () => {
     const html = stageMoveHtml(note('page', 6), projects);
-    expect(html).toContain('<h3 class="sh move-sh">Stage</h3>');
+    expect(html).toContain('<h3 class="sh move-sh">Project stage</h3>');
     expect([...html.matchAll(/data-pin-stage="([^"]*)" aria-pressed="(\w+)">.*?<span>([^<]+)<\/span>/g)].map((m) => [m[3], m[2]]))
       .toEqual([['By date', 'true'], ['Creation', 'false'], ['Shoot', 'false'], ['Idea', 'false']]);
     expect(html).toMatch(/<span>Shoot<\/span><small class="pin-why">here by date<\/small>/);

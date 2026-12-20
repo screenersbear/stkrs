@@ -109,10 +109,13 @@ describe('Writing / Log tabs on a page', () => {
     expect(pageTabsHtml(null, 'nonsense')).toContain('data-page-tab="words" aria-pressed="true"');
   });
   it('an open page carries them above its columns, which know the tab', () => {
-    const html = scrapHtml(page('Words'), { tab: 'log' });
+    const html = scrapHtml(page(logged('Words')), { tab: 'log' });
     expect(html.indexOf('page-tabs')).toBeLessThan(html.indexOf('page-cols'));
     expect(html).toContain('<div class="page-cols on-log">');
-    expect(scrapHtml(page('Words'))).toContain('<div class="page-cols">');
+    expect(scrapHtml(page(logged('Words')))).toContain('<div class="page-cols">');
+    // No updates yet: just the writing, no tabs (handoff 22).
+    expect(scrapHtml(page('Words'), { tab: 'log' })).toContain('<div class="page-cols no-log"><div class="page-main">');
+    expect(scrapHtml(page('Words'))).not.toContain('page-tabs');
     expect(scrapHtml({ ...page('Words'), kind: 'note' })).not.toContain('page-tabs');
   });
 });

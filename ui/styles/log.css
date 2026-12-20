@@ -50,6 +50,7 @@ textarea.log-text:focus { outline: none; border-bottom-color: var(--ink); }
 @media (min-width: 901px) {
   html.mac .sheet.wide:has(.page-log) { width: min(1040px, 100vw); }
   html.mac .page-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  html.mac .page-cols.no-log { grid-template-columns: minmax(0, 1fr); } /* a page with no log yet is just its writing (handoff 22) */
   html.mac .page-log { position: sticky; top: 0; margin: 30px 0 0; padding: 0 var(--gut) 0 22px; border-left: 1px solid var(--ink); max-height: calc(100vh - 160px); display: flex; flex-direction: column; overflow: hidden; }
   /* Its heading and "Add an update" hold still at the top; only the updates scroll, under a clean edge (Starky,
      2026-12-12: they slid under the bar). */

@@ -232,6 +232,7 @@ export function openScrap(id, ctx) {
       if (kind === scrap.kind) return paint();
       return keep({ ...scrap, kind, text: wordsForKind(scrap.text, kind), changed: iso() }, `It is ${KIND_WORDS[CUTS[kind]]} now.`);
     }
+    if (act === 'update' || act === 'project' || hit.dataset.into === 'new') { view.open = ''; return import('./page-acts.js').then((m) => m.pagePressed(act || 'project', { scrap, view, ctx, paint, sheet })); } // handoff 22
     if (hit.dataset.into !== undefined) { // a project, back to the main wall, or a new project (handoff 8A)
       view.open = '';
       const [next, said] = await moveToProject(scrap, hit.dataset.into, { all: ctx.all, save: ctx.save, now: ctx.now, from: document.documentElement.dataset.from });

@@ -67,7 +67,7 @@ test.describe('iPad landscape, a project', () => {
     await page.locator('#view-wall .card .card-open').first().click();
     await page.locator('.sheet .acts [data-act="move"]').click();
     await page.locator('.sheet [data-into="new"]').click();
-    await page.locator('.sheet [data-act="close"]').first().click();
+    await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
     await page.locator('#view-wall .folder:not(.folder-new) .card-open').click();
     await expect(page.locator('#plog')).toBeVisible(); // the Stages column on the right
     const cards = page.locator('#view-wall .cards').first();

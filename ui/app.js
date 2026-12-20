@@ -23,7 +23,7 @@ import { ask } from './components/ask.js';
 import { MOST_TITLE, withTitle } from './logic/titles.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
-import { isProject, mainWallOf, nameOf, projectWallOf } from './logic/projects.mjs';
+import { isProject, mainWallOf, nameOf, projectToOpen, projectWallOf } from './logic/projects.mjs';
 import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
 import { newStage, showStageHead } from './pages/stages.js';
 import { idsInStage, stageShown } from './logic/stages.mjs';
@@ -195,7 +195,7 @@ function enterProject(id) {
 // One scrap open, over the wall (on the Mac too, since the cards came in). A project card opens the project's wall.
 // inside: the notebook's page column, to open it docked there (the Mac's notebook).
 function open(id, { typeNow = false, inside = null, offer = null, after = null } = {}) { // offer: handoff 12B's stage offer; after: runs once it closes
-  if (isProject(ctx.get(id))) return enterProject(id);
+  const into = projectToOpen(ctx.get(id), state.scraps); if (into) return enterProject(into); // a project, or the row a page left when it became one (22)
   state.open = id;
   openScrap(id, { ...ctx, typeNow, inside, offer, open: (other, more = {}) => open(other, { typeNow: state.mode !== 'phone', inside, ...more }), onClose: () => { if (state.open === id) { state.open = ''; render(); } after?.(); } });
   if (inside) render(); // the list marks the page open now
