@@ -3,7 +3,7 @@
 // sheet is switched off here, so each one lands where it can be checked: the Mac app's Downloads (the demo's
 // stand-in), a download, or the clipboard.
 import { test, expect } from '@playwright/test';
-import { watch, jot, logReady } from './_helpers.mjs';
+import { watch, jot, logReady, showLog } from './_helpers.mjs';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -107,8 +107,7 @@ test('a page with a log asks what goes first: just the log travels without the w
   const out = catchOut(page);
   await page.goto('/');
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
-  const tab = page.locator('.sheet [data-page-tab="log"]');
-  if (await tab.isVisible()) await tab.click();
+  await showLog(page);
   await logReady(page);
   await page.locator('.sheet #log-words').fill('Made-up: tested the lines on set');
   await page.locator('.sheet #log-words').press('Enter');

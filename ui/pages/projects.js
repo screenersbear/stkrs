@@ -6,7 +6,7 @@
 import { archiveProject, restoreProject } from './stages.js';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
-import { inProject, isProject, nameOf, newProject, scatter, startFrom, wallColorOf, withSettings } from '../logic/projects.mjs';
+import { inProject, isProject, nameOf, newProject, scatter, wallColorOf, withSettings } from '../logic/projects.mjs';
 import { projectHeadHtml, projectSettingsHtml } from '../logic/project-html.mjs';
 import { MOST_TITLE } from '../logic/titles.mjs';
 
@@ -68,15 +68,10 @@ export async function makeProject(ctx, onOpen) {
   if (await saveAll([project], ctx)) onOpen(project.id);
 }
 
-// Move in an open note (data-into): a project's id puts it in, '' takes it back to the main wall, 'new' starts a
-// project from it. Gives [the note now, what to say] for the note to keep.
+// Move in an open note (data-into): a project's id puts it in, '' takes it back to the main wall. ("Start a project
+// from this", 'new', is ui/pages/page-acts.js since handoff 22.) Gives [the note now, what to say] for the note to keep.
 export async function moveToProject(note, into, ctx) {
   const now = ctx.now().toISOString();
-  if (into === 'new') {
-    const [project, moved] = startFrom(note, { date: ctx.now(), from: ctx.from });
-    if (!project || !(await saveAll([project], ctx))) return [note, ''];
-    return [moved, `Started ${nameOf(project)}. The note is in it.`];
-  }
   const project = ctx.all().find((s) => s.id === into && isProject(s));
   return [inProject(note, project ? project.id : '', now), project ? `Moved to ${nameOf(project)}.` : 'Back on the main wall.'];
 }

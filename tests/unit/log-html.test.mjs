@@ -94,8 +94,10 @@ describe('the two update bars (handoff 16)', () => {
   it('by default, as before', () => expect(addBarHtml()).toContain('placeholder="Add an update/context"'));
   it('a page docked in a project names its bar; elsewhere it stays', () => {
     const page = { id: '20261201-090000-page', kind: 'page', made: '2026-12-01T09:00:00.000Z', changed: '2026-12-01T09:00:00.000Z', shelf: 'Video', title: 'A made-up page', text: 'Made-up', became: [], files: [], captions: {} };
-    expect(scrapHtml(page, { docked: true, scraps: [] })).toContain('placeholder="Add an update to this page"');
-    expect(scrapHtml(page, { scraps: [] })).toContain('placeholder="Add an update/context"');
+    // A page with no updates shows its bar once Update is pressed (handoff 22: logOn).
+    expect(scrapHtml(page, { docked: true, scraps: [], logOn: true })).toContain('placeholder="Add an update to this page"');
+    expect(scrapHtml(page, { scraps: [], logOn: true })).toContain('placeholder="Add an update/context"');
+    expect(scrapHtml(page, { docked: true, scraps: [] })).not.toContain('log-add');
     expect(logHtml(page, { bar: PAGE_BAR })).toContain('Add an update to this page');
   });
 });

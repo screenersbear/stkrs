@@ -3,7 +3,7 @@
 // parts; taking a phase off folds its part back; its own page still works, and the stage offer follows only that.
 // The short message never covers a button. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, jotTitled, logReady } from './_helpers.mjs';
+import { watch, jot, jotTitled, logReady, showLog } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 const openCard = (page, words) => card(page, words).first().locator('.card-open').click();
@@ -12,10 +12,6 @@ async function pick(page, what) {
   await page.locator(`.sheet [data-became="${what}"]`).click();
   await expect(page.locator('.sheet .phase-ask')).toBeVisible();
 }
-const showLog = async (page) => {
-  const tab = page.locator('.sheet [data-page-tab="log"]');
-  if (await tab.isVisible()) await tab.click();
-};
 const close = async (page) => { await page.locator('.sheet [data-act="close"]').click(); await expect(page.locator('.sheet')).toBeHidden(); };
 
 for (const where of ['/', '/?phone']) {

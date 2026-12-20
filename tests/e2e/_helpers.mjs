@@ -157,6 +157,16 @@ export async function press(page, act, root = '.sheet') {
   await button.click();
 }
 
+/** Show an open page's log: its Log tab where the log has one (a narrow screen), and on a page with no log yet the
+ *  Update ring, which starts one (handoff 22: a new page is just writing). root: the open note. */
+export async function showLog(page, root = '.sheet') {
+  const update = page.locator(`${root} .acts [data-act="update"]`);
+  if (await update.isVisible()) return update.click();
+  const tab = page.locator(`${root} [data-page-tab="log"]`);
+  if (await tab.isVisible()) await tab.click();
+  return undefined;
+}
+
 /** Open More, so its buttons show (for checks rather than presses). */
 export async function showMore(page, root = '.sheet') {
   const more = page.locator(`${root} .acts [data-act="more"]`);

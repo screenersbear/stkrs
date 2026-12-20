@@ -26,6 +26,8 @@
 //                               only when they have something in them.
 //   project: 20261207-...       the project it is in (ui/logic/projects.mjs): off the main wall, on that project's
 //                               own wall; or empty
+//   now_project: 2026...      a plain row left in a project when a page there became its own project (handoff 22):
+//                               that project's id; opening the row opens it. Only written on such a row.
 //   stage: Creation 2026-...Z  a note or page pinned to one of its project's stages (handoff 13): that stage's name
 //                               and start; it sits there whatever its date. Only written when pinned.
 //   wall_color: mint            on a project's own file (kind: project): its wall's light color. Written only there.
@@ -53,7 +55,7 @@ export const FROMS = ['phone', 'mac', 'keep', 'mother', 'pc']; // mother: a new 
 // In his one private sync repository (rounds-data), STKRS keeps its scraps in their own folder (Starky, 2026-12-03).
 export const FOLDER = 'stkrs/scraps';
 const ID = /^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$/;
-const ORDER = ['id', 'made', 'changed', 'kind', 'title', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'archived', 'filed_note', 'became', 'became_note', 'from', 'place', 'grew_from', 'came_from', 'came_as', 'became_pages', 'project', 'stage', 'wall_color', 'stages', 'files', 'tint', 'sticker', 'color', 'edge'];
+const ORDER = ['id', 'made', 'changed', 'kind', 'title', 'shelf', 'sorted_by', 'pinned', 'moved_on', 'archived', 'filed_note', 'became', 'became_note', 'from', 'place', 'grew_from', 'came_from', 'came_as', 'became_pages', 'project', 'now_project', 'stage', 'wall_color', 'stages', 'files', 'tint', 'sticker', 'color', 'edge'];
 
 // On the wall: not checked off (Routes keeps those) and not in the archive (Starky, 2026-12-06: "add an archive option").
 export const onWall = (s) => !s.movedOn && !s.archived;
@@ -107,6 +109,7 @@ export function tidy(raw) {
     cameAs: isId(raw.cameFrom) && raw.cameFrom !== raw.id ? one(raw.cameAs).toLowerCase().slice(0, 40) : '',
     becamePages: [...new Set(Array.isArray(raw.becamePages) ? raw.becamePages : listOf(raw.becamePages))].filter((id) => isId(id) && id !== raw.id).slice(0, 8),
     project: isId(raw.project) && raw.project !== raw.id && raw.kind !== 'project' ? raw.project : '',
+    nowProject: isId(raw.nowProject) && raw.nowProject !== raw.id && raw.kind !== 'project' ? raw.nowProject : '',
     // A note pinned to one of its project's stages (handoff 13): the stage's name and start; only inside a project.
     stage: isId(raw.project) && raw.project !== raw.id && raw.kind !== 'project' ? (tidyStages([typeof raw.stage === 'string' ? stagesFrom(raw.stage)[0] : raw.stage])[0] ?? null) : null,
     wallColor: raw.kind === 'project' && /^[a-z]{1,12}$/.test(one(raw.wallColor).toLowerCase()) ? one(raw.wallColor).toLowerCase() : '',
@@ -138,8 +141,8 @@ export function unquoted(value) {
   return v;
 }
 // The thread lines (handoff 12) and a tint are written only on the notes that have them, so other files keep their header.
-const THREAD_KEYS = new Set(['came_from', 'came_as', 'became_pages', 'stage', 'tint']);
-const SAFE_AS_IS = new Set(['id', 'made', 'changed', 'kind', 'sorted_by', 'pinned', 'moved_on', 'archived', 'from', 'place', 'grew_from', 'came_from', 'project', 'wall_color', 'tint']);
+const THREAD_KEYS = new Set(['came_from', 'came_as', 'became_pages', 'now_project', 'stage', 'tint']);
+const SAFE_AS_IS = new Set(['id', 'made', 'changed', 'kind', 'sorted_by', 'pinned', 'moved_on', 'archived', 'from', 'place', 'grew_from', 'came_from', 'project', 'now_project', 'wall_color', 'tint']);
 
 // The file's text for a scrap.
 export function writeScrap(raw) {
@@ -147,7 +150,7 @@ export function writeScrap(raw) {
   if (!s) throw new Error('A scrap needs an id.');
   const values = { id: s.id, made: s.made, changed: s.changed, kind: s.kind, title: s.title, shelf: s.shelf, sorted_by: s.sortedBy,
     pinned: String(s.pinned), moved_on: s.movedOn, archived: s.archived, filed_note: s.filedNote, became: s.became.join(', '), became_note: s.becameNote, from: s.from,
-    place: s.place === null ? '' : String(s.place), grew_from: s.grewFrom, came_from: s.cameFrom, came_as: s.cameAs, became_pages: s.becamePages.join(', '), project: s.project, stage: s.stage ? stagesLine([s.stage]) : '', wall_color: s.wallColor, stages: stagesLine(s.stages), files: s.files.join(', '), tint: s.tint, sticker: s.sticker, color: s.color, edge: s.edge };
+    place: s.place === null ? '' : String(s.place), grew_from: s.grewFrom, came_from: s.cameFrom, came_as: s.cameAs, became_pages: s.becamePages.join(', '), project: s.project, now_project: s.nowProject, stage: s.stage ? stagesLine([s.stage]) : '', wall_color: s.wallColor, stages: stagesLine(s.stages), files: s.files.join(', '), tint: s.tint, sticker: s.sticker, color: s.color, edge: s.edge };
   const head = ORDER.filter((key) => (key !== 'wall_color' || s.kind === 'project') && (key !== 'stages' || s.stages.length) && (!THREAD_KEYS.has(key) || values[key])).map((key) => {
     const v = SAFE_AS_IS.has(key) ? values[key] : yamlValue(values[key]);
     const line = v ? `${key}: ${v}` : `${key}:`;
@@ -170,6 +173,6 @@ export function readScrap(text, idFromName = null) {
   const body = m[2].endsWith('\n') ? m[2].slice(0, -1) : m[2];
   const scrap = tidy({ id: head.id || idFromName, made: head.made, changed: head.changed, kind: head.kind, title: head.title, shelf: head.shelf,
     sortedBy: head.sorted_by, pinned: head.pinned === 'true', movedOn: head.moved_on, archived: head.archived, filedNote: head.filed_note, became: head.became,
-    becameNote: head.became_note, from: head.from, place: head.place, grewFrom: head.grew_from, cameFrom: head.came_from, cameAs: head.came_as, becamePages: head.became_pages, project: head.project, stage: head.stage, wallColor: head.wall_color, stages: head.stages, files: head.files, tint: head.tint, sticker: head.sticker, color: head.color, edge: head.edge, text: body });
+    becameNote: head.became_note, from: head.from, place: head.place, grewFrom: head.grew_from, cameFrom: head.came_from, cameAs: head.came_as, becamePages: head.became_pages, project: head.project, nowProject: head.now_project, stage: head.stage, wallColor: head.wall_color, stages: head.stages, files: head.files, tint: head.tint, sticker: head.sticker, color: head.color, edge: head.edge, text: body });
   return scrap && { ...scrap, captions: captionsFromHead(head, scrap.files) };
 }

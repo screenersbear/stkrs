@@ -21,7 +21,8 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **Titles.** After the plus a popup asks for a title (his pick, 2026-12-07); Return with the box empty, No title or
   Escape keep it without one. The title is kept in the header (`title:`, `ui/logic/titles.mjs`), his words stay below as
   he wrote them, and the open note has a box at the top to change it. Untitled notes are called by their first line.
-- **A page's log.** Beside a page's writing on the Mac (under it on the phone): dated updates, newest first, each with
+- **A page's log.** A new page is just writing (handoff 22): no log, no tabs, no update bar until the Update ring in its
+  row starts one, or it gets its first update (or a phase kept here). Then, beside a page's writing on the Mac (under it on the phone): dated updates, newest first, each with
   words, photos and files (`ui/logic/page-log.mjs`, kept under `## Log` at the end of the page as `### 2026-12-07 09:12
   (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
   be changed in place and Remove takes two presses. Page (turning a note into a page) writes "Started as a line" (or a checklist, points) and a picked phase writes "Next
@@ -33,11 +34,14 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   it shows the same wall on the project's light color, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
   "Add to this project". Made by the ring plus at the end of the row (it asks only for a name and
-  opens the empty project), or by Move's "Start a project from this". In the files: the project is its own note file
+  opens the empty project), or from a note or page by More > Project (handoff 22), which Move's "Start a project from
+  this" also does: one press makes a project named after its first line, moves the note in pinned (so it heads the
+  notebook under "Pinned") and opens it, with Undo. From inside a project the old one keeps a plain row "<name> · now
+  its own project" (`now_project: <id>`) that opens the new project. In the files: the project is its own note file
   (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
   `project: <its id>`. A note whose project is gone shows on the main wall again.
 - **The notebook.** Inside a project, the Wall / Notebook switch at the top shows it as stickers or as a notebook: its
-  pages in a list (words, updates, date), then the stickers that are not pages yet. Each project remembers its view. On
+  pinned pages first under "Pinned", then its pages (words, updates, date), then the stickers that are not pages yet. Each project remembers its view. On
   the Mac the page opens beside the list and New page starts one; on the phone the jot bar starts a page.
 - **Stages.** A project can have stages, named by you, in its Stages column (the Mac: down the right of the Wall and
   the Notebook; the phone: the Stages tab). Next stage starts one (the time before the first becomes Idea). Under each

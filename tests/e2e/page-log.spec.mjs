@@ -2,14 +2,9 @@
 // photos and files; Grow and a picked phase write their own lines; a ring plus on the card adds one from the wall.
 // Made-up pages and files only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press, started, logReady } from './_helpers.mjs';
+import { watch, jot, press, started, logReady, showLog } from './_helpers.mjs';
 
 const sheet = { name: 'made-up shot list.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up shot list\n') };
-// Where the log has its own tab at the top (a narrow screen), Log shows it.
-const showLog = async (page) => {
-  const tab = page.locator('.sheet [data-page-tab="log"]');
-  if (await tab.isVisible()) await tab.click();
-};
 const openManifesto = async (page) => {
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
   await expect(page.locator('.sheet .page-cols')).toBeAttached();
@@ -159,6 +154,12 @@ test('the phone: Writing / Log tabs at the top of a page', async ({ page }) => {
   await started(page);
   await jot(page, 'Made-up phone page', { asPage: true });
   await page.locator('#view-wall .card', { hasText: 'Made-up phone page' }).locator('.card-open').click();
+  await expect(page.locator('.sheet .page-tabs')).toHaveCount(0); // handoff 22: just writing until it has a log
+  await showLog(page); // Update starts one, on the Log tab
+  await logReady(page);
+  await page.locator('#log-words').fill('Made-up: first update');
+  await page.locator('#log-words').press('Enter');
+  await page.locator('.sheet [data-page-tab="words"]').click();
   // Starky, 2026-12-12: the log one press away at the top, never a scroll to the bottom.
   await expect(page.locator('.sheet [data-page-tab="words"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.sheet .page-log')).toBeHidden();
@@ -197,6 +198,8 @@ test('Mac: a page\'s update bar is one line at the top of its log column, never 
   await page.keyboard.press('Enter');
   await jot(page, 'Made-up: a page in a project', { asPage: true });
   await page.locator('#view-wall .card', { hasText: 'a page in a project' }).locator('.card-open').click();
+  await expect(page.locator('.sheet .page-log')).toHaveCount(0); // handoff 22: just writing until it has a log
+  await showLog(page); // the Update ring
   const bar = page.locator('.sheet .page-log > .log-add');
   await expect(bar).toBeVisible(); // a page in a project too: no full-width strip at the bottom
   await expect(page.locator('.sheet > .log-add')).toHaveCount(0);
@@ -226,7 +229,7 @@ test('phone: no bar on the Writing tab; on the Log tab it is pinned at the foot 
   const sheet = page.locator('.sheet.show');
   await expect(sheet.locator('.log-add')).toBeHidden();
   await expect(sheet.locator(':scope > .acts')).toBeVisible();
-  await sheet.locator('[data-page-tab="log"]').click();
+  await showLog(page); // handoff 22: the Update ring starts its log, on the Log tab
   const bar = sheet.locator(':scope > .log-add');
   await expect(bar).toBeVisible();
   await expect(sheet.locator(':scope > .acts')).toBeHidden();
