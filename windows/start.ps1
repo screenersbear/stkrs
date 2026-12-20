@@ -9,6 +9,18 @@ $ErrorActionPreference = "Continue"
 $Support = if ($env:STKRS_HOME) { $env:STKRS_HOME } else { Join-Path $env:LOCALAPPDATA "stkrs" }
 $App = Join-Path $Support "app"
 $Ready = Join-Path $Support "ready.txt"
+$Icon = Join-Path $App "windows\stkrs.ico"
+$PowerShell = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
+
+# STKRS's own name and icon on the taskbar (windows/taskbar.ps1). The shortcuts are marked on every start, so a PC that
+# installed STKRS before this gets it with the next update, with nothing to run again.
+$Taskbar = $false
+try { . (Join-Path $App "windows\taskbar.ps1"); $Taskbar = $true } catch { }
+if ($Taskbar) {
+  foreach ($folder in @([Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("Desktop"))) {
+    Set-StkrsShortcutId (Join-Path $folder "STKRS.lnk")
+  }
+}
 
 # The window's address, when the engine is up and answers with this PC's key; otherwise nothing.
 function Get-Running {
@@ -48,5 +60,10 @@ foreach ($name in @("msedge.exe", "chrome.exe")) {
   }
   if ($browser) { break }
 }
-if ($browser) { Start-Process -FilePath $browser -ArgumentList "--app=$url", "--window-size=1280,860" }
+if ($browser) {
+  Start-Process -FilePath $browser -ArgumentList "--app=$url", "--window-size=1280,860"
+  # Edge files its app windows under Edge; this marks the window as STKRS once it's open.
+  $again = "`"$PowerShell`" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+  if ($Taskbar) { Set-StkrsWindow $again $Icon | Out-Null }
+}
 else { Start-Process $url }
