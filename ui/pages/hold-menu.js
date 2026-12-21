@@ -6,7 +6,7 @@ import { toast } from '../components/toast.js';
 import { deleteAsk, holdMenuHtml } from '../logic/hold-html.mjs';
 import { TINTS, withTint } from '../logic/dots.mjs';
 import { unarchive } from '../logic/became.mjs';
-import { isProject, nameOf, scatter, WALL_COLORS, withSettings } from '../logic/projects.mjs';
+import { isProject, WALL_COLORS, withSettings } from '../logic/projects.mjs';
 import { archiveProject, restoreProject } from './stages.js';
 import { askArchive } from './wall-acts.js';
 
@@ -65,7 +65,7 @@ function recolor(scrap, id, ctx) {
   return next === scrap ? undefined : kept(ctx, next, `${TINTS.find((t) => t.id === id)?.name ?? 'Shelf'} color.`);
 }
 
-// Open, Pin, Archive, Restore or Delete.
+// Open, Rename (a folder), Pin, Archive, Restore or Delete.
 async function pressed(act, scrap, ctx) {
   const now = ctx.now().toISOString();
   if (act === 'open') return ctx.open(scrap.id);
@@ -77,17 +77,18 @@ async function pressed(act, scrap, ctx) {
     return next ? kept(ctx, next, 'Archived. It shows in Routes, and in Options under Archive.') : undefined;
   }
   if (act === 'delete') return remove(scrap, ctx);
+  if (act === 'rename') return (await import('./project-acts.js')).renameProject(scrap, ctx);
   return undefined;
 }
 
-// Delete asks first, in the popup in the middle (his rule). A folder goes, and its stickers go back on the main wall.
+// Delete asks first, in the popup in the middle (his rule). A folder: Delete project (ui/pages/project-acts.js).
 async function remove(scrap, ctx) {
+  if (isProject(scrap)) return (await import('./project-acts.js')).deleteProject(scrap, ctx);
   const sure = await ask({ ...deleteAsk(scrap, ctx.all()), no: 'Not now' });
   if (!sure.ok) return;
   try {
-    if (isProject(scrap)) for (const s of scatter(ctx.all(), scrap.id, ctx.now().toISOString())) await ctx.save(s);
     await ctx.remove(scrap.id);
-    toast(isProject(scrap) ? `${nameOf(scrap)} is gone. Its stickers are on the main wall.` : 'Thrown away.');
+    toast('Thrown away.');
   } catch (error) {
     toast(error.message, true);
   }

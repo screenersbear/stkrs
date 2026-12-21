@@ -89,7 +89,7 @@ test('the New project folder ends the row, asks only for a name and opens the em
   await expect(page.locator('.sheet [data-act="new-project"]')).toHaveCount(0); // no longer in Options
 });
 
-test('Settings: name, description and wall color; putting the stickers back asks first and loses nothing', async ({ page }) => {
+test('Settings: name, description and wall color; Delete project asks first and can keep every sticker', async ({ page }) => {
   await page.goto('/');
   await moveInto(page, 'What if the hub had a lounge', 'new');
   await projectCard(page).locator('.card-open').click();
@@ -108,12 +108,48 @@ test('Settings: name, description and wall color; putting the stickers back asks
   await expect(projectCard(page).locator('.folder-words')).toHaveText('Made-up: where ideas wait');
   await projectCard(page).locator('.card-open').click();
   await page.locator('[data-proj="settings"]').click();
-  await page.locator('[data-set="scatter"]').click();
-  await expect(page.locator('.ask-title')).toHaveText('Put its stickers back on the main wall?');
-  await page.locator('.ask [data-ask="yes"]').click();
+  await page.locator('[data-set="delete"]').click();
+  await expect(page.locator('.ask-title')).toHaveText('Delete Made-up lounge?');
+  await page.locator('.ask [data-ask="no"]').click(); // Not now: nothing goes
+  await expect(page.locator('#project-head')).toBeVisible();
+  await page.locator('[data-proj="settings"]').click();
+  await page.locator('[data-set="delete"]').click();
+  await page.locator('.ask [data-ask-pick="keep"]').click();
   await expect(page.locator('#project-head')).toBeHidden();
   await expect(projectCard(page)).toHaveCount(0);
   await expect(card(page, 'What if the hub had a lounge')).toHaveCount(1);
+});
+
+test('Delete project can throw its stickers away too, after asking a second time', async ({ page }) => {
+  await page.goto('/');
+  await jot(page, 'Made-up throwaway sticker');
+  await moveInto(page, 'Made-up throwaway sticker', 'new');
+  await projectCard(page).locator('.card-open').click();
+  await page.locator('[data-proj="settings"]').click();
+  await page.locator('[data-set="delete"]').click();
+  await page.locator('.ask [data-ask-pick="all"]').click();
+  await expect(page.locator('.ask-title')).toHaveText('Delete its sticker for good?');
+  await page.locator('.ask [data-ask="no"]').click(); // the second Not now keeps everything
+  await expect(page.locator('#project-head')).toBeVisible();
+  await page.locator('[data-proj="settings"]').click();
+  await page.locator('[data-set="delete"]').click();
+  await page.locator('.ask [data-ask-pick="all"]').click();
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect(page.locator('#project-head')).toBeHidden();
+  await expect(projectCard(page)).toHaveCount(0);
+  await expect(card(page, 'Made-up throwaway sticker')).toHaveCount(0);
+});
+
+test('pressing the project name in its head renames it', async ({ page }) => {
+  await page.goto('/');
+  await moveInto(page, 'What if the hub had a lounge', 'new');
+  await projectCard(page).locator('.card-open').click();
+  await page.locator('#project-head .project-name').click();
+  await expect(page.locator('.ask-title')).toHaveText('Rename project');
+  await page.locator('#ask-text').fill('Made-up new name');
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up new name');
+  await expect(page.locator('#toast')).toContainText('Renamed Made-up new name.');
 });
 
 test('on the phone the project head takes the top bar', async ({ page }) => {
