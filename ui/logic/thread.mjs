@@ -76,7 +76,7 @@ export function threadFeet(scraps) {
 // page of the thread, the empty ring that picks the next phase. Long lines fold their middle into "+2".
 export const MOST_SHOWN = 6; // stops on one line, the ring counted, before the middle folds
 
-// A stop: { id, label, live, me, mark, shelf }. A page that is gone (binned) has no name left: "Gone".
+// A stop: { id, label, live, me, mark, shelf } (a mark also its phase, what). A page that is gone (binned) has no name left: "Gone".
 const stopOf = (p, me = false) => ({ id: p.id, label: p.cameAs ? shortLabel(p.cameAs) : pageName(p), live: onWall(p), me, mark: false, shelf: p.shelf });
 const goneStop = (id) => ({ id, label: 'Gone', live: false, me: false, mark: false, shelf: '' });
 
@@ -109,7 +109,7 @@ export function trailOf(page, scraps) {
       seen.add(id);
       gone.push({ ...goneStop(id), label: loose.length ? shortLabel(loose.pop()) : 'Gone' });
     }
-    if (from === page) marks = loose.filter((w) => w !== selfMark(page, list)).map((w) => ({ id: '', label: shortLabel(w), live: false, me: false, mark: true, shelf: page.shelf }));
+    if (from === page) marks = loose.filter((w) => w !== selfMark(page, list)).map((w) => ({ id: '', what: w, label: shortLabel(w), live: false, me: false, mark: true, shelf: page.shelf }));
   }
   const later = walk.slice(1).sort((a, b) => a.made.localeCompare(b.made));
   const after = [...later.map((s) => stopOf(s)), ...gone];
@@ -204,6 +204,17 @@ export function takeOff(scrap, what, now) {
   const { words, entries } = splitLog(scrap.text);
   const kept = entries.filter((e) => !isLineOf(e, what));
   return kept.length === entries.length ? dropped : { ...dropped, text: joinLog(words, kept) };
+}
+
+// UNDO "GIVE THE X ITS OWN PAGE" (Starky, 2026-12-21: "i accidentally made a page into a video... there needs to be a
+// way to undo that"). The first page loses the phase and its link to the new page; nothing else changes.
+export function unlinkPage(parent, child, now) {
+  if (!parent || !child) return parent;
+  const pages = parent.becamePages ?? [];
+  const has = pages.includes(child.id);
+  const dropped = dropBecame(parent, child.cameAs, now);
+  if (!has && dropped === parent) return parent;
+  return { ...dropped, becamePages: pages.filter((id) => id !== child.id), changed: now };
 }
 
 // The log in parts, newest first: [{ n, name, what, start, end, now, entries: [{ e, i }] }], i being each update's

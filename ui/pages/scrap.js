@@ -42,7 +42,7 @@ export function openScrap(id, ctx) {
   // scraps: every scrap, for the thread its page is in.
   // docked: open beside a project's notebook list on the Mac (handoff 16: Writing / Log tabs there).
   // move: opened by Move in a held card's options (Starky, 2026-12-21), so Move shows at once and the note closes once moved.
-  const view = { docked: !!ctx.inside, open: ctx.move ? 'move' : '', armed: false, projects: ctx.move ? projectsOf(ctx.all()) : [], ask: '', offer: ctx.offer ?? null, get scraps() { return ctx.all(); },
+  const view = { docked: !!ctx.inside, open: ctx.move ? 'move' : '', armed: false, projects: ctx.move ? projectsOf(ctx.all()) : [], ask: '', off: '', offer: ctx.offer ?? null, get scraps() { return ctx.all(); },
     projectName: projectsOf(ctx.all()).find((p) => p.id === scrap.project)?.title ?? '' }; // its project, named over the shelf
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
@@ -243,7 +243,7 @@ export function openScrap(id, ctx) {
     if (hit.dataset.shelf !== undefined) { view.open = ''; return keep(moveTo(scrap, hit.dataset.shelf), hit.dataset.shelf ? `Moved to ${hit.dataset.shelf}.` : 'STKRS sorts it again.').then(moved); }
     if (hit.dataset.tint !== undefined) { view.open = ''; return keep(withTint(scrap, hit.dataset.tint, iso()), `${TINTS.find((t) => t.id === hit.dataset.tint)?.name ?? 'Shelf'} color.`); }
     if (hit.dataset.pinStage !== undefined) { view.open = ''; return import('./stage-move.js').then((m) => m.stagePinPressed(hit.dataset.pinStage, { scrap, ctx, keep, iso })).then(moved); }
-    const phase = phasePressed(hit, { scrap, view, ctx, keep, paint, sheet, iso }); // Next phase, its ask, the thread (handoff 12)
+    const phase = phasePressed(hit, { scrap, view, ctx, keep, paint, sheet, iso, flush, get now() { return scrap; } }); // Next phase, its ask, the thread (handoff 12)
     if (phase !== false) return phase;
     if (act === 'close') return sheet.close();
     // Share's code loads only when pressed, so the wall opens as fast as before (ui/components/share.js).

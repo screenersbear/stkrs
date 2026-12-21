@@ -26,6 +26,17 @@ export function phaseAskHtml(page, what) {
     + `<button type="button" class="b-second phase-new" data-phase-new="${esc(what)}">Give the ${esc(lower)} its own page</button></div></div>`;
 }
 
+// TAKE A PHASE OFF (Starky, 2026-12-21: "i accidentally made a page into a video... there needs to be a way to undo
+// that"): asked under the path when he presses a phase kept here. what: the phase.
+export function phaseOffHtml(page, what) {
+  const name = shortLabel(what);
+  return `<div class="phase-ask phase-off" role="group" aria-label="${esc(`Take off ${name}`)}"><p class="sh">Phase · ${esc(name)}</p>`
+    + `<p class="phase-ask-title">Not ${esc(aOf(what))} after all?</p>`
+    + `<p class="phase-ask-words">Take ${esc(name)} off this ${page?.kind === 'page' ? 'page' : 'note'}'s path. Every update in its log stays.</p>`
+    + `<div class="phase-choices"><button type="button" class="b-main phase-off-yes" data-phase-off-yes="${esc(what)}">Take off ${esc(name)}</button>`
+    + '<button type="button" class="b-second phase-off-no" data-phase-off-no>Keep it</button></div></div>';
+}
+
 // THE LOG IN PARTS (handoff 20): one part per phase kept here, newest first, drawn like a project's stages: "PHASE 2 ·
 // NOW", its name, "since 13 Dec"; the current part has the update bar and its updates, older ones their dates and
 // updates. '' when no phase is kept here (the log is drawn whole).
@@ -95,8 +106,9 @@ const stopHtml = (s, page) => {
   }
   const dot = `<span class="pad">${dotSvg({ color: s.shelf ? dotColor(s.shelf) : 'var(--grey)', cut: 'full' }, 14)}</span><span class="tname">${esc(s.label)}</span>`;
   if (s.live) return `<li class="tstop"><button type="button" class="tstop-in" data-open="${esc(s.id)}" aria-label="${esc(`Open ${s.label}`)}">${dot}</button></li>`;
-  if (s.now) return `<li class="tstop plain marked now"><span class="tstop-in">${dot}<small>now</small></span></li>`; // the phase it is now (20)
-  return `<li class="tstop plain${s.mark ? ' marked' : ''}"><span class="tstop-in">${dot}</span></li>`;
+  // A phase kept here takes a press: it asks whether to take it off (Starky, 2026-12-21: "a way to undo that").
+  if (s.mark) return `<li class="tstop plain marked${s.now ? ' now' : ''}"><button type="button" class="tstop-in" data-phase-off="${esc(s.what)}" aria-label="${esc(`${s.label}: take it off?`)}">${dot}${s.now ? '<small>now</small>' : ''}</button></li>`;
+  return `<li class="tstop plain"><span class="tstop-in">${dot}</span></li>`;
 };
 
 // page: the open page. scraps: all of them. open: the choices unfolded. more: the folded middle unfolded.
