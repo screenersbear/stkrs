@@ -73,7 +73,7 @@ for (const where of ['/', '/?phone']) {
     await page.keyboard.press('Enter');
     await check('project wall');
     if (!mac) await page.locator('.nb-tab[data-nb="log"]').click();
-    await page.locator('.stage-col [data-stage-add]').click();
+    await page.locator('.stage-col .stage-add').click();
     await check('new stage popup');
     await page.locator('#ask-text').fill('Casting');
     await page.locator('.ask [data-ask="yes"]').click();
@@ -107,7 +107,7 @@ test('Phone: the New stage popup as drawn: Start stage as the main action, Not n
   await page.keyboard.type('Made-up drawn');
   await page.keyboard.press('Enter');
   await page.locator('.nb-tab[data-nb="log"]').click();
-  await page.locator('.stage-col [data-stage-add]').click();
+  await page.locator('.stage-col .stage-add').click();
   const yes = await page.locator('.ask [data-ask="yes"]').boundingBox();
   const no = await page.locator('.ask [data-ask="no"]').boundingBox();
   expect(Math.abs(yes.y - no.y)).toBeLessThanOrEqual(1);

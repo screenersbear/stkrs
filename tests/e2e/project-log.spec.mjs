@@ -104,8 +104,10 @@ test('Phone: the Stages tab shows the stages and project updates in the wall\'s 
   await expect(page.locator('.nb-tab[data-nb="log"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#capture')).toBeHidden();
   const log = page.locator('#view-wall .project-log');
-  await log.locator('#plog-words').fill('Made-up: first light test');
-  await log.locator('.log-go').click();
+  await log.locator('#plog-words').click(); // the green box opens with Update on (handoff 27)
+  await expect(page.locator('#capture .jot-update')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#capture-text').fill('Made-up: first light test');
+  await page.locator('#capture .jot-save').click();
   await expect(log.locator('.sc-own .log-text')).toHaveValue('Made-up: first light test');
   await expect(page.locator('.nb-tab[data-nb="log"]')).toHaveText('Stages');
   await expect(log.locator('.sc-name')).toHaveText(['Started']);

@@ -15,6 +15,8 @@ import { MOST_TITLE } from './titles.mjs';
 import { viewSwitchHtml } from './notebook.mjs';
 import { folderStageHtml, stagePathHtml } from './stage-html.mjs';
 
+export { updateCaption } from './stage-html.mjs'; // for the green box (handoff 27)
+
 export const MOST_DOTS = 12; // dots on a project folder, then "+3"
 const MOST_WORDS = 140; // letters of its description on the folder
 

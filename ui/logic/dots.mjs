@@ -93,6 +93,9 @@ export function dotSvg(look, s = 20) {
 // A scrap's dot look.
 export const lookOfScrap = (scrap) => ({ color: dotColor(scrap.shelf), cut: cutOf(scrap.kind), pinned: !!scrap.pinned });
 
+// A small solid diamond: a project update (handoff 27), on the green box's Update switch and in the Stages list.
+export const diamondSvg = (s = 12) => `<svg class="dot" width="${s}" height="${s}" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6z" fill="currentColor"/></svg>`;
+
 // An empty ring: a choice not taken yet ("what it became", a list item to do, the Keep import).
 export function ringSvg(s = 20, color = INK, width = 1) {
   const r = s / 2;

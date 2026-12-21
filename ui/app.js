@@ -215,9 +215,9 @@ function filter(shelf) {
   render();
 }
 
-// The green box's Save (handoff 15): its words, and the title typed first in the box (none: called by its first line).
-// page: the box's Page switch.
-async function keep(text, { list = false, page = false, files = [], title = '' } = {}) {
+// The green box's Save (handoff 15): its words, the title typed first (none: its first line); page: the Page switch.
+async function keep(text, { list = false, page = false, files = [], title = '', update = false } = {}) {
+  if (update) return import('./pages/project-update.js').then((m) => m.keepProjectUpdate(openProject(), text, files, ctx)); // handoff 27
   const words = list ? jotAsList(text) : text;
   let scrap = newScrap(words, { date: new Date(), from: root.dataset.from, kind: list ? 'list' : page ? 'page' : '' });
   if (files.length) scrap = await attachTo(scrap, files, state.store, scrap.made, (why) => toast(why, true));

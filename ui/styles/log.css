@@ -75,7 +75,7 @@ html.mac .sheet:not(.docked) > .sheet-body:has(> .move-panel, > .kind-panel) > .
    Notebook on the Mac, scrolling on its own; under the wall in a small window; the Stages tab on the phone. */
 #plog[hidden] { display: none; }
 /* The phone's Log tab: the log in the wall's place, and its own bar instead of the jot bar and the rings. */
-html.phone[data-log-tab] #capture, html.phone[data-log-tab] #jot-picked, html.phone[data-log-tab] #side { display: none; }
+html.phone[data-log-tab] #capture:not(.open), html.phone[data-log-tab] #side { display: none; } /* the bar opens the box with Update on (27) */
 html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 #plog { min-height: 0; }
 .project-log { padding-bottom: 28px; }
