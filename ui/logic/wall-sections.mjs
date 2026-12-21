@@ -4,7 +4,7 @@
 // changing an old note brings it back up. A long checklist that is nearly done shows as one line with a thin bar.
 // Pure; ui/logic/wall-html.mjs draws it.
 import { itemsOf } from './words.mjs';
-import { isProject, projectWallOf } from './projects.mjs';
+import { allInside, isProject } from './projects.mjs';
 
 export const RECENT_DAYS = 14; // "last 2 weeks" (he turned down 3 weeks, 2026-12-08)
 const DAY = 86_400_000;
@@ -43,9 +43,9 @@ export function sectionsOf(scraps, now = Date.now()) {
   return { recent: list.filter((s) => s.pinned || isRecent(s, now)), earlier: list.filter((s) => !s.pinned && !isRecent(s, now)) };
 }
 
-// When a project last changed: its own file or anything inside it.
+// When a project last changed: its own file or anything inside it, all the way down.
 export function projectTouched(project, scraps) {
-  return Math.max(lastTouched(project), ...projectWallOf(scraps, project?.id).map(lastTouched));
+  return Math.max(lastTouched(project), ...allInside(scraps, project?.id).map(lastTouched));
 }
 
 // The projects row: the most recently changed project first. scraps: every scrap, to see inside them.

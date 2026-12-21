@@ -25,7 +25,7 @@
 //   became_pages: 2026...       on a page that made pages for its phases: their ids. These three lines are written
 //                               only when they have something in them.
 //   project: 20261207-...       the project it is in (ui/logic/projects.mjs): off the main wall, on that project's
-//                               own wall; or empty
+//                               own wall; or empty. On a project's own file: the project that one is inside
 //   now_project: 2026...      a plain row left in a project when a page there became its own project (handoff 22):
 //                               that project's id; opening the row opens it. Only written on such a row.
 //   became_project / started_from / started_name: handoff 26 (ui/logic/notebook.mjs), only where set.
@@ -109,7 +109,7 @@ export function tidy(raw) {
     cameFrom: isId(raw.cameFrom) && raw.cameFrom !== raw.id ? raw.cameFrom : '',
     cameAs: isId(raw.cameFrom) && raw.cameFrom !== raw.id ? one(raw.cameAs).toLowerCase().slice(0, 40) : '',
     becamePages: [...new Set(Array.isArray(raw.becamePages) ? raw.becamePages : listOf(raw.becamePages))].filter((id) => isId(id) && id !== raw.id).slice(0, 8),
-    project: isId(raw.project) && raw.project !== raw.id && raw.kind !== 'project' ? raw.project : '',
+    project: isId(raw.project) && raw.project !== raw.id ? raw.project : '', // a project too: the one it is inside
     nowProject: isId(raw.nowProject) && raw.nowProject !== raw.id && raw.kind !== 'project' ? raw.nowProject : '',
     becameProject: isId(raw.becameProject) && raw.becameProject !== raw.id && raw.kind !== 'project' ? raw.becameProject : '',
     startedFrom: isId(raw.startedFrom) && raw.startedFrom !== raw.id && raw.kind === 'project' ? raw.startedFrom : '',

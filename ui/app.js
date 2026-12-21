@@ -23,7 +23,7 @@ import { ask } from './components/ask.js';
 import { MOST_TITLE, withTitle } from './logic/titles.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
-import { isProject, mainWallOf, nameOf, projectToOpen, projectWallOf } from './logic/projects.mjs';
+import { allInside, isProject, mainWallOf, nameOf, parentsOf, projectToOpen, projectWallOf } from './logic/projects.mjs';
 import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
 import { newStage, showStageHead } from './pages/stages.js';
 import { idsInStage, stageShown } from './logic/stages.mjs';
@@ -71,11 +71,11 @@ function render() {
   if (book !== 'notebook' && openNow()?.docked) openNow().close(true); // the page docked in a notebook goes with it
   const logTab = !!project && state.plog && state.look === 'phone';
   root.toggleAttribute('data-log-tab', logTab);
-  showProject(project, { capture, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: () => enterProject(''), onSettings: (p, how) => openProjectSettings(p, projectCtx, () => enterProject(''), how), onStage: (what) => onStage(project, what) });
-  // What the wall shows: a project's own stickers, or the main wall (a search there, and the archive, take in the notes
-  // inside projects too).
-  const all = project ? projectWallOf(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
-  const shown = only ? all.filter((s) => only.has(s.id)) : all;
+  const parent = parentsOf(project, state.scraps)[0] ?? null, up = () => enterProject(parent?.id ?? ''); // back goes to the project it is in
+  showProject(project, { capture, parent, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: up, onSettings: (p, how) => openProjectSettings(p, projectCtx, up, how), onStage: (what) => onStage(project, what) });
+  // What the wall shows: a project's own stickers, or the main wall (a search takes in the projects inside too, and so does the archive).
+  const all = project ? (state.query ? allInside : projectWallOf)(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
+  const shown = only ? all.filter((s) => only.has(s.id) || isProject(s) || s.project !== project.id) : all;
   const stickers = shown.filter((s) => !isProject(s));
   $('view-wall').hidden = state.view !== 'wall';
   $('view-routes').hidden = state.view !== 'routes';
@@ -87,7 +87,7 @@ function render() {
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.look === 'phone',
       paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), hold: { ...ctx, open: openToType, move: (id) => open(id, { move: true }) },
-      onNewProject: () => makeProject(projectCtx, enterProject) });
+      onNewProject: () => makeProject(projectCtx, enterProject, project) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);

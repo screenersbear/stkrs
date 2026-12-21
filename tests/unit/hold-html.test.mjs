@@ -132,7 +132,7 @@ describe('the options popup', () => {
     expect(html).toContain('>Project<');
     expect(html).toContain('2 on its wall');
     expect(html).toContain('data-hold-color="lilac" aria-pressed="true"');
-    expect([...html.matchAll(/data-hold="(\w+)"/g)].map((m) => m[1])).toEqual(['open', 'rename', 'archive', 'delete', 'no']);
+    expect([...html.matchAll(/data-hold="(\w+)"/g)].map((m) => m[1])).toEqual(['open', 'rename', 'move', 'archive', 'delete', 'no']);
     expect(holdMenuHtml(project())).toContain('0 on its wall');
   });
 });

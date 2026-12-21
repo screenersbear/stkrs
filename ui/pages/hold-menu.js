@@ -65,11 +65,11 @@ function recolor(scrap, id, ctx) {
   return next === scrap ? undefined : kept(ctx, next, `${TINTS.find((t) => t.id === id)?.name ?? 'Shelf'} color.`);
 }
 
-// Open, Move (the note opens on its Move choices), Rename (a folder), Pin, Archive, Restore or Delete.
+// Open, Move (the note opens on its Move choices; a folder asks where), Rename (a folder), Pin, Archive, Restore or Delete.
 async function pressed(act, scrap, ctx) {
   const now = ctx.now().toISOString();
   if (act === 'open') return ctx.open(scrap.id);
-  if (act === 'move') return ctx.move(scrap.id);
+  if (act === 'move') return isProject(scrap) ? (await import('./project-acts.js')).moveProject(scrap, ctx) : ctx.move(scrap.id);
   if (act === 'pin') return kept(ctx, { ...scrap, pinned: !scrap.pinned, changed: now }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top.');
   if (act === 'restore') return isProject(scrap) ? restoreProject(scrap, ctx) : kept(ctx, unarchive(scrap, now), 'Back on the wall.');
   if (act === 'archive') {

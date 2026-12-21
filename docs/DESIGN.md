@@ -216,6 +216,11 @@ behind the cards, a big dot cropped at each card's corner.
    phone; the row wraps; the most recently changed project first. Every folder is the same size (Starky, 2026-12-09):
    the name takes two lines at most and the count sits at the foot. Only a ring plus (52px, no folder, no words; "New
    project" for VoiceOver) always ends the row: it asks only for a name and opens the empty project. The row hides while a shelf is picked.
+   **A project inside a project** (Starky, 2026-12-21: "allow nest of projects in wall"; `ui/logic/nest.mjs`): a project's
+   wall has the same Projects row over its stickers, with the + at its end; with none in it yet, one small second button,
+   "New project inside", sits there instead. The head says "IN <the outer project>" over the name and back goes up one.
+   A folder's count adds "1 project". Move project (its settings, or a held folder's Move) asks where in the popup, with
+   Undo; never into itself or what is inside it. Deleting one moves what is kept up a level; archiving one puts away what is inside.
    Inside, the band stays faux white: on the phone the project head (back ring, "PROJECT" over the name, settings ring)
    takes the top bar's place; on the Mac it sits over the jot bar. The wall below is the project's light color (Mint
    #E9F3EA, Butter #FBF3D0, Mist #E8EEF4, Peach #FBE9DD, Lilac #EEEAF4), down to the bottom of the phone. Settings is a
