@@ -157,9 +157,9 @@ describe('the Update and Project rings', () => {
     expect(acts(actionsHtml(page()))).toEqual(['pin', 'attach', 'update', 'move', 'share', 'more']);
     expect(actionsHtml(page())).toContain('aria-label="Update"');
   });
-  it('none once it has a log, once Update is pressed, or on a note', () => {
-    expect(acts(actionsHtml(page({ text: addUpdate('W', { words: 'x' }, DATE, 0) })))).not.toContain('update');
-    expect(acts(actionsHtml(page(), { logOn: true }))).not.toContain('update');
+  it('it stays once the page has a log or Update was pressed (2026-12-21); a note has none', () => {
+    expect(acts(actionsHtml(page({ text: addUpdate('W', { words: 'x' }, DATE, 0) })))).toEqual(['pin', 'attach', 'update', 'move', 'share', 'more']);
+    expect(acts(actionsHtml(page(), { logOn: true }))).toContain('update');
     expect(acts(actionsHtml(tidy({ id: '20261210-090000-note', text: 'a' })))).not.toContain('update');
   });
   it('Project is in More, on a page and on a note', () => {

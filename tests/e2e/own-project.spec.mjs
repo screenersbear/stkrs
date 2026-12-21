@@ -36,7 +36,11 @@ for (const where of ['/', '/?phone']) {
     await expect(sheet.locator('.page-cols.no-log')).toHaveCount(0);
     await expect(sheet.locator('.page-log')).toHaveCount(1);
     if (look === 'Phone') await expect(sheet.locator('.page-tabs [data-page-tab="log"]')).toHaveText('Log · 1');
-    await expect(sheet.locator('[data-act="update"]')).toHaveCount(0);
+    // Update stays (Starky, 2026-12-21) and opens the log with the cursor in its bar.
+    if (look === 'Phone') await sheet.locator('[data-page-tab="words"]').click();
+    await sheet.locator('.acts [data-act="update"]').click();
+    await expect(page.locator('#log-words')).toBeFocused();
+    if (look === 'Phone') await expect(sheet.locator('[data-page-tab="log"]')).toHaveAttribute('aria-pressed', 'true');
     expect(problems).toEqual([]);
   });
 

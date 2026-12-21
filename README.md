@@ -21,7 +21,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **Titles.** After the plus a popup asks for a title (his pick, 2026-12-07); Return with the box empty, No title or
   Escape keep it without one. The title is kept in the header (`title:`, `ui/logic/titles.mjs`), his words stay below as
   he wrote them, and the open note has a box at the top to change it. Untitled notes are called by their first line.
-- **A page's log.** A new page is just writing (handoff 22): no log, no tabs, no update bar until the Update ring in its
+- **A page's log.** A new page is just writing (handoff 22): no log, no tabs, no update bar until the Update ring (always in its row) in its
   row starts one, or it gets its first update (or a phase kept here). Then, beside a page's writing on the Mac (under it on the phone): dated updates, newest first, each with
   words, photos and files (`ui/logic/page-log.mjs`, kept under `## Log` at the end of the page as `### 2026-12-07 09:12
   (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
@@ -133,6 +133,10 @@ nothing to run. A note typed there says "From your PC". On the taskbar it is STK
 Open https://screenersbear.github.io/stkrs/ and add it to the Home Screen. Pair it once: on the Mac, Options >
 Make a phone key on GitHub, paste the key back, then scan the code with the phone (or open the link). After that every
 scrap goes up by itself, with nothing to tap, and the Mac has it within seconds.
+
+Updates come by themselves too: the build writes `version.txt`, and each time the Home Screen app comes back to the
+front it checks it and reloads when a new build is live, unless a note is open or he is typing
+(`ui/components/phone-update.js`).
 
 The same link works on an iPad: it pairs the same way, and on a screen that size it takes the Mac's look (shelves on
 the left in landscape), full screen.
