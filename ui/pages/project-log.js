@@ -11,6 +11,8 @@ import { fitLog, wireLog } from './page-log.js';
 import { removeStageNow, renameStageAsk } from './stages.js';
 import { showFiles } from '../components/attach.js';
 import { toast } from '../components/toast.js';
+import { toggleSidebar } from './notebook.js';
+import { icon } from '../logic/icons.mjs';
 
 const root = document.documentElement;
 let box = null; // one column, kept between draws so what he is typing and the photos he picked stay
@@ -47,6 +49,7 @@ function make() {
     const hit = (key) => event.target.closest(`[data-${key}]`);
     const now = project();
     if (!now) return undefined;
+    if (hit('side')) return toggleSidebar(now.id, 'stages'); // handoff 28: Stages hide, the page gets the room
     if (hit('stage-add')) return deps.onStage({ add: true });
     if (hit('open')) return deps.onOpen(hit('open').dataset.open);
     if (hit('stage-pick')) return deps.onStage({ pick: Number(hit('stage-pick').dataset.stagePick) });
@@ -75,7 +78,9 @@ export function paintProjectLog(open, where) {
   const list = box.querySelector('.sc-stages');
   const kept = list?.scrollTop ?? 0;
   shownId = open.id;
-  box.innerHTML = stageColumnHtml(open, deps.all(), { picked: deps.picked(), armed });
+  // Beside a notebook on the Mac, its ring to hide it (handoff 28).
+  const ring = !where.small && root.dataset.book === 'notebook' ? `<button type="button" class="ring-btn side-ring" data-side="stages" aria-label="Hide the stages" title="Hide the stages">${icon('sidebar')}</button>` : '';
+  box.innerHTML = ring + stageColumnHtml(open, deps.all(), { picked: deps.picked(), armed });
   if (bar) box.querySelector('.log-add').replaceWith(bar); // his half-typed update and picked files stay
   root.toggleAttribute('data-plog', !where.small);
   where.side.hidden = where.small;

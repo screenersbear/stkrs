@@ -45,8 +45,10 @@ export function headHtml(scrap, { open = false, project = '' } = {}) {
   const shelf = scrap.shelf || 'Ideas';
   const shelfBtn = `<button type="button" class="sh shelf-btn" data-act="move" aria-expanded="${open}" aria-label="Shelf: ${esc(shelf)}. Change the shelf">${dotSvg({ color: dotColor(shelf), cut: 'full' }, 10)}<span>${esc(shelf)}</span>${SHELF_MARK}</button>`;
   const middle = project ? `<span class="head-where"><span class="head-project">${esc(project)}</span>${shelfBtn}</span>` : shelfBtn;
+  // A page on the phone, while he types (handoff 28): only back, its name and Done stay up there (shown by typing.css; scrap.css hides them otherwise).
+  const typing = scrap.kind === 'page' ? `<span class="head-name">${esc(shownTitle({ ...scrap, text: wordsOfPage(scrap.text) }) || 'Empty page')}</span><button type="button" class="b-second head-done" data-done-typing>Done</button>` : '';
   return `<div class="sheet-head"><button type="button" class="ring-btn" data-act="close" aria-label="Back to the wall">${icon('back')}</button>
-    ${middle}<span class="ring-space"></span></div>`;
+    ${middle}${typing}<span class="ring-space"></span></div>`;
 }
 // A small hairline chevron after the shelf's name, so it reads as something to press.
 const SHELF_MARK = '<svg class="shelf-mark" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -156,7 +158,7 @@ export function moveHtml(scrap, projects = []) {
     ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="b-second" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}${WAY_OUT('move')}</div>`;
 }
 
-const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra}>${icon(iconId)}</button><span class="sh">${word}</span></div>`;
+const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra} title="${word}">${icon(iconId)}</button><span class="sh">${word}</span></div>`;
 
 // Page (Grow until handoff 21) asks first, in a popup in the middle of the screen (ui/components/ask.js), then turns the
 // note into a page in place; Bin turns to Sure? on the first press and throws it away on the second (Starky, 2026-12-07).

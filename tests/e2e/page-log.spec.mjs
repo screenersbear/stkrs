@@ -222,7 +222,7 @@ test('Mac: a page\'s update bar is one line at the top of its log column, never 
   const ring = await bar.locator('.log-go').boundingBox();
   expect(Math.round(ring.width)).toBe(32);
   const acts = await page.locator('.sheet > .acts').boundingBox();
-  expect(barBox.y + barBox.height).toBeLessThan(acts.y); // the buttons keep the bottom row
+  expect(acts.y + acts.height).toBeLessThanOrEqual(barBox.y); // the buttons sit on the page's top line (handoff 28)
   // A long update typed in the narrow bar wraps inside it and is kept whole.
   const long = 'Made-up: a long update that runs on well past the width of the narrow column so it has to wrap';
   await logReady(page);

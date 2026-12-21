@@ -32,12 +32,27 @@ export function pageMeta(page) {
   return [plural(wordCount(wordsOfPage(page?.text)), 'word'), updates ? plural(updates, 'update') : '', day].filter(Boolean).join(' · ');
 }
 
-// Room for a page beside the list (2026-12-20: on half his PC screen it was a sliver). width: the window's; sideHidden:
-// the shelves folded to their spine. Narrower than DOCK_ROOM, a page opens over the window instead.
-export const DOCK_ROOM = 700;
-export function dockFits(width, sideHidden = false) {
+// Room for a page beside the list (2026-12-20: on half his PC screen it was a sliver; handoff 28: the writing first).
+// The writing needs WRITING_ROOM; the Pages list (unless hidden) and the gaps take the rest. Too narrow for Stages as
+// well, Stages hide first (stagesFit); too narrow even then, a page opens over the window. sideHidden: the shelves
+// folded to their spine. A window of 900 or less has no shelves or Stages column beside it.
+export const WRITING_ROOM = 420;
+export const PAGES_ROOM = 204;
+export const STAGES_ROOM = 226;
+const writingRoom = (width, sideHidden, pagesHidden) => {
   const w = Number(width) || 0;
-  return (w <= 900 ? w : w - (sideHidden ? 46 : 390) - 340) >= DOCK_ROOM;
+  return (w <= 900 ? w : w - (sideHidden ? 46 : 390)) - (pagesHidden ? 0 : PAGES_ROOM) - 60;
+};
+export const dockFits = (width, sideHidden = false, pagesHidden = false) => writingRoom(width, sideHidden, pagesHidden) >= WRITING_ROOM;
+export const stagesFit = (width, sideHidden = false, pagesHidden = false) => Number(width) > 900 && writingRoom(width, sideHidden, pagesHidden) - STAGES_ROOM >= WRITING_ROOM;
+
+// Which of a project's sidebars he hid (handoff 28), kept per project: 'pages', 'stages', both or neither.
+export const sidebarsKey = (id) => `stkrs-sidebars-${id}`;
+export const sidebarsOf = (saved) => ({ pages: /\bpages\b/.test(saved ?? ''), stages: /\bstages\b/.test(saved ?? '') });
+export function toggledSidebar(saved, which) {
+  const now = sidebarsOf(saved);
+  if (which in now) now[which] = !now[which];
+  return Object.keys(now).filter((k) => now[k]).join(' ');
 }
 
 // The view he left a project in, read from where the page keeps it per device ('wall' unless it is 'notebook').
@@ -54,19 +69,21 @@ export function viewSwitchHtml(view, { log = false } = {}) {
 }
 
 // The list: (on the Mac) a New page row on top, the pages, then the stickers. open: the page shown beside it now.
-export function notebookHtml(scraps, id, { open, mac = false } = {}) {
+// dock: a page opens beside it, so the list has its ring to hide it (handoff 28).
+export function notebookHtml(scraps, id, { open, mac = false, dock = false } = {}) {
   const { pinned, pages, stickers } = notebookOf(scraps, id);
   const title = (s) => esc(shownTitle({ ...s, text: wordsOfPage(s.text) }) || 'Empty page'); // a page's writing, never its log
   const link = (s) => `<li><button type="button" class="nb-sticker nb-link" data-open="${esc(s.id)}"><span>${title(s)}</span><span class="nb-meta">Open</span></button></li>`;
   const page = (s) => (s.nowProject ? link(s) : `<li><button type="button" class="nb-page${s.id === open ? ' open' : ''}" data-open="${esc(s.id)}"${s.id === open ? ' aria-current="true"' : ''}><b>${title(s)}</b><span class="nb-meta">${esc(pageMeta(s))}</span></button></li>`);
   const sticker = (s) => `<li><button type="button" class="nb-sticker" data-open="${esc(s.id)}"><span>${title(s)}</span><span class="nb-meta">${esc(shortDate(s))}</span></button></li>`;
+  const hide = dock ? `<button type="button" class="ring-btn side-ring" data-side="pages" aria-label="Hide the pages" title="Hide the pages">${icon('sidebar')}</button>` : ''; // handoff 28
   const add = mac ? `<button type="button" class="nb-new" data-new-page><span class="ring-btn" aria-hidden="true">${icon('add')}</span><span>New page</span></button>` : '';
   const start = mac ? 'Press New page to start one' : 'Type above to start one';
   const list = (some) => `<ul class="nb-list">${some.map(page).join('')}</ul>`;
   const pinnedPart = pinned.length ? `<h3 class="sh">Pinned</h3>${list(pinned)}` : '';
   const pagesPart = pages.length ? `<h3 class="sh">Pages</h3>${list(pages)}` : pinned.length ? '' : `<h3 class="sh">Pages</h3><p class="nb-empty">No pages yet. ${start}, or open a sticker and press Page.</p>`;
   const stickersPart = stickers.length ? `<h3 class="sh">Stickers · not pages yet</h3><ul class="nb-list">${stickers.map(sticker).join('')}</ul>` : '';
-  return `<nav class="nb-index" aria-label="The project's pages">${startedHtml(scraps?.find((p) => p.id === id), scraps)}${add}${pinnedPart}${pagesPart}${stickersPart}</nav>`;
+  return `<nav class="nb-index" aria-label="The project's pages">${hide}${startedHtml(scraps?.find((p) => p.id === id), scraps)}${add}${pinnedPart}${pagesPart}${stickersPart}</nav>`;
 }
 
 // Where it started (handoff 26): a project made from a note links back to it; the note links on.

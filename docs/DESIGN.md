@@ -328,6 +328,28 @@ behind the cards, a big dot cropped at each card's corner.
    then the wall of cards. Pressing a ring or a shelf shows only its cards (the shelf's row on a chartreuse block, "Only
    Video. Show every shelf" above them); pressing it again shows them all.
 
+## Typing space first (handoff 28, Starky 2026-12-21; mockups 21 and 22 of `typing-space-2026-12-21`)
+
+"can we prioritize typing space on the app?" ... "they should default to ON and just be less obtrusive but then you can
+hide them." Styles in `ui/styles/typing.css`, loaded once the wall is up (`ui/pages/notebook.js` adds it on `load`), so it never holds up the first paint.
+
+- **Mac, any open page** (docked or the popup): its buttons sit on its top line, right side, as 30px rings in the built
+  order (Pin, Attach, Update, Project, Share, More; More's row takes the same place), their names on hover (`title`) and
+  to screen readers; the labelled row at the foot is gone. The shelf stays at the left of that line (a docked page drops
+  the project caption: its head already names it). The writing keeps a 720px line width in the middle of a wide sheet.
+  Color still opens at the foot. iPad keeps the labelled row (no hover there).
+- **Mac, a project's notebook with a page docked:** Pages (204px) and Stages (226px) are on by default, without boxes:
+  a 35% ink divider, 13.5px names, the open page a white row with a chartreuse left edge. Each has a small sidebar ring
+  at its top (`data-side`); pressed, that side hides and the writing takes its room, and the same ring waits at that end
+  of the page's top line (`.side-show`). Kept per project on the device (`stkrs-sidebars-<id>`: `pages`, `stages`).
+  The project head is one slim line (about 48px, no "Project" caption); the shown stage's heading is the Pages list's
+  small caption.
+- **Narrow windows:** the writing needs 420px (`WRITING_ROOM`, `dockFits` / `stagesFit` in `ui/logic/notebook.mjs`).
+  Stages step aside first when they would squeeze it; with no room even then, a page opens over the window.
+- **Phone, a page while the keyboard is up:** one slim line (48px): back, the page's name in small mono, and Done (a
+  second action, which puts the keyboard away). The phase path, the Writing / Log tabs and the rings come back on Done or
+  when the keyboard goes down. The writing tools stay.
+
 ## One family of buttons (handoff 19, mockup 13-buttons)
 
 Every pressable thing is one of six kinds, drawn once in `ui/styles/base.css` (THE BUTTON FAMILY) and nowhere else.

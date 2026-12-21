@@ -46,6 +46,7 @@ html.tablet.sheet-open:not(.sheet-docked) body, html.tablet.sheet-open:not(.shee
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px var(--gut) 0; min-height: 62px; flex: none; }
 .sheet-head .sh { flex: 1; text-align: center; font-size: calc(11px + var(--plus)); color: var(--ink); }
 html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
+.head-name, .head-done { display: none; } /* a page on the phone while typing (handoff 28, typing.css) */
 .sheet-body { flex: 1; overflow: auto; overscroll-behavior: none; padding-bottom: 28px; }
 
 .scrap-top { display: flex; align-items: center; gap: 10px; padding: 8px var(--gut) 0; }

@@ -46,7 +46,7 @@ export function openScrap(id, ctx) {
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
   sheet.el.classList.add('note'); // the Mac opens a note as a popup in the middle (scrap.css)
-  import('../components/take-plus.js').then((m) => m.wireTake(sheet, ctx, () => scrap)); // highlight, plus: a new note (handoff 24)
+  import('../components/note-extras.js').then((m) => m.wireExtras(sheet, ctx, () => scrap)); // the take plus (24), Done (28)
   const iso = () => ctx.now().toISOString();
 
   // The words grow with what is written, so the whole note scrolls as one, never a small box inside it. A note with
