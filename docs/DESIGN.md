@@ -176,14 +176,16 @@ behind the cards, a big dot cropped at each card's corner.
    **A page is just writing** (handoff 22, Starky 2026-12-20: "should we simplify what pages are and then that way it
    makes the project feel like the more obvious, robust option?"): a page with no updates shows no log anywhere: no
    Writing / Log tabs, no log column, no green bar (`hasLog` in `ui/logic/thread.mjs`: an update, a phase kept here or a
-   thread of pages). Its row gets one more ring, Update (the plus), after Attach: it shows the log with the cursor in its
+   thread of pages). Every page's row has one more ring, Update (the plus), after Attach, and keeps it once the log is there (Starky 2026-12-21): it shows the log with the cursor in its
    bar (the Log tab on the phone and in a docked page). From the first update on it looks as below. A note turned into
    a page only has its "Started as" line, so it starts bare too.
    **Make this a project** (handoff 22, `ui/logic/own-project.mjs`, `ui/pages/page-acts.js`): the Project ring (two
    stacked squares) sits in More beside Page, on any note or page; Move's "Start a project from this" does the same.
-   One press, no question: a project named after its first line (its card where the note was on the main wall, or at
+   It asks for the name first in the popup ("Name the new project", an empty box, the note's own title to press under
+   it, Make it a project / Not now; Starky 2026-12-21: "it should ask you to name that project first"). It goes nowhere
+   without a name. Then: the project (its card where the note was on the main wall, or at
    the top when it came from inside a project), the note moved in and pinned, the project opened, and "Now its own
-   project: X." with Undo. From inside a project the old one keeps one plain note where the page was (same date, same
+   project: X." with Undo. A page's log gets the app line "Made into a project: X" (a page with no log starts one with it). From inside a project the old one keeps one plain note where the page was (same date, same
    stage): "X · now its own project", `now_project: <id>` in its header; pressing it, on the wall or in the notebook
    (a plain row with "OPEN"), opens the new project. Bin it like any note.
    **A page's log** (handoff 8B, mockup 03, `ui/styles/log.css`): on a wide Mac window the page and its log sit in two
@@ -274,7 +276,7 @@ behind the cards, a big dot cropped at each card's corner.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The green box has a paperclip ring at its foot (handoff 15); picked files wait beside it as white pills with an
-   ink edge. With Attach the open note has seven buttons (eight with Color): on the phone they sit in ONE short row of 36px rings with 8.5px words (Starky, 2026-12-15: two rows of four took too much space); in a narrow Mac window, two rows of four. Color opens its papers as choices (`.b-choice`), a round dot of the color beside each name, like a project's wall colors. It opens at the foot of the note in the bottom row's place, with an X, until a pick or the X (Starky, 2026-12-16). American spelling everywhere (Starky, 2026-12-16: "no colour with a u"). **Four and More** (his pick, 2026-12-16): the row is Pin, Attach, Move, Share and More (three dots); More opens Page, Archive (Restore), Bin and Color in the same foot panel with an X. **Next phase** on a note is a clear button (`.b-second`, a plus, "Next phase"), not a grey "Not yet" line. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
+   ink edge. With Attach the open note has seven buttons (eight with Color): on the phone they sit in ONE short row of 36px rings with 8.5px words (Starky, 2026-12-15: two rows of four took too much space); in a narrow Mac window, two rows of four. With a mouse the Mac's and PC's rings are 36px too, and a note docked in a notebook always keeps them in one row, 72px tall (Starky, 2026-12-21: "this is taking up too much space. it can be more economical"); an iPad keeps 44px rings. Color opens its papers as choices (`.b-choice`), a round dot of the color beside each name, like a project's wall colors. It opens at the foot of the note in the bottom row's place, with an X, until a pick or the X (Starky, 2026-12-16). American spelling everywhere (Starky, 2026-12-16: "no colour with a u"). **Four and More** (his pick, 2026-12-16): the row is Pin, Attach, Move, Share and More (three dots); More opens Page, Archive (Restore), Bin and Color in the same foot panel with an X. **Next phase** on a note is a clear button (`.b-second`, a plus, "Next phase"), not a grey "Not yet" line. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
    round cards, ovals, cards overlapping, a wide pinned card, tilted cards.
    **The order** (`ui/logic/wall-sections.mjs`): pinned first, then the most recently changed, so changing an old note
    brings it back up. Dragging went on 2026-12-08; a note's old `place:` line stays readable in its file but no longer
@@ -332,8 +334,9 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **The open green box:** X (ring), Checklist / Page (switch), Save (main action, drawn in ink because the box itself is
   chartreuse), the paperclip (ring), a picked file's x (ring-sized press).
 - **A note or page:** back (ring), the shelf name (opens Move: a quiet chooser, never underlined), the kind dot (ring),
-  Pin / Attach / Update (a page with no log yet) / Move / Share / More, and in More Page / Project / Archive / Bin /
-  Color (rings with words under them), Bin's armed "Sure?" (ring,
+  Pin / Attach / Update (every page) / Move / Share / More; More turns the same row (same height, no
+  border or heading; Starky 2026-12-21) into Page / Project / Archive / Bin / Color and a Close X where More was
+  (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
   Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);

@@ -20,11 +20,12 @@ export function ask(options, { onShow } = {}) {
     const showChips = () => { chips.innerHTML = chipsHtml(files.map((f) => f.name)); };
     const before = document.activeElement;
     const done = (ok, pick = '') => {
+      if (ok && box?.dataset.need !== undefined && !box.value.trim()) return box.focus(); // it asks for a name: not without one
       document.removeEventListener('keydown', onKey, true);
       const picked = [...back.querySelectorAll('[data-choice][aria-pressed="true"]')].map((el) => el.dataset.choice);
       back.remove();
       before?.focus?.({ preventScroll: true });
-      answer({ ok, text: box ? box.value.trim() : '', picked, files, pick });
+      return answer({ ok, text: box ? box.value.trim() : '', picked, files, pick });
     };
     // Caught before the open note sees it, so Escape closes only the popup.
     function onKey(event) {

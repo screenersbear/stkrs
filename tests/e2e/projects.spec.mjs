@@ -11,6 +11,8 @@ async function moveInto(page, words, into) {
   await card(page, words).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
   await page.locator(into === undefined ? '.sheet .pick[data-into]' : `.sheet [data-into="${into}"]`).first().click();
+  if (into === 'new') await page.locator('.ask .ask-name').click(); // it asks for the name: the note's own title
+  if (into === 'new') await page.locator('.ask [data-ask="yes"]').click();
   // A new project opens by itself (handoff 22): back to the main wall from it; otherwise close the note.
   await page.locator(into === 'new' ? '[data-proj="back"]' : '.sheet [data-act="close"]').first().click();
 }

@@ -11,6 +11,7 @@ import { drawRoutes } from './wall-routes.js';
 
 // Puts each group's cards into columns, shortest column first. Runs again when the window changes width.
 export function packCards(el, phone) {
+  const back = keepFocus(el);
   for (const box of el.querySelectorAll('.cards')) {
     const cards = box.order ?? [...box.querySelectorAll('.card')];
     const count = columnsFor(box.clientWidth, phone);
@@ -28,6 +29,18 @@ export function packCards(el, phone) {
     box.order = cards; // the order he sees, kept for the next packing
   }
   drawRoutes(el); // the dotted lines from notes to the pages that grew from them
+  back();
+}
+
+// Moving a box he is typing in (packing, drawing again) drops its focus, and the phone's keyboard with it: given back.
+function keepFocus(el) {
+  const box = el.contains(document.activeElement) ? document.activeElement : null;
+  const at = box?.selectionStart != null ? [box.selectionStart, box.selectionEnd] : null;
+  return () => {
+    if (!box?.isConnected || document.activeElement === box) return;
+    box.focus({ preventScroll: true });
+    if (at) box.setSelectionRange(...at);
+  };
 }
 
 // Packs the cards again when the wall's width changed (a project's Stages column came in).
@@ -56,8 +69,12 @@ export function renderWall(el, ctx) {
   // Drawn again (a sync, a font, his text size), the wall stays where he scrolled to (Starky, 2026-12-07: it kept
   // jumping back up to Pinned): while the cards are being packed the wall is briefly shorter, which pulled it up.
   const kept = el.scrollTop;
+  const line = el.querySelector('.card-log'); // a card's open update line, kept into the new card
+  const back = keepFocus(el);
   el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, all: ctx.all ?? ctx.scraps, archive: ctx.archive, project: ctx.project });
+  if (line) el.querySelector(`.card[data-id="${line.dataset.for}"]`)?.append(line);
   packCards(el, ctx.phone);
+  back();
   el.scrollTop = kept;
   wireHold(el, ctx.hold);
   el.onclick = (event) => {

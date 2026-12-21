@@ -23,7 +23,7 @@ export const fileRowHtml = (file) => (file
   : '');
 
 // field: { label, value, placeholder, most, oneLine } adds a box for his words, at most `most` letters (500 unless
-// said). A oneLine box answers yes on Return.
+// said). A oneLine box answers yes on Return. need: yes waits until something is in the box.
 // field.heading shows the box's question over it. photo: a stored file name, shown above the words
 // (ui/components/attach.js puts the picture in). choices and file: see above.
 // names: { heading, items: [names] }: names to press under the box, each putting itself in it (New stage's "Names you
@@ -44,7 +44,7 @@ export function picksHtml(picks) {
 export function askHtml({ title = '', words = '', field = null, names = null, photo = '', picture = '', picks = null, choices = null, color, file = null, yes = 'Yes', no = 'Not now' } = {}) {
   const most = Math.max(1, Math.min(500, Math.round(Number(field?.most) || 500)));
   const box = field
-    ? `<label class="${field.heading ? 'ask-sh' : 'visually-hidden'}" for="ask-text">${esc(field.heading ?? field.label ?? 'Your words')}</label><textarea id="ask-text" class="ask-text" rows="${field.oneLine ? 1 : 3}" maxlength="${most}"${field.oneLine ? ' data-one-line=""' : ''} placeholder="${esc(field.placeholder ?? '')}">${esc(field.value ?? '')}</textarea>`
+    ? `<label class="${field.heading ? 'ask-sh' : 'visually-hidden'}" for="ask-text">${esc(field.heading ?? field.label ?? 'Your words')}</label><textarea id="ask-text" class="ask-text" rows="${field.oneLine ? 1 : 3}" maxlength="${most}"${field.oneLine ? ' data-one-line=""' : ''}${field.need ? ' data-need=""' : ''} placeholder="${esc(field.placeholder ?? '')}">${esc(field.value ?? '')}</textarea>`
     : '';
   const shown = photo ? `<img class="ask-photo" data-file="${esc(photo)}" alt="">`
     : picture ? `<img class="ask-photo ask-picture" src="${esc(picture)}" alt="">` : '';

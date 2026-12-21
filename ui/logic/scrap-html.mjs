@@ -152,10 +152,12 @@ const act = (id, iconId, word, extra = '') => `<div class="act"><button type="bu
 
 // Page (Grow until handoff 21) asks first, in a popup in the middle of the screen (ui/components/ask.js), then turns the
 // note into a page in place; Bin turns to Sure? on the first press and throws it away on the second (Starky, 2026-12-07).
-export function actionsHtml(scrap, { armed = false, open = '', logOn = false, scraps = [] } = {}) {
+export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
   const grow = scrap.kind === 'page' ? '' : act('grow', 'grow', 'Page'); // already a page: nothing to turn
-  // A page with no log yet has Update, which starts one (handoff 22); Project makes the note its own project (22).
-  const update = scrap.kind === 'page' && !logOn && !hasLog(scrap, scraps) ? act('update', 'add', 'Update') : '';
+  // Every page has Update (handoff 22): it opens the log with the cursor in its bar, and on a page with no log yet starts
+  // one. It stays once the log is there (Starky, 2026-12-21: "it's great to keep the update button"). Project makes the
+  // note its own project (22).
+  const update = scrap.kind === 'page' ? act('update', 'add', 'Update') : '';
   const project = act('project', 'project', 'Project');
   // Archive is the one way to close (Starky, 2026-12-07; there is no Done button): off the wall and kept. An archived
   // note, or one checked off before, offers Restore instead.
@@ -167,10 +169,9 @@ export function actionsHtml(scrap, { armed = false, open = '', logOn = false, sc
   // opens the rest at the foot of the note, in the row's place like Color, until one is pressed or its X.
   const color = act('color', 'color', 'Color', ` aria-expanded="${open === 'color'}"`);
   const bin = act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '');
-  if (open === 'more') {
-    const head = `<div class="tint-head"><h3 class="sh">More</h3><button type="button" class="ring-btn small" data-act="more" aria-label="Close More">${icon('close')}</button></div>`;
-    return `<div class="tint-panel more-panel">${head}<div class="acts in-more">${grow}${project}${put}${bin}${color}</div></div>`;
-  }
+  // More open keeps the row's shape (Starky, 2026-12-21: "the bottom bar shouldn't change the shape when you open other
+  // options"): the same one row of rings, the rest in place of the four, and an X where More was.
+  if (open === 'more') return `<div class="acts more-row">${grow}${project}${put}${bin}${color}${act('more', 'close', 'Close', ' aria-expanded="true"')}</div>`;
   return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${attach}${update}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${act('more', 'more', 'More', ' aria-expanded="false"')}</div>`;
 }
 

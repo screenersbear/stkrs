@@ -14,6 +14,8 @@ async function intoProject(page, words) {
   await page.locator('#view-wall .card', { hasText: words }).locator('.card-open').click();
   await page.locator('.sheet .acts [data-act="move"]').click();
   await page.locator('.sheet [data-into="new"]').click();
+  await page.locator('.ask .ask-name').click(); // it asks for the name: the note's own title
+  await page.locator('.ask [data-ask="yes"]').click(); // it asks first (2026-12-21)
   await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
   await folder(page).locator('.card-open').click();
   await expect(page.locator('#project-head')).toBeVisible();

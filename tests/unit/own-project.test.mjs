@@ -1,9 +1,10 @@
 // MAKE THIS A PROJECT (handoff item 22): a note or page becomes its own project in one press. Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { nowOwnWords, ownProject, ownSaid } from '../../ui/logic/own-project.mjs';
+import { nowOwnWords, ownAsk, ownLine, ownProject, ownSaid, withOwnLine, withoutOwnLine } from '../../ui/logic/own-project.mjs';
 import { descriptionOf, projectToOpen, mainWallOf, projectWallOf } from '../../ui/logic/projects.mjs';
+import { askHtml } from '../../ui/logic/ask-html.mjs';
 import { readScrap, tidy, writeScrap } from '../../ui/logic/scrap-format.mjs';
-import { addUpdate } from '../../ui/logic/page-log.mjs';
+import { addUpdate, entriesOf, updateCount, wordsOfPage } from '../../ui/logic/page-log.mjs';
 import { hasLog, keepHere, phasePage, turnToPage } from '../../ui/logic/thread.mjs';
 import { actionsHtml, scrapHtml } from '../../ui/logic/scrap-html.mjs';
 import { notebookHtml, notebookOf } from '../../ui/logic/notebook.mjs';
@@ -17,12 +18,15 @@ const page = (over = {}) => tidy({ id: '20261210-090000-page', kind: 'page', mad
   text: 'Directing myself\nan overview, step by step', place: 5000, ...over });
 
 describe('ownProject from the main wall', () => {
-  const made = ownProject(page({ pinned: true }), { date: DATE, random, from: 'phone' });
+  const made = ownProject(page({ pinned: true }), { date: DATE, random, from: 'phone', offset: 0 });
   it('a project named after its first line, its card where the page was, pinned as it was', () => {
     expect(made.project).toMatchObject({ kind: 'project', title: 'Directing myself', from: 'phone', place: 5000, pinned: true, made: NOW, project: '' });
   });
-  it('the page moves in, pinned, its words and log untouched', () => {
-    expect(made.note).toMatchObject({ id: '20261210-090000-page', project: made.project.id, pinned: true, changed: NOW, text: page().text, kind: 'page' });
+  it('the page moves in, pinned, its words untouched, its log starting with the project (2026-12-21)', () => {
+    expect(made.note).toMatchObject({ id: '20261210-090000-page', project: made.project.id, pinned: true, changed: NOW, kind: 'page' });
+    expect(wordsOfPage(made.note.text)).toBe(page().text);
+    expect(entriesOf(made.note.text)).toEqual([{ at: '2026-12-20 18:00 (+00:00)', app: true, text: 'Made into a project: Directing myself', files: [] }]);
+    expect(hasLog(made.note, [made.note])).toBe(true); // so the log shows
   });
   it('no row is left behind on the main wall', () => expect(made.row).toBe(null));
   it('the project card counts it, and its description is the page\'s first lines', () => {
@@ -38,8 +42,16 @@ describe('ownProject from the main wall', () => {
     const note = tidy({ id: '20261210-090000-note', made: '2026-12-10T09:00:00.000Z', text: 'a line', title: 'Studio days', shelf: 'Shoots' });
     const got = ownProject(note, { date: DATE, random });
     expect(got.project.title).toBe('Studio days');
-    expect(got.note).toMatchObject({ kind: 'note', project: got.project.id, pinned: true });
+    expect(got.note).toMatchObject({ kind: 'note', project: got.project.id, pinned: true, text: 'a line' }); // a note has no log
     expect(got.project.from).toBe('mac');
+  });
+  it('takes the name he gives it, in the project, the log line and the row left behind', () => {
+    const got = ownProject(page({ project: OLD }), { name: '  Made-up  lounge ', date: DATE, random, offset: 0 });
+    expect(got.project.title).toBe('Made-up lounge');
+    expect(entriesOf(got.note.text)[0].text).toBe('Made into a project: Made-up lounge');
+    expect(got.row.title).toBe('Made-up lounge · now its own project');
+    expect(wordsOfPage(got.note.text)).toBe(page().text); // the page keeps its own title
+    expect(ownProject(page(), { name: '   ', date: DATE, random }).project.title).toBe('Directing myself');
   });
   it('a page with a log is named from its writing, never its log', () => {
     const logged = page({ text: addUpdate('', { words: 'Booked a made-up studio' }, DATE, 0) });
@@ -145,13 +157,13 @@ describe('the Update and Project rings', () => {
     expect(acts(actionsHtml(page()))).toEqual(['pin', 'attach', 'update', 'move', 'share', 'more']);
     expect(actionsHtml(page())).toContain('aria-label="Update"');
   });
-  it('none once it has a log, once Update is pressed, or on a note', () => {
-    expect(acts(actionsHtml(page({ text: addUpdate('W', { words: 'x' }, DATE, 0) })))).not.toContain('update');
-    expect(acts(actionsHtml(page(), { logOn: true }))).not.toContain('update');
+  it('it stays once the page has a log or Update was pressed (2026-12-21); a note has none', () => {
+    expect(acts(actionsHtml(page({ text: addUpdate('W', { words: 'x' }, DATE, 0) })))).toEqual(['pin', 'attach', 'update', 'move', 'share', 'more']);
+    expect(acts(actionsHtml(page(), { logOn: true }))).toContain('update');
     expect(acts(actionsHtml(tidy({ id: '20261210-090000-note', text: 'a' })))).not.toContain('update');
   });
   it('Project is in More, on a page and on a note', () => {
-    expect(acts(actionsHtml(page(), { open: 'more' }))).toEqual(['more', 'project', 'archive', 'bin', 'color']);
+    expect(acts(actionsHtml(page(), { open: 'more' }))).toEqual(['project', 'archive', 'bin', 'color', 'more']);
     expect(actionsHtml(page(), { open: 'more' })).toContain('<span class="sh">Project</span>');
   });
   it('Update pressed: the log and its bar show, with the tabs', () => {
@@ -188,5 +200,44 @@ describe('the notebook after Make this a project', () => {
   it('the row\'s words are escaped', () => {
     const row = { ...made.row, title: '<b> · now its own project' };
     expect(notebookHtml([oldProject, row], OLD)).toContain('&lt;b&gt; · now its own project');
+  });
+});
+
+describe('the log line and the popup (Starky, 2026-12-21)', () => {
+  it('a page with a log keeps its updates under the new line', () => {
+    const logged = page({ text: addUpdate('Words', { words: 'Booked it' }, new Date(Date.UTC(2026, 11, 12)), 0) });
+    const text = withOwnLine(logged, 'Lounge', DATE, 0);
+    expect(entriesOf(text).map((e) => e.text)).toEqual(['Made into a project: Lounge', 'Booked it']);
+    expect(updateCount(text)).toBe(2);
+    expect(ownLine('X')).toBe('Made into a project: X');
+  });
+  it('a note is left as it is', () => {
+    expect(withOwnLine(tidy({ id: '20261210-090000-note', text: 'a line' }), 'Lounge', DATE, 0)).toBe('a line');
+  });
+  it('Undo takes the line out and keeps the rest', () => {
+    const logged = addUpdate('Words', { words: 'Booked it' }, new Date(Date.UTC(2026, 11, 12)), 0);
+    const text = withOwnLine(page({ text: logged }), 'Lounge', DATE, 0);
+    expect(withoutOwnLine(text)).toBe(logged);
+    expect(withoutOwnLine(withOwnLine(page(), 'Lounge', DATE, 0))).toBe(page().text); // the log it started goes too
+    expect(withoutOwnLine('Just words')).toBe('Just words');
+    expect(withoutOwnLine(undefined)).toBe('');
+    const his = addUpdate('W', { words: 'Made into a project: mine' }, DATE, 0); // his own words, not the app's
+    expect(withoutOwnLine(his)).toBe(his);
+  });
+  it('the popup says what happens, for a page, a note and from inside a project', () => {
+    expect(ownAsk(page())).toEqual({ title: 'Name the new project', words: 'This page goes in it, pinned first. Its log notes the day.',
+      field: { label: 'Name', placeholder: 'A name for the project', most: 120, oneLine: true, need: true },
+      names: { heading: 'Or use the page’s title', items: ['Directing myself'] }, yes: 'Make it a project', no: 'Not now' });
+    const inside = ownAsk(tidy({ id: '20261210-090000-note', text: 'a', project: OLD }));
+    expect(inside.words).toBe('This note goes in it, pinned first. Its project keeps a row that opens the new one.');
+    expect(inside.names).toEqual({ heading: 'Or use the note’s title', items: ['a'] });
+    expect(ownAsk(null)).toMatchObject({ words: 'This note goes in it, pinned first.', names: null });
+  });
+  it('a page that is only a log offers no title: its log never names a project', () => {
+    expect(ownAsk(page({ text: addUpdate('', { words: 'Booked a made-up studio' }, DATE, 0) })).names).toBe(null);
+  });
+  it('the box he has to fill is marked, any other is not', () => {
+    expect(askHtml(ownAsk(page()))).toContain(' data-need=""');
+    expect(askHtml({ field: { label: 'Name' } })).not.toContain('data-need');
   });
 });

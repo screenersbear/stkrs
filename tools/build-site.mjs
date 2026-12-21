@@ -38,4 +38,6 @@ buildSync({
   banner: { js: `window.stkrsHas = ${JSON.stringify(hasRules)};` }, // read by the fixes, before the app starts
   outfile: join(out, 'old/app.js'), logLevel: 'error',
 });
+// Which build this is, so the phone's app can tell an update is live and reload (ui/components/phone-update.js).
+writeFileSync(join(out, 'version.txt'), `${process.env.GITHUB_SHA || Date.now()}\n`);
 console.log(`Site built in ${out}: ${count} styles (${hasRules.length} :has() made classes) and one script (old/app.js) also written for older Safari in old/.`);

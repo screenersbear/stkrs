@@ -263,7 +263,7 @@ async function start() {
     window.bwCompact = small;
     window.bwCapture = () => { state.view = 'wall'; render(); capture.focus(); };
   } else if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').catch(() => {}); import('./components/phone-update.js').then((m) => m.watchUpdates()); // reloads after an update
   }
   document.querySelector('.tabs').addEventListener('click', (event) => {
     const tab = event.target.closest('.tab');

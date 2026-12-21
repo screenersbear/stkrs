@@ -109,9 +109,7 @@ html.phone .stop:nth-child(4n)::before { right: 50%; }
 .tint-panel { flex: none; padding: 12px var(--gut) 18px; background: var(--paper); border-top: 1px solid var(--ink); }
 .tint-head { display: flex; align-items: center; justify-content: space-between; }
 .tint-panel .swatches { margin-top: 8px; }
-/* More (Starky, 2026-12-16): the rest of the buttons in the same foot panel, rings in a row from the left. */
-.acts.in-more { display: flex; justify-content: flex-start; gap: 28px; padding: 8px 0 0; background: none; }
-html.phone .acts.in-more { display: flex; gap: 22px; padding: 6px 0 0; }
+/* More (Starky, 2026-12-16; 2026-12-21) is the same row as .acts, the rest of the buttons in it: nothing of its own. */
 html.mac .sheet.note:not(.docked):not(.wide) > .tint-panel { padding-left: calc(var(--side) + var(--gut)); padding-right: calc(var(--side) + var(--gut)); }
 .kind-picks { list-style: none; margin: 4px 0 0; padding: 0; }
 /* Start a project from this: a ring with its words beside it (19), like New page in the notebook. */
@@ -127,6 +125,14 @@ html.mac .sheet.note:not(.docked):not(.wide) > .tint-panel { padding-left: calc(
 .act .sh { color: var(--ink); }
 /* Seven buttons with Attach (2026-12-06): in a narrow Mac window they sit in two rows of four, so no word runs into the next. */
 @media (max-width: 520px) { .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; justify-items: center; } }
+/* On the Mac and the PC the row is as short as the phone's (Starky, 2026-12-21: "this is taking up too much space. it can
+   be more economical"). An iPad keeps the big rings, for a finger. */
+@media (hover: hover) and (pointer: fine) {
+  html.mac .acts { padding-top: 8px; padding-bottom: 10px; }
+  html.mac .act { gap: 4px; }
+  html.mac .acts .ring-btn { width: 36px; height: 36px; border-width: 1.25px; }
+  html.mac .acts .ring-btn svg { width: 18px; height: 18px; }
+}
 /* On the phone every button sits in ONE short row (Starky, 2026-12-15: "the buttons on the bottom are taking up too
    much space"; it had been two rows of four, about 200px): smaller rings and small words, the same for every text size
    so the row never wraps or runs one word into the next. */
