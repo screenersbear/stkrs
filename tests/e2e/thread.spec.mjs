@@ -25,12 +25,13 @@ const close = async (page) => {
 };
 
 for (const where of ['/', '/?phone']) {
-  test(`${where}: Keep it here keeps one page; its own page from a main-wall page asks nothing more`, async ({ page, baseURL }) => {
+  test(`${where}: Keep it here makes a sticker one page; its own page from it asks nothing more`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
-    await newPage(page, 'Made-up wall idea', 'Made-up words for it');
+    await jotTitled(page, 'Made-up wall idea', 'Made-up words for it'); // a sticker: only a sticker can keep a phase (handoff 25)
     await openCard(page, 'Made-up wall idea');
-    await pickPhase(page, 'post');
+    await page.locator('.sheet .phase-line').click();
+    await page.locator('.sheet [data-became="post"]').click();
     await expect(page.locator('.sheet .phase-ask-title')).toHaveText('This idea is becoming a post.');
     await page.locator('.sheet [data-phase-keep]').click();
     await expect(page.locator('.sheet .phase-ask')).toHaveCount(0);

@@ -93,6 +93,7 @@ export function phasePressed(hit, s) {
   if (d.phaseOff) { view.ask = ''; view.open = ''; view.off = view.off === d.phaseOff ? '' : d.phaseOff; return s.paint(); }
   if (d.phaseOffYes) { view.off = ''; return takeOffPhase(d.phaseOffYes, s); }
   if (d.phaseOffNo !== undefined) { view.off = ''; return s.paint(); }
+  if (d.phaseCancel !== undefined) { view.ask = ''; return s.paint(); } // nothing marked (handoff 25)
   if (d.phaseKeep) { view.ask = ''; return keep(d.phaseKeep, s); }
   if (d.phaseNew) { view.ask = ''; view.open = ''; return newPage(d.phaseNew, s); }
   if (d.offer) return answerOffer(d.offer === 'yes', s);
