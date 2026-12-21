@@ -186,16 +186,17 @@ describe('one scrap', () => {
     expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="pin"');
     expect(actionsHtml(mk(1), { open: 'move' })).toContain('aria-expanded="true"');
   });
-  // His pick, 2026-12-16 ("Four buttons + More"): the row is Pin, Attach, Move, Share and More; More opens the rest at
-  // the foot with an X, in the row's place.
-  it('the row is four buttons and More; More shows the rest with an X', () => {
+  // His pick, 2026-12-16 ("Four buttons + More"): the row is Pin, Attach, Move, Share and More. Since 2026-12-21 More
+  // keeps the row's shape: the rest of the buttons in the same row, its X where More was.
+  it('the row is four buttons and More; More shows the rest in the same row with an X', () => {
     const row = actionsHtml(mk(1));
     expect([...row.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['pin', 'attach', 'move', 'share', 'more']);
     const more = actionsHtml(mk(1), { open: 'more' });
-    expect(more.startsWith('<div class="tint-panel more-panel">')).toBe(true);
-    expect([...more.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['more', 'grow', 'project', 'archive', 'bin', 'color']); // Project: handoff 22
-    expect(more).toContain('aria-label="Close More"');
-    expect([...actionsHtml(mk(1, { kind: 'page', archived: '2026-12-06T12:00:00.000Z' }), { open: 'more' }).matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['more', 'project', 'restore', 'bin', 'color']);
+    expect(more.startsWith('<div class="acts more-row">')).toBe(true);
+    expect(more).not.toContain('tint-panel');
+    expect([...more.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['grow', 'project', 'archive', 'bin', 'color', 'more']); // Project: handoff 22
+    expect(more).toContain('data-act="more" aria-label="Close" aria-expanded="true"');
+    expect([...actionsHtml(mk(1, { kind: 'page', archived: '2026-12-06T12:00:00.000Z' }), { open: 'more' }).matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['project', 'restore', 'bin', 'color', 'more']);
   });
   it('the whole sheet', () => {
     const s = scrapHtml(mk(1));

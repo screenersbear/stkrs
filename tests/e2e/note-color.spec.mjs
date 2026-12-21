@@ -16,15 +16,19 @@ for (const where of ['/', '/?phone']) {
     const sheet = page.locator('.sheet.note');
     // Color sits behind More (Starky, 2026-12-16): More opens the rest at the foot, in the row's place.
     await sheet.locator('.acts [data-act="more"]').click();
-    await expect(sheet.locator('.more-panel')).toBeVisible();
-    await expect(sheet.locator('> .acts')).toHaveCount(0);
-    await sheet.locator('.more-panel [data-act="more"]').click(); // its X
-    await expect(sheet.locator('.more-panel')).toHaveCount(0);
+    // The same row, the same height, its X where More was (Starky, 2026-12-21: the bar keeps its shape).
+    await expect(sheet.locator('> .acts.more-row')).toBeVisible();
+    await expect(sheet.locator('> .acts .act').last().locator('.sh')).toHaveText('Close');
+    const box = () => sheet.locator('> .acts').evaluate((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; });
+    const opened = await box();
+    await sheet.locator('.more-row [data-act="more"]').click(); // its X
+    await expect(sheet.locator('.more-row')).toHaveCount(0);
+    await expect.poll(box).toEqual(opened); // closed again: the very same place and height
     await press(page, 'color', '.sheet.note');
     await expect(sheet.locator('.tint-panel')).toBeVisible();
     // It opens at the foot, over the bottom buttons, until a pick or its X (Starky, 2026-12-16).
     await expect(sheet.locator('.acts')).toHaveCount(0);
-    await expect(sheet.locator('.more-panel')).toHaveCount(0);
+    await expect(sheet.locator('.more-row')).toHaveCount(0);
     const foot = await sheet.locator('.tint-panel').boundingBox();
     const whole = await sheet.boundingBox();
     expect(foot.y + foot.height).toBeGreaterThan(whole.y + whole.height - 60);

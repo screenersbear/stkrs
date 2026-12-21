@@ -167,10 +167,9 @@ export function actionsHtml(scrap, { armed = false, open = '', logOn = false, sc
   // opens the rest at the foot of the note, in the row's place like Color, until one is pressed or its X.
   const color = act('color', 'color', 'Color', ` aria-expanded="${open === 'color'}"`);
   const bin = act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '');
-  if (open === 'more') {
-    const head = `<div class="tint-head"><h3 class="sh">More</h3><button type="button" class="ring-btn small" data-act="more" aria-label="Close More">${icon('close')}</button></div>`;
-    return `<div class="tint-panel more-panel">${head}<div class="acts in-more">${grow}${project}${put}${bin}${color}</div></div>`;
-  }
+  // More open keeps the row's shape (Starky, 2026-12-21: "the bottom bar shouldn't change the shape when you open other
+  // options"): the same one row of rings, the rest in place of the four, and an X where More was.
+  if (open === 'more') return `<div class="acts more-row">${grow}${project}${put}${bin}${color}${act('more', 'close', 'Close', ' aria-expanded="true"')}</div>`;
   return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${attach}${update}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${act('more', 'more', 'More', ' aria-expanded="false"')}</div>`;
 }
 

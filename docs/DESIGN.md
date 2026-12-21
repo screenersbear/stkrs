@@ -176,9 +176,10 @@ behind the cards, a big dot cropped at each card's corner.
    a page only has its "Started as" line, so it starts bare too.
    **Make this a project** (handoff 22, `ui/logic/own-project.mjs`, `ui/pages/page-acts.js`): the Project ring (two
    stacked squares) sits in More beside Page, on any note or page; Move's "Start a project from this" does the same.
-   One press, no question: a project named after its first line (its card where the note was on the main wall, or at
+   It asks first in the popup ("Make this its own project?", Make it a project / Not now; Starky 2026-12-21), then: a
+   project named after its first line (its card where the note was on the main wall, or at
    the top when it came from inside a project), the note moved in and pinned, the project opened, and "Now its own
-   project: X." with Undo. From inside a project the old one keeps one plain note where the page was (same date, same
+   project: X." with Undo. A page's log gets the app line "Made into a project: X" (a page with no log starts one with it). From inside a project the old one keeps one plain note where the page was (same date, same
    stage): "X · now its own project", `now_project: <id>` in its header; pressing it, on the wall or in the notebook
    (a plain row with "OPEN"), opens the new project. Bin it like any note.
    **A page's log** (handoff 8B, mockup 03, `ui/styles/log.css`): on a wide Mac window the page and its log sit in two
@@ -327,8 +328,9 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **The open green box:** X (ring), Checklist / Page (switch), Save (main action, drawn in ink because the box itself is
   chartreuse), the paperclip (ring), a picked file's x (ring-sized press).
 - **A note or page:** back (ring), the shelf name (opens Move: a quiet chooser, never underlined), the kind dot (ring),
-  Pin / Attach / Update (a page with no log yet) / Move / Share / More, and in More Page / Project / Archive / Bin /
-  Color (rings with words under them), Bin's armed "Sure?" (ring,
+  Pin / Attach / Update (a page with no log yet) / Move / Share / More; More turns the same row (same height, no
+  border or heading; Starky 2026-12-21) into Page / Project / Archive / Bin / Color and a Close X where More was
+  (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
   Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);
