@@ -61,7 +61,7 @@ button.sc-name[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-o
 
 /* Names he has used, as chips under New stage's box. */
 .ask-names { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
-.ask-name { min-height: 36px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); color: var(--ink); font: 500 calc(14px + var(--plus)) var(--sans); }
+.ask-name { min-height: 36px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); color: var(--ink); font: 500 calc(14px + var(--plus)) var(--sans); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-line .st-name { display: grid; margin-left: 12px; min-width: 0; text-align: left; }
 .st-line .st-name .sh { font-size: calc(9.5px + var(--plus) / 2); line-height: 1.1; }
 .st-line .st-name b { margin-left: 0; }

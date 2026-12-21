@@ -30,13 +30,13 @@ async function undoOwn(made, was, ctx) {
   }
 }
 
-// Make this a project: it asks first, in the popup (Starky, 2026-12-21: "it should have a confirmation popup and not
-// just make it a project"). Saves the project first, so the note never points at one that is not there.
+// Make this a project: it asks for the name first, in the popup (Starky, 2026-12-21: "it should ask you to name that
+// project first"). Saves the project first, so the note never points at one that is not there.
 async function makeOwn({ scrap, ctx, sheet }) {
-  const made = ownProject(scrap, { date: ctx.now(), from: document.documentElement.dataset.from });
+  const named = await ask(ownAsk(scrap));
+  if (!named.ok) return;
+  const made = ownProject(scrap, { name: named.text, date: ctx.now(), from: document.documentElement.dataset.from });
   if (!made) return;
-  const sure = await ask(ownAsk(scrap, made.project));
-  if (!sure.ok) return;
   try {
     for (const s of [made.project, made.note, made.row]) if (s) await ctx.save(s);
   } catch (error) {
