@@ -1,6 +1,6 @@
 // A PROJECT'S NOTEBOOK (handoff item 9B): its pages, then the stickers that are not pages yet. Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { DOCK_ROOM, dockFits, VIEWS, notebookOf, pageMeta, viewKey, viewOf, viewSwitchHtml, notebookHtml } from '../../ui/logic/notebook.mjs';
+import { PAGES_ROOM, STAGES_ROOM, WRITING_ROOM, dockFits, stagesFit, sidebarsKey, sidebarsOf, toggledSidebar, VIEWS, notebookOf, pageMeta, viewKey, viewOf, viewSwitchHtml, notebookHtml } from '../../ui/logic/notebook.mjs';
 import { projectHeadHtml } from '../../ui/logic/project-html.mjs';
 import { headHtml } from '../../ui/logic/scrap-html.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
@@ -154,29 +154,77 @@ describe('a page with only updates', () => {
   });
 });
 
-describe('dockFits (a page beside the list only where it has room)', () => {
-  it('docks in a wide window with the sidebar out', () => {
+describe('dockFits and stagesFit (handoff 28: the writing keeps at least WRITING_ROOM)', () => {
+  it('docks in a wide window with the sidebar out, Stages beside it too', () => {
     expect(dockFits(1600)).toBe(true);
-    expect(dockFits(390 + 340 + DOCK_ROOM)).toBe(true);
+    expect(stagesFit(1600)).toBe(true);
+    expect(dockFits(390 + PAGES_ROOM + 60 + WRITING_ROOM)).toBe(true);
+    expect(stagesFit(390 + PAGES_ROOM + 60 + STAGES_ROOM + WRITING_ROOM)).toBe(true);
   });
-  it('opens over a half-screen window, where the page would be a sliver', () => {
-    expect(dockFits(1135)).toBe(false);
-    expect(dockFits(1280)).toBe(false);
-    expect(dockFits(390 + 340 + DOCK_ROOM - 1)).toBe(false);
+  it('a half-screen window still docks, Stages stepping aside first', () => {
+    expect(dockFits(1135)).toBe(true);
+    expect(stagesFit(1135)).toBe(false);
+    expect(dockFits(1280)).toBe(true);
+    expect(stagesFit(1280)).toBe(false);
+    expect(stagesFit(390 + PAGES_ROOM + 60 + STAGES_ROOM + WRITING_ROOM - 1)).toBe(false);
   });
-  it('counts the thin spine, not the sidebar, once the sidebar is hidden', () => {
-    expect(dockFits(1280, true)).toBe(true);
-    expect(dockFits(1000, true)).toBe(false);
+  it('too narrow even without Stages: the page opens over the window', () => {
+    expect(dockFits(1000)).toBe(false);
+    expect(dockFits(390 + PAGES_ROOM + 60 + WRITING_ROOM - 1)).toBe(false);
+  });
+  it('counts the thin spine once the sidebar is hidden, and nothing for a hidden Pages list', () => {
+    expect(dockFits(1000, true)).toBe(true);
+    expect(stagesFit(1000, true)).toBe(true);
+    expect(stagesFit(950, true)).toBe(false);
+    expect(stagesFit(950, true, true)).toBe(true);
+    expect(dockFits(1000, false, true)).toBe(true);
+    expect(dockFits(600, true)).toBe(false);
   });
   it('a narrow window (900 or less) has no sidebar or Stages column beside it', () => {
     expect(dockFits(900)).toBe(true);
-    expect(dockFits(DOCK_ROOM)).toBe(true);
-    expect(dockFits(DOCK_ROOM - 1)).toBe(false);
+    expect(stagesFit(900)).toBe(false);
+    expect(dockFits(PAGES_ROOM + 60 + WRITING_ROOM)).toBe(true);
+    expect(dockFits(PAGES_ROOM + 60 + WRITING_ROOM - 1)).toBe(false);
   });
   it('bad input never docks', () => {
     expect(dockFits()).toBe(false);
     expect(dockFits('wide')).toBe(false);
     expect(dockFits(-5)).toBe(false);
     expect(dockFits(null, true)).toBe(false);
+    expect(stagesFit()).toBe(false);
+    expect(stagesFit('wide', true, true)).toBe(false);
+  });
+});
+
+describe('sidebars (handoff 28: Pages and Stages hide, per project)', () => {
+  it('a key per project', () => {
+    expect(sidebarsKey('20261201-100000-abcd')).toBe('stkrs-sidebars-20261201-100000-abcd');
+  });
+  it('reads what was hidden', () => {
+    expect(sidebarsOf('pages')).toEqual({ pages: true, stages: false });
+    expect(sidebarsOf('pages stages')).toEqual({ pages: true, stages: true });
+    expect(sidebarsOf('stages')).toEqual({ pages: false, stages: true });
+  });
+  it('nothing saved, or nonsense, hides nothing', () => {
+    expect(sidebarsOf('')).toEqual({ pages: false, stages: false });
+    expect(sidebarsOf(null)).toEqual({ pages: false, stages: false });
+    expect(sidebarsOf(undefined)).toEqual({ pages: false, stages: false });
+    expect(sidebarsOf('pagesstages')).toEqual({ pages: false, stages: false });
+  });
+  it('a press hides, a second brings it back, each on its own', () => {
+    expect(toggledSidebar('', 'pages')).toBe('pages');
+    expect(toggledSidebar('pages', 'stages')).toBe('pages stages');
+    expect(toggledSidebar('pages stages', 'pages')).toBe('stages');
+    expect(toggledSidebar('stages', 'stages')).toBe('');
+  });
+  it('an unknown sidebar changes nothing', () => {
+    expect(toggledSidebar('pages', 'shelves')).toBe('pages');
+    expect(toggledSidebar(null, undefined)).toBe('');
+  });
+  it('a docked notebook list has its ring to hide it; otherwise none', () => {
+    const scraps = [{ id: 'p1', kind: 'project', title: 'Made-up' }];
+    expect(notebookHtml(scraps, 'p1', { mac: true, dock: true })).toContain('data-side="pages" aria-label="Hide the pages"');
+    expect(notebookHtml(scraps, 'p1', { mac: true })).not.toContain('data-side=');
+    expect(notebookHtml(scraps, 'p1', {})).not.toContain('data-side=');
   });
 });

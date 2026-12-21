@@ -310,6 +310,14 @@ behind the cards, a big dot cropped at each card's corner.
    names on hover and for touch readers; Starky 2026-12-21: "icons for each, not words"; they only type markdown,
    `ui/logic/write-tools.mjs`). The composer shows the same row between its title and body while Page is on, and the words grow with the page so the whole sheet scrolls as one, comfortable
    past 2,000 words. Every kind grows into a page, Points and checklists included, keeping what it became.
+   **Take it to a new note or page** (handoff 24, Starky 2026-12-21): highlighting words in an open note or page (its
+   words, a checklist item or a log update) shows a small plus (`.take-plus`, a 36px second action with the plus icon)
+   just past them; on the phone it sits under the words so the phone's own Copy and Paste stay clear, and it never takes
+   the press that starts a highlight. Its popup asks "Take this to a new" with Note and Page as big choices and Cancel.
+   The new one has just those words and lands where the old one lives (the same project, so its current stage, or the
+   main wall); the old one keeps its words and nothing links the two. Then the highlight lets go and the line at the
+   bottom says "Made a note" / "Made a page" with Open and Undo. Logic `ui/logic/take.mjs`, wiring
+   `ui/components/take-plus.js` (loaded when a note opens).
 4. **Routes.** Per shelf, its archived dots in a row (notes checked off before 2026-12-07 count as archived; a note that
    became nothing goes to "Put away"); one 1px line from the end of the row to each ring on the right its
    notes went to (one per note was a tangle at 600+, Starky 2026-12-06), the count in the ring and the name over it. "12 archived since 1 November", then the latest few.
@@ -319,6 +327,28 @@ behind the cards, a big dot cropped at each card's corner.
    compact with his arrow-into-box glyph, full screen), a 1px ink edge all round, two columns: the rings, the shelves and the halftone,
    then the wall of cards. Pressing a ring or a shelf shows only its cards (the shelf's row on a chartreuse block, "Only
    Video. Show every shelf" above them); pressing it again shows them all.
+
+## Typing space first (handoff 28, Starky 2026-12-21; mockups 21 and 22 of `typing-space-2026-12-21`)
+
+"can we prioritize typing space on the app?" ... "they should default to ON and just be less obtrusive but then you can
+hide them." Styles in `ui/styles/typing.css`, loaded once the wall is up (`ui/pages/notebook.js` adds it on `load`), so it never holds up the first paint.
+
+- **Mac, any open page** (docked or the popup): its buttons sit on its top line, right side, as 30px rings in the built
+  order (Pin, Attach, Update, Project, Share, More; More's row takes the same place), their names on hover (`title`) and
+  to screen readers; the labelled row at the foot is gone. The shelf stays at the left of that line (a docked page drops
+  the project caption: its head already names it). The writing keeps a 720px line width in the middle of a wide sheet.
+  Color still opens at the foot. iPad keeps the labelled row (no hover there).
+- **Mac, a project's notebook with a page docked:** Pages (204px) and Stages (226px) are on by default, without boxes:
+  a 35% ink divider, 13.5px names, the open page a white row with a chartreuse left edge. Each has a small sidebar ring
+  at its top (`data-side`); pressed, that side hides and the writing takes its room, and the same ring waits at that end
+  of the page's top line (`.side-show`). Kept per project on the device (`stkrs-sidebars-<id>`: `pages`, `stages`).
+  The project head is one slim line (about 48px, no "Project" caption); the shown stage's heading is the Pages list's
+  small caption.
+- **Narrow windows:** the writing needs 420px (`WRITING_ROOM`, `dockFits` / `stagesFit` in `ui/logic/notebook.mjs`).
+  Stages step aside first when they would squeeze it; with no room even then, a page opens over the window.
+- **Phone, a page while the keyboard is up:** one slim line (48px): back, the page's name in small mono, and Done (a
+  second action, which puts the keyboard away). The phase path, the Writing / Log tabs and the rings come back on Done or
+  when the keyboard goes down. The writing tools stay.
 
 ## One family of buttons (handoff 19, mockup 13-buttons)
 
@@ -359,7 +389,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   list rows with their dot); "Let STKRS sort it again" and "Back on the main wall" (second actions).
 - **Every ask has a way out** (handoff 25, Starky 2026-12-21: "i had to esc. out of there with no cancel button"; rule in
   `Claude Brain/taste.md`): nothing that opens over the screen relies on Esc or a press outside alone. Popups (every
-  `ask()`: New project, New stage, Rename, Archive, Delete, Make this a project, captions, Share): "Not now". The phase
+  `ask()`: New project, New stage, Rename, Archive, Delete, Make this a project, captions, Share): "Not now"; Take this to a new: "Cancel". The phase
   ask in a note: "Cancel" (a page offers only "New page for the X" + Cancel; a sticker Keep it here / its own page +
   Cancel; "A full page" is never offered on a page). The stage offer: "Not now". Move and the four kinds: "Cancel" at
   their foot (`.way-out`). Color: "Close". More: "Close". Options: "Close" at the foot. How it works: "Got it". Project

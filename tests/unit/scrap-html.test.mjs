@@ -167,7 +167,7 @@ describe('one scrap', () => {
     expect(a).toContain('data-act="move" aria-label="Move" aria-expanded="false"'); // in More (handoff 23)
     expect(actionsHtml(mk(1), { open: 'move' })).not.toContain('data-act="move"'); // Move open: the row is back
     expect(a).not.toContain('data-act="moved"');
-    expect(a).toContain('data-act="bin" aria-label="Bin">');
+    expect(a).toContain('data-act="bin" aria-label="Bin" title="Bin">');
     expect(actionsHtml(mk(1, { pinned: true }))).toContain('aria-label="Unpin"');
     expect(actionsHtml(mk(1, { kind: 'page' }), { open: 'more' })).not.toContain('data-act="read"'); // no read mode
     expect(actionsHtml(mk(1, { kind: 'page' }), { open: 'more' })).not.toContain('data-act="grow"'); // already a page
@@ -176,14 +176,14 @@ describe('one scrap', () => {
     expect(a).toContain('data-act="archive" aria-label="Archive"');
     expect(a).not.toContain('data-act="restore"');
     const put = actionsHtml(mk(1, { archived: '2026-12-06T12:00:00.000Z' }), { open: 'more' });
-    expect(put).toContain(`data-act="restore" aria-label="Restore">${icon('undo')}</button><span class="sh">Restore</span>`);
-    expect(a).toContain(`data-act="archive" aria-label="Archive">${icon('archive')}</button><span class="sh">Archive</span>`);
+    expect(put).toContain(`data-act="restore" aria-label="Restore" title="Restore">${icon('undo')}</button><span class="sh">Restore</span>`);
+    expect(a).toContain(`data-act="archive" aria-label="Archive" title="Archive">${icon('archive')}</button><span class="sh">Archive</span>`);
     expect(put).not.toContain('data-act="archive"');
     expect(row).not.toContain('data-act="move"');
     expect(a.indexOf('data-act="archive"')).toBeLessThan(a.indexOf('data-act="bin"'));
     expect(actionsHtml(mk(1), { armed: true, open: 'more' })).toContain('aria-label="Sure?" data-armed="true"');
-    expect(actionsHtml(mk(1), { growing: true, open: 'more' })).toContain('data-act="grow" aria-label="Page">'); // Grow asks in a popup now
-    expect(actionsHtml(mk(1), { growing: true, open: 'more' })).toContain('data-act="bin" aria-label="Bin">');
+    expect(actionsHtml(mk(1), { growing: true, open: 'more' })).toContain('data-act="grow" aria-label="Page" title="Page">'); // Grow asks in a popup now
+    expect(actionsHtml(mk(1), { growing: true, open: 'more' })).toContain('data-act="bin" aria-label="Bin" title="Bin">');
     expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="pin"');
     expect(scrapHtml(mk(1), { open: 'move' })).toContain('data-act="move" aria-expanded="true"'); // Move open: the shelf name at the top says so
   });
@@ -234,6 +234,27 @@ describe('the folded done items and the next phase, exactly', () => {
     const html = becameHtml(mk(1, { became: ['shoot'] }), { open: true });
     expect(html).toContain(`data-became="shoot" aria-pressed="true"><span class="pad">${dotSvg({ color: dotColor('Video'), cut: 'full' }, 20)}</span>`);
     expect(html).not.toContain(icon('done', 18));
+  });
+});
+
+describe('a page\'s slim line while typing on the phone (handoff 28)', () => {
+  const page = (text) => tidy({ id: '20261221-090000-page', kind: 'page', made: '2026-12-21T09:00:00.000Z', shelf: 'Writing', text });
+  it('a page carries its name and Done in its head (typing.css shows them while the keyboard is up)', () => {
+    const html = headHtml(page('Made-up page name\nits writing\n\n## Log\n\n### 2026-12-21 10:00 (+00:00)\n\nan update'));
+    expect(html).toContain('<span class="head-name">Made-up page name</span>');
+    expect(html).toContain('<button type="button" class="b-second head-done" data-done-typing>Done</button>');
+  });
+  it('an empty page is named Empty page; its name is escaped', () => {
+    expect(headHtml(page(''))).toContain('<span class="head-name">Empty page</span>');
+    expect(headHtml(page('<b>made-up</b>'))).toContain('&lt;b&gt;made-up&lt;/b&gt;');
+  });
+  it('a note has neither', () => {
+    const html = headHtml(tidy({ id: '20261221-090000-note', kind: 'note', made: '2026-12-21T09:00:00.000Z', text: 'a made-up note' }));
+    expect(html).not.toContain('head-name');
+    expect(html).not.toContain('data-done-typing');
+  });
+  it('every ring button has its name on hover', () => {
+    expect(actionsHtml(tidy({ id: '20261221-090000-note', kind: 'page', made: '2026-12-21T09:00:00.000Z', text: 'x' }))).toContain('data-act="update" aria-label="Update" title="Update">');
   });
 });
 

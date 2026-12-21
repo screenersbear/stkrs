@@ -62,9 +62,9 @@ async function intoNotebook(page) {
   await page.locator('.nb-tab[data-nb="notebook"]').click();
 }
 
-test('Mac: in a half-screen window a notebook page opens over the window, wide enough to read', async ({ page, baseURL }) => {
+test('Mac: in a half-screen window (too narrow for 420px of writing beside the list) a notebook page opens over the window', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
-  await page.setViewportSize({ width: 1135, height: 800 });
+  await page.setViewportSize({ width: 1000, height: 800 });
   await intoNotebook(page);
   await expect(page.locator('.nb-page')).toHaveCount(1);
   await expect(page.locator('.sheet')).toHaveCount(0); // nothing squeezed in beside the list
@@ -81,7 +81,7 @@ test('Mac: a docked page moves over the window when the window narrows, still op
   await page.setViewportSize({ width: 1600, height: 800 });
   await intoNotebook(page);
   await expect(page.locator('.nb-sheet .sheet.docked')).toBeVisible();
-  await page.setViewportSize({ width: 1135, height: 800 });
+  await page.setViewportSize({ width: 1000, height: 800 });
   const sheet = page.locator('.sheet.show');
   await expect(sheet).not.toHaveClass(/docked/);
   await expect(sheet).toBeVisible();

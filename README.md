@@ -27,6 +27,12 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
   be changed in place and Remove takes two presses. Page (turning a note into a page) writes "Started as a line" (or a checklist, points) and a picked phase writes "Next
   phase" (marked `· STKRS`, not counted). The card says "Page · 4 updates"; its small ring plus adds one from the wall.
+- **Take it to a new note or page** (handoff 24, `ui/logic/take.mjs`). Highlighted words in an open note or page show a
+  small plus; it asks "Take this to a new" Note or Page and keeps a new one with those words where the old one lives
+  (same project, or the main wall). The old one keeps its words; nothing links them. The line after offers Open and Undo.
+- **Typing space first** (handoff 28, `ui/styles/typing.css`). On the Mac a page's buttons are small rings on its top
+  line and the writing keeps a 720px line width; in a project's notebook the Pages list and the Stages column each hide
+  with their own ring (kept per project). On the phone a page keeps only back, its name and Done while typing.
 - **Phone project updates** (handoff 27). Inside a project the phone's green box has Update after Checklist and Page:
   no title, Save keeps a project update in the current stage (a diamond in Stages). The Stages screen's bar opens it.
 - **Projects.** A project holds stickers that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it

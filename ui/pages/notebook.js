@@ -2,20 +2,55 @@
 // at the left and the open page fills the right as a white sheet, docked there (ui/components/sheet.js). On the phone
 // the list fills the screen and a page opens full screen, as any note does. Drawn again after every change: the list
 // is redrawn, the page column is kept, so the page being written stays as it is.
+// Typing space first (handoff 28): on the Mac the Pages list and the Stages column each hide with the small sidebar
+// ring at their top; hidden, the same ring waits at that end of the page's top line. Kept per project on this device.
 // ctx: { scraps, project, open (the page shown now), mac, dock (a page opens in the right column: not in the Small
 // window), onOpen(id), onNewPage() }
-import { notebookHtml } from '../logic/notebook.mjs';
+import { notebookHtml, sidebarsKey, sidebarsOf, stagesFit, toggledSidebar } from '../logic/notebook.mjs';
+import { icon } from '../logic/icons.mjs';
+
+const root = document.documentElement;
+// Its styles only dress an open page and a notebook (ui/styles/typing.css): they come when first needed, or a few
+// seconds after the wall is up, so they never slow its start.
+export function wearTyping() {
+  if (document.getElementById('typing-css')) return;
+  document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" id="typing-css" href="${window.stkrsOld ? 'old/' : ''}styles/typing.css">`);
+}
+addEventListener('load', () => setTimeout(wearTyping, 4000), { once: true });
+const saved = (id) => { try { return localStorage.getItem(sidebarsKey(id)) ?? ''; } catch { return ''; } };
+const showRing = (which, name) => `<button type="button" class="ring-btn side-show side-show-${which}" data-side="${which}" aria-label="Show ${name}" title="Show ${name}" hidden>${icon('sidebar')}</button>`;
+
+// The sidebars as he left them; Stages hide too when the window has no room for them beside the writing. on: false
+// (not a docked notebook) shows both.
+export function showSidebars(id, on) {
+  const hid = sidebarsOf(on ? saved(id) : '');
+  const squeezed = on && !stagesFit(innerWidth, root.hasAttribute('data-side-hidden'), hid.pages);
+  root.toggleAttribute('data-pages-off', on && hid.pages);
+  root.toggleAttribute('data-stages-off', on && (hid.stages || squeezed));
+  document.querySelectorAll('.side-show').forEach((b) => { b.hidden = !root.hasAttribute(`data-${b.dataset.side}-off`); });
+}
+
+// A sidebar ring pressed: that sidebar hides, or comes back.
+export function toggleSidebar(id, which) {
+  try { localStorage.setItem(sidebarsKey(id), toggledSidebar(saved(id), which)); } catch { /* only a convenience */ }
+  showSidebars(id, true);
+  dispatchEvent(new Event('resize')); // the open page's boxes fit the new width
+}
 
 export function renderNotebook(el, ctx) {
+  wearTyping();
   let book = el.querySelector(':scope > .notebook');
   if (!book) {
-    el.innerHTML = '<div class="notebook"><div class="nb-side"></div><div class="nb-sheet"></div></div>';
+    el.innerHTML = `<div class="notebook"><div class="nb-side"></div><div class="nb-sheet">${showRing('pages', 'the pages')}${showRing('stages', 'the stages')}</div></div>`;
     book = el.querySelector(':scope > .notebook');
   }
   book.classList.toggle('mac', !!ctx.mac);
   book.classList.toggle('dock', !!ctx.dock);
-  book.querySelector('.nb-side').innerHTML = notebookHtml(ctx.scraps, ctx.project.id, { open: ctx.open, mac: ctx.mac });
+  book.querySelector('.nb-side').innerHTML = notebookHtml(ctx.scraps, ctx.project.id, { open: ctx.open, mac: ctx.mac, dock: ctx.mac && ctx.dock });
+  showSidebars(ctx.project.id, !!(ctx.mac && ctx.dock));
   el.onclick = (event) => {
+    const side = event.target.closest('[data-side]');
+    if (side) return toggleSidebar(ctx.project.id, side.dataset.side);
     if (!event.target.closest('.nb-side')) return undefined; // presses in the open page are the page's own
     if (event.target.closest('[data-new-page]')) return ctx.onNewPage();
     const hit = event.target.closest('[data-open]');
