@@ -12,6 +12,8 @@ import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
 import { backInRing, boxFit, composed, draftFrom, draftText, keepRings, mayDrag, newRingLine, nothingIn, ringed, titleLine } from '../logic/jot.mjs';
 import { pickedHtml } from '../logic/attachments.mjs';
+import { toolsHtml } from '../logic/scrap-html.mjs';
+import { applyTool } from '../logic/write-tools.mjs';
 
 const BODY_HINT = 'Return to write more. Or just Save.'; // the empty body (Checklist on shows its ring instead)
 const REST = 'What’s loose?';
@@ -42,6 +44,7 @@ export function wireCapture({ form, onKeep }) {
     page.setAttribute('aria-pressed', String(kind === 'page'));
     box.placeholder = kind === 'list' ? '' : BODY_HINT;
     cap.textContent = { note: 'Title', list: 'Checklist title', page: 'Page title' }[kind];
+    form.dataset.kind = kind; // Page shows the writing tools over the body (band.css)
     slide();
   };
   const drawPage = (on) => setKind(on ? 'page' : isList() ? 'list' : 'note');
@@ -84,6 +87,20 @@ export function wireCapture({ form, onKeep }) {
     setKind(next);
     box.focus();
   };
+  // With Page on, the page's writing tools (icons) sit over the body (Starky, 2026-12-21: "formatting options above the
+  // typing area even in the quick type"). They type plain markdown into the body; the caret stays where it was.
+  form.querySelector('.jot-head').insertAdjacentHTML('afterend', toolsHtml('capture-text'));
+  const tools = form.querySelector('.write-tools');
+  tools.addEventListener('pointerdown', (event) => event.preventDefault()); // keep the caret (and the phone's keyboard) in the body
+  tools.addEventListener('mousedown', (event) => event.preventDefault());
+  tools.addEventListener('click', (event) => {
+    const hit = event.target.closest('[data-tool]');
+    if (!hit) return;
+    const got = applyTool(hit.dataset.tool, box.value, box.selectionStart, box.selectionEnd);
+    box.value = got.value;
+    box.focus();
+    box.setSelectionRange(got.start, got.end);
+  });
   setKind('note');
   note.addEventListener('click', () => pick('note'));
   list.addEventListener('click', () => pick('list'));

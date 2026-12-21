@@ -299,8 +299,9 @@ behind the cards, a big dot cropped at each card's corner.
    the rings to `became:`, where it went to `filed_note:` (the one place for it from now on), the file to `files:`.
    `became_note:` is no longer written; an old one shows, as written, under "Where it went" with `filed_note:`.
 3. **Page.** The same, with the thick ring; body 16px on 25px lines; no Page ring (it is one already). While writing, the
-   plain writing tools sit over the words as quiet capitals (Heading, Bullet, Checkbox, Bold, Italic; they only type
-   markdown, `ui/logic/write-tools.mjs`), and the words grow with the page so the whole sheet scrolls as one, comfortable
+   plain writing tools sit over the words as one ink icon each (H, two bullets, a ticked box, a bold B, a slanted I; their
+   names on hover and for touch readers; Starky 2026-12-21: "icons for each, not words"; they only type markdown,
+   `ui/logic/write-tools.mjs`). The composer shows the same row between its title and body while Page is on, and the words grow with the page so the whole sheet scrolls as one, comfortable
    past 2,000 words. Every kind grows into a page, Points and checklists included, keeping what it became.
 4. **Routes.** Per shelf, its archived dots in a row (notes checked off before 2026-12-07 count as archived; a note that
    became nothing goes to "Put away"); one 1px line from the end of the row to each ring on the right its
@@ -342,7 +343,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   an open note has no sliders ring, so More, its settings, holds Move; the shelf name at the top opens Move too)
   (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
-  Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
+  Heading / Bullet / Checkbox / Bold / Italic (40px icon squares, ink, band on hover); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);
   a kept phase's dot on the path (link, asks); "Take off Video" (main) and "Keep it" (second);
   the stage offer's "Start Shoot stage" (main) and "Not now" (second); a log update's x and the bar's clip and plus

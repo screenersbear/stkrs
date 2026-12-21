@@ -36,7 +36,7 @@ html.phone .view.wall:has(> .halftone) { padding-bottom: 0; }
 .jot-head textarea { overflow: hidden; }
 html.phone .jot { padding-left: 14px; }
 :root .jot.open { gap: 0 4px; } /* over the bar's own gap */
-.jot.open { display: grid; grid-template-columns: auto 1fr auto auto auto; grid-template-rows: auto auto minmax(0, 1fr); align-items: center;
+.jot.open { display: grid; grid-template-columns: auto 1fr auto auto auto; grid-template-rows: auto auto auto minmax(0, 1fr); align-items: center;
   background: var(--band); animation: compose-open .22s ease-out; }
 html.phone .jot.open { position: fixed; z-index: 40; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100%); margin: 0;
   padding: max(12px, env(safe-area-inset-top)) 14px var(--jot-foot); border-radius: 0; overscroll-behavior: none; touch-action: none;
@@ -75,7 +75,9 @@ html:not(.phone) .jot.open { position: absolute; z-index: 25; left: var(--gut); 
 .jot.open .jot-cap { font: 700 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
 .jot.open .jot-head textarea { min-height: 0; padding: 0; font: 600 calc(22px + var(--plus) / 2)/calc(27px + var(--plus) / 2) var(--sans); }
 .jot.open .jot-head textarea::placeholder { opacity: .45; }
-.jot.open .jot-box { grid-area: 3 / 1 / 4 / 6; align-self: stretch; min-height: 0; background: var(--chartreuse); padding: 14px 16px 64px; }
+.jot .write-tools { display: none; }
+.jot.open[data-kind="page"] .write-tools { display: flex; flex-wrap: nowrap; grid-area: 3 / 1 / 4 / 6; margin: 0; padding: 6px 10px 0; background: var(--chartreuse); }
+.jot.open .jot-box { grid-area: 4 / 1 / 5 / 6; align-self: stretch; min-height: 0; background: var(--chartreuse); padding: 14px 16px 64px; }
 .jot.open .jot-box { border-radius: 0 0 10px 10px; }
 .jot.open .jot-box textarea { height: 100%; max-height: none; min-height: 0; padding: 0; overflow: auto; font: 500 calc(16px + var(--plus) / 2)/calc(25px + var(--plus) / 2) var(--sans); }
 .jot.open .jot-box textarea::placeholder { opacity: .6; }

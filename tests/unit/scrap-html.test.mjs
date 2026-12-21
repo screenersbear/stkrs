@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aboutLines, actionsHtml, becameHtml, checklistHtml, headHtml, kindsHtml, moveHtml, scrapHtml, topHtml, wordsHtml } from '../../ui/logic/scrap-html.mjs';
+import { aboutLines, actionsHtml, becameHtml, checklistHtml, headHtml, kindsHtml, moveHtml, scrapHtml, toolsHtml, topHtml, wordsHtml } from '../../ui/logic/scrap-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 import { dotColor, dotSvg, lookOfScrap } from '../../ui/logic/dots.mjs';
 import { BECAME } from '../../ui/logic/became.mjs';
@@ -234,5 +234,23 @@ describe('the folded done items and the next phase, exactly', () => {
     const html = becameHtml(mk(1, { became: ['shoot'] }), { open: true });
     expect(html).toContain(`data-became="shoot" aria-pressed="true"><span class="pad">${dotSvg({ color: dotColor('Video'), cut: 'full' }, 20)}</span>`);
     expect(html).not.toContain(icon('done', 18));
+  });
+});
+
+// Starky, 2026-12-21: the writing tools are icons, not words, on a page and in the composer.
+describe('toolsHtml', () => {
+  it('one icon button per tool, named for touch readers and on hover, no words shown', () => {
+    const html = toolsHtml();
+    expect(html).toContain('aria-controls="words"');
+    for (const [id, name] of [['heading', 'Heading'], ['bullet', 'Bullet'], ['checkbox', 'Checkbox'], ['bold', 'Bold'], ['italic', 'Italic']]) {
+      expect(html).toContain(`data-tool="${id}" aria-label="${name}" title="${name}">${icon(id, 20)}</button>`);
+    }
+    expect(html.replace(/<[^>]+>/g, '')).toBe('');
+  });
+  it('names the box it writes into (the composer body)', () => {
+    expect(toolsHtml('capture-text')).toContain('aria-controls="capture-text"');
+  });
+  it('an empty name falls back to nothing odd: still a toolbar', () => {
+    expect(toolsHtml('')).toContain('role="toolbar"');
   });
 });

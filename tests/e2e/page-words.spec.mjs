@@ -143,3 +143,34 @@ test('pasted lines keep their marks and land where the caret is', async ({ page 
   await expect.poll(() => valueOf(words)).toBe('Start here\n## Light\n- [ ] key');
   await expect(words.locator('.ln[data-kind="h2"]')).toHaveText('Light');
 });
+
+// Starky, 2026-12-21: "formatting options above the typing area even in the quick type if you select page, but let's
+// make them icons for each, not words". The tools show only with Page on, as icons, and type into the body.
+test('with Page on, the writing tools sit over the body as icons and write into it', async ({ page }) => {
+  await page.goto('/?phone');
+  await started(page);
+  await page.locator('#jot-title').click();
+  const tools = page.locator('#capture .write-tools');
+  await expect(tools).toBeHidden(); // a plain note: no tools
+  await page.locator('#capture .jot-page').click();
+  await expect(tools).toBeVisible();
+  await expect(tools.locator('.write-tool')).toHaveCount(5);
+  await expect(tools).toHaveText(''); // icons, no words
+  await expect(tools.locator('[data-tool="bold"]')).toHaveAttribute('aria-label', 'Bold');
+  const head = await page.locator('#capture .jot-head').boundingBox();
+  const bar = await tools.boundingBox();
+  const body = await page.locator('#capture .jot-box').boundingBox();
+  expect(bar.y).toBeGreaterThanOrEqual(head.y + head.height - 1); // under the title
+  expect(body.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1); // over the typing area
+  await page.locator('#capture-text').click();
+  await page.keyboard.type('Shot list');
+  await tools.locator('[data-tool="heading"]').click();
+  await expect(page.locator('#capture-text')).toBeFocused(); // the caret stays in the body
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('wide');
+  await tools.locator('[data-tool="checkbox"]').click();
+  await expect(page.locator('#capture-text')).toHaveValue('## Shot list\n- [ ] wide');
+  await page.locator('#capture .jot-list').click();
+  await expect(tools).toBeHidden(); // Checklist: no page tools
+});
