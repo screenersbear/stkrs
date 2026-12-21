@@ -36,7 +36,7 @@ for (const where of ['/', '/?phone']) {
     await expect.poll(() => page.locator('#words').evaluate((el) => el.value)).toBe('Studio kit\n- [ ] haze\n- [x] sandbags');
     await showMore(page);
     await expect(page.locator('.sheet [data-act="grow"]')).toHaveCount(0); // already a page
-    await page.locator('.sheet .more-panel [data-act="more"]').click();
+    await page.locator('.sheet .more-row [data-act="more"]').click(); // its X, where More was
     await expect(all).toHaveCount(before); // no new card
     const same = page.locator(`#view-wall .card[data-id="${id}"]`);
     await expect(same.locator('.card-foot > span').first()).toContainText('Page');
