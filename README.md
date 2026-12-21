@@ -134,6 +134,10 @@ Open https://screenersbear.github.io/stkrs/ and add it to the Home Screen. Pair 
 Make a phone key on GitHub, paste the key back, then scan the code with the phone (or open the link). After that every
 scrap goes up by itself, with nothing to tap, and the Mac has it within seconds.
 
+Updates come by themselves too: the build writes `version.txt`, and each time the Home Screen app comes back to the
+front it checks it and reloads when a new build is live, unless a note is open or he is typing
+(`ui/components/phone-update.js`).
+
 The same link works on an iPad: it pairs the same way, and on a screen that size it takes the Mac's look (shelves on
 the left in landscape), full screen.
 
