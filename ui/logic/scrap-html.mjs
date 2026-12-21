@@ -104,8 +104,9 @@ const box = (scrap) => (scrap.kind === 'page'
   ? `<page-words class="words page-words" id="words" contenteditable="true" role="textbox" aria-multiline="true" aria-label="The words" data-empty="Write as much or as little as you like.">${editorHtml(wordsOfPage(scrap.text))}</page-words>`
   : `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.text)}</textarea>`);
 
-// A page being written: the plain writing tools over the words (ui/logic/write-tools.mjs), as quiet words, not icons.
-export const toolsHtml = () => `<div class="write-tools" role="toolbar" aria-label="Writing tools" aria-controls="words">${TOOLS.map((t) => `<button type="button" class="write-tool" data-tool="${t.id}">${t.name}</button>`).join('')}</div>`;
+// A page being written: the plain writing tools over the words (ui/logic/write-tools.mjs), one icon each, its name
+// for touch readers and on hover (Starky, 2026-12-21). The composer shows the same row over its body with Page on.
+export const toolsHtml = (words = 'words') => `<div class="write-tools" role="toolbar" aria-label="Writing tools" aria-controls="${words}">${TOOLS.map((t) => `<button type="button" class="write-tool" data-tool="${t.id}" aria-label="${t.name}" title="${t.name}">${icon(t.id, 20)}</button>`).join('')}</div>`;
 
 // His own title, in a box at the top of the words (Starky, 2026-12-07: "an ability to edit it later"). Kept as he
 // leaves it; Return keeps it too.

@@ -1,12 +1,8 @@
-// The green bar (handoff 15, Starky, 2026-12-13: "I dont like giving the title last"). At rest it is only the title
-// line ("What's loose?", or "Add to this project") and the ring +. A tap, a click or the first letter opens it into one
-// green box: on the phone it fills the screen down to the keyboard; on the Mac it drops down over the wall (his words:
-// "maybe the mac doesn't fill the entire screen but it comes down"). Above the box: the X, the Checklist and Page
-// switches and Save. Inside: the title first, a thin ink rule, then the body. Return in the title goes to the body;
-// in the body it writes more; Command-Return or Save keeps it. The paperclip sits at the foot of the box.
-// Checklist (Starky, 2026-12-03/06/09): every body line is one thing to do, drawn with a ring as he types ("○ milk"),
-// and the rings can't be deleted. Bullets typed without it make points. Page (2026-12-12) keeps it as a page from the
-// first word. Only one switch is on. The X closes: an empty box is not kept; one with words stays as a draft.
+// The green bar (handoff 15; the whole story is in docs/DESIGN.md, Wall). At rest: the title line and the ring +. A tap
+// or the first letter opens one green box (phone: down to the keyboard; Mac: dropped over the wall) with the X,
+// Note | Checklist | Page (a white box slides to the one on) and Save above it; inside, the title, then the body.
+// Checklist rings every body line and keeps the rings; Page keeps a page, its writing tools over the body. The X
+// closes: an empty box is not kept; one with words stays as a draft. Command-Return or Save keeps it.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
 import { backInRing, boxFit, composed, draftFrom, draftText, keepRings, mayDrag, newRingLine, nothingIn, ringed, titleLine } from '../logic/jot.mjs';
@@ -15,24 +11,36 @@ import { pickedHtml } from '../logic/attachments.mjs';
 const BODY_HINT = 'Return to write more. Or just Save.'; // the empty body (Checklist on shows its ring instead)
 const REST = 'What’s loose?';
 
-export function wireCapture({ form, onKeep }) {
+export function wireCapture({ form, onKeep, pageTools }) {
   const title = form.querySelector('#jot-title');
   const box = form.querySelector('.jot-box textarea');
   const list = form.querySelector('.jot-list');
   const page = form.querySelector('.jot-page');
+  const note = form.querySelector('.jot-note');
+  const kinds = form.querySelector('.jot-kinds');
+  const cap = form.querySelector('.jot-cap');
   form.querySelector('.capture-go').innerHTML = icon('add');
   list.innerHTML = `${dotSvg({ color: INK, cut: 'half' }, 14)}<span>Checklist</span>`;
   page.innerHTML = `${dotSvg({ color: INK, cut: 'ring' }, 14)}<span>Page</span>`;
-  const drawPage = (on) => {
-    page.setAttribute('aria-pressed', String(on));
-    page.setAttribute('aria-label', on ? 'Back to a note' : 'Make it a page');
-  };
+  note.innerHTML = `${dotSvg({ color: INK, cut: 'full' }, 14)}<span>Note</span>`;
+  let tools;
   const isList = () => list.getAttribute('aria-pressed') === 'true';
   const isPage = () => page.getAttribute('aria-pressed') === 'true';
-  const setList = (on) => {
-    list.setAttribute('aria-pressed', String(on));
-    if (on && isPage()) drawPage(false);
-    box.placeholder = on ? '' : BODY_HINT;
+  const slide = () => {
+    if (!form.classList.contains('open')) return; // open() draws it
+    const on = kinds.querySelector('[aria-pressed="true"]');
+    kinds.style.setProperty('--slide-x', `${on.offsetLeft}px`);
+    kinds.style.setProperty('--slide-w', `${on.offsetWidth}px`);
+  };
+  const setKind = (kind) => {
+    note.setAttribute('aria-pressed', String(kind === 'note'));
+    list.setAttribute('aria-pressed', String(kind === 'list'));
+    page.setAttribute('aria-pressed', String(kind === 'page'));
+    box.placeholder = kind === 'list' ? '' : BODY_HINT;
+    cap.textContent = { note: 'Title', list: 'Checklist title', page: 'Page title' }[kind];
+    form.dataset.kind = kind;
+    if (kind === 'page' && !tools) tools = pageTools?.(form, box); // loaded on the first Page (ui/components/jot-tools.js)
+    slide();
   };
   // Photos and files picked for this note (the paperclip), waiting at the foot of the box until it is kept.
   const fileBox = document.getElementById('jot-file');
@@ -61,24 +69,21 @@ export function wireCapture({ form, onKeep }) {
     box.value = '';
     picked = [];
     showPicked();
-    drawPage(false);
-    setList(false);
+    setKind('note');
     composer.close();
     await onKeep(made.text, { list: made.list, page: asPage, files, title: made.title });
   };
-  drawPage(false);
-  setList(false);
-  list.addEventListener('click', () => {
-    setList(!isList());
-    box.value = ringed(box.value, isList());
+  // A second press on Checklist or Page: back to a note.
+  const pick = (kind) => {
+    const next = (kind === 'list' && isList()) || (kind === 'page' && isPage()) ? 'note' : kind;
+    box.value = ringed(box.value, next === 'list'); // only a checklist has rings
+    setKind(next);
     box.focus();
-  });
-  page.addEventListener('click', () => {
-    if (isList()) box.value = ringed(box.value, false); // a page has no rings
-    drawPage(!isPage());
-    setList(false);
-    box.focus();
-  });
+  };
+  setKind('note');
+  note.addEventListener('click', () => pick('note'));
+  list.addEventListener('click', () => pick('list'));
+  page.addEventListener('click', () => pick('page'));
   // A press anywhere on the bar opens it (its edges count too: Starky, 2026-12-06). Open, a press on the green that is
   // not a button goes to the body: a tap below the title line.
   const press = (event) => {
@@ -109,7 +114,7 @@ export function wireCapture({ form, onKeep }) {
     show(newRingLine(box.value, box.selectionStart, box.selectionEnd));
   });
   form.addEventListener('submit', (event) => { event.preventDefault(); keep(); });
-  composer = wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, hasFiles: () => picked.length > 0 });
+  composer = wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFiles: () => picked.length > 0 });
   // Inside a project the bar says "Add to this project" in place of "What's loose?" (handoff 8A).
   const setHint = (words) => { title.placeholder = words || REST; };
   return { focus: () => title.focus(), setHint };
@@ -120,7 +125,7 @@ const DRAFT = 'stkrs-draft';
 const stored = (text) => { try { if (text) localStorage.setItem(DRAFT, text); else localStorage.removeItem(DRAFT); } catch { /* private browsing: no draft */ } };
 const storedDraft = () => { try { return localStorage.getItem(DRAFT); } catch { return null; } };
 
-function wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, hasFiles }) {
+function wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFiles }) {
   const root = document.documentElement;
   const band = form.parentElement;
   const view = window.visualViewport;
@@ -166,6 +171,7 @@ function wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, ha
     document.addEventListener('pointerdown', outside, true);
     if (document.activeElement !== box) title.focus();
     tall();
+    slide();
   };
   const close = () => {
     form.classList.remove('open');
@@ -184,7 +190,7 @@ function wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, ha
     title.style.height = '';
   };
   function shut() { // the X, Escape, or a click outside
-    if (nothingIn({ title: title.value, body: box.value }) && !hasFiles()) { title.value = ''; box.value = ''; drawPage(false); setList(false); }
+    if (nothingIn({ title: title.value, body: box.value }) && !hasFiles()) { title.value = ''; box.value = ''; setKind('note'); }
     close();
   }
   form.querySelector('.jot-x').innerHTML = icon('close');
@@ -214,8 +220,7 @@ function wireBox({ form, title, box, keep, isList, isPage, setList, drawPage, ha
   if (draft) {
     title.value = draft.title;
     box.value = draft.body;
-    drawPage(draft.page);
-    setList(draft.list);
+    setKind(draft.list ? 'list' : draft.page ? 'page' : 'note');
   }
   return { isOpen, open, close };
 }

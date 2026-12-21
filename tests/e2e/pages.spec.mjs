@@ -77,9 +77,9 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
   const words = page.locator('.sheet page-words#words'); // the page's, never the checklist's own text box still on screen
   await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n- [ ] tape');
   await words.evaluate(async (el) => { await customElements.whenDefined('page-words'); el.toEnd(); }); // the element may still be loading
-  await page.locator('.write-tool[data-tool="heading"]').click();
+  await page.locator('.sheet .write-tool[data-tool="heading"]').click();
   await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n## tape');
-  await page.locator('.write-tool[data-tool="checkbox"]').click();
+  await page.locator('.sheet .write-tool[data-tool="checkbox"]').click();
   await expect.poll(() => valueOf(words)).toBe('- [ ] Grow checklist test\n- [ ] tape');
   await words.evaluate((el) => { // "Grow" picked
     const range = document.createRange();
@@ -88,8 +88,8 @@ test('every kind grows into a page, and the writing tools type plain markdown', 
     getSelection().removeAllRanges();
     getSelection().addRange(range);
   });
-  await page.locator('.write-tool[data-tool="bold"]').click();
-  await page.locator('.write-tool[data-tool="italic"]').click();
+  await page.locator('.sheet .write-tool[data-tool="bold"]').click();
+  await page.locator('.sheet .write-tool[data-tool="italic"]').click();
   await expect.poll(() => valueOf(words)).toBe('- [ ] ***Grow*** checklist test\n- [ ] tape');
   await expect(words).toBeFocused();
   expect(problems).toEqual([]);
