@@ -128,7 +128,7 @@ test('Phone (small): the message sits above the action rings, never on them', as
   await page.locator('.sheet [data-act="phase"]').first().click();
   await page.locator('.sheet [data-became="newsletter"]').click(); // "Took off a newsletter."
   const toast = page.locator('#toast');
-  await expect(toast).toHaveText('Took off a newsletter.');
+  await expect(toast).toHaveText('Took off a newsletter.Undo'); // with its Undo (12-21)
   await page.waitForTimeout(250); // its fade in
   const box = await toast.boundingBox();
   const rings = await page.locator('.sheet .acts').boundingBox();

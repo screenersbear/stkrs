@@ -187,6 +187,7 @@ html.mac .title-words { margin-top: 10px; font-size: calc(23px + var(--plus)); l
 .tstop .pad { position: relative; display: grid; place-items: center; height: 20px; background: var(--paper); padding: 0 5px; }
 .tname { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button.tstop-in { color: var(--ink); }
+.tstop.marked:not(.now) button.tstop-in { color: var(--grey); } /* a phase kept here: a press asks to take it off */
 button.tstop-in:hover .tname { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .tstop.this .tname { color: var(--ink); font-weight: 700; }
 .tstop.this small { margin-top: -6px; font-size: calc(10.5px + var(--plus)); color: var(--grey); }

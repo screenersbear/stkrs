@@ -86,7 +86,7 @@ function render() {
     showNotebook(project, only);
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.look === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), hold: { ...ctx, open: openToType },
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), hold: { ...ctx, open: openToType, move: (id) => open(id, { move: true }) },
       onNewProject: () => makeProject(projectCtx, enterProject) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
@@ -195,10 +195,10 @@ function enterProject(id) {
 
 // One scrap open, over the wall (on the Mac too, since the cards came in). A project card opens the project's wall.
 // inside: the notebook's page column, to open it docked there (the Mac's notebook).
-function open(id, { typeNow = false, inside = null, offer = null, after = null } = {}) { // offer: handoff 12B's stage offer; after: runs once it closes
+function open(id, { typeNow = false, inside = null, offer = null, after = null, move = false } = {}) { // offer: 12B's stage offer; after: runs once it closes; move: Move open
   const into = projectToOpen(ctx.get(id), state.scraps); if (into) return enterProject(into); // a project, or the row a page left when it became one (22)
   state.open = id;
-  openScrap(id, { ...ctx, typeNow, inside, offer, open: (other, more = {}) => open(other, { typeNow: state.mode !== 'phone', inside, ...more }), onClose: () => { if (state.open === id) { state.open = ''; render(); } after?.(); } });
+  openScrap(id, { ...ctx, typeNow, inside, offer, move, open: (other, more = {}) => open(other, { typeNow: state.mode !== 'phone', inside, ...more }), onClose: () => { if (state.open === id) { state.open = ''; render(); } after?.(); } });
   if (inside) render(); // the list marks the page open now
 }
 

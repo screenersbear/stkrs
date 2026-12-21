@@ -108,7 +108,7 @@ describe('the second ask before its stickers go', () => {
 });
 
 describe('the options popup', () => {
-  it('a sticker: name, Color, Open, Pin, Archive, Delete, Not now', () => {
+  it('a sticker: name, Color, Open, Move, Pin, Archive, Delete, Not now', () => {
     const html = holdMenuHtml(note({ title: 'The <doubt>', tint: 'mint' }));
     expect(html).toContain('role="dialog"');
     expect(html).toContain('>Sticker<');
@@ -116,7 +116,7 @@ describe('the options popup', () => {
     expect(html).toContain('>Color<');
     expect(html).toContain('data-hold-color="mint" aria-pressed="true"');
     expect(html).toContain('data-hold-color="" aria-pressed="false"');
-    expect([...html.matchAll(/data-hold="(\w+)"/g)].map((m) => m[1])).toEqual(['open', 'pin', 'archive', 'delete', 'no']);
+    expect([...html.matchAll(/data-hold="(\w+)"/g)].map((m) => m[1])).toEqual(['open', 'move', 'pin', 'archive', 'delete', 'no']);
     expect(html).toContain('>Pin<');
     expect(html).not.toContain('Colour');
     expect(html).not.toContain('hold-count');

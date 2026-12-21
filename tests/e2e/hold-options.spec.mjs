@@ -131,3 +131,26 @@ test('Phone: letting go of a held finger presses nothing in the options, and a t
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(page.locator('.sheet.note')).toBeVisible();
 });
+
+// MOVE FROM THE WALL (Starky, 2026-12-21: "right clicking a sticker should give the option to move it as well").
+for (const where of ['/', '/?phone']) {
+  const mac = where === '/';
+  test(`${mac ? 'Mac' : 'Phone'}: Move in a sticker's options shows its Move choices, and the note closes once it is moved`, async ({ page, baseURL }) => {
+    const problems = watch(page, new URL(baseURL).origin);
+    await page.goto(where);
+    await jot(page, 'Made-up move me');
+    const card = cardOf(page, 'Made-up move me');
+    if (mac) await card.click({ button: 'right' });
+    else await hold(page, card);
+    await page.locator('.hold-menu [data-hold="move"]').click();
+    await expect(page.locator('.hold-menu')).toHaveCount(0);
+    await expect(page.locator('.sheet.note .move-panel')).toBeVisible(); // straight to the choices
+    await page.locator('.move-panel [data-shelf="Clients & calls"]').click();
+    await expect(page.locator('#toast')).toContainText('Moved to Clients & calls.');
+    await expect(page.locator('.sheet.note')).toHaveCount(0); // back on the wall
+    await card.locator('.card-open').click(); // a plain open: no Move choices, and the shelf is kept
+    await expect(page.locator('.sheet.note .shelf-btn')).toContainText('Clients');
+    await expect(page.locator('.sheet.note .move-panel')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+}

@@ -135,7 +135,12 @@ behind the cards, a big dot cropped at each card's corner.
    turns a line, points or a checklist into a page in place (same file, same card, the writing untouched; its log starts
    "Started as a line: <first line>" on the day it was made) and writes a dated "Next phase: a newsletter" line where the
    phase's part starts. The path reads Idea, then each phase kept, the last with chartreuse behind its name and "NOW"
-   under it; those dots are not links. The log reads in parts like a project's stages, newest first: "PHASE 2 · NOW",
+   under it; those dots do not open anything: pressing one asks under the path "Not a video after all?" / "Take Video off
+   this page's path. Every update in its log stays." with "Take off Video" (main) and "Keep it" (second) (Starky,
+   2026-12-21: "there needs to be a way to undo that"). Keep it here, its own page and taking a phase off each end with
+   a line that has Undo: right after Keep it here, Undo puts the note back exactly as it was (a line is a line again)
+   while nothing has been written since, otherwise it takes the phase off; Undo after its own page removes the new page
+   and the first page's mark and link (`unlinkPage`). The log reads in parts like a project's stages, newest first: "PHASE 2 · NOW",
    the name, "SINCE 13 DEC", the update bar and that part's updates; then "PHASE 1", "Idea", its dates and updates.
    An update sits in the part current when it was written. Pressing a picked phase takes it off: its line goes and its
    part folds into the one before, every update kept; it stays a page. Old "Just mark it" marks count as kept here (a
@@ -337,6 +342,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
   Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);
+  a kept phase's dot on the path (link, asks); "Take off Video" (main) and "Keep it" (second);
   the stage offer's "Start Shoot stage" (main) and "Not now" (second); a log update's x and the bar's clip and plus
   (rings); a file's name (link) and Remove (second); Usual size (second).
 - **Move:** stage, shelf, kind and project rows (choices as
@@ -352,7 +358,8 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **Press and hold** (`ui/pages/hold-menu.js`, Starky 2026-12-16): holding a card or folder still for half a second (or
   right-clicking it on the Mac) gives it a 3px ink outline and opens its options, a popup in the middle on the Mac and a
   sheet from the foot on the phone: Color (choices with a small color dot: Shelf and the papers for a sticker, the wall
-  colors for a folder); Open, Rename (folders only), Pin / Unpin (stickers only), Archive / Restore and Delete (second actions, Delete's words
+  colors for a folder); Open, Rename (folders only), Move (stickers only, 2026-12-21: opens the note on its Move choices and closes it
+  once moved), Pin / Unpin (stickers only), Archive / Restore and Delete (second actions, Delete's words
   crimson); Not now (second). Delete always asks in the popup; a folder's Delete is Delete project (keep its stickers, or delete them too).
 - **Stages column:** the update bar's clip and plus (rings); a stage's name (shows it alone: a quiet chooser, boxed
   when picked); Next stage (ring); Rename and Remove (second actions; Remove keeps its two presses, crimson when armed);

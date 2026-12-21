@@ -85,8 +85,8 @@ describe('trailHtml', () => {
     expect(html).toContain('<li class="tstop this" aria-current="page">');
     expect(html).toContain('<span class="tname">Shoot</span></span></li>'); // phases kept here: one page, no "this page" (20)
     expect(html).toContain('<li class="tstop plain marked">'); // video and post marked, no page behind
-    expect(html).toContain('<li class="tstop plain marked now"><span class="tstop-in">'); // the last one is what it is now
-    expect(html).toContain('<small>now</small></span></li>');
+    expect(html).toContain('<li class="tstop plain marked now"><button type="button" class="tstop-in" data-phase-off="post" aria-label="Post: take it off?">'); // a press asks to take it off (12-21) // the last one is what it is now
+    expect(html).toContain('<small>now</small></button></li>');
     const bare = trailHtml({ ...here, became: [] }, [idea, here]);
     expect(bare).toContain('<span class="tname">Shoot</span><small>this page</small>');
     expect(html).toContain('data-act="phase" aria-expanded="false"><span class="pad">');
