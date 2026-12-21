@@ -256,7 +256,7 @@ async function start() {
   $('search-btn').innerHTML = icon('search');
   $('settings-btn').innerHTML = icon('options');
   wireSideToggle($('side-btn'), () => { if (state.view === 'wall') render(); });
-  capture = wireCapture({ form: $('capture'), onKeep: keep }); // the title-first box, on the phone and the Mac (handoff 15)
+  capture = wireCapture({ form: $('capture'), onKeep: keep, pageTools: (...a) => import('./components/jot-tools.js').then((m) => m.wireTools(...a)) }); // handoff 15
   if (state.mode !== 'phone') {
     const small = (on) => { bar.setSmall(on); if (openNow()?.docked) openNow().close(true); else render(); }; // a docked page can't fit the Small window
     const bar = makeWindowBar({ onCompact: (on) => { small(on); bar.post({ compact: on }); toast(on ? 'Small window.' : 'Full window.'); } });
