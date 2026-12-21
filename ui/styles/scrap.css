@@ -142,8 +142,8 @@ html.phone .act .sh { font-size: 8.5px; line-height: 11px; letter-spacing: .04em
 html.mac .stop { width: 52px; font-size: calc(10.5px + var(--plus)); }
 
 /* A page being written: the plain writing tools as quiet capitals over the words; the words grow as he writes. */
-.write-tools { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 26px var(--gut) 0; }
-.write-tool { min-height: 36px; padding: 0 8px; border-radius: 5px; font: 700 calc(11px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.write-tools { display: flex; flex-wrap: wrap; gap: 4px; margin: 26px var(--gut) 0; }
+.write-tool { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink); } /* one icon each (Starky, 2026-12-21) */
 @media (hover: hover) { .write-tool:hover { color: var(--ink); background: var(--band); } } /* a switch-like tool: never underlined (19) */
 .write-tools + .words { margin-top: 10px; overflow: hidden; resize: none; }
 /* His own title at the top of the words (ui/logic/titles.mjs): set like the note's title, no border, an ink line while

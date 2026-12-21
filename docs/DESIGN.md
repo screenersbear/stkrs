@@ -90,8 +90,10 @@ behind the cards, a big dot cropped at each card's corner.
    become boxes when it is kept. **On the phone (handoff 15, Starky 2026-12-13, mockup 18)** the bar is only "What's loose?"
    ("Add to this project" in a project) and the ring +. A tap opens it downward into one chartreuse box that fills the
    screen to the keyboard, over the band, rings and wall (a quick clip-open, no bounce). Above it on the faux white band:
-   a ring X (an empty box is not kept; one with words stays as a draft on the device for the next open), the Checklist
-   and Page switches (half dot / page ring and quiet capitals; the one that is on gets a white box with a thin ink edge),
+   a ring X (an empty box is not kept; one with words stays as a draft on the device for the next open), Note | Checklist
+   | Page as one set in a thin grey frame (full dot / half dot / page ring and quiet capitals; Note is on at the start, and a
+   white box with a thin ink edge slides to the one that is on, Starky 2026-12-21; the "Title" caption reads "Page title"
+   or "Checklist title" to match; under 340px the dots drop and the words stay),
    and a dark ink Save, always top right, so the keyboard never covers it. Inside: a small "Title" caption, the title line
    (22px, 600) where the cursor starts, a thin ink rule, then the body (16px; grey hint "Return to write more. Or just
    Save."). Return in the title, or a tap below it, goes to the body; the body scrolls inside the box. Save: title only =
@@ -304,8 +306,9 @@ behind the cards, a big dot cropped at each card's corner.
    the rings to `became:`, where it went to `filed_note:` (the one place for it from now on), the file to `files:`.
    `became_note:` is no longer written; an old one shows, as written, under "Where it went" with `filed_note:`.
 3. **Page.** The same, with the thick ring; body 16px on 25px lines; no Page ring (it is one already). While writing, the
-   plain writing tools sit over the words as quiet capitals (Heading, Bullet, Checkbox, Bold, Italic; they only type
-   markdown, `ui/logic/write-tools.mjs`), and the words grow with the page so the whole sheet scrolls as one, comfortable
+   plain writing tools sit over the words as one ink icon each (H, two bullets, a ticked box, a bold B, a slanted I; their
+   names on hover and for touch readers; Starky 2026-12-21: "icons for each, not words"; they only type markdown,
+   `ui/logic/write-tools.mjs`). The composer shows the same row between its title and body while Page is on, and the words grow with the page so the whole sheet scrolls as one, comfortable
    past 2,000 words. Every kind grows into a page, Points and checklists included, keeping what it became.
    **Take it to a new note or page** (handoff 24, Starky 2026-12-21): highlighting words in an open note or page (its
    words, a checklist item or a log update) shows a small plus (`.take-plus`, a 36px second action with the plus icon)
@@ -377,7 +380,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   an open note has no sliders ring, so More, its settings, holds Move; the shelf name at the top opens Move too)
   (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
-  Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
+  Heading / Bullet / Checkbox / Bold / Italic (40px icon squares, ink, band on hover); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);
   a kept phase's dot on the path (link, asks); "Take off Video" (main) and "Keep it" (second);
   the stage offer's "Start Shoot stage" (main) and "Not now" (second); a log update's x and the bar's clip and plus
