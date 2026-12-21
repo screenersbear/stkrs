@@ -1,7 +1,7 @@
 // THE IPAD (Starky, 2026-12-09: "I want to have this visible on my ipad but the look appears broken"). The phone site
 // on a tablet-sized screen takes the Mac's look, full screen, while keeping its notes like the phone. Made-up notes.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press } from './_helpers.mjs';
+import { watch, jot, ownProjectWithNote } from './_helpers.mjs';
 
 const sizes = [
   { name: 'landscape', viewport: { width: 1080, height: 810 }, side: true },
@@ -65,9 +65,7 @@ test.describe('iPad landscape, a project', () => {
     await page.goto('/?phone');
     await jot(page, 'Made-up: a slow push-in by the window');
     await page.locator('#view-wall .card .card-open').first().click();
-    await press(page, 'project');
-    await page.locator('.ask .ask-name').click(); // it asks for the name: the note's own title
-    await page.locator('.ask [data-ask="yes"]').click(); // it asks first (2026-12-21)
+    await ownProjectWithNote(page); // a new project with the note in it
     await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
     await page.locator('#view-wall .folder:not(.folder-new) .card-open').click();
     await expect(page.locator('#plog')).toBeVisible(); // the Stages column on the right

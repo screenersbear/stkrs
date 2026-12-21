@@ -1,7 +1,7 @@
 // PROJECTS (handoff item 8A; the 01 and 02 mockups; folders since item 9A): a folder in the Projects row on the main
 // wall, its own wall inside, made from the Project ring or the New project folder; Move puts a note in one. Nothing is dragged. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, openMove } from './_helpers.mjs';
+import { watch, jot, openMove, ownProjectWithNote } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 const projectCard = (page) => page.locator('#view-wall .folder:not(.folder-new)');
@@ -9,10 +9,8 @@ const projectCard = (page) => page.locator('#view-wall .folder:not(.folder-new)'
 // Opens a note and puts it in a project: Move's project buttons (no into: the first one), or 'new': the Project ring.
 async function moveInto(page, words, into) {
   await card(page, words).locator('.card-open').click();
-  if (into === 'new') { // the Project ring (handoff 23), which asks first (2026-12-21)
-    await page.locator('.sheet .acts [data-act="project"]').click();
-    await page.locator('.ask .ask-name').click(); // it asks for the name: the note's own title
-    await page.locator('.ask [data-ask="yes"]').click();
+  if (into === 'new') { // the Project ring (handoff 23), then Move into it (the note stays put since handoff 26)
+    await ownProjectWithNote(page);
   } else {
     await openMove(page);
     await page.locator(into === undefined ? '.sheet .pick[data-into]' : `.sheet [data-into="${into}"]`).first().click();

@@ -2,7 +2,7 @@
 // pages as a list with "Stickers · not pages yet" under them. On the Mac the page opens beside the list and New page
 // asks for its title; on the phone the jot bar makes a page and a page opens full screen. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press, logReady } from './_helpers.mjs';
+import { watch, jot, press, logReady, ownProjectWithNote } from './_helpers.mjs';
 
 // A Mac window wide enough for a page beside the list (a narrower one opens it over the window: small-notebook.spec).
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -12,9 +12,7 @@ const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 // Puts a note from the made-up wall into a new project (Move, then New project) and opens that project.
 async function intoProject(page, words) {
   await page.locator('#view-wall .card', { hasText: words }).locator('.card-open').click();
-  await press(page, 'project');
-  await page.locator('.ask .ask-name').click(); // it asks for the name: the note's own title
-  await page.locator('.ask [data-ask="yes"]').click(); // it asks first (2026-12-21)
+  await ownProjectWithNote(page); // a new project with the note in it
   await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
   await folder(page).locator('.card-open').click();
   await expect(page.locator('#project-head')).toBeVisible();
@@ -60,7 +58,7 @@ test('Mac: stickers sit under the pages and open beside the list', async ({ page
   await intoProject(page, 'What if the hub had a lounge');
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await expect(page.locator('.nb-empty')).toContainText('No pages yet. Press New page to start one');
-  await expect(page.locator('.nb-index .sh').nth(1)).toHaveText('Stickers · not pages yet');
+  await expect(page.locator('.nb-index > h3.sh').nth(1)).toHaveText('Stickers · not pages yet');
   await page.locator('.nb-sticker').click();
   await expect(page.locator('.nb-sheet .sheet.docked')).toContainText('What if the hub had a lounge');
 });

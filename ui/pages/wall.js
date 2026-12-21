@@ -85,7 +85,7 @@ export function renderWall(el, ctx) {
     if (all) return ctx.onFilter(all.dataset.filter);
     const pin = event.target.closest('[data-pin]'); // pins or unpins without opening the note
     if (pin) return ctx.onPin(pin.dataset.pin);
-    const grown = event.target.closest('.card-grown'); // the folded corner opens the page the note grew
+    const grown = event.target.closest('.card-grown, .started [data-open]'); // the folded corner, Where it started (26)
     if (grown) return ctx.onOpen(grown.dataset.open);
     // A page's ring plus opens "Add an update" on the card; presses inside that line stay there.
     const add = event.target.closest('[data-log-add]');

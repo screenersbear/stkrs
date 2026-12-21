@@ -66,5 +66,25 @@ export function notebookHtml(scraps, id, { open, mac = false } = {}) {
   const pinnedPart = pinned.length ? `<h3 class="sh">Pinned</h3>${list(pinned)}` : '';
   const pagesPart = pages.length ? `<h3 class="sh">Pages</h3>${list(pages)}` : pinned.length ? '' : `<h3 class="sh">Pages</h3><p class="nb-empty">No pages yet. ${start}, or open a sticker and press Page.</p>`;
   const stickersPart = stickers.length ? `<h3 class="sh">Stickers · not pages yet</h3><ul class="nb-list">${stickers.map(sticker).join('')}</ul>` : '';
-  return `<nav class="nb-index" aria-label="The project's pages">${add}${pinnedPart}${pagesPart}${stickersPart}</nav>`;
+  return `<nav class="nb-index" aria-label="The project's pages">${startedHtml(scraps?.find((p) => p.id === id), scraps)}${add}${pinnedPart}${pagesPart}${stickersPart}</nav>`;
+}
+
+// Where it started (handoff 26): a project made from a note links back to it; the note links on.
+const byId = (scraps, id) => (id ? (scraps ?? []).find((s) => s.id === id) : undefined);
+export function startedOf(project, scraps) {
+  if (!project?.startedFrom) return null;
+  const note = byId(scraps, project.startedFrom);
+  return { id: project.startedFrom, name: note ? shownTitle({ ...note, text: wordsOfPage(note.text) }) || 'Empty page' : project.startedName || 'a note', link: !!note && onWall(note) };
+}
+export function startedHtml(project, scraps) {
+  const s = startedOf(project, scraps);
+  return s ? `<p class="started"><span class="sh">Where it started</span>${s.link ? `<button type="button" class="b-link" data-open="${esc(s.id)}">${esc(s.name)}</button>` : `<span>${esc(s.name)}</span>`}</p>` : '';
+}
+export function becameProjectOf(note, scraps) {
+  const p = byId(scraps, note?.becameProject);
+  return p?.kind === 'project' ? p : null;
+}
+export function becameProjectHtml(note, scraps) {
+  const p = becameProjectOf(note, scraps);
+  return p ? `<p class="became-project"><span class="sh">Became a project</span><button type="button" class="b-link" data-act="to-project">${esc(p.title || 'A project')}</button></p>` : '';
 }

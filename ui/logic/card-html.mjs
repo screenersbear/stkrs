@@ -128,7 +128,7 @@ export const cardPinHtml = (scrap, title) => `<button type="button" class="ring-
 export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = '', thread = '', phase = '' } = {}) {
   const title = shownTitle(scrap) || 'Empty scrap';
   const look = lookOfScrap(scrap);
-  const foot = [footOf(scrap, now, phase), thread].filter(Boolean).join(' · ');
+  const foot = [footOf(scrap, now, phase), thread, scrap.becameProject && 'became a project'].filter(Boolean).join(' · ');
   const shelf = scrap.shelf || 'Ideas';
   const size = typeSizeOf(scrap); // a short plain note is set big (ui/logic/note-type.mjs)
   const sized = size ? ` data-want="${size}" data-size="${size}"` : '';

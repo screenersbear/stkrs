@@ -34,9 +34,11 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   it shows the same wall on the project's light color, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
   "Add to this project". Made by the ring plus at the end of the row (it asks only for a name and
-  opens the empty project), or from a note or page by its Project ring (handoff 22; where Move was since handoff 23, Move is under More): the popup asks for the project's name first, then it makes the project, moves the note in pinned (so it heads the
-  notebook under "Pinned"), writes "Made into a project" in a page's log, and opens it, with Undo. From inside a project the old one keeps a plain row "<name> · now
-  its own project" (`now_project: <id>`) that opens the new project. In the files: the project is its own note file
+  opens the empty project), or from a note or page by its Project ring (handoff 22; where Move was since handoff 23, Move is under More): the popup asks for the project's name first, then it makes the project, writes "Made into a project" in a page's
+  log, and opens it, with Undo. The note stays where it was (handoff 26): the project starts with one line, "Where it
+  started", that opens it (`started_from:` / `started_name:`), and the note says "Became a project" (`became_project:`).
+  Projects made the older way (the note moved in, a row "<name> · now its own project" left behind) are turned into
+  this by `node bin/where-it-started.mjs [--notes ~/Documents/STKRS] [--yes]`. In the files: the project is its own note file
   (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
   `project: <its id>`. A note whose project is gone shows on the main wall again.
 - **The notebook.** Inside a project, the Wall / Notebook switch at the top shows it as stickers or as a notebook: its
@@ -121,7 +123,7 @@ asks you to sign in to GitHub in the browser once if `gh` isn't signed in, makes
 same `stkrs` folder the Mac and the phone use, and adds STKRS to the Start menu, the desktop and the login items. Run
 it again any time; it changes nothing that is already right.
 
-STKRS on the PC is the same engine and page as on the Mac, in its own window with Windows' real title bar in STKRS's band color (`windows/window.cs`, built on the PC by `windows/build-window.ps1` with Windows' own C# compiler and Microsoft's WebView2; Edge's app window if that can't be built). At login it
+STKRS on the PC is the same engine and page as on the Mac, in Edge's app window (no tabs, no address bar). At login it
 starts with no window and keeps syncing while the PC is on. A small keeper (`bin/stkrs-keeper.mjs`) starts the engine
 again if it stops, and every half hour fetches the newest STKRS from this repo, so a merged change reaches the PC with
 nothing to run. A note typed there says "From your PC". On the taskbar it is STKRS with its own icon, not Edge

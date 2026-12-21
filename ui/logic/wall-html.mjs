@@ -15,6 +15,7 @@ import { phasesNow, threadFeet } from './thread.mjs';
 import { isClosed } from './became.mjs';
 import { projectCardHtml, projectRowHtml } from './project-html.mjs';
 import { isProject } from './projects.mjs';
+import { startedHtml } from './notebook.mjs';
 
 // "5 min ago", "Yesterday", "Nov 28".
 export function whenWords(iso, now = Date.now()) {
@@ -94,7 +95,7 @@ export function wallHtml(scraps, { now = Date.now(), paired = true, searching = 
   const more = { query, numbers: numbersOf(all), grown: grownPages(all), feet: threadFeet(all), phases: phasesNow(all), all };
   const notes = live.filter((s) => !isProject(s));
   const head = shelf && !searching && !archive ? shelfHeadHtml(shelf, notes.length) : '';
-  const row = !project && !shelf && !searching && !archive ? projectRowHtml(projectRowOf(live, all), all, { query }) : '';
+  const row = project ? startedHtml(project, all) : !shelf && !searching && !archive ? projectRowHtml(projectRowOf(live, all), all, { query }) : '';
   const tail = `${keyHtml()}${halftoneHtml(every)}`;
   if (searching || archive) {
     if (!live.length) return `${note}${only}<p class="wall-empty">${emptyWords({ searching, archive })}</p>`;

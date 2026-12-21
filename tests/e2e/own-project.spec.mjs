@@ -1,9 +1,9 @@
 // A PAGE IS JUST WRITING; MAKE THIS A PROJECT (handoff 22, Starky, 2026-12-20: "should we simplify what pages are and
 // then that way it makes the project feel like the more obvious, robust option?"). A page with no updates shows no
-// log; the Update ring starts one. More > Project makes a note its own project, pinned first inside it, with Undo; from
-// inside a project the old one keeps a row that opens the new one. Made-up notes only.
+// log; the Update ring starts one. The Project ring makes a note its own project, with Undo; the note stays where it was,
+// the project starts with "Where it started" and the note says "Became a project" (handoff 26). Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, jotTitled, press, showMore, started } from './_helpers.mjs';
+import { watch, jot, jotTitled, press, started } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card:not(.folder)', { hasText: words });
 const folders = (page) => page.locator('#view-wall .folder:not(.folder-new)');
@@ -21,7 +21,7 @@ for (const where of ['/', '/?phone']) {
     await expect(sheet.locator('.page-cols.no-log')).toHaveCount(1);
     await expect(sheet.locator('.page-tabs')).toHaveCount(0);
     await expect(page.locator('.page-log, .log-add')).toHaveCount(0);
-    await expect(sheet.locator('.acts [data-act]')).toHaveCount(6); // Pin, Attach, Update, Move, Share, More
+    await expect(sheet.locator('.acts [data-act]')).toHaveCount(6); // Pin, Attach, Update, Project, Share, More
     await expect(sheet.locator('.act:has([data-act="update"]) .sh')).toHaveText('Update');
     await sheet.locator('[data-act="update"]').click();
     await expect(page.locator('#log-words')).toBeVisible();
@@ -44,7 +44,7 @@ for (const where of ['/', '/?phone']) {
     expect(problems).toEqual([]);
   });
 
-  test(`${look}: the Project ring (where Move was) makes a page on the main wall its own project, pinned first; Undo puts it back`, async ({ page, baseURL }) => {
+  test(`${look}: the Project ring (where Move was) makes a project from a page on the main wall; the page stays, the two link each other`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await started(page);
@@ -70,25 +70,33 @@ for (const where of ['/', '/?phone']) {
     await expect(page.locator('.sheet')).toHaveCount(0);
     await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up lounge'); // it opened the new project
     await expect(page.locator('#toast')).toContainText('Now its own project: Made-up lounge.');
-    await expect(page.locator('#view-wall .card', { hasText: 'Directing myself' }).locator('.card-pin')).toHaveAttribute('aria-pressed', 'true');
+    // Handoff 26: the page stays on the main wall; the new project is empty but for one line back to it.
+    const line = page.locator('#view-wall .started');
+    await expect(line).toHaveText(/Where it started\s*Directing myself/);
+    await expect(page.locator('#view-wall .card')).toHaveCount(0);
     await page.locator('.nb-tab[data-nb="notebook"]').click();
-    const index = page.locator('.nb-index');
-    await expect(index.locator('h3').first()).toHaveText('Pinned');
-    await expect(index.locator('.nb-page').first()).toContainText('Directing myself');
+    await expect(page.locator('.nb-index > .started')).toHaveText(/Where it started\s*Directing myself/);
     await page.locator('.nb-tab[data-nb="wall"]').click();
+    await line.locator('[data-open]').click(); // opens the page where it lives
+    const sheet = page.locator('.sheet').last();
+    await expect(sheet.locator('.became-project')).toHaveText(/Became a project\s*Made-up lounge/);
     // The page's log says so, from today: it had none before (Starky, 2026-12-21).
-    await expect(page.locator('#view-wall .card', { hasText: 'Directing myself' }).locator('.card-foot > span').first()).toHaveText('Page · 1 update');
-    await page.locator('#toast .toast-act', { hasText: 'Undo' }).click();
-    await expect(page.locator('#toast')).toContainText('Put back as it was.');
-    await expect(page.locator('#project-head')).toBeHidden();
-    await expect(folders(page)).toHaveCount(before);
+    await expect(sheet.locator('.log-entry')).toHaveCount(1);
+    await sheet.locator('[data-act="close"]').first().click();
+    await page.locator('[data-proj="back"]').click();
     await expect(card(page, 'Directing myself')).toHaveCount(1);
-    await expect(card(page, 'Directing myself').locator('.card-pin')).toHaveAttribute('aria-pressed', 'false');
+    await expect(card(page, 'Directing myself').locator('.card-foot > span').first()).toHaveText('Page · 1 update · became a project');
+    await card(page, 'Directing myself').locator('.card-open').click();
+    await page.locator('.sheet .became-project [data-act="to-project"]').click(); // and the page opens the project
+    await expect(page.locator('.sheet')).toHaveCount(0);
+    await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up lounge');
+    await page.locator('[data-proj="back"]').click();
+    await expect(folders(page)).toHaveCount(before + 1);
     expect(problems).toEqual([]);
   });
 }
 
-test('from inside a project: the page leaves for its own project, and the row left behind opens it', async ({ page, baseURL }) => {
+test('from inside a project with stages: the page stays in its project and stage; Undo takes the project away', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   await started(page);
@@ -96,40 +104,44 @@ test('from inside a project: the page leaves for its own project, and the row le
   await page.keyboard.type('Made-up portfolio');
   await page.keyboard.press('Enter');
   await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up portfolio');
+  await page.locator('.stage-col [data-stage-add]').click();
+  await page.locator('#ask-text').fill('Shoot');
+  await page.locator('.ask [data-ask="yes"]').click();
   await jot(page, 'Creative directing\nsteps one to five', { asPage: true });
   await jot(page, 'Made-up: a loose line');
   await card(page, 'Creative directing').locator('.card-open').click();
   await press(page, 'project');
-  await expect(page.locator('.ask-words')).toContainText('Its project keeps a row that opens the new one.');
+  await expect(page.locator('.ask-words')).toContainText('This page stays where it is');
   await page.locator('.ask .ask-name', { hasText: 'Creative directing' }).click(); // its own title, one press away
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('#project-head .project-name b')).toHaveText('Creative directing');
-  await expect(page.locator('#view-wall .card')).toHaveCount(1);
+  await expect(page.locator('#view-wall .started')).toHaveText(/Where it started\s*Creative directing/);
   await page.locator('[data-proj="back"]').click();
   await expect(folders(page)).toHaveCount(2);
   await folders(page).filter({ hasText: 'Made-up portfolio' }).locator('.card-open').click();
-  const row = card(page, 'Creative directing · now its own project');
-  await expect(row).toHaveCount(1);
+  await expect(page.locator('.stage-head')).toContainText('Shoot'); // still on its stage
+  await expect(card(page, 'Creative directing')).toHaveCount(1); // still here, no row beside it
+  await expect(card(page, 'now its own project')).toHaveCount(0);
   await expect(card(page, 'a loose line')).toHaveCount(1); // nothing else changed
-  await page.locator('.nb-tab[data-nb="notebook"]').click();
-  await expect(page.locator('.nb-link')).toHaveText(/Creative directing · now its own project\s*Open/);
-  await page.locator('.nb-link').click();
-  await expect(page.locator('#project-head .project-name b')).toHaveText('Creative directing');
+  await expect(card(page, 'Creative directing').locator('.card-foot')).toContainText('became a project');
+  // Undo from the new project, made again: back in the portfolio, the project gone, the page as it was.
+  await card(page, 'Creative directing').locator('.card-open').click();
+  await press(page, 'project');
+  await page.locator('#ask-text').fill('Made-up second try');
+  await page.locator('.ask [data-ask="yes"]').click();
+  await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up second try');
+  await page.locator('#toast .toast-act', { hasText: 'Undo' }).click();
+  await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up portfolio'); // back where the page is
+  await expect(card(page, 'Creative directing').locator('.card-foot')).toContainText('became a project'); // the first project still stands
   await page.locator('[data-proj="back"]').click();
-  await folders(page).filter({ hasText: 'Made-up portfolio' }).locator('.card-open').click();
-  await page.locator('.nb-tab[data-nb="wall"]').click();
-  await card(page, 'now its own project').locator('.card-open').click();
-  await expect(page.locator('#project-head .project-name b')).toHaveText('Creative directing');
-  await expect(page.locator('.sheet')).toHaveCount(0);
+  await expect(folders(page)).toHaveCount(2);
   expect(problems).toEqual([]);
 });
 
-test('The Project ring inside a project does the same, and Undo takes a page back into the project it came from', async ({ page }) => {
+test('Undo on the main wall: the project goes, and the page loses its line and its log', async ({ page }) => {
   await page.goto('/');
   await started(page);
-  await page.locator('#view-wall [data-new-project]').click();
-  await page.keyboard.type('Made-up zine');
-  await page.keyboard.press('Enter');
+  const before = await folders(page).count();
   await jot(page, 'Cover ideas\nthree made-up covers', { asPage: true });
   await card(page, 'Cover ideas').locator('.card-open').click();
   await press(page, 'project');
@@ -137,12 +149,11 @@ test('The Project ring inside a project does the same, and Undo takes a page bac
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('#project-head .project-name b')).toHaveText('Cover ideas');
   await page.locator('#toast .toast-act', { hasText: 'Undo' }).click();
-  await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up zine'); // back where it came from
-  await expect(page.locator('#view-wall .card')).toHaveCount(1);
-  await expect(card(page, 'now its own project')).toHaveCount(0);
+  await expect(page.locator('#toast')).toContainText('Put back as it was.');
+  await expect(page.locator('#project-head')).toBeHidden();
+  await expect(folders(page)).toHaveCount(before);
   await expect(card(page, 'Cover ideas').locator('.card-foot > span').first()).not.toContainText('update'); // the line went with Undo
-  await page.locator('[data-proj="back"]').click();
-  await expect(folders(page)).toHaveCount(1);
+  await expect(card(page, 'Cover ideas').locator('.card-foot')).not.toContainText('became a project');
 });
 
 test('a long title to use as the name stays on one line, and goes in whole', async ({ page }) => {

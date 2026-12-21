@@ -63,7 +63,8 @@ export const ownDescription = (project) => wordsOfPage(project?.text).trim();
 export function descriptionOf(project, scraps) {
   const own = ownDescription(project);
   if (own) return own;
-  const first = stickersOf(scraps, project?.id).filter((s) => !s.nowProject).sort((a, b) => a.made.localeCompare(b.made))[0];
+  // Still empty: the note it started from (handoff 26), wherever it is now.
+  const first = stickersOf(scraps, project?.id).filter((s) => !s.nowProject).sort((a, b) => a.made.localeCompare(b.made))[0] ?? (project?.startedFrom ? (scraps ?? []).find((s) => s.id === project.startedFrom) : undefined);
   if (!first) return '';
   // Its lines joined with a dot, leaving out a line that only says the project's name again.
   const same = (line) => line.toLowerCase() === nameOf(project).toLowerCase();
