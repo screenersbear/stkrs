@@ -176,8 +176,9 @@ behind the cards, a big dot cropped at each card's corner.
    a page only has its "Started as" line, so it starts bare too.
    **Make this a project** (handoff 22, `ui/logic/own-project.mjs`, `ui/pages/page-acts.js`): the Project ring (two
    stacked squares) sits in More beside Page, on any note or page; Move's "Start a project from this" does the same.
-   It asks first in the popup ("Make this its own project?", Make it a project / Not now; Starky 2026-12-21), then: a
-   project named after its first line (its card where the note was on the main wall, or at
+   It asks for the name first in the popup ("Name the new project", an empty box, the note's own title to press under
+   it, Make it a project / Not now; Starky 2026-12-21: "it should ask you to name that project first"). It goes nowhere
+   without a name. Then: the project (its card where the note was on the main wall, or at
    the top when it came from inside a project), the note moved in and pinned, the project opened, and "Now its own
    project: X." with Undo. A page's log gets the app line "Made into a project: X" (a page with no log starts one with it). From inside a project the old one keeps one plain note where the page was (same date, same
    stage): "X · now its own project", `now_project: <id>` in its header; pressing it, on the wall or in the notebook

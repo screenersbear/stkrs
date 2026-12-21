@@ -1,6 +1,6 @@
 // MAKE THIS A PROJECT (handoff item 22; Starky, 2026-12-20: "once an idea grows big enough, you could make it a project
-// and then just move that page to that project and then make new pages within it"). One press on a note or page: a new
-// project named after its first line, the note moved into it and pinned there (so it is the first thing seen inside),
+// and then just move that page to that project and then make new pages within it"). One press on a note or page asks for
+// the new project's name first (Starky, 2026-12-21), then: the project, the note moved into it and pinned there (so it is the first thing seen inside),
 // its card on the main wall where the note was. From inside a project the old project keeps one plain row where the
 // note was, "<name> · now its own project", which opens the new one (`now_project:` in its header). Nothing else in the
 // old project changes. Pure; ui/pages/page-acts.js does the presses.
@@ -8,6 +8,7 @@ import { newId } from './ids.mjs';
 import { inProject, isProject, nameOf, newProject } from './projects.mjs';
 import { placeOf } from './order.mjs';
 import { shownTitle } from './words.mjs';
+import { MOST_TITLE, tidyTitle } from './titles.mjs';
 import { addUpdate, joinLog, splitLog, wordsOfPage } from './page-log.mjs';
 
 // The words on the row left behind.
@@ -39,13 +40,15 @@ export function withoutOwnLine(text) {
   return kept.length === entries.length ? String(text ?? '') : joinLog(words, kept);
 }
 
+// The note's own title, or its first line; never from its log.
+const titleOf = (note) => shownTitle({ ...note, text: wordsOfPage(note?.text) });
+
 // { project, note, row }: the new project, the note now in it (pinned, a page's log saying so), and the row left behind
-// (null when the note was on the main wall). null when there is nothing to do (no note, a project, no date).
-export function ownProject(note, { date, random = Math.random, from = 'mac', offset } = {}) {
+// (null when the note was on the main wall). name: what he called it (the note's own title when left out). null when there is nothing to do (no note, a project, no date).
+export function ownProject(note, { name, date, random = Math.random, from = 'mac', offset } = {}) {
   if (!note || isProject(note) || !(date instanceof Date) || Number.isNaN(date.getTime())) return null;
   const inside = !!note.project;
-  const name = shownTitle({ ...note, text: wordsOfPage(note.text) });
-  const project = newProject(name, { date, random, from, place: inside ? null : placeOf(note), pinned: inside ? false : !!note.pinned });
+  const project = newProject(tidyTitle(name) || titleOf(note), { date, random, from, place: inside ? null : placeOf(note), pinned: inside ? false : !!note.pinned });
   const moved = { ...inProject(note, project.id, date.toISOString()), pinned: true, text: withOwnLine(note, nameOf(project), date, offset) };
   return { project, note: moved, row: inside ? rowFor(note, project, { date, random, from }) : null };
 }
@@ -53,10 +56,14 @@ export function ownProject(note, { date, random = Math.random, from = 'mac', off
 // What the toast says once it is done.
 export const ownSaid = (made) => `Now its own project: ${nameOf(made.project)}.`;
 
-// The popup before it is done: what will happen, in his words. note: the note or page. project: the one it will make.
-export function ownAsk(note, project) {
+// The popup before it is done: it asks for the project's name (Starky, 2026-12-21: "it should ask you to name that
+// project first"), the note's own title one press away under the box, and says what will happen. note: the note or page.
+export function ownAsk(note) {
   const what = note?.kind === 'page' ? 'page' : 'note';
   const left = note?.project ? ' Its project keeps a row that opens the new one.' : '';
   const logged = what === 'page' ? ' Its log notes the day.' : '';
-  return { title: 'Make this its own project?', words: `A new project called ${nameOf(project)}, with this ${what} pinned first inside it.${logged}${left}`, yes: 'Make it a project', no: 'Not now' };
+  const own = tidyTitle(titleOf(note));
+  return { title: 'Name the new project', words: `This ${what} goes in it, pinned first.${logged}${left}`,
+    field: { label: 'Name', placeholder: 'A name for the project', most: MOST_TITLE, oneLine: true, need: true },
+    names: own ? { heading: `Or use the ${what}’s title`, items: [own] } : null, yes: 'Make it a project', no: 'Not now' };
 }
