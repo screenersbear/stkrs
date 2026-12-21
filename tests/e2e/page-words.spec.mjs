@@ -31,22 +31,38 @@ test('the Page switch keeps a page straight away, with no note behind it and no 
   expect(problems).toEqual([]);
 });
 
-// In the green box (handoff 15) the Page switch always reads Page; on, it sits in a white box with a thin ink edge.
+// In the green box (handoff 15) the Page switch always reads Page. Note | Checklist | Page sit together, Note on at the
+// start, and the white box with a thin ink edge slides under the one that is on (Starky, 2026-12-21).
 test('the Page switch turns on and off, and Checklist turns it off', async ({ page }) => {
   await page.goto('/');
   await started(page);
   await page.locator('#jot-title').click();
   const button = page.locator('#capture .jot-page');
+  const note = page.locator('#capture .jot-note');
+  const slide = page.locator('#capture .jot-slide');
+  const cap = page.locator('#capture .jot-cap');
+  const under = async (b) => { const s = await slide.boundingBox(); const r = await b.boundingBox(); return Math.abs(s.x - r.x) < 1 && Math.abs(s.width - r.width) < 1; };
+  await expect(note).toHaveAttribute('aria-pressed', 'true');
+  await expect(cap).toHaveText('Title');
+  await expect(slide).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect.poll(() => under(note)).toBe(true);
   await expect(button).toHaveText('Page');
   await button.click();
   await expect(button).toHaveText('Page');
   await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await expect(button).toHaveAttribute('aria-label', 'Back to a note');
-  await expect(button).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(note).toHaveAttribute('aria-pressed', 'false');
+  await expect(cap).toHaveText('Page title');
+  await expect.poll(() => under(button)).toBe(true); // the highlight moved to Page
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect(note).toHaveAttribute('aria-pressed', 'true');
+  await button.click();
+  await note.click(); // Note takes it back too
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect(cap).toHaveText('Title');
   await button.click();
   await page.locator('#capture .jot-list').click(); // Checklist turns the page off
+  await expect(cap).toHaveText('Checklist title');
   await expect(button).toHaveAttribute('aria-pressed', 'false');
 });
 

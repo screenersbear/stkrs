@@ -33,10 +33,6 @@
 .jot textarea::placeholder { color: var(--ink); opacity: 1; }
 .jot-box { position: relative; flex: 1; min-width: 0; display: flex; }
 .jot .ring-btn { border-width: 1.5px; }
-/* The Checklist and Page switches: a half dot / a page ring and the word in quiet capitals (their open look: band.css). */
-.jot-list, .jot-page { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; font: 700 calc(11.5px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
-.jot-list svg, .jot-page svg { opacity: .55; }
-.jot-list[aria-pressed="true"] svg, .jot-page[aria-pressed="true"] svg { opacity: 1; }
 html.mac .jot { margin-top: 18px; min-height: 64px; padding: 10px 10px 10px 20px; gap: 14px; }
 html.mac .jot textarea { font-size: calc(18px + var(--plus)); }
 .find { margin: 10px var(--gut) 0; }

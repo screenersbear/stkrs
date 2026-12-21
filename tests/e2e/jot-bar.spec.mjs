@@ -11,7 +11,7 @@ for (const where of ['/?phone', '/']) test(`${where}: a tap on the bar's edge, o
   const bar = page.locator('#capture');
   const title = page.locator('#jot-title');
   await expect(title).toHaveAttribute('placeholder', 'What’s loose?');
-  for (const hidden of ['.jot-list', '.jot-page', '.jot-attach', '.jot-save', '.jot-x', '.jot-box']) await expect(bar.locator(hidden)).toBeHidden();
+  for (const hidden of ['.jot-note', '.jot-list', '.jot-page', '.jot-attach', '.jot-save', '.jot-x', '.jot-box']) await expect(bar.locator(hidden)).toBeHidden();
   await bar.click({ position: { x: 4, y: 4 } });
   await expect(title).toBeFocused();
   await expect(bar).toHaveClass(/open/);
@@ -54,7 +54,7 @@ for (const width of [320, 390]) {
       const body = await page.locator('#capture .jot-box').boundingBox();
       expect(body.y).toBeGreaterThanOrEqual(title.y + title.height - 1); // the title on top
       expect(body.y + body.height).toBeGreaterThan(740); // the green runs down to the bottom
-      for (const tool of ['.jot-x', '.jot-list', '.jot-page', '.jot-save', '.jot-attach']) {
+      for (const tool of ['.jot-x', '.jot-note', '.jot-list', '.jot-page', '.jot-save', '.jot-attach']) {
         const b = await page.locator(`#capture ${tool}`).boundingBox();
         expect(b.width).toBeGreaterThanOrEqual(36);
         expect(b.height).toBeGreaterThanOrEqual(36);

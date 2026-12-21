@@ -90,8 +90,10 @@ behind the cards, a big dot cropped at each card's corner.
    become boxes when it is kept. **On the phone (handoff 15, Starky 2026-12-13, mockup 18)** the bar is only "What's loose?"
    ("Add to this project" in a project) and the ring +. A tap opens it downward into one chartreuse box that fills the
    screen to the keyboard, over the band, rings and wall (a quick clip-open, no bounce). Above it on the faux white band:
-   a ring X (an empty box is not kept; one with words stays as a draft on the device for the next open), the Checklist
-   and Page switches (half dot / page ring and quiet capitals; the one that is on gets a white box with a thin ink edge),
+   a ring X (an empty box is not kept; one with words stays as a draft on the device for the next open), Note | Checklist
+   | Page as one set in a thin grey frame (full dot / half dot / page ring and quiet capitals; Note is on at the start, and a
+   white box with a thin ink edge slides to the one that is on, Starky 2026-12-21; the "Title" caption reads "Page title"
+   or "Checklist title" to match; under 340px the dots drop and the words stay),
    and a dark ink Save, always top right, so the keyboard never covers it. Inside: a small "Title" caption, the title line
    (22px, 600) where the cursor starts, a thin ink rule, then the body (16px; grey hint "Return to write more. Or just
    Save."). Return in the title, or a tap below it, goes to the body; the body scrolls inside the box. Save: title only =

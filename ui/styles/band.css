@@ -31,8 +31,8 @@ html.phone .view.wall:has(> .halftone) { padding-bottom: 0; }
    band, the rings and the wall. Mac: it drops down from where the bar was, over the wall, and the wall stays in view. */
 .jot-x, .jot-save { display: none; }
 .jot-head { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.jot:not(.open) .jot-box, .jot:not(.open) .jot-attach, .jot:not(.open) .jot-list,
-.jot:not(.open) .jot-page, .jot:not(.open) .jot-cap, .jot:not(.open) .jot-picked { display: none; }
+.jot:not(.open) .jot-box, .jot:not(.open) .jot-attach, .jot:not(.open) .jot-kinds,
+ .jot:not(.open) .jot-cap, .jot:not(.open) .jot-picked { display: none; }
 .jot-head textarea { overflow: hidden; }
 html.phone .jot { padding-left: 14px; }
 :root .jot.open { gap: 0 4px; } /* over the bar's own gap */
@@ -50,20 +50,26 @@ html:not(.phone) .jot.open { position: absolute; z-index: 25; left: var(--gut); 
 @media (prefers-reduced-motion: reduce) { .jot.open { animation: none; } }
 .jot.open .capture-go { display: none; }
 .jot.open .jot-x { display: grid; grid-area: 1 / 1; width: 40px; height: 40px; border-width: 1.3px; }
-.jot.open .jot-list { grid-area: 1 / 3; }
-.jot.open .jot-page { grid-area: 1 / 4; }
-.jot.open .jot-list, .jot.open .jot-page { height: 38px; min-height: 0; padding: 0 8px; gap: 6px; border: 1px solid transparent; border-radius: 8px;
-  font: 700 10.5px var(--sans); letter-spacing: .1em; color: var(--grey); white-space: nowrap; } /* set sizes: the top row must fit a 320px phone at any text size */
-.jot.open .jot-list svg, .jot.open .jot-page svg { width: 12px; height: 12px; opacity: 1; }
-.jot.open [aria-pressed="true"] { border-color: var(--ink); background: var(--white); color: var(--ink); }
-.jot.open .jot-list span, .jot.open .jot-page span { text-decoration: none; }
+/* Note | Checklist | Page: one set in a thin grey frame, Note on at the start; a white box with an ink edge slides to the
+   one that is on (Starky, 2026-12-21: "a note button also that is pressed by default and then changing to page moves the highlight"). */
+.jot-kinds { position: relative; display: flex; }
+.jot.open .jot-kinds { grid-area: 1 / 3 / 2 / 5; justify-self: end; padding: 2px; border: 1px solid rgba(49, 61, 69, .28); border-radius: 10px; }
+.jot-slide { position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--slide-w, 0); transform: translateX(var(--slide-x, 0));
+  border: 1px solid var(--ink); border-radius: 8px; background: var(--white); transition: transform .2s ease-out, width .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .jot-slide { transition: none; } }
+.jot-kinds button { position: relative; display: inline-flex; align-items: center; height: 36px; min-height: 0; padding: 0 8px; gap: 6px;
+  font: 700 10.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--grey); white-space: nowrap; } /* set sizes: the top row must fit a 320px phone at any text size */
+.jot-kinds svg { width: 12px; height: 12px; opacity: .55; }
+.jot-kinds [aria-pressed="true"] { color: var(--ink); }
+.jot-kinds [aria-pressed="true"] svg { opacity: 1; }
 .jot.open .jot-save { display: block; grid-area: 1 / 5; height: 40px; margin-left: 2px; padding: 0 16px; border-radius: 8px; background: var(--ink); color: var(--paper);
   font: 600 14px var(--sans); }
 @media (max-width: 360px) {
   html.phone .jot.open { padding-left: 10px; padding-right: 10px; }
-  html.phone .jot.open .jot-list, html.phone .jot.open .jot-page { padding: 0 5px; letter-spacing: .05em; }
+  html.phone .jot-kinds button { padding: 0 5px; gap: 4px; letter-spacing: .04em; }
   html.phone .jot.open .jot-save { padding: 0 12px; }
 }
+@media (max-width: 340px) { html.phone .jot-kinds svg { display: none; } } /* the words alone fit a 320px phone */
 .jot.open .jot-head { grid-area: 2 / 1 / 3 / 6; position: relative; margin-top: 10px; padding: 12px 16px 13px; border-radius: 10px 10px 0 0; background: var(--chartreuse); }
 .jot.open .jot-head::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: var(--ink); }
 .jot.open .jot-cap { font: 700 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
