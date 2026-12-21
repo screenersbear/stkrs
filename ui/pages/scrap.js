@@ -37,9 +37,8 @@ const pageWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
 export function openScrap(id, ctx) {
   let scrap = ctx.get(id);
   if (!scrap) return null;
-  // projects: his projects, for Move (read each time Move opens, so a new one is there).
-  // ask: the phase being asked about (handoff 12); offer: the stage offer on a page just made for a phase (12B);
-  // scraps: every scrap, for the thread its page is in.
+  // projects: his projects, for Move (read each time Move opens). ask: the phase being asked about (handoff 12);
+  // offer: the stage offer on a page just made for a phase (12B); scraps: every scrap, for the thread its page is in.
   // docked: open beside a project's notebook list on the Mac (handoff 16: Writing / Log tabs there).
   // move: opened by Move in a held card's options (Starky, 2026-12-21), so Move shows at once and the note closes once moved.
   const view = { docked: !!ctx.inside, open: ctx.move ? 'move' : '', armed: false, projects: ctx.move ? projectsOf(ctx.all()) : [], ask: '', off: '', offer: ctx.offer ?? null, get scraps() { return ctx.all(); },
@@ -47,6 +46,7 @@ export function openScrap(id, ctx) {
   let typing = null;
   const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
   sheet.el.classList.add('note'); // the Mac opens a note as a popup in the middle (scrap.css)
+  import('../components/take-plus.js').then((m) => m.wireTake(sheet, ctx, () => scrap)); // highlight, plus: a new note (handoff 24)
   const iso = () => ctx.now().toISOString();
 
   // The words grow with what is written, so the whole note scrolls as one, never a small box inside it. A note with
