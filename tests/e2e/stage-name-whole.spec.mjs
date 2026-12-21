@@ -45,6 +45,7 @@ for (const where of ['/', '/?phone']) {
     expect(await name.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
     await page.keyboard.press('Shift'); // a key first, so the focus below shows as keyboard focus
     await name.focus();
-    expect(await name.evaluate((el) => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle)).toBe('none');
+    // Chromium shows this focus as keyboard focus; Safari does not, and then no ring shows anyway.
+    expect(await name.evaluate((el) => !el.matches(':focus-visible') || getComputedStyle(el).outlineStyle === 'none')).toBe(true);
   });
 }
