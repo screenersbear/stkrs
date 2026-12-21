@@ -27,6 +27,9 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
   be changed in place and Remove takes two presses. Page (turning a note into a page) writes "Started as a line" (or a checklist, points) and a picked phase writes "Next
   phase" (marked `· STKRS`, not counted). The card says "Page · 4 updates"; its small ring plus adds one from the wall.
+- **Take it to a new note or page** (handoff 24, `ui/logic/take.mjs`). Highlighted words in an open note or page show a
+  small plus; it asks "Take this to a new" Note or Page and keeps a new one with those words where the old one lives
+  (same project, or the main wall). The old one keeps its words; nothing links them. The line after offers Open and Undo.
 - **Projects.** A project holds stickers that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it
   is a folder in the Projects row (handoff 9A), filled with a deeper step of its wall color: "Project", its name, its
   description (or the start of its first note), "5 stickers · 2 pages" and, on the Mac, a dot per sticker; the most

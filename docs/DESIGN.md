@@ -310,6 +310,14 @@ behind the cards, a big dot cropped at each card's corner.
    names on hover and for touch readers; Starky 2026-12-21: "icons for each, not words"; they only type markdown,
    `ui/logic/write-tools.mjs`). The composer shows the same row between its title and body while Page is on, and the words grow with the page so the whole sheet scrolls as one, comfortable
    past 2,000 words. Every kind grows into a page, Points and checklists included, keeping what it became.
+   **Take it to a new note or page** (handoff 24, Starky 2026-12-21): highlighting words in an open note or page (its
+   words, a checklist item or a log update) shows a small plus (`.take-plus`, a 36px second action with the plus icon)
+   just past them; on the phone it sits under the words so the phone's own Copy and Paste stay clear, and it never takes
+   the press that starts a highlight. Its popup asks "Take this to a new" with Note and Page as big choices and Cancel.
+   The new one has just those words and lands where the old one lives (the same project, so its current stage, or the
+   main wall); the old one keeps its words and nothing links the two. Then the highlight lets go and the line at the
+   bottom says "Made a note" / "Made a page" with Open and Undo. Logic `ui/logic/take.mjs`, wiring
+   `ui/components/take-plus.js` (loaded when a note opens).
 4. **Routes.** Per shelf, its archived dots in a row (notes checked off before 2026-12-07 count as archived; a note that
    became nothing goes to "Put away"); one 1px line from the end of the row to each ring on the right its
    notes went to (one per note was a tangle at 600+, Starky 2026-12-06), the count in the ring and the name over it. "12 archived since 1 November", then the latest few.
@@ -359,7 +367,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   list rows with their dot); "Let STKRS sort it again" and "Back on the main wall" (second actions).
 - **Every ask has a way out** (handoff 25, Starky 2026-12-21: "i had to esc. out of there with no cancel button"; rule in
   `Claude Brain/taste.md`): nothing that opens over the screen relies on Esc or a press outside alone. Popups (every
-  `ask()`: New project, New stage, Rename, Archive, Delete, Make this a project, captions, Share): "Not now". The phase
+  `ask()`: New project, New stage, Rename, Archive, Delete, Make this a project, captions, Share): "Not now"; Take this to a new: "Cancel". The phase
   ask in a note: "Cancel" (a page offers only "New page for the X" + Cancel; a sticker Keep it here / its own page +
   Cancel; "A full page" is never offered on a page). The stage offer: "Not now". Move and the four kinds: "Cancel" at
   their foot (`.way-out`). Color: "Close". More: "Close". Options: "Close" at the foot. How it works: "Got it". Project
