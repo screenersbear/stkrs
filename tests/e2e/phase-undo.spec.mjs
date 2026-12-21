@@ -16,10 +16,10 @@ const undo = (page) => page.locator('#toast .toast-act', { hasText: 'Undo' });
 
 for (const where of ['/', '/?phone']) {
   const mac = where === '/';
-  test(`${mac ? 'Mac' : 'Phone'}: a page made a video by mistake: press Video on its path, take it off, and Undo that`, async ({ page, baseURL }) => {
+  test(`${mac ? 'Mac' : 'Phone'}: a note kept as a video by mistake: press Video on its path, take it off, and Undo that`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
-    await jotTitled(page, 'Made-up wrong turn', 'Made-up words', { asPage: true });
+    await jotTitled(page, 'Made-up wrong turn', 'Made-up words'); // a sticker kept as a video (a page can no longer keep one)
     await openCard(page, 'Made-up wrong turn');
     await pick(page, 'video');
     await page.locator('.sheet [data-phase-keep]').click();
@@ -65,7 +65,7 @@ test('Phone: Undo right after Keep it here puts a line back as the line it was',
 
 test('Phone: Undo after writing in the new part takes the phase off but keeps the words and the page', async ({ page }) => {
   await page.goto('/?phone');
-  await jotTitled(page, 'Made-up kept writing', 'Made-up words', { asPage: true });
+  await jotTitled(page, 'Made-up kept writing', 'Made-up words');
   await openCard(page, 'Made-up kept writing');
   await pick(page, 'video');
   await page.locator('.sheet [data-phase-keep]').click();

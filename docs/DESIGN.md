@@ -354,6 +354,14 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   (rings); a file's name (link) and Remove (second); Usual size (second).
 - **Move:** stage, shelf, kind and project rows (choices as
   list rows with their dot); "Let STKRS sort it again" and "Back on the main wall" (second actions).
+- **Every ask has a way out** (handoff 25, Starky 2026-12-21: "i had to esc. out of there with no cancel button"; rule in
+  `Claude Brain/taste.md`): nothing that opens over the screen relies on Esc or a press outside alone. Popups (every
+  `ask()`: New project, New stage, Rename, Archive, Delete, Make this a project, captions, Share): "Not now". The phase
+  ask in a note: "Cancel" (a page offers only "New page for the X" + Cancel; a sticker Keep it here / its own page +
+  Cancel; "A full page" is never offered on a page). The stage offer: "Not now". Move and the four kinds: "Cancel" at
+  their foot (`.way-out`). Color: "Close". More: "Close". Options: "Close" at the foot. How it works: "Got it". Project
+  settings and the held card's options: "Not now". The weekly review: "Finish the review". Guarded by
+  `tests/unit/way-out.test.mjs` and `tests/e2e/way-out.spec.mjs`.
 - **Popups** (`ui/components/ask.js`): the main action (main) and Not now / Cancel (second); names you have used
   (choices); Archive's became rings (rings); "Add a file" (second); a chip's x (ring-sized press); Share's PDF / Card /
   Link (choices, big, with a line under each).

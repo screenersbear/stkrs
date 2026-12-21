@@ -16,14 +16,18 @@ const ARROW = '<svg class="thread-arrow" viewBox="0 0 14 14" width="14" height="
 
 // The ask, under the Next phase row (handoff 20, mockup 14-phase-keep-here). page: the open note or page. what: the
 // phase picked. Two choices only: Keep it here (the main one: it stays one piece, its log starts a part) or its own page.
+// Handoff 25 (Starky, 2026-12-21: "it doesnt make sense to make a page within a page. if it's a page, the option should
+// be to make a separate new page only"): a page is offered only its own new page; a sticker keeps both. Cancel on both.
 export function phaseAskHtml(page, what) {
   const name = shortLabel(what);
   const lower = name.toLowerCase();
+  const own = page?.kind === 'page';
+  const words = own ? `A separate new page for the ${esc(lower)}, joined to this one.` : `Keep it in this note? It stays one piece, and its log starts a ${esc(name)} part from today.`;
+  const choices = own ? `<button type="button" class="b-main phase-new" data-phase-new="${esc(what)}">New page for the ${esc(lower)}</button>`
+    : `<button type="button" class="b-main phase-keep" data-phase-keep="${esc(what)}">Keep it here</button><button type="button" class="b-second phase-new" data-phase-new="${esc(what)}">Give the ${esc(lower)} its own page</button>`;
   return `<div class="phase-ask" role="group" aria-label="${esc(`Next phase: ${name}`)}"><p class="sh">Next phase · ${esc(name)}</p>`
     + `<p class="phase-ask-title">This ${esc(phaseOf(page).toLowerCase())} is becoming ${esc(aOf(what))}.</p>`
-    + `<p class="phase-ask-words">Keep it in this note? It stays one piece, and its log starts a ${esc(name)} part from today.</p>`
-    + `<div class="phase-choices"><button type="button" class="b-main phase-keep" data-phase-keep="${esc(what)}">Keep it here</button>`
-    + `<button type="button" class="b-second phase-new" data-phase-new="${esc(what)}">Give the ${esc(lower)} its own page</button></div></div>`;
+    + `<p class="phase-ask-words">${words}</p><div class="phase-choices">${choices}<button type="button" class="b-second phase-cancel" data-phase-cancel>Cancel</button></div></div>`;
 }
 
 // TAKE A PHASE OFF (Starky, 2026-12-21: "i accidentally made a page into a video... there needs to be a way to undo

@@ -45,7 +45,7 @@ for (const where of ['/', '/?phone']) {
   });
 }
 
-test('Phone: two phases in a row, then one taken off with and without updates; the picker goes back to grey', async ({ page, baseURL }) => {
+test('Phone: a kept phase, a second one cancelled on the page, then the first taken off with its update; the picker stays grey', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/?phone');
   await jot(page, 'Made-up idea for a zine');
@@ -55,16 +55,17 @@ test('Phone: two phases in a row, then one taken off with and without updates; t
   await logReady(page);
   await page.locator('#log-words').fill('Made-up: newsletter draft');
   await page.locator('#log-words').press('Enter');
+  // Now a page: a second phase offers only its own page (handoff 25); Cancel marks nothing.
   await pick(page, 'video');
-  await page.locator('.sheet [data-phase-keep]').click();
+  await expect(page.locator('.sheet [data-phase-keep]')).toHaveCount(0);
+  await expect(page.locator('.sheet [data-phase-new]')).toHaveText('New page for the video');
+  await page.locator('.sheet [data-phase-cancel]').click();
+  await expect(page.locator('.sheet .phase-ask')).toHaveCount(0);
   await showLog(page);
-  await expect(page.locator('.sheet .phase-part .pp-name')).toHaveText(['Video', 'Newsletter', 'Idea']);
-  await expect(page.locator('.sheet .trail .tname')).toHaveText(['Idea', 'Newsletter', 'Video', 'Next phase']);
-  // Video taken off (no updates in it): its part goes.
-  await page.locator('.sheet [data-act="phase"]').first().click();
-  await page.locator('.sheet [data-became="video"]').click();
   await expect(page.locator('.sheet .phase-part .pp-name')).toHaveText(['Newsletter', 'Idea']);
+  await expect(page.locator('.sheet .trail .tname')).toHaveText(['Idea', 'Newsletter', 'Next phase']);
   await page.locator('.sheet [data-act="phase"]').first().click();
+  await expect(page.locator('.sheet [data-became="page"]')).toHaveCount(0); // a page is never offered A full page
   const video = page.locator('.sheet [data-became="video"]');
   await page.mouse.move(1, 1);
   const look = await video.evaluate((b) => { const c = getComputedStyle(b); return [b.getAttribute('aria-pressed'), c.fontWeight, c.color]; });
@@ -94,7 +95,7 @@ test('Mac: its own page from a note on the main wall: two cards and no stage off
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up keep project');
   await page.keyboard.press('Enter');
-  await jotTitled(page, 'Made-up box page', 'Made-up words', { asPage: true });
+  await jotTitled(page, 'Made-up box page', 'Made-up words'); // a sticker: Keep it here makes it a page
   await openCard(page, 'Made-up box page');
   await pick(page, 'video');
   await page.locator('.sheet [data-phase-keep]').click();
@@ -105,10 +106,10 @@ test('Mac: its own page from a note on the main wall: two cards and no stage off
   expect(problems).toEqual([]);
 });
 
-test('Phone: an old Just-mark-it page counts as kept here', async ({ page }) => {
+test('Phone: a phase kept here stays on the path after closing', async ({ page }) => {
   await page.goto('/?phone');
   await page.evaluate(() => localStorage.setItem('stkrs-how-seen', '1'));
-  await jotTitled(page, 'Made-up old page', 'Made-up words', { asPage: true });
+  await jotTitled(page, 'Made-up old page', 'Made-up words');
   await openCard(page, 'Made-up old page');
   await pick(page, 'post');
   await page.locator('.sheet [data-phase-keep]').click();
