@@ -10,6 +10,8 @@ import { projectsOf } from './projects.mjs';
 
 const head = `<div class="sheet-head"><button type="button" class="ring-btn" data-act="close" aria-label="Back to the wall">${icon('back')}</button>
   <span class="sh">Options</span><span class="ring-space"></span></div>`;
+// A named way out at the foot as well as the back ring (handoff 25).
+const CLOSE = '<p class="way-out"><button type="button" class="b-second" data-act="close">Close</button></p>';
 
 // Two dots joined by a line: in step. The second is a ring while they are not (yet) joined.
 export function stepHtml(line, joined) {
@@ -50,7 +52,7 @@ export function macSettingsHtml(s) {
     <h3 class="sh">Your notes</h3><p class="dim">Every scrap is one plain markdown file, here and in your private sync repository rounds-data, in its stkrs folder. Mother, Claude or any app can read them.</p>
       <p><code>${esc(s.folder)}</code></p><button type="button" class="b-second" data-act="folder">Show the folder in Finder</button>
     <h3 class="sh">Mother</h3>${stepHtml(s.mother ? 'Connected: she reads your scraps and hears what each one became.' : 'Mother is not on this Mac yet.', !!s.mother)}
-    ${keyBlock}</div>`;
+    ${keyBlock}${CLOSE}</div>`;
 }
 
 // phone: { scraps, paired, line, standalone, textSize, review (html) }
@@ -60,5 +62,5 @@ export function phoneSettingsHtml(s) {
     : `${stepHtml('Not paired yet: scraps stay on this phone.', false)}<p class="dim">Open STKRS on your Mac, go to Options, and scan the code it shows with this phone's camera. Or paste the link from your Mac here.</p>
        <form class="line-form" data-own="link"><label class="visually-hidden" for="pair-link">Pairing link</label><input id="pair-link" placeholder="Paste the link from your Mac" autocomplete="off" spellcheck="false"><button type="submit" class="ring-btn small" aria-label="Pair">${icon('done', 18)}</button></form>`;
   const home = s.standalone ? '' : '<h3 class="sh">On your home screen</h3><p class="dim">In Safari tap Share, then Add to Home Screen. STKRS then opens like an app, straight to the jot line.</p>';
-  return `${head}<div class="sheet-body options">${textSizeHtml(s.textSize ?? defaultSize('phone'), 'phone')}${shelves(s.scraps, s.review)}<h3 class="sh">This phone</h3>${pairing}${home}${keyBlock}</div>`;
+  return `${head}<div class="sheet-body options">${textSizeHtml(s.textSize ?? defaultSize('phone'), 'phone')}${shelves(s.scraps, s.review)}<h3 class="sh">This phone</h3>${pairing}${home}${keyBlock}${CLOSE}</div>`;
 }

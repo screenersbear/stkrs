@@ -105,7 +105,7 @@ test('the card update line shows all its words and stays through a redraw', asyn
   await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue(/nailed it twice$/);
 });
 
-test('Page starts the log with what the note was; a picked phase writes a line', async ({ page }) => {
+test('Page starts the log with what the note was; then a phase offers only its own page, and Cancel marks nothing', async ({ page }) => {
   await page.goto('/');
   await started(page);
   await jot(page, 'Made-up mood board idea');
@@ -122,25 +122,13 @@ test('Page starts the log with what the note was; a picked phase writes a line',
   await expect(page.locator('.sheet .page-log > .sh')).toHaveText('Log · 0 updates');
   await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('.sheet [data-became="newsletter"]').click();
-  await page.locator('.sheet [data-phase-keep]').click(); // a phase asks first; Keep it here (handoff 20)
-  // The log now reads in parts: the Newsletter part with its bar, ready for his words (Starky, 2026-12-13).
-  const now = page.locator('.sheet .phase-part.now');
-  await expect(now.locator('.sh')).toHaveText('Phase 2 · now');
-  await expect(now.locator('.pp-name')).toHaveText('Newsletter');
-  await expect(page.locator('#log-words')).toBeFocused();
-  await page.keyboard.type('Made-up: shoot it Saturday');
-  await page.keyboard.press('Enter'); // Return keeps it
-  await expect(now.locator('.log-text')).toHaveValue('Made-up: shoot it Saturday');
-  await page.reload();
-  await page.locator('#view-wall .card', { hasText: 'Made-up mood board idea' }).locator('.card-open').click(); // one card: the note is the page now
-  await expect(page.locator('.sheet .page-cols')).toBeAttached();
-  await showLog(page);
-  await expect(page.locator('.sheet .phase-part.now .log-text')).toHaveValue('Made-up: shoot it Saturday');
-  await expect(page.locator('.sheet .phase-part:not(.now) .log-text')).toHaveValue(/^Started as a line: /);
-  // The x asks in the popup before the update goes.
-  await page.locator('.sheet .phase-part.now [data-log="drop"]').click();
-  await page.locator('.ask [data-ask="yes"]').click();
-  await expect(page.locator('.sheet .phase-part.now .thread-none')).toHaveText('Nothing in this part yet.');
+  // Now a page: a phase offers only its own new page (handoff 25), and Cancel leaves it unmarked.
+  await expect(page.locator('.sheet .phase-ask-words')).toHaveText('A separate new page for the newsletter, joined to this one.');
+  await expect(page.locator('.sheet [data-phase-keep]')).toHaveCount(0);
+  await page.locator('.sheet [data-phase-cancel]').click();
+  await expect(page.locator('.sheet .phase-ask')).toHaveCount(0);
+  await expect(page.locator('.sheet .trail .tstop.now')).toHaveCount(0);
+  await expect(page.locator('.sheet .page-log > .sh')).toHaveText('Log · 0 updates');
 });
 
 test('a note\'s Next phase heading reads bigger than the small labels; a page shows its phase path instead', async ({ page }) => {

@@ -60,10 +60,14 @@ export function topHtml(scrap, { open = false } = {}) {
     <p class="about"><b>${esc(first)}</b>${rest.map((line) => `<span> · ${esc(line)}</span>`).join('')}</p></div>`;
 }
 
+// Every panel that opens over a note has a named way out (handoff 25, Starky, 2026-12-21: "i had to esc. out of there
+// with no cancel button"): Cancel, which closes it again and changes nothing.
+const WAY_OUT = (act) => `<p class="way-out"><button type="button" class="b-second" data-act="${act}">Cancel</button></p>`;
+
 // The four kinds, each with its dot and its name; the one it is now in bold. Picking one changes it.
 export function kindsHtml(scrap) {
   const color = dotColor(scrap.shelf);
-  return `<div class="kind-panel"><h3 class="sh">What kind of note</h3><ul class="kind-picks">${KINDS_SHOWN.map((k) => `<li><button type="button" class="pick" data-kind="${k.kind}" aria-pressed="${k.kind === scrap.kind}">${dotSvg({ color, cut: k.cut }, 16)}<span>${esc(k.name.replace(/^./, (c) => c.toUpperCase()))}</span></button></li>`).join('')}</ul></div>`;
+  return `<div class="kind-panel"><h3 class="sh">What kind of note</h3><ul class="kind-picks">${KINDS_SHOWN.map((k) => `<li><button type="button" class="pick" data-kind="${k.kind}" aria-pressed="${k.kind === scrap.kind}">${dotSvg({ color, cut: k.cut }, 16)}<span>${esc(k.name.replace(/^./, (c) => c.toUpperCase()))}</span></button></li>`).join('')}</ul>${WAY_OUT('kind')}</div>`;
 }
 
 // Color (Starky, 2026-12-14): the note's paper, as choices (item 19's `.b-choice`, like a project's wall colors): a
@@ -76,7 +80,7 @@ export function tintHtml(scrap) {
   const on = TINTS.some((t) => t.id === scrap.tint) ? scrap.tint : '';
   const wash = `color-mix(in srgb, ${dotColor(scrap.shelf)} 13%, #fff)`;
   const swatch = (id, name, fill) => `<button type="button" class="b-choice swatch" data-tint="${id}" aria-pressed="${id === on}" aria-label="${name}"><span style="background:#fff;background:${fill}"></span><b>${name}</b></button>`;
-  const head = `<div class="tint-head"><h3 class="sh">Color</h3><button type="button" class="ring-btn small" data-act="color" aria-label="Close the colors">${icon('close')}</button></div>`;
+  const head = `<div class="tint-head"><h3 class="sh">Color</h3><button type="button" class="b-second" data-act="color">Close</button></div>`;
   return `<div class="tint-panel">${head}<div class="swatches" role="group" aria-label="Color">${swatch('', 'Shelf', wash)}${TINTS.map((t) => swatch(t.id, t.name, t.hex)).join('')}</div></div>`;
 }
 
@@ -132,7 +136,9 @@ export function becameHtml(scrap, { open = false, scraps = [], more = false } = 
   // A page shows its phase path as one line, always (handoff 14); the ring at its end unfolds the choices.
   // A note marked before handoff 20 ("Just mark it") counts as kept here: it shows the path too. An archived note's
   // "what did it become" is not a phase: it keeps its folded row.
-  if (scrap.kind === 'page' || (scrap.became.length && !isClosed(scrap))) return `${trailHtml(scrap, scraps, { open, more })}${open ? `<div class="path picks">${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>` : ''}`;
+  // A page is never offered "A full page" (handoff 25).
+  const offered = scrap.kind === 'page' ? BECAME.filter((b) => b.id !== 'page') : BECAME;
+  if (scrap.kind === 'page' || (scrap.became.length && !isClosed(scrap))) return `${trailHtml(scrap, scraps, { open, more })}${open ? `<div class="path picks">${offered.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>` : ''}`;
   // A clear button (Starky, 2026-12-16: "can we make the next phase a clear button?"): item 19's second action, a plus,
   // "Next phase", what is picked (an archived note's) and the chevron that turns while the choices show.
   const fold = `<button type="button" class="b-second phase-line" data-act="phase" aria-expanded="${open}">${icon('add')}<span class="sh">Next phase</span>${picked ? `<span class="phase-picked">${esc(picked)}</span>` : ''}${SHELF_MARK}</button>`;
@@ -147,7 +153,7 @@ export function moveHtml(scrap, projects = []) {
   const now = scrap.shelf || 'Ideas';
   return `<div class="move-panel">${stageMoveHtml(scrap, projects)}<h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
     <ul class="shelf-picks">${names.map((s) => `<li><button type="button" class="pick" data-shelf="${esc(s)}" aria-pressed="${s === now}">${dotSvg({ color: dotColor(s), cut: s === now ? 'full' : 'ring' }, 16)}<span>${esc(s)}</span></button></li>`).join('')}</ul>
-    ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="b-second" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}</div>`;
+    ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="b-second" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}${WAY_OUT('move')}</div>`;
 }
 
 const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra}>${icon(iconId)}</button><span class="sh">${word}</span></div>`;
