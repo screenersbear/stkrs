@@ -6,7 +6,7 @@
 // ui/pages/wall-hold.js notices the hold and ui/pages/hold-menu.js wires the options (both load on the first press).
 import { escapeHtml as esc } from './markdown.mjs';
 import { dotColor, TINTS } from './dots.mjs';
-import { isProject, nameOf, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
+import { isProject, nameOf, projectWallOf, stickersOf, WALL_COLORS, wallColorOf } from './projects.mjs';
 import { isClosed } from './became.mjs';
 
 export const HOLD_MS = 500; // how long a press is held before the options open
@@ -39,15 +39,27 @@ export function heldColors(scrap) {
   return [{ id: '', name: 'Shelf', fill: wash, on: on === '' }, ...TINTS.map((t) => ({ id: t.id, name: t.name, fill: t.hex, on: t.id === on }))];
 }
 
-// The words the Delete popup asks with: { title, words, yes }. A folder's stickers are never thrown away with it: they
-// go back on the main wall, as "Put its stickers back" in its settings does.
+// The words the Delete popup asks with: { title, words, yes }. A folder with stickers in it (archived ones too) asks what
+// becomes of them instead, as two big picks and no yes button: "keep" puts them back on the main wall, "all" throws them
+// away too (and deleteAllAsk asks once more). Delete project (Starky, 2026-12-21), from its settings or a held folder.
 export function deleteAsk(scrap, scraps = []) {
   if (isProject(scrap)) {
-    const n = stickersOf(scraps, scrap.id).length;
-    const back = n ? ` Its ${n === 1 ? 'sticker goes' : `${n} stickers go`} back on the main wall, as ${n === 1 ? 'it is' : 'they are'}.` : '';
-    return { title: `Delete ${nameOf(scrap)}?`, words: `The folder goes.${back} No note is lost.`, yes: 'Delete project' };
+    const n = projectWallOf(scraps, scrap.id).length;
+    const title = `Delete ${nameOf(scrap)}?`;
+    if (!n) return { title, words: 'The folder goes for good, with its stages and its log. Nothing is in it.', yes: 'Delete project' };
+    const them = n === 1 ? 'its sticker' : `its ${n} stickers`;
+    return { title, words: 'The folder goes for good, with its stages and its log. What happens to what is in it?', yes: '', picks: [
+      { id: 'keep', label: `Keep ${them}`, words: `${n === 1 ? 'It goes' : 'They go'} back on the main wall, as ${n === 1 ? 'it is' : 'they are'}.` },
+      { id: 'all', label: `Delete ${them} too`, words: 'Every note and page in it goes for good, from this device and your notes folder.' }] };
   }
   return { title: 'Delete this note?', words: `"${heldName(scrap)}" goes for good, from this device and your notes folder.`, yes: 'Delete' };
+}
+
+// The second ask before a folder's stickers are thrown away with it: { title, words, yes }.
+export function deleteAllAsk(project, scraps = []) {
+  const n = projectWallOf(scraps, project?.id).length;
+  return { title: n === 1 ? 'Delete its sticker for good?' : `Delete all ${n} stickers for good?`,
+    words: `Every note and page in ${nameOf(project)} goes for good. This cannot be undone.`, yes: n === 1 ? 'Delete it' : `Delete all ${n}` };
 }
 
 // The options popup for a held card. scraps: every scrap (a folder's count).
@@ -61,6 +73,6 @@ export function holdMenuHtml(scrap, scraps = []) {
   return `<div class="ask hold-menu" role="dialog" aria-modal="true" aria-labelledby="hold-title">`
     + `<p class="ask-sh hold-cap">${project ? 'Project' : 'Sticker'}</p><h2 class="ask-title" id="hold-title">${esc(heldName(scrap))}</h2>${count}`
     + `<h3 class="ask-sh" id="hold-colors">Color</h3><div class="swatches" role="group" aria-labelledby="hold-colors">${heldColors(scrap).map(swatch).join('')}</div>`
-    + `<div class="hold-acts">${button('open', 'Open')}${pin}${put}${button('delete', 'Delete')}</div>`
+    + `<div class="hold-acts">${button('open', 'Open')}${project ? button('rename', 'Rename') : ''}${pin}${put}${button('delete', 'Delete')}</div>`
     + '<div class="ask-buttons"><button type="button" class="b-second" data-hold="no">Not now</button></div></div>';
 }

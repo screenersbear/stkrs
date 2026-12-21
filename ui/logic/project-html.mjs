@@ -65,12 +65,13 @@ export function projectRowHtml(projects, scraps, { query = '' } = {}) {
 // open now. The phone's switch has a third tab, Stages (view 'log').
 export function projectHeadHtml(project, view = 'wall', { mac = false } = {}) {
   return `<button type="button" class="ring-btn" data-proj="back" aria-label="Back to the main wall">${icon('back')}</button>`
-    + `<p class="project-name"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></p>${viewSwitchHtml(view, { log: !mac })}${mac ? '' : stagePathHtml(project)}`
+    + `<button type="button" class="project-name" data-proj="rename" aria-label="Rename ${esc(nameOf(project))}"><span class="sh">Project</span><b>${esc(nameOf(project))}</b></button>${viewSwitchHtml(view, { log: !mac })}${mac ? '' : stagePathHtml(project)}`
     + `<button type="button" class="ring-btn" data-proj="settings" aria-label="Project settings">${icon('options')}</button>`;
 }
 
-// Project settings (a sheet at the foot of the phone, a popup on the Mac): name, description, wall color, and "Put its
-// stickers back on the main wall". The chosen color is a chartreuse choice with its name in bold, so color is never the
+// Project settings (a sheet at the foot of the phone, a popup on the Mac): name, description, wall color, Archive (or
+// Restore) project and Delete project (Starky, 2026-12-21; it asks first, and keeping what is in it is one of its
+// answers, so it took the place of "Put its stickers back on the main wall"). The chosen color is a chartreuse choice with its name in bold, so color is never the
 // only sign. Save keeps it; Not now leaves it as it was.
 export function projectSettingsHtml(project) {
   const on = wallColorOf(project).id;
@@ -79,8 +80,8 @@ export function projectSettingsHtml(project) {
     + `<label class="ask-sh" for="set-name">Name</label><input id="set-name" class="set-line" maxlength="${MOST_TITLE}" value="${esc(nameOf(project))}" enterkeyhint="done">`
     + `<label class="ask-sh" for="set-words">Description</label><textarea id="set-words" class="set-line" rows="2" maxlength="${MOST_DESCRIPTION}" placeholder="What it is about">${esc(ownDescription(project))}</textarea>`
     + `<h3 class="ask-sh" id="set-wall">Wall color</h3><div class="swatches" role="group" aria-labelledby="set-wall">${WALL_COLORS.map(swatch).join('')}</div>`
-    + '<button type="button" class="b-second set-scatter" data-set="scatter">Put its stickers back on the main wall</button>'
-    + (project.archived ? '<button type="button" class="b-second set-scatter" data-set="restore">Restore project</button>' : '<button type="button" class="b-second set-scatter" data-set="archive">Archive project</button>')
+    + `<div class="set-acts">${project.archived ? '<button type="button" class="b-second" data-set="restore">Restore project</button>' : '<button type="button" class="b-second" data-set="archive">Archive project</button>'}`
+    + '<button type="button" class="b-second" data-set="delete">Delete project</button></div>'
     + '<div class="ask-buttons"><button type="button" class="b-main ask-yes" data-set="save">Save</button><button type="button" class="b-second" data-set="no">Not now</button></div></div>';
 }
 

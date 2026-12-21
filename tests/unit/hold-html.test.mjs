@@ -1,6 +1,6 @@
 // PRESS AND HOLD ON THE WALL (Starky, 2026-12-16): a held card's options. Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { HOLD_MS, HOLD_SLOP, movedOff, heldName, heldColors, deleteAsk, holdMenuHtml } from '../../ui/logic/hold-html.mjs';
+import { HOLD_MS, HOLD_SLOP, movedOff, heldName, heldColors, deleteAsk, deleteAllAsk, holdMenuHtml } from '../../ui/logic/hold-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 import { TINTS } from '../../ui/logic/dots.mjs';
 import { WALL_COLORS } from '../../ui/logic/projects.mjs';
@@ -74,10 +74,36 @@ describe('what Delete asks', () => {
   it('a note goes for good', () => {
     expect(deleteAsk(note({ title: 'The doubt' }))).toEqual({ title: 'Delete this note?', words: '"The doubt" goes for good, from this device and your notes folder.', yes: 'Delete' });
   });
-  it('a folder: its stickers go back on the main wall', () => {
-    expect(deleteAsk(project(), [project(), ...inside(3)])).toEqual({ title: 'Delete Made-up shoot?', words: 'The folder goes. Its 3 stickers go back on the main wall, as they are. No note is lost.', yes: 'Delete project' });
-    expect(deleteAsk(project(), [project(), ...inside(1)]).words).toBe('The folder goes. Its sticker goes back on the main wall, as it is. No note is lost.');
-    expect(deleteAsk(project()).words).toBe('The folder goes. No note is lost.');
+  it('a folder with stickers asks what becomes of them: keep them, or delete them too', () => {
+    const asked = deleteAsk(project(), [project(), ...inside(3)]);
+    expect(asked).toMatchObject({ title: 'Delete Made-up shoot?', words: 'The folder goes for good, with its stages and its log. What happens to what is in it?', yes: '' });
+    expect(asked.picks).toEqual([
+      { id: 'keep', label: 'Keep its 3 stickers', words: 'They go back on the main wall, as they are.' },
+      { id: 'all', label: 'Delete its 3 stickers too', words: 'Every note and page in it goes for good, from this device and your notes folder.' }]);
+  });
+  it('one sticker is said as one', () => {
+    const picks = deleteAsk(project(), [project(), ...inside(1)]).picks;
+    expect(picks.map((p) => p.label)).toEqual(['Keep its sticker', 'Delete its sticker too']);
+    expect(picks[0].words).toBe('It goes back on the main wall, as it is.');
+  });
+  it('an empty folder just asks yes or no', () => {
+    expect(deleteAsk(project())).toEqual({ title: 'Delete Made-up shoot?', words: 'The folder goes for good, with its stages and its log. Nothing is in it.', yes: 'Delete project' });
+    expect(deleteAsk(project(), [project()]).picks).toBeUndefined();
+  });
+  it('archived stickers count too: they go with the folder', () => {
+    const gone = { ...inside(1)[0], id: 'old', archived: '2026-12-01T00:00:00.000Z' };
+    expect(deleteAsk(project(), [project(), ...inside(2), gone]).picks[0].label).toBe('Keep its 3 stickers');
+  });
+});
+
+describe('the second ask before its stickers go', () => {
+  it('says how many, and that it cannot be undone', () => {
+    expect(deleteAllAsk(project(), [project(), ...inside(3)])).toEqual({ title: 'Delete all 3 stickers for good?', words: 'Every note and page in Made-up shoot goes for good. This cannot be undone.', yes: 'Delete all 3' });
+    expect(deleteAllAsk(project(), [project(), ...inside(1)])).toMatchObject({ title: 'Delete its sticker for good?', yes: 'Delete it' });
+  });
+  it('bad input: no project or no scraps', () => {
+    expect(deleteAllAsk(project()).title).toBe('Delete all 0 stickers for good?');
+    expect(() => deleteAllAsk(undefined)).not.toThrow();
   });
 });
 
@@ -106,7 +132,7 @@ describe('the options popup', () => {
     expect(html).toContain('>Project<');
     expect(html).toContain('2 on its wall');
     expect(html).toContain('data-hold-color="lilac" aria-pressed="true"');
-    expect([...html.matchAll(/data-hold="(\w+)"/g)].map((m) => m[1])).toEqual(['open', 'archive', 'delete', 'no']);
+    expect([...html.matchAll(/data-hold="(\w+)"/g)].map((m) => m[1])).toEqual(['open', 'rename', 'archive', 'delete', 'no']);
     expect(holdMenuHtml(project())).toContain('0 on its wall');
   });
 });

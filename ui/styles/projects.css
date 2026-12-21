@@ -44,7 +44,8 @@ html.phone .folder-new .ring-btn { width: 44px; height: 44px; }
 /* The head of a project's wall: back, "Project" over its name, settings. */
 .project-head { display: flex; align-items: center; gap: 12px; padding: 0 0 14px; }
 .project-head[hidden] { display: none; }
-.project-name { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; }
+.project-name { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; cursor: text; }
+.project-name b { max-width: 100%; }
 .project-name b { font: 700 calc(17px + var(--plus))/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.phone[data-project] .win-bar > :not(.project-head) { display: none; }
 html.phone .win-bar > .project-head { flex: 1; min-width: 0; padding: 0; }
@@ -64,6 +65,7 @@ html[data-project] .view.wall, html.phone[data-project] main { background: var(-
 .swatch { gap: 8px; }
 .swatch span { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1px solid var(--ink); }
 .swatch b { font-weight: inherit; }
-.set-scatter { display: flex; width: 100%; margin-top: 12px; } /* second actions (19) */
+.set-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; } /* Archive and Delete project: second actions (19) */
+.set-acts > .b-second { flex: 1 1 160px; }
 html.phone .project-back { align-items: end; padding: 0; }
 html.phone .project-back .project-set { width: 100%; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: calc(16px + var(--safe-bottom)); }

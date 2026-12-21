@@ -83,7 +83,7 @@ describe('projectHeadHtml', () => {
   it('back, "Project" over its name, settings', () => {
     const html = projectHeadHtml(project());
     expect(html).toContain(`data-proj="back" aria-label="Back to the main wall">${icon('back')}</button>`);
-    expect(html).toContain('<p class="project-name"><span class="sh">Project</span><b>Summoning &lt;sickness&gt;</b></p>');
+    expect(html).toContain('<button type="button" class="project-name" data-proj="rename" aria-label="Rename Summoning &lt;sickness&gt;"><span class="sh">Project</span><b>Summoning &lt;sickness&gt;</b></button>');
     expect(html).toContain(`data-proj="settings" aria-label="Project settings">${icon('options')}</button>`);
   });
 });
@@ -96,7 +96,8 @@ describe('projectSettingsHtml', () => {
     expect(html.match(/class="b-choice swatch"/g)).toHaveLength(5);
     expect(html).toContain('data-wall="butter" aria-pressed="true" aria-label="Butter"><span style="background:#FBF3D0"></span><b>Butter</b>');
     expect(html).toContain('data-wall="mint" aria-pressed="false"');
-    expect(html).toContain('data-set="scatter">Put its stickers back on the main wall</button>');
+    expect(html).toContain('<button type="button" class="b-second" data-set="delete">Delete project</button>');
+    expect(html).not.toContain('Put its stickers back');
     expect(html.indexOf('data-set="save"')).toBeLessThan(html.indexOf('data-set="no"'));
   });
   it('a project with no description shows an empty box', () => {
@@ -211,7 +212,7 @@ describe('stages on the folder, in the head, and archiving (handoff 9C)', () => 
     expect(projectHeadHtml(project({ stages }))).toContain('data-life');
   });
   it('settings offers Archive project, or Restore project once archived', () => {
-    expect(projectSettingsHtml(project())).toContain('<button type="button" class="b-second set-scatter" data-set="archive">Archive project</button>');
+    expect(projectSettingsHtml(project())).toContain('<div class="set-acts"><button type="button" class="b-second" data-set="archive">Archive project</button>');
     expect(projectSettingsHtml(project())).not.toContain('Restore project');
     expect(projectSettingsHtml(project({ archived: '2026-12-09T10:00:00.000Z' }))).toContain('data-set="restore">Restore project</button>');
   });

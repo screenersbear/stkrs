@@ -97,7 +97,7 @@ for (const where of ['/', '/?phone']) {
         const head = page.locator('.stage-head');
         await expect(head.locator('b')).toHaveText(name);
         const nameBox = await head.locator('.shelf-head-name').boundingBox();
-        const clear = await head.locator('.shelf-head-clear').boundingBox();
+        const clear = await head.locator('.stage-all').boundingBox();
         const headBox = await head.boundingBox();
         const apart = nameBox.x + nameBox.width <= clear.x + 1 || nameBox.y + nameBox.height <= clear.y + 1;
         expect(apart, `${view}: the name runs under All stages`).toBe(true);

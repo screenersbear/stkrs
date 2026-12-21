@@ -71,7 +71,7 @@ function render() {
   if (book !== 'notebook' && openNow()?.docked) openNow().close(true); // the page docked in a notebook goes with it
   const logTab = !!project && state.plog && state.look === 'phone';
   root.toggleAttribute('data-log-tab', logTab);
-  showProject(project, { capture, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: () => enterProject(''), onSettings: (p) => openProjectSettings(p, projectCtx, () => enterProject('')), onStage: (what) => onStage(project, what) });
+  showProject(project, { capture, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: () => enterProject(''), onSettings: (p, how) => openProjectSettings(p, projectCtx, () => enterProject(''), how), onStage: (what) => onStage(project, what) });
   // What the wall shows: a project's own stickers, or the main wall (a search there, and the archive, take in the notes
   // inside projects too).
   const all = project ? projectWallOf(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
