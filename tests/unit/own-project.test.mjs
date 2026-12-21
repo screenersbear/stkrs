@@ -1,6 +1,6 @@
 // MAKE THIS A PROJECT (handoff item 22): a note or page becomes its own project in one press. Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { nowOwnWords, ownAsk, ownLine, ownProject, ownSaid, withOwnLine, withoutOwnLine } from '../../ui/logic/own-project.mjs';
+import { notOwn, ownAsk, ownLine, ownProject, ownSaid, withOwnLine, withoutOwnLine } from '../../ui/logic/own-project.mjs';
 import { descriptionOf, projectToOpen, mainWallOf, projectWallOf } from '../../ui/logic/projects.mjs';
 import { askHtml } from '../../ui/logic/ask-html.mjs';
 import { readScrap, tidy, writeScrap } from '../../ui/logic/scrap-format.mjs';
@@ -8,6 +8,8 @@ import { addUpdate, entriesOf, updateCount, wordsOfPage } from '../../ui/logic/p
 import { hasLog, keepHere, phasePage, turnToPage } from '../../ui/logic/thread.mjs';
 import { actionsHtml, scrapHtml } from '../../ui/logic/scrap-html.mjs';
 import { notebookHtml, notebookOf } from '../../ui/logic/notebook.mjs';
+import { wallHtml } from '../../ui/logic/wall-html.mjs';
+import { cardHtml } from '../../ui/logic/card-html.mjs';
 
 const DATE = new Date(Date.UTC(2026, 11, 20, 18, 0));
 const NOW = DATE.toISOString();
@@ -17,40 +19,38 @@ const oldProject = tidy({ id: OLD, kind: 'project', title: 'Made-up shoots', mad
 const page = (over = {}) => tidy({ id: '20261210-090000-page', kind: 'page', made: '2026-12-10T09:00:00.000Z', changed: '2026-12-11T09:00:00.000Z', shelf: 'Writing',
   text: 'Directing myself\nan overview, step by step', place: 5000, ...over });
 
-describe('ownProject from the main wall', () => {
+describe('ownProject from the main wall (handoff 26: the note stays where it is)', () => {
   const made = ownProject(page({ pinned: true }), { date: DATE, random, from: 'phone', offset: 0 });
-  it('a project named after its first line, its card where the page was, pinned as it was', () => {
-    expect(made.project).toMatchObject({ kind: 'project', title: 'Directing myself', from: 'phone', place: 5000, pinned: true, made: NOW, project: '' });
+  it('a project named after its first line, its card where the page was, unpinned, remembering the page', () => {
+    expect(made.project).toMatchObject({ kind: 'project', title: 'Directing myself', from: 'phone', place: 5000, pinned: false, made: NOW, project: '',
+      startedFrom: '20261210-090000-page', startedName: 'Directing myself' });
   });
-  it('the page moves in, pinned, its words untouched, its log starting with the project (2026-12-21)', () => {
-    expect(made.note).toMatchObject({ id: '20261210-090000-page', project: made.project.id, pinned: true, changed: NOW, kind: 'page' });
+  it('the page stays where it was, pinned as it was, its words untouched, marked with the project, its log saying so', () => {
+    expect(made.note).toMatchObject({ id: '20261210-090000-page', project: '', pinned: true, changed: NOW, kind: 'page', becameProject: made.project.id });
     expect(wordsOfPage(made.note.text)).toBe(page().text);
     expect(entriesOf(made.note.text)).toEqual([{ at: '2026-12-20 18:00 (+00:00)', app: true, text: 'Made into a project: Directing myself', files: [] }]);
     expect(hasLog(made.note, [made.note])).toBe(true); // so the log shows
   });
-  it('no row is left behind on the main wall', () => expect(made.row).toBe(null));
-  it('the project card counts it, and its description is the page\'s first lines', () => {
+  it('nothing is left behind and nothing moves in: the project is empty, its description from the page', () => {
+    expect(made.row).toBe(undefined);
     const all = [made.project, made.note];
-    expect(mainWallOf(all)).toEqual([made.project]);
-    expect(projectWallOf(all, made.project.id)).toEqual([made.note]);
+    expect(mainWallOf(all)).toEqual(all);
+    expect(projectWallOf(all, made.project.id)).toEqual([]);
     expect(descriptionOf(made.project, all)).toBe('an overview, step by step');
-  });
-  it('an unpinned page makes an unpinned project card', () => {
-    expect(ownProject(page(), { date: DATE, random }).project.pinned).toBe(false);
+    expect(descriptionOf(made.project, [made.project])).toBe(''); // the page binned: nothing to say
+    expect(descriptionOf(made.project, undefined)).toBe('');
   });
   it('a loose note works too, and its title wins over its first line', () => {
     const note = tidy({ id: '20261210-090000-note', made: '2026-12-10T09:00:00.000Z', text: 'a line', title: 'Studio days', shelf: 'Shoots' });
     const got = ownProject(note, { date: DATE, random });
-    expect(got.project.title).toBe('Studio days');
-    expect(got.note).toMatchObject({ kind: 'note', project: got.project.id, pinned: true, text: 'a line' }); // a note has no log
-    expect(got.project.from).toBe('mac');
+    expect(got.project).toMatchObject({ title: 'Studio days', startedName: 'Studio days', from: 'mac' });
+    expect(got.note).toMatchObject({ kind: 'note', project: '', pinned: false, text: 'a line', becameProject: got.project.id }); // a note has no log
   });
-  it('takes the name he gives it, in the project, the log line and the row left behind', () => {
+  it('takes the name he gives it, in the project and the log line; the page keeps its own name', () => {
     const got = ownProject(page({ project: OLD }), { name: '  Made-up  lounge ', date: DATE, random, offset: 0 });
-    expect(got.project.title).toBe('Made-up lounge');
+    expect(got.project).toMatchObject({ title: 'Made-up lounge', startedName: 'Directing myself' });
     expect(entriesOf(got.note.text)[0].text).toBe('Made into a project: Made-up lounge');
-    expect(got.row.title).toBe('Made-up lounge · now its own project');
-    expect(wordsOfPage(got.note.text)).toBe(page().text); // the page keeps its own title
+    expect(wordsOfPage(got.note.text)).toBe(page().text);
     expect(ownProject(page(), { name: '   ', date: DATE, random }).project.title).toBe('Directing myself');
   });
   it('a page with a log is named from its writing, never its log', () => {
@@ -60,51 +60,78 @@ describe('ownProject from the main wall', () => {
 });
 
 describe('ownProject from inside a project', () => {
-  const was = page({ project: OLD, pinned: true, stage: { name: 'Shoot', start: '2026-12-08T00:00:00.000Z' } });
+  const stage = { name: 'Shoot', start: '2026-12-08T00:00:00.000Z' };
+  const was = page({ project: OLD, pinned: true, stage });
   const made = ownProject(was, { date: DATE, random });
-  it('the page leaves the old project for the new one, its stage pin left behind', () => {
-    expect(made.note).toMatchObject({ project: made.project.id, pinned: true, stage: null });
+  it('the page stays in its project and stage, pinned as it was', () => {
+    expect(made.note).toMatchObject({ project: OLD, pinned: true, stage, becameProject: made.project.id });
   });
   it('the new card goes on the main wall, at the top, unpinned', () => {
     expect(made.project).toMatchObject({ place: null, pinned: false, project: '' });
   });
-  it('the old project keeps one plain row where the page was, dated as it was, that names the new project', () => {
-    expect(made.row).toMatchObject({ kind: 'note', project: OLD, nowProject: made.project.id, title: 'Directing myself · now its own project', text: '',
-      made: was.made, changed: was.changed, place: 5000, pinned: true, shelf: 'Writing', sortedBy: 'you', stage: was.stage });
-    expect(made.row.id).not.toBe(made.project.id);
-    expect(made.row.id).not.toBe(was.id);
+  it('the old project is untouched: no row, its description as before', () => {
+    expect(projectWallOf([oldProject, made.project, made.note], OLD)).toEqual([made.note]);
+    expect(projectToOpen(made.note, [oldProject, made.project, made.note])).toBe(''); // the page opens as itself
   });
-  it('two ids made in the same second never clash, even with the same letters', () => {
-    expect(made.row.id).toMatch(/^20261220-180000-/);
-    expect(made.project.id).toBe('20261220-180000-ssss'); // the same letters both times: the row's last one changes
-    expect(made.row.id).toBe('20261220-180000-sssa');
-    const a = ownProject(was, { date: DATE, random: () => 0 });
-    expect([a.project.id, a.row.id]).toEqual(['20261220-180000-aaaa', '20261220-180000-aaab']);
-    let n = 0;
-    const steps = () => (n++ < 4 ? 0.5 : 0.1);
-    expect(ownProject(was, { date: DATE, random: steps }).row.id).toBe('20261220-180000-dddd');
+  it('both marks go through their files', () => {
+    expect(readScrap(writeScrap(made.note)).becameProject).toBe(made.project.id);
+    expect(readScrap(writeScrap(made.project))).toMatchObject({ startedFrom: was.id, startedName: 'Directing myself' });
   });
-  it('the row opens the new project while it is there; otherwise it is a plain note', () => {
-    const all = [oldProject, made.project, made.note, made.row];
-    expect(projectToOpen(made.row, all)).toBe(made.project.id);
-    expect(projectToOpen(made.row, [oldProject, made.row])).toBe('');
-    expect(projectToOpen(made.project, [])).toBe(made.project.id);
-    expect(projectToOpen(made.note, all)).toBe('');
-    expect(projectToOpen(null, all)).toBe('');
-    expect(projectToOpen(made.row, undefined)).toBe('');
-    expect(projectToOpen({ ...made.row, nowProject: made.note.id }, all)).toBe(''); // only a project
+});
+
+describe('the rows item 22 left still open their project', () => {
+  const row = tidy({ id: '20261220-180000-rowa', kind: 'note', title: 'X · now its own project', project: OLD, nowProject: '20261220-180000-proj' });
+  const p = tidy({ id: '20261220-180000-proj', kind: 'project', title: 'X' });
+  it('while it is there', () => {
+    expect(projectToOpen(row, [oldProject, p, row])).toBe(p.id);
+    expect(projectToOpen(row, [oldProject, row])).toBe('');
+    expect(projectToOpen(p, [])).toBe(p.id);
+    expect(projectToOpen(null, [])).toBe('');
+    expect(projectToOpen(row, undefined)).toBe('');
+    expect(projectToOpen({ ...row, nowProject: OLD }, [{ ...oldProject, kind: 'note' }])).toBe(''); // only a project
   });
-  it('the old project\'s description never starts from the row', () => {
-    expect(descriptionOf(oldProject, [oldProject, made.row])).toBe('');
+  it('the old project\'s description never starts from it', () => {
+    expect(descriptionOf(oldProject, [oldProject, row])).toBe('');
+    expect(descriptionOf(undefined, [row])).toBe('');
   });
-  it('the row keeps its header line through its file', () => {
-    const file = writeScrap(made.row);
-    expect(file).toContain(`\nnow_project: ${made.project.id}\n`);
-    expect(readScrap(file).nowProject).toBe(made.project.id);
-    expect(writeScrap(was)).not.toContain('now_project');
-    expect(tidy({ ...made.row, nowProject: 'nonsense' }).nowProject).toBe('');
-    expect(tidy({ ...made.row, nowProject: made.row.id }).nowProject).toBe('');
-    expect(tidy({ ...oldProject, nowProject: made.project.id }).nowProject).toBe('');
+  it('the old project\'s notebook lists it among its pages as a plain row that opens, its words escaped', () => {
+    expect(notebookOf([oldProject, p, row], OLD)).toMatchObject({ pinned: [], pages: [row], stickers: [] });
+    expect(notebookHtml([oldProject, p, row], OLD)).toContain(`<button type="button" class="nb-sticker nb-link" data-open="${row.id}"><span>X · now its own project</span><span class="nb-meta">Open</span></button>`);
+    expect(notebookHtml([oldProject, { ...row, title: '<b> · now its own project' }], OLD)).toContain('&lt;b&gt; · now its own project');
+  });
+  it('pinned pages come first under Pinned, with no empty Pages caption when they are all there is', () => {
+    const pinned = page({ project: OLD, pinned: true });
+    const other = page({ id: '20261219-090000-newr', changed: '2026-12-19T09:00:00.000Z', project: OLD, text: 'Step one' });
+    const html = notebookHtml([oldProject, pinned, other], OLD);
+    expect(html.indexOf('<h3 class="sh">Pinned</h3>')).toBeLessThan(html.indexOf('Directing myself'));
+    expect(html.indexOf('Directing myself')).toBeLessThan(html.indexOf('<h3 class="sh">Pages</h3>'));
+    expect(html.indexOf('<h3 class="sh">Pages</h3>')).toBeLessThan(html.indexOf('Step one'));
+    const alone = notebookHtml([oldProject, pinned], OLD);
+    expect(alone).not.toContain('Pages</h3>');
+    expect(alone).not.toContain('No pages yet');
+  });
+});
+
+describe('Undo (notOwn)', () => {
+  it('takes the mark and the log line off; what was written since stays', () => {
+    const made = ownProject(page(), { date: DATE, random, offset: 0 });
+    const later = { ...made.note, text: addUpdate(made.note.text, { words: 'Wrote more' }, new Date(Date.UTC(2026, 11, 21)), 0) };
+    const back = notOwn(later, made, page(), '2026-12-21T10:00:00.000Z');
+    expect(back).toMatchObject({ becameProject: '', changed: '2026-12-21T10:00:00.000Z', project: '' });
+    expect(entriesOf(back.text).map((e) => e.text)).toEqual(['Wrote more']);
+    expect(notOwn(made.note, made, undefined, NOW).text).toBe(page().text);
+  });
+  it('a second project from the same page: Undo keeps the first one\'s mark and line', () => {
+    const first = ownProject(page(), { name: 'One', date: DATE, random, offset: 0 });
+    const second = ownProject(first.note, { name: 'Two', date: new Date(Date.UTC(2026, 11, 21)), random: () => 0.1, offset: 0 });
+    const back = notOwn(second.note, second, first.note, NOW);
+    expect(back.becameProject).toBe(first.project.id);
+    expect(entriesOf(back.text).map((e) => e.text)).toEqual(['Made into a project: One']);
+  });
+  it('withoutOwnLine with a name takes only that one', () => {
+    const text = withOwnLine(page({ text: withOwnLine(page(), 'One', DATE, 0) }), 'Two', new Date(Date.UTC(2026, 11, 21)), 0);
+    expect(entriesOf(withoutOwnLine(text, 'One')).map((e) => e.text)).toEqual(['Made into a project: Two']);
+    expect(withoutOwnLine(text, 'Three')).toBe(text);
   });
 });
 
@@ -119,8 +146,7 @@ describe('ownProject, nothing to do', () => {
 });
 
 describe('words', () => {
-  it('the row and the toast', () => {
-    expect(nowOwnWords('Lounge')).toBe('Lounge · now its own project');
+  it('the toast', () => {
     expect(ownSaid({ project: { title: 'Lounge' } })).toBe('Now its own project: Lounge.');
     expect(ownSaid({ project: { title: '' } })).toBe('Now its own project: A project.');
   });
@@ -175,32 +201,31 @@ describe('the Update and Project rings', () => {
   });
 });
 
-describe('the notebook after Make this a project', () => {
+describe('Where it started, on the new project, and Became a project, on the note (handoff 26)', () => {
   const was = page({ project: OLD });
   const made = ownProject(was, { date: DATE, random });
-  it('the new project\'s notebook has the starting page first, under Pinned', () => {
-    const other = page({ id: '20261219-090000-newr', changed: '2026-12-19T09:00:00.000Z', project: made.project.id, pinned: false, text: 'Step one' });
-    const all = [made.project, made.note, other];
-    expect(notebookOf(all, made.project.id)).toMatchObject({ pinned: [made.note], pages: [other] });
+  const all = [oldProject, made.project, made.note];
+  it('the new project\'s notebook starts with the slim line, then says it has no pages yet', () => {
     const html = notebookHtml(all, made.project.id);
-    expect(html.indexOf('<h3 class="sh">Pinned</h3>')).toBeLessThan(html.indexOf('Directing myself'));
-    expect(html.indexOf('Directing myself')).toBeLessThan(html.indexOf('<h3 class="sh">Pages</h3>'));
-    expect(html.indexOf('<h3 class="sh">Pages</h3>')).toBeLessThan(html.indexOf('Step one'));
+    expect(html).toContain(`<p class="started"><span class="sh">Where it started</span><button type="button" class="b-link" data-open="${was.id}">Directing myself</button></p>`);
+    expect(html.indexOf('class="started"')).toBeLessThan(html.indexOf('No pages yet'));
+    expect(notebookOf(all, made.project.id)).toEqual({ pinned: [], pages: [], stickers: [] });
   });
-  it('only pinned pages: no empty Pages caption', () => {
-    const html = notebookHtml([made.project, made.note], made.project.id);
-    expect(html).toContain('<h3 class="sh">Pinned</h3>');
-    expect(html).not.toContain('Pages</h3>');
-    expect(html).not.toContain('No pages yet');
+  it('the new project\'s wall: the line on top, nothing else in it', () => {
+    const html = wallHtml([], { all, project: made.project });
+    expect(html.indexOf('class="started"')).toBeGreaterThan(-1);
+    expect(html.indexOf('class="started"')).toBeLessThan(html.indexOf('wall-empty'));
+    expect(wallHtml([], { all, project: oldProject })).not.toContain('class="started"');
   });
-  it('the old project lists the row among its pages, as a plain row that opens', () => {
-    const all = [oldProject, made.project, made.note, made.row];
-    expect(notebookOf(all, OLD)).toMatchObject({ pinned: [], pages: [made.row], stickers: [] });
-    expect(notebookHtml(all, OLD)).toContain(`<button type="button" class="nb-sticker nb-link" data-open="${made.row.id}"><span>Directing myself · now its own project</span><span class="nb-meta">Open</span></button>`);
+  it('the page says where it went, and its card says so at the foot', () => {
+    const html = scrapHtml(made.note, { scraps: all });
+    expect(html).toContain('<p class="became-project"><span class="sh">Became a project</span><button type="button" class="b-link" data-act="to-project">Directing myself</button></p>');
+    expect(html.indexOf('scrap-top')).toBeLessThan(html.indexOf('became-project'));
+    expect(cardHtml(made.note)).toContain('became a project');
+    expect(cardHtml(was)).not.toContain('became a project');
   });
-  it('the row\'s words are escaped', () => {
-    const row = { ...made.row, title: '<b> · now its own project' };
-    expect(notebookHtml([oldProject, row], OLD)).toContain('&lt;b&gt; · now its own project');
+  it('the old project\'s notebook lists the page as before, no row', () => {
+    expect(notebookOf(all, OLD)).toMatchObject({ pages: [made.note] });
   });
 });
 
@@ -225,14 +250,14 @@ describe('the log line and the popup (Starky, 2026-12-21)', () => {
     const his = addUpdate('W', { words: 'Made into a project: mine' }, DATE, 0); // his own words, not the app's
     expect(withoutOwnLine(his)).toBe(his);
   });
-  it('the popup says what happens, for a page, a note and from inside a project', () => {
-    expect(ownAsk(page())).toEqual({ title: 'Name the new project', words: 'This page goes in it, pinned first. Its log notes the day.',
+  it('the popup says what happens, for a page and a note', () => {
+    expect(ownAsk(page())).toEqual({ title: 'Name the new project', words: 'This page stays where it is; the project starts with a link back to it. Its log notes the day.',
       field: { label: 'Name', placeholder: 'A name for the project', most: 120, oneLine: true, need: true },
       names: { heading: 'Or use the page’s title', items: ['Directing myself'] }, yes: 'Make it a project', no: 'Not now' });
     const inside = ownAsk(tidy({ id: '20261210-090000-note', text: 'a', project: OLD }));
-    expect(inside.words).toBe('This note goes in it, pinned first. Its project keeps a row that opens the new one.');
+    expect(inside.words).toBe('This note stays where it is; the project starts with a link back to it.');
     expect(inside.names).toEqual({ heading: 'Or use the note’s title', items: ['a'] });
-    expect(ownAsk(null)).toMatchObject({ words: 'This note goes in it, pinned first.', names: null });
+    expect(ownAsk(null)).toMatchObject({ words: 'This note stays where it is; the project starts with a link back to it.', names: null });
   });
   it('a page that is only a log offers no title: its log never names a project', () => {
     expect(ownAsk(page({ text: addUpdate('', { words: 'Booked a made-up studio' }, DATE, 0) })).names).toBe(null);

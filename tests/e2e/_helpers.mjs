@@ -174,6 +174,22 @@ export async function openMove(page, root = '.sheet') {
   await page.locator(`${root} .acts [data-act="move"]`).click();
 }
 
+/** The open note made its own project AND put inside it, as Make this a project did before handoff 26 (the note now
+ *  stays where it was): the Project ring, then Move from the new project's "Where it started" line. Ends inside the new
+ *  project, nothing open. name: the project's name (the note's own title when left out). */
+export async function ownProjectWithNote(page, name) {
+  await press(page, 'project');
+  if (name) await page.locator('.ask #ask-text').fill(name);
+  else await page.locator('.ask .ask-name').click();
+  await page.locator('.ask [data-ask="yes"]').click();
+  const title = (await page.locator('#project-head .project-name b').textContent()).trim();
+  await page.locator('#view-wall .started [data-open]').click();
+  await openMove(page);
+  await page.locator('.sheet .pick[data-into]', { hasText: title }).first().click();
+  await page.locator('.sheet [data-act="close"]').first().click();
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+}
+
 export async function showMore(page, root = '.sheet') {
   const more = page.locator(`${root} .acts [data-act="more"]`);
   if (await more.isVisible()) await more.click();

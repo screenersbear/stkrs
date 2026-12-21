@@ -184,10 +184,17 @@ behind the cards, a big dot cropped at each card's corner.
    It asks for the name first in the popup ("Name the new project", an empty box, the note's own title to press under
    it, Make it a project / Not now; Starky 2026-12-21: "it should ask you to name that project first"). It goes nowhere
    without a name. Then: the project (its card where the note was on the main wall, or at
-   the top when it came from inside a project), the note moved in and pinned, the project opened, and "Now its own
-   project: X." with Undo. A page's log gets the app line "Made into a project: X" (a page with no log starts one with it). From inside a project the old one keeps one plain note where the page was (same date, same
-   stage): "X · now its own project", `now_project: <id>` in its header; pressing it, on the wall or in the notebook
-   (a plain row with "OPEN"), opens the new project. Bin it like any note.
+   the top when it came from inside a project), the project opened, and "Now its own project: X." with Undo. A page's
+   log gets the app line "Made into a project: X" (a page with no log starts one with it).
+   **Where it started** (handoff 26, Starky 2026-12-21: "what if the new pinned note said, 'Where it started:' and then
+   had the name of the last note after it"; `ui/logic/notebook.mjs` startedHtml / becameProjectHtml): the note stays
+   exactly where it was (its project and stage, or the main wall). The new project is empty but for one slim line on
+   top of its wall and its notebook (`.started`: "WHERE IT STARTED" in small capitals, the note's name as an underlined
+   link, a 1px ink rule under it; never a card), which opens the note where it lives; plain words once the note is
+   archived or binned. The note gets a small line under its title, "BECAME A PROJECT" and the project's name as a link
+   that opens it, and its card's foot adds "became a project". Files: `started_from:` + `started_name:` on the project,
+   `became_project:` on the note. The rows item 22 left ("X · now its own project", `now_project:`) still open their
+   project; `bin/where-it-started.mjs` turns item 22's projects into this (dry run first, `--yes` to do it).
    **A page's log** (handoff 8B, mockup 03, `ui/styles/log.css`): on a wide Mac window the page and its log sit in two
    columns (the log 340px, a 1px ink rule at its left, sticky); in the small window and on the phone it stacks under the
    writing. "Add an update" is a chartreuse bar with the clip and a ring plus; each update hangs on one hairline with a

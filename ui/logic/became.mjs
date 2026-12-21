@@ -70,3 +70,7 @@ export function reviewDue({ last = '', now = Date.now(), automated = false } = {
   const t = Date.parse(last);
   return Number.isNaN(t) || now - t >= REVIEW_DAYS * 86_400_000;
 }
+
+// Whether How it works opens by itself: only the first time on this device, never for an automated browser (the tests).
+// Here, not in how-html.mjs, so that guide loads only when it opens.
+export const opensByItself = ({ seen = false, automated = false } = {}) => !seen && !automated;

@@ -27,7 +27,25 @@ describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
     expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', title: '', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', cameFrom: '', cameAs: '', becamePages: [], project: '', nowProject: '', stage: null, wallColor: '', stages: [], files: [], tint: '', captions: {}, sticker: '', color: '', edge: '', text: '' });
+      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', cameFrom: '', cameAs: '', becamePages: [], project: '', nowProject: '', becameProject: '', startedFrom: '', startedName: '', stage: null, wallColor: '', stages: [], files: [], tint: '', captions: {}, sticker: '', color: '', edge: '', text: '' });
+  });
+  it('where it started (handoff 26): became_project on a note, started_from and started_name on a project, through the file', () => {
+    const P = '20261221-090000-proj';
+    const note = readScrap(writeScrap({ id: ID, text: 'x', becameProject: P }));
+    expect(note.becameProject).toBe(P);
+    expect(writeScrap({ id: ID, text: 'x', becameProject: P })).toContain(`\nbecame_project: ${P}\n`);
+    const text = writeScrap({ id: P, kind: 'project', title: 'Zine', startedFrom: ID, startedName: 'Cover: ideas\nmore' });
+    expect(text).toContain(`\nstarted_from: ${ID}\nstarted_name: "Cover: ideas more"\n`);
+    expect(readScrap(text)).toMatchObject({ startedFrom: ID, startedName: 'Cover: ideas more' });
+  });
+  it('where it started: only on the right kind, never itself, never a bad id; nothing written when empty', () => {
+    expect(tidy({ id: ID, kind: 'project', becameProject: '20261221-090000-proj' }).becameProject).toBe('');
+    expect(tidy({ id: ID, becameProject: ID }).becameProject).toBe('');
+    expect(tidy({ id: ID, becameProject: 'nope' }).becameProject).toBe('');
+    expect(tidy({ id: ID, startedFrom: '20261221-090000-note', startedName: 'x' })).toMatchObject({ startedFrom: '', startedName: '' });
+    expect(tidy({ id: ID, kind: 'project', startedFrom: ID, startedName: 'x' })).toMatchObject({ startedFrom: '', startedName: '' });
+    expect(tidy({ id: ID, kind: 'project', startedName: 'x' }).startedName).toBe('');
+    expect(writeScrap({ id: ID, text: 'x' })).not.toMatch(/became_project|started_from|started_name/);
   });
   it('carries the old sticker lines through untouched, as one short line each', () => {
     expect(tidy({ id: ID, sticker: 'oval', color: 'lime', edge: 'both' })).toMatchObject({ sticker: 'oval', color: 'lime', edge: 'both' });

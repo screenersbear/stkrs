@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { HOW, howHtml, opensByItself } from '../../ui/logic/how-html.mjs';
+import { HOW, howHtml } from '../../ui/logic/how-html.mjs';
+import { opensByItself } from '../../ui/logic/became.mjs';
 import { dotSvg, INK, ringSvg } from '../../ui/logic/dots.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
 

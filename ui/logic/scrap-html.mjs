@@ -19,6 +19,7 @@ import { logHtml, PAGE_BAR, pageTabsHtml } from './log-html.mjs';
 import { stageMoveHtml } from './stage-html.mjs';
 import { phaseAskHtml, phaseLogHtml, phaseOffHtml, stageOfferHtml, threadLogHtml, trailHtml } from './thread-html.mjs';
 import { hasLog, startedAs } from './thread.mjs';
+import { becameProjectHtml } from './notebook.mjs';
 
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
@@ -191,5 +192,5 @@ export function scrapHtml(scrap, view = {}) {
   // A page with no log is just its writing (handoff 22): no tabs, no log, no bar, until the Update ring or a first update.
   const bare = scrap.kind === 'page' && !view.logOn && !hasLog(scrap, view.scraps);
   const main = bare ? `<div class="page-cols no-log"><div class="page-main">${writing}</div></div>` : scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || phaseLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || logHtml(scrap, { bar: view.docked ? PAGE_BAR : undefined })}</div>` : writing;
-  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${view.off ? phaseOffHtml(scrap, view.off) : ''}${filedHtml(scrap)}${main}</div>${view.open === 'color' ? tintHtml(scrap) : actionsHtml(scrap, view)}`;
+  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${becameProjectHtml(scrap, view.scraps)}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${view.off ? phaseOffHtml(scrap, view.off) : ''}${filedHtml(scrap)}${main}</div>${view.open === 'color' ? tintHtml(scrap) : actionsHtml(scrap, view)}`;
 }
