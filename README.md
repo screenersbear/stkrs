@@ -122,7 +122,7 @@ asks you to sign in to GitHub in the browser once if `gh` isn't signed in, makes
 same `stkrs` folder the Mac and the phone use, and adds STKRS to the Start menu, the desktop and the login items. Run
 it again any time; it changes nothing that is already right.
 
-STKRS on the PC is the same engine and page as on the Mac, in Edge's app window (no tabs, no address bar). At login it
+STKRS on the PC is the same engine and page as on the Mac, in its own window with Windows' real title bar in STKRS's band color (`windows/window.cs`, built on the PC by `windows/build-window.ps1` with Windows' own C# compiler and Microsoft's WebView2; Edge's app window if that can't be built). At login it
 starts with no window and keeps syncing while the PC is on. A small keeper (`bin/stkrs-keeper.mjs`) starts the engine
 again if it stops, and every half hour fetches the newest STKRS from this repo, so a merged change reaches the PC with
 nothing to run. A note typed there says "From your PC". On the taskbar it is STKRS with its own icon, not Edge

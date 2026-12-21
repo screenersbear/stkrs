@@ -5,7 +5,7 @@
 #   - a note already in the repo shows on the PC;
 #   - a note saved on the PC reaches the repo, as "From the PC";
 #   - a note pushed from elsewhere (as the Mac or the phone would) shows on the PC within seconds;
-#   - the Start menu, desktop and login shortcuts are there, the window shows as STKRS on the taskbar (not Edge), and a second run of the install line changes nothing.
+#   - the Start menu, desktop and login shortcuts are there, the shortcut opens STKRS's own window with Windows' title bar (not Edge), STKRS on the taskbar, and a second run of the install line changes nothing.
 # Writes a picture of the window to reports/windows (uploaded with the run).
 param([string]$Ref = "main")
 $ErrorActionPreference = "Stop"
@@ -116,9 +116,36 @@ foreach ($folder in @([Environment]::GetFolderPath("Programs"), [Environment]::G
   $id = Get-StkrsShortcutId (Join-Path $folder "STKRS.lnk")
   if ($id -ne $StkrsAppId) { Fail "the shortcut in $folder isn't marked as STKRS for the taskbar (it says '$id')" }
 }
+# The shortcut opens STKRS's own window (windows/window.cs): Windows' real title bar, not Edge's app window.
+if (-not (Test-Path (Join-Path $support "window\STKRS.exe"))) { Fail "STKRS's own window wasn't built: $(Get-Content (Join-Path $support 'engine.log') -Tail 5)" }
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $support "app\windows\start.ps1")
-$marked = Within 30 { $ids = Get-StkrsWindowIds; $ids.Count -gt 0 -and -not ($ids | Where-Object { $_ -ne $StkrsAppId }) }
-if (-not $marked) { Fail "the STKRS window isn't marked as STKRS for the taskbar (windows: $((Get-StkrsWindowIds) -join ', '))" }
+$opened = Within 30 { Get-Process STKRS -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq "STKRS" } }
+if (-not $opened) { Fail "STKRS's own window didn't open" }
+if ((Get-StkrsWindowIds).Count) { Fail "an Edge app window opened too" }
+Start-Sleep -Seconds 6
+# A picture of the window as it is on the screen, title bar and all.
+Add-Type -AssemblyName System.Drawing
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class StkrsRect { [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Ri, B; }
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); }
+"@
+$own = Get-Process STKRS | Where-Object { $_.MainWindowTitle -eq "STKRS" } | Select-Object -First 1
+$r = New-Object StkrsRect+R
+[StkrsRect]::GetWindowRect($own.MainWindowHandle, [ref]$r) | Out-Null
+$shots = Join-Path $root "reports\windows"
+New-Item -ItemType Directory -Force -Path $shots | Out-Null
+if ($r.Ri -gt $r.L -and $r.B -gt $r.T) {
+  $bmp = New-Object System.Drawing.Bitmap ($r.Ri - $r.L), ($r.B - $r.T)
+  [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($r.L, $r.T, 0, 0, $bmp.Size)
+  $bmp.Save("$shots\pc-own-window.png")
+}
+# Open again: the window already open comes to the front, no second one.
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $support "app\windows\start.ps1")
+Start-Sleep -Seconds 4
+$windows = @(Get-Process STKRS -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq "STKRS" }).Count
+if ($windows -ne 1) { Fail "opening STKRS again made $windows windows, not 1" }
+Get-Process STKRS -ErrorAction SilentlyContinue | Stop-Process -Force
 Write-Host "On the taskbar it is STKRS, not Edge"
 
 # A picture of the window, as the PC shows it (Edge, as the shortcut opens it).
