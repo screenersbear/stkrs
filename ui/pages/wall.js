@@ -105,7 +105,7 @@ function wireHold(el, hold) {
   el.holdWired = true;
   const kinds = [window.PointerEvent ? 'pointerdown' : 'touchstart', 'contextmenu'];
   const first = (event) => {
-    if (!event.target.closest('.card[data-id]')) return;
+    if (!event.target.closest('.card[data-id]') || (event.button > 0 && event.type !== 'contextmenu')) return; // a right button's press: its menu event follows
     if (event.type === 'contextmenu') event.preventDefault(); // never the browser's menu, even before the code is in
     kinds.forEach((kind) => el.removeEventListener(kind, first));
     let released = false; // a quick tap is over before the code is in: then it is a tap, not the start of a hold
