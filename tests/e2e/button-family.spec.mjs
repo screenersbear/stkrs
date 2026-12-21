@@ -3,7 +3,7 @@
 // (underlined words only ever go to another page or note: an <a>), and every "Not now" / "Cancel" looks the same,
 // beside a main action of the same height. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, jotTitled, press } from './_helpers.mjs';
+import { watch, jot, jotTitled, press, openMove } from './_helpers.mjs';
 
 // Every visible pressable thing that breaks the family, described so a failure says which one.
 function misfits(page) {
@@ -59,9 +59,9 @@ for (const where of ['/', '/?phone']) {
     // A note: open, Move, Archive.
     await page.locator('#view-wall .card', { hasText: 'Made-up loose note' }).locator('.card-open').click();
     await check('a note');
-    await page.locator('.sheet .acts [data-act="move"]').click();
+    await openMove(page);
     await check('move');
-    await page.locator('.sheet .acts [data-act="move"]').click();
+    await openMove(page);
     await press(page, 'archive');
     await check('archive popup');
     await page.locator('.ask [data-ask="no"]').click();

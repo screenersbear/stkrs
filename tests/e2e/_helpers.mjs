@@ -168,6 +168,12 @@ export async function showLog(page, root = '.sheet') {
 }
 
 /** Open More, so its buttons show (for checks rather than presses). */
+/** Open Move on an open note: it sits inside More now (handoff 23). root: the open note. */
+export async function openMove(page, root = '.sheet') {
+  await showMore(page, root);
+  await page.locator(`${root} .acts [data-act="move"]`).click();
+}
+
 export async function showMore(page, root = '.sheet') {
   const more = page.locator(`${root} .acts [data-act="more"]`);
   if (await more.isVisible()) await more.click();

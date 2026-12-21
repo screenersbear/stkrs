@@ -154,17 +154,18 @@ describe('a page is just writing until it has a log (hasLog)', () => {
 describe('the Update and Project rings', () => {
   const acts = (html) => [...html.matchAll(/data-act="(\w+)"/g)].map((m) => m[1]);
   it('a page with no log has Update in its row, after Attach', () => {
-    expect(acts(actionsHtml(page()))).toEqual(['pin', 'attach', 'update', 'move', 'share', 'more']);
+    expect(acts(actionsHtml(page()))).toEqual(['pin', 'attach', 'update', 'project', 'share', 'more']);
     expect(actionsHtml(page())).toContain('aria-label="Update"');
   });
   it('it stays once the page has a log or Update was pressed (2026-12-21); a note has none', () => {
-    expect(acts(actionsHtml(page({ text: addUpdate('W', { words: 'x' }, DATE, 0) })))).toEqual(['pin', 'attach', 'update', 'move', 'share', 'more']);
+    expect(acts(actionsHtml(page({ text: addUpdate('W', { words: 'x' }, DATE, 0) })))).toEqual(['pin', 'attach', 'update', 'project', 'share', 'more']);
     expect(acts(actionsHtml(page(), { logOn: true }))).toContain('update');
     expect(acts(actionsHtml(tidy({ id: '20261210-090000-note', text: 'a' })))).not.toContain('update');
   });
-  it('Project is in More, on a page and on a note', () => {
-    expect(acts(actionsHtml(page(), { open: 'more' }))).toEqual(['project', 'archive', 'bin', 'color', 'more']);
-    expect(actionsHtml(page(), { open: 'more' })).toContain('<span class="sh">Project</span>');
+  it('Project is in the row where Move was, and Move is in More (handoff 23)', () => {
+    expect(acts(actionsHtml(tidy({ id: '20261210-090000-note', text: 'a' })))).toEqual(['pin', 'attach', 'project', 'share', 'more']);
+    expect(actionsHtml(page())).toContain('<span class="sh">Project</span>');
+    expect(acts(actionsHtml(page(), { open: 'more' }))).toEqual(['move', 'archive', 'bin', 'color', 'more']);
   });
   it('Update pressed: the log and its bar show, with the tabs', () => {
     const html = scrapHtml(page(), { logOn: true, tab: 'log', scraps: [] });

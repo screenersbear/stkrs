@@ -85,15 +85,8 @@ export function projectSettingsHtml(project) {
     + '<div class="ask-buttons"><button type="button" class="b-main ask-yes" data-set="save">Save</button><button type="button" class="b-second" data-set="no">Not now</button></div></div>';
 }
 
-// Move's top (Starky, 2026-12-12: "you hit move and it's start project from this as a button and then move to a shelf
-// under"): one plain button with a + ring, first thing in Move, so a page can start its own project. Not for a project.
-export function startProjectHtml(scrap) {
-  if (!scrap || scrap.kind === 'project') return '';
-  return `<button type="button" class="start-project" data-into="new"><span class="ring-btn small" aria-hidden="true">${icon('add')}</span><span>Start a project from this</span></button>`;
-}
-
 // Move's projects, under its shelves (handoff 8A): each project to put it in, and, for a sticker in one, the way back to
-// the main wall. Starting a new one is the button at the top (startProjectHtml). projects: ui/logic/projects.mjs.
+// the main wall. Starting a new one is the Project ring (handoff 23). projects: ui/logic/projects.mjs.
 export function projectMoveHtml(scrap, projects = []) {
   if (!scrap || scrap.kind === 'project') return '';
   const here = projects.find((p) => p.id === scrap.project);

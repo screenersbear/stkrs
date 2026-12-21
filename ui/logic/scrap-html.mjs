@@ -1,7 +1,7 @@
 // ONE SCRAP, OPEN (Dots): a small dot with a few small words beside it on one line (a press on the dot opens the four kinds),
 // "Next phase for this idea" as a hairline path of rings, the title, the words (a checklist's items are dots: a thin
 // ring to do, a full dot done), and a row of ring buttons along the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
-import { projectMoveHtml, startProjectHtml } from './project-html.mjs';
+import { projectMoveHtml } from './project-html.mjs';
 import { escapeHtml as esc } from './markdown.mjs';
 import { TOOLS } from './write-tools.mjs';
 import { editorHtml } from './page-lines.mjs';
@@ -138,12 +138,12 @@ export function becameHtml(scrap, { open = false, scraps = [], more = false } = 
   return `${fold}<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
 }
 
-// Move: "Start a project from this" as a button at the top, then the shelves as dots. The rules can take it back unless
-// they placed it.
+// Move: the stages, then the shelves as dots, then the projects. The rules can take it back unless they placed it.
+// Starting a project is the Project ring alone now (handoff 23: one way).
 export function moveHtml(scrap, projects = []) {
   const names = ALL_SHELVES.includes(scrap.shelf) || !scrap.shelf ? ALL_SHELVES : [...ALL_SHELVES, scrap.shelf];
   const now = scrap.shelf || 'Ideas';
-  return `<div class="move-panel">${startProjectHtml(scrap)}${stageMoveHtml(scrap, projects)}<h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
+  return `<div class="move-panel">${stageMoveHtml(scrap, projects)}<h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
     <ul class="shelf-picks">${names.map((s) => `<li><button type="button" class="pick" data-shelf="${esc(s)}" aria-pressed="${s === now}">${dotSvg({ color: dotColor(s), cut: s === now ? 'full' : 'ring' }, 16)}<span>${esc(s)}</span></button></li>`).join('')}</ul>
     ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="b-second" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}</div>`;
 }
@@ -165,14 +165,17 @@ export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
   // Attach adds a photo or a file (Starky, 2026-12-06); the picker is the hidden input beside it.
   // Share: a PDF, a card or a link (Starky, 2026-12-12; ui/components/share.js), down here with the others (his ask).
   const attach = `${act('attach', 'attach', 'Attach')}<input type="file" class="file-pick" multiple hidden aria-hidden="true" tabindex="-1">`;
-  // FOUR AND MORE (Starky, 2026-12-16, his pick "Four buttons + More"): the row keeps Pin, Attach, Move and Share; More
+  // FOUR AND MORE (Starky, 2026-12-16, his pick "Four buttons + More"): the row keeps Pin, Attach, Project and Share; More
   // opens the rest at the foot of the note, in the row's place like Color, until one is pressed or its X.
   const color = act('color', 'color', 'Color', ` aria-expanded="${open === 'color'}"`);
   const bin = act('bin', 'bin', armed ? 'Sure?' : 'Bin', armed ? ' data-armed="true"' : '');
   // More open keeps the row's shape (Starky, 2026-12-21: "the bottom bar shouldn't change the shape when you open other
   // options"): the same one row of rings, the rest in place of the four, and an X where More was.
-  if (open === 'more') return `<div class="acts more-row">${grow}${project}${put}${bin}${color}${act('more', 'close', 'Close', ' aria-expanded="true"')}</div>`;
-  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${attach}${update}${act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`)}${act('share', 'share', 'Share')}${act('more', 'more', 'More', ' aria-expanded="false"')}</div>`;
+  // Project sits where Move was, and Move is inside More (handoff 23, Starky, 2026-12-21: "move the 'move' button into
+  // the settings button and make 'project' where move was"). The shelf name at the top opens Move too.
+  const move = act('move', 'move', 'Move', ` aria-expanded="${open === 'move'}"`);
+  if (open === 'more') return `<div class="acts more-row">${grow}${move}${put}${bin}${color}${act('more', 'close', 'Close', ' aria-expanded="true"')}</div>`;
+  return `<div class="acts">${act('pin', 'pin', scrap.pinned ? 'Unpin' : 'Pin', ` data-on="${!!scrap.pinned}"`)}${attach}${update}${project}${act('share', 'share', 'Share')}${act('more', 'more', 'More', ' aria-expanded="false"')}</div>`;
 }
 
 // Where it went, as he said when he archived it (`filed_note`), kept with the note after Restore too. A note from

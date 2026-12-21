@@ -2,7 +2,7 @@
 // photos and files; Grow and a picked phase write their own lines; a ring plus on the card adds one from the wall.
 // Made-up pages and files only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press, started, logReady, showLog } from './_helpers.mjs';
+import { watch, jot, press, started, logReady, showLog, openMove } from './_helpers.mjs';
 
 const sheet = { name: 'made-up shot list.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up shot list\n') };
 const openManifesto = async (page) => {
@@ -201,10 +201,10 @@ test('on the Mac, Move on a page is the whole view: no squashed log strip under 
   await page.goto('/');
   await started(page);
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
-  await page.locator('.sheet .acts [data-act="move"]').click();
-  await expect(page.locator('.sheet .move-panel .start-project')).toBeVisible();
+  await openMove(page);
+  await expect(page.locator('.sheet .move-panel')).toBeVisible();
   await expect(page.locator('.sheet .page-cols')).toBeHidden(); // Starky, 2026-12-12: "a weird progress bar on the right"
-  await page.locator('.sheet .acts [data-act="move"]').click();
+  await page.locator('.sheet .sheet-head [data-act="move"]').click(); // the shelf name at the top closes it again
   await expect(page.locator('.sheet .move-panel')).toHaveCount(0);
   await expect(page.locator('.sheet .page-log')).toBeVisible();
 });

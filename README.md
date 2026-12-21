@@ -34,8 +34,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   it shows the same wall on the project's light color, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
   "Add to this project". Made by the ring plus at the end of the row (it asks only for a name and
-  opens the empty project), or from a note or page by More > Project (handoff 22), which Move's "Start a project from
-  this" also does: the popup asks for the project's name first, then it makes the project, moves the note in pinned (so it heads the
+  opens the empty project), or from a note or page by its Project ring (handoff 22; where Move was since handoff 23, Move is under More): the popup asks for the project's name first, then it makes the project, moves the note in pinned (so it heads the
   notebook under "Pinned"), writes "Made into a project" in a page's log, and opens it, with Undo. From inside a project the old one keeps a plain row "<name> · now
   its own project" (`now_project: <id>`) that opens the new project. In the files: the project is its own note file
   (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says

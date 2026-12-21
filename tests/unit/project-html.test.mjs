@@ -1,6 +1,6 @@
 // PROJECTS, DRAWN (handoff item 8A; the 01 and 02 mockups; as folders since item 9A). Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { STACK, MOST_DOTS, NEW_FOLDER, folderCount, folderFill, projectCardHtml, projectRowHtml, projectHeadHtml, projectSettingsHtml, projectMoveHtml, startProjectHtml } from '../../ui/logic/project-html.mjs';
+import { STACK, MOST_DOTS, NEW_FOLDER, folderCount, folderFill, projectCardHtml, projectRowHtml, projectHeadHtml, projectSettingsHtml, projectMoveHtml } from '../../ui/logic/project-html.mjs';
 import { wallHtml } from '../../ui/logic/wall-html.mjs';
 import { moveHtml } from '../../ui/logic/scrap-html.mjs';
 import { projectsHtml } from '../../ui/logic/settings-html.mjs';
@@ -134,21 +134,11 @@ describe('projectMoveHtml (Move)', () => {
   });
 });
 
-describe('startProjectHtml (the top of Move)', () => {
-  it('a button with a + ring for a note or a page', () => {
-    const html = startProjectHtml(sticker(1, { kind: 'page' }));
-    expect(html).toContain('<button type="button" class="start-project" data-into="new">');
-    expect(html).toContain('<span>Start a project from this</span>');
-    expect(html).toContain('class="ring-btn small"');
-  });
-  it('nothing for a project or nothing', () => {
-    expect(startProjectHtml(project())).toBe('');
-    expect(startProjectHtml(undefined)).toBe('');
-  });
-  it('comes first in Move, before the shelves, with or without projects', () => {
+describe('Move no longer starts a project (handoff 23: the Project ring is the one way)', () => {
+  it('has no Start a project button, with or without projects', () => {
     for (const html of [moveHtml(sticker(1, { project: '' })), moveHtml(sticker(1), [project()])]) {
-      expect(html.indexOf('class="start-project"')).toBeGreaterThan(-1);
-      expect(html.indexOf('class="start-project"')).toBeLessThan(html.indexOf('Move to a shelf'));
+      expect(html).not.toContain('data-into="new"');
+      expect(html).not.toContain('Start a project from this');
     }
   });
 });
