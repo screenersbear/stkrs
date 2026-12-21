@@ -171,13 +171,14 @@ behind the cards, a big dot cropped at each card's corner.
    **A page is just writing** (handoff 22, Starky 2026-12-20: "should we simplify what pages are and then that way it
    makes the project feel like the more obvious, robust option?"): a page with no updates shows no log anywhere: no
    Writing / Log tabs, no log column, no green bar (`hasLog` in `ui/logic/thread.mjs`: an update, a phase kept here or a
-   thread of pages). Its row gets one more ring, Update (the plus), after Attach: it shows the log with the cursor in its
+   thread of pages). Every page's row has one more ring, Update (the plus), after Attach, and keeps it once the log is there (Starky 2026-12-21): it shows the log with the cursor in its
    bar (the Log tab on the phone and in a docked page). From the first update on it looks as below. A note turned into
    a page only has its "Started as" line, so it starts bare too.
    **Make this a project** (handoff 22, `ui/logic/own-project.mjs`, `ui/pages/page-acts.js`): the Project ring (two
    stacked squares) sits in the row where Move was, on any note or page (handoff 23); it is the one way (Move no longer has "Start a project from this").
-   It asks first in the popup ("Make this its own project?", Make it a project / Not now; Starky 2026-12-21), then: a
-   project named after its first line (its card where the note was on the main wall, or at
+   It asks for the name first in the popup ("Name the new project", an empty box, the note's own title to press under
+   it, Make it a project / Not now; Starky 2026-12-21: "it should ask you to name that project first"). It goes nowhere
+   without a name. Then: the project (its card where the note was on the main wall, or at
    the top when it came from inside a project), the note moved in and pinned, the project opened, and "Now its own
    project: X." with Undo. A page's log gets the app line "Made into a project: X" (a page with no log starts one with it). From inside a project the old one keeps one plain note where the page was (same date, same
    stage): "X · now its own project", `now_project: <id>` in its header; pressing it, on the wall or in the notebook
@@ -270,7 +271,7 @@ behind the cards, a big dot cropped at each card's corner.
    **Captions** (2026-12-07): a photo added to a note that already has words is offered a caption in the popup,
    the photo shown above the question; the caption is one grey line under the card's photo and a box under the photo in
    the open note (no border, an ink line while typing, Return keeps it). The green box has a paperclip ring at its foot (handoff 15); picked files wait beside it as white pills with an
-   ink edge. With Attach the open note has seven buttons (eight with Color): on the phone they sit in ONE short row of 36px rings with 8.5px words (Starky, 2026-12-15: two rows of four took too much space); in a narrow Mac window, two rows of four. Color opens its papers as choices (`.b-choice`), a round dot of the color beside each name, like a project's wall colors. It opens at the foot of the note in the bottom row's place, with an X, until a pick or the X (Starky, 2026-12-16). American spelling everywhere (Starky, 2026-12-16: "no colour with a u"). **Four and More** (his pick, 2026-12-16): the row is Pin, Attach, Move, Share and More (three dots); More opens Page, Archive (Restore), Bin and Color in the same foot panel with an X. **Next phase** on a note is a clear button (`.b-second`, a plus, "Next phase"), not a grey "Not yet" line. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
+   ink edge. With Attach the open note has seven buttons (eight with Color): on the phone they sit in ONE short row of 36px rings with 8.5px words (Starky, 2026-12-15: two rows of four took too much space); in a narrow Mac window, two rows of four. With a mouse the Mac's and PC's rings are 36px too, and a note docked in a notebook always keeps them in one row, 72px tall (Starky, 2026-12-21: "this is taking up too much space. it can be more economical"); an iPad keeps 44px rings. Color opens its papers as choices (`.b-choice`), a round dot of the color beside each name, like a project's wall colors. It opens at the foot of the note in the bottom row's place, with an X, until a pick or the X (Starky, 2026-12-16). American spelling everywhere (Starky, 2026-12-16: "no colour with a u"). **Four and More** (his pick, 2026-12-16): the row is Pin, Attach, Move, Share and More (three dots); More opens Page, Archive (Restore), Bin and Color in the same foot panel with an X. **Next phase** on a note is a clear button (`.b-second`, a plus, "Next phase"), not a grey "Not yet" line. A grown page's foot says "Page · grew from a note"; any other page's, "Page · 201 words". Turned down:
    round cards, ovals, cards overlapping, a wide pinned card, tilted cards.
    **The order** (`ui/logic/wall-sections.mjs`): pinned first, then the most recently changed, so changing an old note
    brings it back up. Dragging went on 2026-12-08; a note's old `place:` line stays readable in its file but no longer
@@ -328,7 +329,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **The open green box:** X (ring), Checklist / Page (switch), Save (main action, drawn in ink because the box itself is
   chartreuse), the paperclip (ring), a picked file's x (ring-sized press).
 - **A note or page:** back (ring), the shelf name (opens Move: a quiet chooser, never underlined), the kind dot (ring),
-  Pin / Attach / Update (a page with no log yet) / Project / Share / More; More turns the same row (same height, no
+  Pin / Attach / Update (every page) / Project / Share / More; More turns the same row (same height, no
   border or heading; Starky 2026-12-21) into Page / Move / Archive / Bin / Color and a Close X where More was
   (handoff 23, Starky 2026-12-21: "move the 'move' button into the settings button and make 'project' where move was";
   an open note has no sliders ring, so More, its settings, holds Move; the shelf name at the top opens Move too)
@@ -343,15 +344,16 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **Popups** (`ui/components/ask.js`): the main action (main) and Not now / Cancel (second); names you have used
   (choices); Archive's became rings (rings); "Add a file" (second); a chip's x (ring-sized press); Share's PDF / Card /
   Link (choices, big, with a line under each).
-- **Project:** back and settings (rings); Wall / Notebook / Stages (switch); the stage path and its plus (ring);
-  "All stages" (ring with words); in the notebook, New page (ring with words) and its pages and stickers (links).
-- **Project settings:** wall colors (choices with a small color dot); "Put its stickers back on the main wall",
-  "Archive project" / "Restore project" (second actions); Save (main) and Not now (second).
+- **Project:** back and settings (rings); its name (pressing it renames, Starky 2026-12-21); Wall / Notebook / Stages
+  (switch); the stage path and its plus (ring); "Show all stages" (second; it was a ring with an x, which read as close); in the notebook, New page (ring with words) and its pages and stickers (links).
+- **Project settings:** wall colors (choices with a small color dot); "Archive project" / "Restore project" and "Delete
+  project" side by side (second actions); Save (main) and Not now (second). Delete project (Starky 2026-12-21) asks first:
+  "Keep its stickers" (back on the main wall) or "Delete its stickers too" (big choices), the second asking once more.
 - **Press and hold** (`ui/pages/hold-menu.js`, Starky 2026-12-16): holding a card or folder still for half a second (or
   right-clicking it on the Mac) gives it a 3px ink outline and opens its options, a popup in the middle on the Mac and a
   sheet from the foot on the phone: Color (choices with a small color dot: Shelf and the papers for a sticker, the wall
-  colors for a folder); Open, Pin / Unpin (stickers only), Archive / Restore and Delete (second actions, Delete's words
-  crimson); Not now (second). Delete always asks in the popup; deleting a folder puts its stickers back on the main wall.
+  colors for a folder); Open, Rename (folders only), Pin / Unpin (stickers only), Archive / Restore and Delete (second actions, Delete's words
+  crimson); Not now (second). Delete always asks in the popup; a folder's Delete is Delete project (keep its stickers, or delete them too).
 - **Stages column:** the update bar's clip and plus (rings); a stage's name (shows it alone: a quiet chooser, boxed
   when picked); Next stage (ring); Rename and Remove (second actions; Remove keeps its two presses, crimson when armed);
   what came in (links).

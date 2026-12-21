@@ -13,6 +13,7 @@ const folder = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 async function intoProject(page, words) {
   await page.locator('#view-wall .card', { hasText: words }).locator('.card-open').click();
   await press(page, 'project');
+  await page.locator('.ask .ask-name').click(); // it asks for the name: the note's own title
   await page.locator('.ask [data-ask="yes"]').click(); // it asks first (2026-12-21)
   await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
   await folder(page).locator('.card-open').click();

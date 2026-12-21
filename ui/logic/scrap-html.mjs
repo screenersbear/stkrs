@@ -152,10 +152,12 @@ const act = (id, iconId, word, extra = '') => `<div class="act"><button type="bu
 
 // Page (Grow until handoff 21) asks first, in a popup in the middle of the screen (ui/components/ask.js), then turns the
 // note into a page in place; Bin turns to Sure? on the first press and throws it away on the second (Starky, 2026-12-07).
-export function actionsHtml(scrap, { armed = false, open = '', logOn = false, scraps = [] } = {}) {
+export function actionsHtml(scrap, { armed = false, open = '' } = {}) {
   const grow = scrap.kind === 'page' ? '' : act('grow', 'grow', 'Page'); // already a page: nothing to turn
-  // A page with no log yet has Update, which starts one (handoff 22); Project makes the note its own project (22).
-  const update = scrap.kind === 'page' && !logOn && !hasLog(scrap, scraps) ? act('update', 'add', 'Update') : '';
+  // Every page has Update (handoff 22): it opens the log with the cursor in its bar, and on a page with no log yet starts
+  // one. It stays once the log is there (Starky, 2026-12-21: "it's great to keep the update button"). Project makes the
+  // note its own project (22).
+  const update = scrap.kind === 'page' ? act('update', 'add', 'Update') : '';
   const project = act('project', 'project', 'Project');
   // Archive is the one way to close (Starky, 2026-12-07; there is no Done button): off the wall and kept. An archived
   // note, or one checked off before, offers Restore instead.

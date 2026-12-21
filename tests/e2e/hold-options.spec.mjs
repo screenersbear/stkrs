@@ -67,7 +67,7 @@ for (const where of ['/', '/?phone']) {
     expect(problems).toEqual([]);
   });
 
-  test(`${mac ? 'Mac' : 'Phone'}: holding a folder recolors it and Delete puts its stickers back on the main wall`, async ({ page, baseURL }) => {
+  test(`${mac ? 'Mac' : 'Phone'}: holding a folder recolors it, renames it, and Delete can keep its stickers on the main wall`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await page.locator('#view-wall [data-new-project]').click();
@@ -89,10 +89,19 @@ for (const where of ['/', '/?phone']) {
     await expect(folder).toHaveAttribute('style', /--wall: #FBE9DD/);
 
     await hold(page, folder);
+    await page.locator('.hold-menu [data-hold="rename"]').click(); // 2026-12-21
+    await expect(page.locator('.ask-title')).toHaveText('Rename project');
+    await expect(page.locator('#ask-text')).toHaveValue('Made-up hold folder');
+    await page.locator('#ask-text').fill('Made-up renamed folder');
+    await page.keyboard.press('Enter');
+    const renamed = page.locator('#view-wall .folder[data-project]', { hasText: 'Made-up renamed folder' });
+    await expect(renamed).toHaveCount(1);
+
+    await hold(page, renamed);
     await page.locator('.hold-menu [data-hold="delete"]').click();
-    await expect(page.locator('.ask-words')).toContainText('Its sticker goes back on the main wall');
-    await page.locator('.ask .ask-yes').click();
-    await expect(folder).toHaveCount(0);
+    await expect(page.locator('.ask-title')).toHaveText('Delete Made-up renamed folder?');
+    await page.locator('.ask [data-ask-pick="keep"]').click();
+    await expect(renamed).toHaveCount(0);
     await expect(cardOf(page, 'Made-up inside the folder')).toHaveCount(1); // no note lost
     expect(problems).toEqual([]);
   });

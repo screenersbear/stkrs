@@ -44,10 +44,10 @@ describe('folderStageHtml', () => {
 });
 
 describe('stageHeadHtml', () => {
-  it('Stage n and the count, the name big, and All stages', () => {
+  it('Stage n and the count, the name big, and Show all stages (words, no x)', () => {
     expect(stageHeadHtml(three, 1, 4)).toBe(`<div class="shelf-head stage-head">${dotSvg({ color: INK, cut: 'full' }, 30)}`
       + '<p class="shelf-head-name"><span class="sh">Stage 2 · 4 stickers</span><b>Mockups</b></p>'
-      + `<button type="button" class="shelf-head-clear" data-stage-pick=""><span class="sh">All stages</span><span class="ring-btn" aria-hidden="true">${icon('close')}</span></button></div>`);
+      + '<button type="button" class="b-second stage-all" data-stage-pick="">Show all stages</button></div>');
   });
   it('one sticker, and a count that is not a number', () => {
     expect(stageHeadHtml(three, 0, 1)).toContain('Stage 1 · 1 sticker</span>');
@@ -56,7 +56,7 @@ describe('stageHeadHtml', () => {
     expect(stageHeadHtml(three, 2, 2.7)).toContain('Build &lt;it&gt;</b>');
   });
   it('an empty stage says so, and where the earlier ones are (handoff 17)', () => {
-    expect(stageHeadHtml(three, 2, 0)).toContain('All stages</span><span class="ring-btn" aria-hidden="true">' + icon('close') + '</span></button><p class="stage-empty">Nothing in this stage yet.<br>Earlier stages are <span class="on-right">on the right</span><span class="below">below</span>.</p></div>');
+    expect(stageHeadHtml(three, 2, 0)).toContain('Show all stages</button><p class="stage-empty">Nothing in this stage yet.<br>Earlier stages are <span class="on-right">on the right</span><span class="below">below</span>.</p></div>');
     expect(stageHeadHtml(three, 2, 0, { phone: true })).toContain('Earlier stages are in Stages.</p>');
     expect(stageHeadHtml(three, 0, 0)).toContain('<p class="stage-empty">Nothing in this stage yet.</p>');
     expect(stageHeadHtml(three, 1, 3)).not.toContain('stage-empty');

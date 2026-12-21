@@ -36,7 +36,11 @@ for (const where of ['/', '/?phone']) {
     await expect(sheet.locator('.page-cols.no-log')).toHaveCount(0);
     await expect(sheet.locator('.page-log')).toHaveCount(1);
     if (look === 'Phone') await expect(sheet.locator('.page-tabs [data-page-tab="log"]')).toHaveText('Log · 1');
-    await expect(sheet.locator('[data-act="update"]')).toHaveCount(0);
+    // Update stays (Starky, 2026-12-21) and opens the log with the cursor in its bar.
+    if (look === 'Phone') await sheet.locator('[data-page-tab="words"]').click();
+    await sheet.locator('.acts [data-act="update"]').click();
+    await expect(page.locator('#log-words')).toBeFocused();
+    if (look === 'Phone') await expect(sheet.locator('[data-page-tab="log"]')).toHaveAttribute('aria-pressed', 'true');
     expect(problems).toEqual([]);
   });
 
@@ -50,15 +54,22 @@ for (const where of ['/', '/?phone']) {
     await expect(page.locator('.sheet .acts:not(.more-row) .act:has([data-act="project"]) .sh')).toHaveText('Project'); // in the row (handoff 23)
     await page.locator('.sheet [data-act="project"]').click();
     // It asks first (Starky, 2026-12-21); Not now changes nothing.
-    await expect(page.locator('.ask-title')).toHaveText('Make this its own project?');
+    await expect(page.locator('.ask-title')).toHaveText('Name the new project');
     await page.locator('.ask [data-ask="no"]').click();
     await expect(page.locator('#project-head')).toBeHidden();
     await expect(page.locator('.sheet')).toHaveCount(1);
     await page.locator('.sheet [data-act="project"]').click();
-    await page.locator('.ask [data-ask="yes"]').click();
+    const box = page.locator('.ask #ask-text');
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue('');
+    await page.locator('.ask [data-ask="yes"]').click(); // no name yet: it keeps asking
+    await page.keyboard.press('Enter');
+    await expect(box).toBeFocused();
+    await box.fill('Made-up lounge');
+    await page.keyboard.press('Enter');
     await expect(page.locator('.sheet')).toHaveCount(0);
-    await expect(page.locator('#project-head .project-name b')).toHaveText('Directing myself'); // it opened the new project
-    await expect(page.locator('#toast')).toContainText('Now its own project: Directing myself.');
+    await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up lounge'); // it opened the new project
+    await expect(page.locator('#toast')).toContainText('Now its own project: Made-up lounge.');
     await expect(page.locator('#view-wall .card', { hasText: 'Directing myself' }).locator('.card-pin')).toHaveAttribute('aria-pressed', 'true');
     await page.locator('.nb-tab[data-nb="notebook"]').click();
     const index = page.locator('.nb-index');
@@ -90,6 +101,7 @@ test('from inside a project: the page leaves for its own project, and the row le
   await card(page, 'Creative directing').locator('.card-open').click();
   await press(page, 'project');
   await expect(page.locator('.ask-words')).toContainText('Its project keeps a row that opens the new one.');
+  await page.locator('.ask .ask-name', { hasText: 'Creative directing' }).click(); // its own title, one press away
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('#project-head .project-name b')).toHaveText('Creative directing');
   await expect(page.locator('#view-wall .card')).toHaveCount(1);
@@ -121,6 +133,7 @@ test('The Project ring inside a project does the same, and Undo takes a page bac
   await jot(page, 'Cover ideas\nthree made-up covers', { asPage: true });
   await card(page, 'Cover ideas').locator('.card-open').click();
   await press(page, 'project');
+  await page.locator('.ask .ask-name').click(); // it asks for the name: the note's own title
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('#project-head .project-name b')).toHaveText('Cover ideas');
   await page.locator('#toast .toast-act', { hasText: 'Undo' }).click();
@@ -130,4 +143,19 @@ test('The Project ring inside a project does the same, and Undo takes a page bac
   await expect(card(page, 'Cover ideas').locator('.card-foot > span').first()).not.toContainText('update'); // the line went with Undo
   await page.locator('[data-proj="back"]').click();
   await expect(folders(page)).toHaveCount(1);
+});
+
+test('a long title to use as the name stays on one line, and goes in whole', async ({ page }) => {
+  const long = 'A made-up title that is far too long to fit on one line of the popup on any phone';
+  await page.goto('/?phone');
+  await started(page);
+  await jotTitled(page, long, 'words');
+  await card(page, long).locator('.card-open').click();
+  await press(page, 'project');
+  const name = page.locator('.ask .ask-name');
+  const [chip, box] = [await name.boundingBox(), await page.locator('.ask').boundingBox()];
+  expect(chip.height).toBeLessThanOrEqual(48);
+  expect(chip.x + chip.width).toBeLessThanOrEqual(box.x + box.width);
+  await name.click();
+  await expect(page.locator('.ask #ask-text')).toHaveValue(long);
 });

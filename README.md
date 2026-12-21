@@ -21,7 +21,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **Titles.** After the plus a popup asks for a title (his pick, 2026-12-07); Return with the box empty, No title or
   Escape keep it without one. The title is kept in the header (`title:`, `ui/logic/titles.mjs`), his words stay below as
   he wrote them, and the open note has a box at the top to change it. Untitled notes are called by their first line.
-- **A page's log.** A new page is just writing (handoff 22): no log, no tabs, no update bar until the Update ring in its
+- **A page's log.** A new page is just writing (handoff 22): no log, no tabs, no update bar until the Update ring (always in its row) in its
   row starts one, or it gets its first update (or a phase kept here). Then, beside a page's writing on the Mac (under it on the phone): dated updates, newest first, each with
   words, photos and files (`ui/logic/page-log.mjs`, kept under `## Log` at the end of the page as `### 2026-12-07 09:12
   (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
@@ -34,7 +34,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   it shows the same wall on the project's light color, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
   "Add to this project". Made by the ring plus at the end of the row (it asks only for a name and
-  opens the empty project), or from a note or page by its Project ring (handoff 22; where Move was since handoff 23, Move is under More): after a yes in the popup it makes a project named after its first line, moves the note in pinned (so it heads the
+  opens the empty project), or from a note or page by its Project ring (handoff 22; where Move was since handoff 23, Move is under More): the popup asks for the project's name first, then it makes the project, moves the note in pinned (so it heads the
   notebook under "Pinned"), writes "Made into a project" in a page's log, and opens it, with Undo. From inside a project the old one keeps a plain row "<name> · now
   its own project" (`now_project: <id>`) that opens the new project. In the files: the project is its own note file
   (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
@@ -132,6 +132,10 @@ nothing to run. A note typed there says "From your PC". On the taskbar it is STK
 Open https://screenersbear.github.io/stkrs/ and add it to the Home Screen. Pair it once: on the Mac, Options >
 Make a phone key on GitHub, paste the key back, then scan the code with the phone (or open the link). After that every
 scrap goes up by itself, with nothing to tap, and the Mac has it within seconds.
+
+Updates come by themselves too: the build writes `version.txt`, and each time the Home Screen app comes back to the
+front it checks it and reloads when a new build is live, unless a note is open or he is typing
+(`ui/components/phone-update.js`).
 
 The same link works on an iPad: it pairs the same way, and on a screen that size it takes the Mac's look (shelves on
 the left in landscape), full screen.

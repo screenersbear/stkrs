@@ -122,6 +122,14 @@ html.mac .sheet.note:not(.docked):not(.wide) > .tint-panel { padding-left: calc(
 .act .sh { color: var(--ink); }
 /* Seven buttons with Attach (2026-12-06): in a narrow Mac window they sit in two rows of four, so no word runs into the next. */
 @media (max-width: 520px) { .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; justify-items: center; } }
+/* On the Mac and the PC the row is as short as the phone's (Starky, 2026-12-21: "this is taking up too much space. it can
+   be more economical"). An iPad keeps the big rings, for a finger. */
+@media (hover: hover) and (pointer: fine) {
+  html.mac .acts { padding-top: 8px; padding-bottom: 10px; }
+  html.mac .act { gap: 4px; }
+  html.mac .acts .ring-btn { width: 36px; height: 36px; border-width: 1.25px; }
+  html.mac .acts .ring-btn svg { width: 18px; height: 18px; }
+}
 /* On the phone every button sits in ONE short row (Starky, 2026-12-15: "the buttons on the bottom are taking up too
    much space"; it had been two rows of four, about 200px): smaller rings and small words, the same for every text size
    so the row never wraps or runs one word into the next. */

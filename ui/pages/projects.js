@@ -6,7 +6,7 @@
 import { archiveProject, restoreProject } from './stages.js';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
-import { inProject, isProject, nameOf, newProject, scatter, wallColorOf, withSettings } from '../logic/projects.mjs';
+import { inProject, isProject, nameOf, newProject, wallColorOf, withSettings } from '../logic/projects.mjs';
 import { projectHeadHtml, projectSettingsHtml } from '../logic/project-html.mjs';
 import { MOST_TITLE } from '../logic/titles.mjs';
 
@@ -36,6 +36,7 @@ export function showProject(project, { capture, onBack, onSettings, view = 'wall
       const hit = event.target.closest('[data-proj]');
       if (hit?.dataset.proj === 'back') onBack();
       if (hit?.dataset.proj === 'settings') onSettings(project);
+      if (hit?.dataset.proj === 'rename') onSettings(project, { rename: true }); // the name in the head (2026-12-21)
       return undefined;
     };
   } else {
@@ -76,9 +77,11 @@ export async function moveToProject(note, into, ctx) {
   return [inProject(note, project ? project.id : '', now), project ? `Moved to ${nameOf(project)}.` : 'Back on the main wall.'];
 }
 
-// Project settings: name, description, wall color, and putting its stickers back (asks first; the project card
-// goes, no note is lost). onGone: run once the project is no more (back to the main wall).
-export function openProjectSettings(project, ctx, onGone) {
+// Project settings: name, description, wall color, Archive and Delete project (ui/pages/project-acts.js, asks
+// first). onGone: run once the project is no more (back to the main wall).
+// how.rename: only the Rename popup (the name in the head pressed).
+export function openProjectSettings(project, ctx, onGone, how = {}) {
+  if (how.rename) return import('./project-acts.js').then((m) => m.renameProject(project, ctx));
   const back = document.createElement('div');
   back.className = 'ask-back project-back';
   back.innerHTML = projectSettingsHtml(project);
@@ -95,15 +98,6 @@ export function openProjectSettings(project, ctx, onGone) {
     close();
     if (next !== project && (await saveAll([next], ctx))) toast('Project saved.');
   }
-  async function putBack() {
-    close();
-    const sure = await ask({ title: 'Put its stickers back on the main wall?', words: `The ${nameOf(project)} card goes. Every sticker in it goes back on the main wall, as it is.`, yes: 'Put them back', no: 'Not now' });
-    if (!sure.ok) return;
-    if (!(await saveAll(scatter(ctx.all(), project.id, ctx.now().toISOString()), ctx))) return;
-    await ctx.remove(project.id);
-    onGone();
-    toast('Back on the main wall.');
-  }
   document.addEventListener('keydown', onKey, true);
   back.addEventListener('click', (event) => {
     if (event.target === back) return close();
@@ -116,7 +110,7 @@ export function openProjectSettings(project, ctx, onGone) {
     const act = event.target.closest('[data-set]')?.dataset.set;
     if (act === 'save') return save();
     if (act === 'no') return close();
-    if (act === 'scatter') return putBack();
+    if (act === 'delete') { close(); return import('./project-acts.js').then((m) => m.deleteProject(project, ctx, onGone)); }
     if (act === 'archive') { close(); return archiveProject(project, ctx, onGone); }
     if (act === 'restore') { close(); return restoreProject(project, ctx); }
     return undefined;
