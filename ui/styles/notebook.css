@@ -5,8 +5,10 @@
 .nb-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); flex: none; }
 .nb-tab { min-height: 34px; padding: 0 12px; border-radius: 5px; font: 700 calc(11.5px + var(--plus)) var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
 .nb-tab[aria-pressed="true"] { background: var(--chartreuse); color: var(--ink); }
-html.mac .project-head .project-name { flex: 0 1 auto; }
-html.mac .project-head .nb-switch { margin-right: auto; }
+/* Mac: the Wall / Notebook switch in the middle of the head (Starky, 2026-12-21); a long name stops short of it. */
+html.mac .project-head { position: relative; }
+html.mac .project-head .project-name { flex: 0 1 auto; max-width: calc(50% - 180px); margin-right: auto; }
+html.mac .project-head .nb-switch { position: absolute; left: 50%; transform: translateX(-50%); }
 html.phone .project-head { flex-wrap: wrap; row-gap: 10px; }
 html.phone .project-head .nb-switch { order: 3; }
 /* Three tabs on the phone (Wall, Notebook, Log): a little tighter, so the stages still fit beside them. */
