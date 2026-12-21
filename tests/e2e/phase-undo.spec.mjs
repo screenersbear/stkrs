@@ -83,6 +83,7 @@ test('Mac: Undo after "Give the video its own page": the new page goes and the f
   const problems = watch(page, new URL(baseURL).origin);
   await page.goto('/');
   await jotTitled(page, 'Made-up own page slip', 'Made-up words', { asPage: true });
+  await expect(page.locator('#view-wall .card', { hasText: 'Made-up own page slip' })).toHaveCount(1); // counted only once it is on the wall
   const before = await page.locator('#view-wall .card').count();
   await openCard(page, 'Made-up own page slip');
   await pick(page, 'video');
