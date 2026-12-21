@@ -32,13 +32,16 @@ html.phone .project-head .st-line b { min-width: 0; max-width: none; }
    on the phone. Each stage: its name (the current one on chartreuse), "FROM 12 DEC" in small mono, the ring plus
    beside the current one; then one row per thing that came in, its kind dot or a ring, the words, and small mono at
    the right. A hairline between stages. */
-.stage-col > .sc-stages { list-style: none; margin: 16px 0 0; padding: 0; }
+.stage-col > .sc-stages { list-style: none; margin: 16px 0 0 -8px; padding: 0 0 0 8px; } /* room for the name's block (12-21) */
 .sc-stage { padding: 0 0 14px; }
 .sc-stage + .sc-stage { padding-top: 14px; border-top: 1px solid var(--ink); }
 .sc-head { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .sc-name { margin: 0; padding: 1px 6px; margin-left: -6px; border-radius: 4px; font: 700 calc(17px + var(--plus))/1.25 var(--sans); color: var(--ink); text-align: left; min-width: 0; overflow-wrap: anywhere; }
 .sc-stage.now .sc-name { background: var(--chartreuse); }
-button.sc-name[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+/* No black line around a name (Starky, 2026-12-21). The head over the wall already says which stage is shown alone;
+   keyboard focus shows as the hover's band behind the name. */
+button.sc-name:focus-visible { outline: none; }
+.sc-stage:not(.now) button.sc-name:focus-visible { background: var(--band); }
 @media (hover: hover) { .sc-stage:not(.now) button.sc-name:hover { background: var(--band); } }
 .sc-when { margin-left: auto; flex: none; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 .sc-head .stage-add { margin-left: 2px; }
