@@ -356,7 +356,8 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **Press and hold** (`ui/pages/hold-menu.js`, Starky 2026-12-16): holding a card or folder still for half a second (or
   right-clicking it on the Mac) gives it a 3px ink outline and opens its options, a popup in the middle on the Mac and a
   sheet from the foot on the phone: Color (choices with a small color dot: Shelf and the papers for a sticker, the wall
-  colors for a folder); Open, Rename (folders only), Pin / Unpin (stickers only), Archive / Restore and Delete (second actions, Delete's words
+  colors for a folder); Open, Rename (folders only), Move (stickers only, 2026-12-21: opens the note on its Move choices and closes it
+  once moved), Pin / Unpin (stickers only), Archive / Restore and Delete (second actions, Delete's words
   crimson); Not now (second). Delete always asks in the popup; a folder's Delete is Delete project (keep its stickers, or delete them too).
 - **Stages column:** the update bar's clip and plus (rings); a stage's name (shows it alone: a quiet chooser, boxed
   when picked); Next stage (ring); Rename and Remove (second actions; Remove keeps its two presses, crimson when armed);

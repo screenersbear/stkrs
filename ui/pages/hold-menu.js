@@ -1,6 +1,6 @@
 // A card's options after a press and hold on the wall (Starky, 2026-12-16; ui/logic/hold-html.mjs draws them). Loaded
 // only on the first hold, so the wall opens as fast as before. The card stays picked out (`.held`) while they are open.
-// ctx: { get(id), all(), save(scrap), remove(id), store(), now() -> Date, open(id) }
+// ctx: { get(id), all(), save(scrap), remove(id), store(), now() -> Date, open(id), move(id) }
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { deleteAsk, holdMenuHtml } from '../logic/hold-html.mjs';
@@ -65,10 +65,11 @@ function recolor(scrap, id, ctx) {
   return next === scrap ? undefined : kept(ctx, next, `${TINTS.find((t) => t.id === id)?.name ?? 'Shelf'} color.`);
 }
 
-// Open, Rename (a folder), Pin, Archive, Restore or Delete.
+// Open, Move (the note opens on its Move choices), Rename (a folder), Pin, Archive, Restore or Delete.
 async function pressed(act, scrap, ctx) {
   const now = ctx.now().toISOString();
   if (act === 'open') return ctx.open(scrap.id);
+  if (act === 'move') return ctx.move(scrap.id);
   if (act === 'pin') return kept(ctx, { ...scrap, pinned: !scrap.pinned, changed: now }, scrap.pinned ? 'Unpinned.' : 'Pinned to the top.');
   if (act === 'restore') return isProject(scrap) ? restoreProject(scrap, ctx) : kept(ctx, unarchive(scrap, now), 'Back on the wall.');
   if (act === 'archive') {

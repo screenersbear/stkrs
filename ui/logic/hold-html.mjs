@@ -1,8 +1,8 @@
 // PRESS AND HOLD ON THE WALL (Starky, 2026-12-16: "allow press and hold on a folder or sticker to let you select it and
 // see options like changing its color deleting or archiving from the wall"). Holding a card (or right-clicking it on the
-// Mac) picks it out with a thick ink edge and opens its options: Color, Pin (a sticker), Open, Archive (or Restore) and
-// Delete. A sticker's colors are its papers (handoff 99's tints, "Shelf" first); a folder's are its wall colors. Pure
-// strings and sums;
+// Mac) picks it out with a thick ink edge and opens its options: Color, Open, Move (a sticker; 2026-12-21), Pin (a
+// sticker), Archive (or Restore) and Delete. A sticker's colors are its papers (handoff 99's tints, "Shelf" first); a
+// folder's are its wall colors. Pure strings and sums;
 // ui/pages/wall-hold.js notices the hold and ui/pages/hold-menu.js wires the options (both load on the first press).
 import { escapeHtml as esc } from './markdown.mjs';
 import { dotColor, TINTS } from './dots.mjs';
@@ -73,6 +73,6 @@ export function holdMenuHtml(scrap, scraps = []) {
   return `<div class="ask hold-menu" role="dialog" aria-modal="true" aria-labelledby="hold-title">`
     + `<p class="ask-sh hold-cap">${project ? 'Project' : 'Sticker'}</p><h2 class="ask-title" id="hold-title">${esc(heldName(scrap))}</h2>${count}`
     + `<h3 class="ask-sh" id="hold-colors">Color</h3><div class="swatches" role="group" aria-labelledby="hold-colors">${heldColors(scrap).map(swatch).join('')}</div>`
-    + `<div class="hold-acts">${button('open', 'Open')}${project ? button('rename', 'Rename') : ''}${pin}${put}${button('delete', 'Delete')}</div>`
+    + `<div class="hold-acts">${button('open', 'Open')}${project ? button('rename', 'Rename') : button('move', 'Move')}${pin}${put}${button('delete', 'Delete')}</div>`
     + '<div class="ask-buttons"><button type="button" class="b-second" data-hold="no">Not now</button></div></div>';
 }
