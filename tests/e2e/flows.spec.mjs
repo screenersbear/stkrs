@@ -3,7 +3,7 @@
 // so no test ever reaches the real one.
 import { test, expect } from '@playwright/test';
 import { pairLink } from '../../ui/logic/pair.mjs';
-import { watch, jot, press, started } from './_helpers.mjs';
+import { watch, jot, press, started, openMove } from './_helpers.mjs';
 
 const KEY = `github_pat_${'A'.repeat(70)}`;
 const REPO = 'screenersbear/rounds-data';
@@ -136,7 +136,7 @@ test('dots: pressing a checklist on the wall opens it and ticks nothing; it tick
   await page.locator('[data-act="pin"]').click();
   await expect(row.locator('.card-top .hair')).toHaveCount(1);
   await expect(page.locator('.card-group[aria-label="Loose"] .card').first()).toContainText('Smoke machine list'); // pinned ones lead
-  await page.locator('.acts [data-act="move"]').click();
+  await openMove(page);
   await page.locator('.sheet [data-shelf="Video"]').click();
   await expect(page.locator('.sheet-head .sh')).toHaveText('Video');
   await expect(row).toHaveAttribute('data-shelf', 'Video');

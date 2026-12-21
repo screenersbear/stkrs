@@ -164,7 +164,8 @@ describe('one scrap', () => {
     expect(row).toContain('data-act="pin" aria-label="Pin" data-on="false"');
     expect(actionsHtml(mk(1, { pinned: true }))).toContain('data-act="pin" aria-label="Unpin" data-on="true"');
     expect(a).toContain('data-act="grow" aria-label="Page"');
-    expect(row).toContain('data-act="move" aria-label="Move" aria-expanded="false"');
+    expect(a).toContain('data-act="move" aria-label="Move" aria-expanded="false"'); // in More (handoff 23)
+    expect(actionsHtml(mk(1), { open: 'move' })).not.toContain('data-act="move"'); // Move open: the row is back
     expect(a).not.toContain('data-act="moved"');
     expect(a).toContain('data-act="bin" aria-label="Bin">');
     expect(actionsHtml(mk(1, { pinned: true }))).toContain('aria-label="Unpin"');
@@ -178,25 +179,25 @@ describe('one scrap', () => {
     expect(put).toContain(`data-act="restore" aria-label="Restore">${icon('undo')}</button><span class="sh">Restore</span>`);
     expect(a).toContain(`data-act="archive" aria-label="Archive">${icon('archive')}</button><span class="sh">Archive</span>`);
     expect(put).not.toContain('data-act="archive"');
-    expect(a).not.toContain('data-act="move"');
+    expect(row).not.toContain('data-act="move"');
     expect(a.indexOf('data-act="archive"')).toBeLessThan(a.indexOf('data-act="bin"'));
     expect(actionsHtml(mk(1), { armed: true, open: 'more' })).toContain('aria-label="Sure?" data-armed="true"');
     expect(actionsHtml(mk(1), { growing: true, open: 'more' })).toContain('data-act="grow" aria-label="Page">'); // Grow asks in a popup now
     expect(actionsHtml(mk(1), { growing: true, open: 'more' })).toContain('data-act="bin" aria-label="Bin">');
     expect(actionsHtml(mk(1, { kind: 'page' }), { growing: true })).toContain('data-act="pin"');
-    expect(actionsHtml(mk(1), { open: 'move' })).toContain('aria-expanded="true"');
+    expect(scrapHtml(mk(1), { open: 'move' })).toContain('data-act="move" aria-expanded="true"'); // Move open: the shelf name at the top says so
   });
   // His pick, 2026-12-16 ("Four buttons + More"): the row is Pin, Attach, Move, Share and More. Since 2026-12-21 More
   // keeps the row's shape: the rest of the buttons in the same row, its X where More was.
   it('the row is four buttons and More; More shows the rest in the same row with an X', () => {
     const row = actionsHtml(mk(1));
-    expect([...row.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['pin', 'attach', 'move', 'share', 'more']);
+    expect([...row.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['pin', 'attach', 'project', 'share', 'more']);
     const more = actionsHtml(mk(1), { open: 'more' });
     expect(more.startsWith('<div class="acts more-row">')).toBe(true);
     expect(more).not.toContain('tint-panel');
-    expect([...more.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['grow', 'project', 'archive', 'bin', 'color', 'more']); // Project: handoff 22
+    expect([...more.matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['grow', 'move', 'archive', 'bin', 'color', 'more']); // Move: handoff 23
     expect(more).toContain('data-act="more" aria-label="Close" aria-expanded="true"');
-    expect([...actionsHtml(mk(1, { kind: 'page', archived: '2026-12-06T12:00:00.000Z' }), { open: 'more' }).matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['project', 'restore', 'bin', 'color', 'more']);
+    expect([...actionsHtml(mk(1, { kind: 'page', archived: '2026-12-06T12:00:00.000Z' }), { open: 'more' }).matchAll(/data-act="(\w+)"/g)].map((m) => m[1])).toEqual(['move', 'restore', 'bin', 'color', 'more']);
   });
   it('the whole sheet', () => {
     const s = scrapHtml(mk(1));

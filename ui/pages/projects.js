@@ -1,7 +1,7 @@
 // PROJECTS, PRESSED (handoff item 8A; ui/logic/projects.mjs keeps them, ui/logic/project-html.mjs draws them).
 // Opening a project card shows its own wall: the same wall, on the project's light color, with a back button, its
 // name and its settings in the band, and the jot bar reading "Add to this project". Making one: the New project folder
-// at the end of the main wall's Projects row, or "Start a project from this" in Move. Nothing is dragged (handoff 9A).
+// at the end of the main wall's Projects row, or the Project ring on a note (ui/pages/page-acts.js). Nothing is dragged (handoff 9A).
 // ctx: { all() -> every scrap, save(scrap), remove(id), now() -> Date, from: 'phone' or 'mac', render() }
 import { archiveProject, restoreProject } from './stages.js';
 import { ask } from '../components/ask.js';
@@ -68,8 +68,8 @@ export async function makeProject(ctx, onOpen) {
   if (await saveAll([project], ctx)) onOpen(project.id);
 }
 
-// Move in an open note (data-into): a project's id puts it in, '' takes it back to the main wall. ("Start a project
-// from this", 'new', is ui/pages/page-acts.js since handoff 22.) Gives [the note now, what to say] for the note to keep.
+// Move in an open note (data-into): a project's id puts it in, '' takes it back to the main wall. (A new
+// project is the Project ring, ui/pages/page-acts.js.) Gives [the note now, what to say] for the note to keep.
 export async function moveToProject(note, into, ctx) {
   const now = ctx.now().toISOString();
   const project = ctx.all().find((s) => s.id === into && isProject(s));

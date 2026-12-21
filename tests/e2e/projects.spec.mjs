@@ -1,31 +1,36 @@
 // PROJECTS (handoff item 8A; the 01 and 02 mockups; folders since item 9A): a folder in the Projects row on the main
-// wall, its own wall inside, made from Move or from the New project folder. Nothing is dragged. Made-up notes only.
+// wall, its own wall inside, made from the Project ring or the New project folder; Move puts a note in one. Nothing is dragged. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, openMove } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 const projectCard = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 
-// Opens a note, presses Move and picks one of its project buttons (no into: the first project in the list).
+// Opens a note and puts it in a project: Move's project buttons (no into: the first one), or 'new': the Project ring.
 async function moveInto(page, words, into) {
   await card(page, words).locator('.card-open').click();
-  await page.locator('.sheet .acts [data-act="move"]').click();
-  await page.locator(into === undefined ? '.sheet .pick[data-into]' : `.sheet [data-into="${into}"]`).first().click();
-  if (into === 'new') await page.locator('.ask [data-ask="yes"]').click(); // it asks first (2026-12-21)
+  if (into === 'new') { // the Project ring (handoff 23), which asks first (2026-12-21)
+    await page.locator('.sheet .acts [data-act="project"]').click();
+    await page.locator('.ask [data-ask="yes"]').click();
+  } else {
+    await openMove(page);
+    await page.locator(into === undefined ? '.sheet .pick[data-into]' : `.sheet [data-into="${into}"]`).first().click();
+  }
   // A new project opens by itself (handoff 22): back to the main wall from it; otherwise close the note.
   await page.locator(into === 'new' ? '[data-proj="back"]' : '.sheet [data-act="close"]').first().click();
 }
 
-test('Move opens with Start a project from this as a button, above the shelves', async ({ page }) => {
+// Handoff 23 (Starky, 2026-12-21: "move the 'move' button into the settings button and make 'project' where move was").
+test('Project sits where Move was; Move is inside More and has no Start a project button', async ({ page }) => {
   await page.goto('/');
   await card(page, 'What if the hub had a lounge').locator('.card-open').click();
-  await page.locator('.sheet .acts [data-act="move"]').click();
-  const start = page.locator('.sheet .move-panel > :first-child');
-  await expect(start).toHaveClass('start-project');
-  await expect(start).toHaveText('Start a project from this');
-  const [b, s] = [await start.boundingBox(), await page.locator('.sheet .move-panel h3').first().boundingBox()];
-  expect(b.y).toBeLessThan(s.y);
-  expect(b.height).toBeGreaterThanOrEqual(44);
+  const row = page.locator('.sheet .acts [data-act]');
+  await expect(row).toHaveCount(5);
+  expect(await row.evaluateAll((els) => els.map((e) => e.dataset.act))).toEqual(['pin', 'attach', 'project', 'share', 'more']);
+  await openMove(page);
+  await expect(page.locator('.sheet .move-panel')).toBeVisible();
+  await expect(page.locator('.sheet [data-into="new"]')).toHaveCount(0);
+  await expect(page.locator('.sheet .move-panel')).not.toContainText('Start a project');
 });
 
 test('Start a project from a note; typing inside adds to it; the main wall shows one folder for it', async ({ page, baseURL }) => {

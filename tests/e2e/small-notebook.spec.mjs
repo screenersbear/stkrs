@@ -3,15 +3,14 @@
 // list stands alone there, a page opens over it as a note does, none opens by itself, and Back leaves it closed.
 // Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch } from './_helpers.mjs';
+import { watch, press } from './_helpers.mjs';
 
 test('Mac Small window: a notebook page opens over the list, and Back closes it for good', async ({ page, baseURL }) => {
   const problems = watch(page, new URL(baseURL).origin);
   await page.setViewportSize({ width: 380, height: 620 });
   await page.goto('/');
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
-  await page.locator('.sheet .acts [data-act="move"]').click();
-  await page.locator('.sheet [data-into="new"]').click();
+  await press(page, 'project');
   await page.locator('.ask [data-ask="yes"]').click(); // it asks first (2026-12-21)
   await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
   await page.locator('[data-window="compact"]').click();
@@ -41,8 +40,7 @@ test('Mac: a page docked in the notebook closes when the window goes small, and 
   await page.setViewportSize({ width: 1600, height: 800 });
   await page.goto('/');
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
-  await page.locator('.sheet .acts [data-act="move"]').click();
-  await page.locator('.sheet [data-into="new"]').click();
+  await press(page, 'project');
   await page.locator('.ask [data-ask="yes"]').click(); // it asks first (2026-12-21)
   await page.locator('[data-proj="back"]').click(); // it opened the new project (handoff 22): back to the main wall
   await page.locator('#view-wall .folder:not(.folder-new) .card-open').click();
@@ -61,8 +59,7 @@ test('Mac: a page docked in the notebook closes when the window goes small, and 
 async function intoNotebook(page) {
   await page.goto('/');
   await page.locator('#view-wall .card', { hasText: 'Manifesto lines' }).locator('.card-open').click();
-  await page.locator('.sheet .acts [data-act="move"]').click();
-  await page.locator('.sheet [data-into="new"]').click(); // it opens the new project by itself (handoff 22)
+  await press(page, 'project'); // it opens the new project by itself (handoff 22)
   await page.locator('.ask [data-ask="yes"]').click(); // it asks first (2026-12-21)
   await expect(page.locator('#project-head')).toBeVisible();
   await page.locator('.nb-tab[data-nb="notebook"]').click();

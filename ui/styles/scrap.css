@@ -112,9 +112,6 @@ html.phone .stop:nth-child(4n)::before { right: 50%; }
 /* More (Starky, 2026-12-16; 2026-12-21) is the same row as .acts, the rest of the buttons in it: nothing of its own. */
 html.mac .sheet.note:not(.docked):not(.wide) > .tint-panel { padding-left: calc(var(--side) + var(--gut)); padding-right: calc(var(--side) + var(--gut)); }
 .kind-picks { list-style: none; margin: 4px 0 0; padding: 0; }
-/* Start a project from this: a ring with its words beside it (19), like New page in the notebook. */
-.start-project { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0 0 22px; padding: 0; color: var(--ink); font: 700 calc(16px + var(--plus)) var(--sans); text-align: left; }
-@media (hover: hover) { .start-project:hover .ring-btn { background: var(--ink); color: var(--paper); border-color: var(--ink); } }
 .move-panel .dim { margin: 4px 0 6px; font-size: calc(13px + var(--plus)); }
 .shelf-picks { list-style: none; margin: 0; padding: 0; }
 .pick { width: 100%; display: flex; gap: 14px; align-items: center; min-height: 40px; font: 500 calc(15px + var(--plus)) var(--sans); text-align: left; }

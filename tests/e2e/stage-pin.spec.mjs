@@ -2,7 +2,7 @@
 // to one of them, whatever its date; By date puts it back; renaming keeps it; removing the stage unpins it.
 // Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, openMove as moveOpen } from './_helpers.mjs';
 
 const column = (page) => page.locator('.stage-col');
 const showColumn = async (page, mac) => { if (!mac) await page.locator('.nb-tab[data-nb="log"]').click(); };
@@ -18,7 +18,7 @@ async function openMove(page, words) {
   const all = page.locator('.stage-head [data-stage-pick=""]'); // a project opens on its current stage (handoff 17)
   if (await all.count()) await all.click();
   await page.locator('#view-wall .card', { hasText: words }).locator('.card-open').click();
-  await page.locator('.sheet .acts [data-act="move"]').click();
+  await moveOpen(page);
 }
 const stageRows = (page) => page.locator('.sheet .stage-picks .pick');
 const close = async (page) => { await page.locator('.sheet [data-act="close"]').click(); await expect(page.locator('.sheet')).toBeHidden(); };

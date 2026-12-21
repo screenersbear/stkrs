@@ -175,7 +175,7 @@ behind the cards, a big dot cropped at each card's corner.
    bar (the Log tab on the phone and in a docked page). From the first update on it looks as below. A note turned into
    a page only has its "Started as" line, so it starts bare too.
    **Make this a project** (handoff 22, `ui/logic/own-project.mjs`, `ui/pages/page-acts.js`): the Project ring (two
-   stacked squares) sits in More beside Page, on any note or page; Move's "Start a project from this" does the same.
+   stacked squares) sits in the row where Move was, on any note or page (handoff 23); it is the one way (Move no longer has "Start a project from this").
    It asks first in the popup ("Make this its own project?", Make it a project / Not now; Starky 2026-12-21), then: a
    project named after its first line (its card where the note was on the main wall, or at
    the top when it came from inside a project), the note moved in and pinned, the project opened, and "Now its own
@@ -253,7 +253,7 @@ behind the cards, a big dot cropped at each card's corner.
    folder shows the same dots and the stage it is in, above the count.
    **Move to a stage** (handoff 13, `ui/logic/stages.mjs`, `stage-html.mjs`): in Move, a note or page in a
    project with more than one stage gets a small "PROJECT STAGE" heading (handoff 22: "Stages" is only ever a
-   project's word; on a note or page the phase control is always "Next phase") under "Start a project from this", then Move's own
+   project's word; on a note or page the phase control is always "Next phase") at the top, then Move's own
    rows: "By date" first, then the stages newest first, the one it is pinned to bold with a full dot; with no pin, By
    date is marked and the stage its date falls in says "HERE BY DATE" in small grey mono. A pinned note and its
    updates (with their real dates) sit in that stage in the column and when the stage is shown alone. In its file:
@@ -328,15 +328,17 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **The open green box:** X (ring), Checklist / Page (switch), Save (main action, drawn in ink because the box itself is
   chartreuse), the paperclip (ring), a picked file's x (ring-sized press).
 - **A note or page:** back (ring), the shelf name (opens Move: a quiet chooser, never underlined), the kind dot (ring),
-  Pin / Attach / Update (a page with no log yet) / Move / Share / More; More turns the same row (same height, no
-  border or heading; Starky 2026-12-21) into Page / Project / Archive / Bin / Color and a Close X where More was
+  Pin / Attach / Update (a page with no log yet) / Project / Share / More; More turns the same row (same height, no
+  border or heading; Starky 2026-12-21) into Page / Move / Archive / Bin / Color and a Close X where More was
+  (handoff 23, Starky 2026-12-21: "move the 'move' button into the settings button and make 'project' where move was";
+  an open note has no sliders ring, so More, its settings, holds Move; the shelf name at the top opens Move too)
   (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
   Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);
   the stage offer's "Start Shoot stage" (main) and "Not now" (second); a log update's x and the bar's clip and plus
   (rings); a file's name (link) and Remove (second); Usual size (second).
-- **Move:** "Start a project from this" (ring with its words beside it); stage, shelf, kind and project rows (choices as
+- **Move:** stage, shelf, kind and project rows (choices as
   list rows with their dot); "Let STKRS sort it again" and "Back on the main wall" (second actions).
 - **Popups** (`ui/components/ask.js`): the main action (main) and Not now / Cancel (second); names you have used
   (choices); Archive's became rings (rings); "Add a file" (second); a chip's x (ring-sized press); Share's PDF / Card /

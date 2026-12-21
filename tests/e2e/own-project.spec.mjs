@@ -40,22 +40,20 @@ for (const where of ['/', '/?phone']) {
     expect(problems).toEqual([]);
   });
 
-  test(`${look}: More > Project makes a page on the main wall its own project, pinned first; Undo puts it back`, async ({ page, baseURL }) => {
+  test(`${look}: the Project ring (where Move was) makes a page on the main wall its own project, pinned first; Undo puts it back`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await started(page);
     const before = await folders(page).count();
     await jot(page, 'Directing myself\nan overview, step by step', { asPage: true });
     await card(page, 'Directing myself').locator('.card-open').click();
-    await showMore(page);
-    await expect(page.locator('.sheet .act:has([data-act="project"]) .sh')).toHaveText('Project');
+    await expect(page.locator('.sheet .acts:not(.more-row) .act:has([data-act="project"]) .sh')).toHaveText('Project'); // in the row (handoff 23)
     await page.locator('.sheet [data-act="project"]').click();
     // It asks first (Starky, 2026-12-21); Not now changes nothing.
     await expect(page.locator('.ask-title')).toHaveText('Make this its own project?');
     await page.locator('.ask [data-ask="no"]').click();
     await expect(page.locator('#project-head')).toBeHidden();
     await expect(page.locator('.sheet')).toHaveCount(1);
-    await showMore(page);
     await page.locator('.sheet [data-act="project"]').click();
     await page.locator('.ask [data-ask="yes"]').click();
     await expect(page.locator('.sheet')).toHaveCount(0);
@@ -114,7 +112,7 @@ test('from inside a project: the page leaves for its own project, and the row le
   expect(problems).toEqual([]);
 });
 
-test('Move > Start a project from this does the same, and Undo takes a page back into the project it came from', async ({ page }) => {
+test('The Project ring inside a project does the same, and Undo takes a page back into the project it came from', async ({ page }) => {
   await page.goto('/');
   await started(page);
   await page.locator('#view-wall [data-new-project]').click();
@@ -122,9 +120,8 @@ test('Move > Start a project from this does the same, and Undo takes a page back
   await page.keyboard.press('Enter');
   await jot(page, 'Cover ideas\nthree made-up covers', { asPage: true });
   await card(page, 'Cover ideas').locator('.card-open').click();
-  await page.locator('.sheet .acts [data-act="move"]').click();
-  await page.locator('.sheet [data-into="new"]').click();
-  await page.locator('.ask [data-ask="yes"]').click(); // Move's button asks the same
+  await press(page, 'project');
+  await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('#project-head .project-name b')).toHaveText('Cover ideas');
   await page.locator('#toast .toast-act', { hasText: 'Undo' }).click();
   await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up zine'); // back where it came from

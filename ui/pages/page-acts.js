@@ -1,6 +1,6 @@
 // THE UPDATE AND PROJECT RINGS, PRESSED (handoff item 22), on an open note or page. Loaded on the first press, so the
 // wall opens as fast as before. Update shows a page's log with the bar ready to type in (a page with no updates shows
-// none). Project, and "Start a project from this" in Move, make the note its own project (ui/logic/own-project.mjs):
+// none). The Project ring (where Move was, handoff 23) makes the note its own project (ui/logic/own-project.mjs):
 // asked first, then saved, the new project opened, and a line with Undo that puts everything back.
 // deps: { scrap, view, ctx, paint, sheet } from ui/pages/scrap.js.
 import { ask } from '../components/ask.js';
@@ -48,7 +48,7 @@ async function makeOwn({ scrap, ctx, sheet }) {
   toast(ownSaid(made), false, { label: 'Undo', run: () => undoOwn(made, scrap, ctx) });
 }
 
-// act: 'update', or 'project' (the ring, or Move's "Start a project from this").
+// act: 'update', or 'project' (the ring).
 export function pagePressed(act, deps) {
   return act === 'update' ? startLog(deps) : makeOwn(deps);
 }
