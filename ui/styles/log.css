@@ -97,10 +97,11 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 .card:has(.card-log) .card-log-add { display: none; } /* once the line is open its own plus keeps it; the ring plus covered it */ /* the plus sits in its own card's corner */
 .card:has(.card-log-add) .card-foot { padding-right: 40px; }
 .card-log { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 4px 4px 10px; border-radius: 8px; background: var(--chartreuse); }
-.card-log-words { flex: 1; min-width: 0; min-height: 36px; padding: 7px 0; border: 0; background: none; resize: none; font: 500 calc(14px + var(--plus)) var(--sans); color: var(--ink); }
+.card-log-words { flex: 1 0 100%; box-sizing: border-box; min-width: 0; overflow: hidden; min-height: 36px; padding: 7px 0; border: 0; background: none; resize: none; font: 500 calc(14px + var(--plus)) var(--sans); color: var(--ink); }
 .card-log-words::placeholder { color: var(--ink); opacity: 1; }
 .card-log-words:focus { outline: none; }
 .card-log .log-clip, .card-log .log-go { width: 34px; height: 34px; }
+.card-log .log-clip { margin-left: auto; } /* the clip and plus under the words, at the right */
 
 /* NEXT PHASE ASKS, AND A THREAD OF PAGES (handoff item 12, mockup 14). The ask: a small white sheet with the ink edge
    under the Next phase row: small caps, the line in 17px 700, one grey line, an optional box for first words, then

@@ -83,6 +83,28 @@ test('the ring plus on a page card adds an update from the wall', async ({ page 
   await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue('Made-up: quick word from the wall');
 });
 
+// Starky, 2026-12-21: on the wall the line cut its own words off, and it vanished while he waited or typed (the wall
+// is drawn again on every sync). Its words wrap in full, and the line, his words and the keyboard stay through a redraw.
+test('the card update line shows all its words and stays through a redraw', async ({ page }) => {
+  await page.goto('/');
+  await started(page);
+  const card = page.locator('#view-wall .card', { hasText: 'Manifesto lines' });
+  await card.locator('.card-log-add').click();
+  const words = card.locator('.card-log-words');
+  const cut = () => words.evaluate((el) => el.scrollHeight > el.clientHeight + 1);
+  expect(await cut()).toBe(false); // the hint reads in full
+  await words.pressSequentially('Made-up: shot the first look today, the light was great and the talent nailed it');
+  expect(await cut()).toBe(false); // and so does what he types
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: size.width + 60, height: size.height }); // the wall is drawn again
+  await expect(card.locator('.card-log-words')).toHaveValue(/talent nailed it$/);
+  await expect(card.locator('.card-log-words')).toBeFocused();
+  await page.keyboard.type(' twice');
+  await card.locator('.card-log-words').press('Enter');
+  await openManifesto(page);
+  await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue(/nailed it twice$/);
+});
+
 test('Page starts the log with what the note was; a picked phase writes a line', async ({ page }) => {
   await page.goto('/');
   await started(page);
