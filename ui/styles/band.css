@@ -50,15 +50,14 @@ html:not(.phone) .jot.open { position: absolute; z-index: 25; left: var(--gut); 
 @media (prefers-reduced-motion: reduce) { .jot.open { animation: none; } }
 .jot.open .capture-go { display: none; }
 .jot.open .jot-x { display: grid; grid-area: 1 / 1; width: 40px; height: 40px; border-width: 1.3px; }
-/* Note | Checklist | Page: one set in a thin grey frame, Note on at the start; a white box with an ink edge slides to the
-   one that is on (Starky, 2026-12-21: "a note button also that is pressed by default and then changing to page moves the highlight"). */
+/* Note | Checklist | Page: a white box slides to the one on (Starky, 2026-12-21). */
 .jot-kinds { position: relative; display: flex; }
 .jot.open .jot-kinds { grid-area: 1 / 3 / 2 / 5; justify-self: end; padding: 2px; border: 1px solid rgba(49, 61, 69, .28); border-radius: 10px; }
 .jot-slide { position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--slide-w, 0); transform: translateX(var(--slide-x, 0));
   border: 1px solid var(--ink); border-radius: 8px; background: var(--white); transition: transform .2s ease-out, width .2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .jot-slide { transition: none; } }
 .jot-kinds button { position: relative; display: inline-flex; align-items: center; height: 36px; min-height: 0; padding: 0 8px; gap: 6px;
-  font: 700 10.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--grey); white-space: nowrap; } /* set sizes: the top row must fit a 320px phone at any text size */
+  font: 700 10.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--grey); white-space: nowrap; } /* set sizes: fits 320px */
 .jot-kinds svg { width: 12px; height: 12px; opacity: .55; }
 .jot-kinds [aria-pressed="true"] { color: var(--ink); }
 .jot-kinds [aria-pressed="true"] svg { opacity: 1; }
@@ -69,7 +68,7 @@ html:not(.phone) .jot.open { position: absolute; z-index: 25; left: var(--gut); 
   html.phone .jot-kinds button { padding: 0 5px; gap: 4px; letter-spacing: .04em; }
   html.phone .jot.open .jot-save { padding: 0 12px; }
 }
-@media (max-width: 340px) { html.phone .jot-kinds svg { display: none; } } /* the words alone fit a 320px phone */
+@media (max-width: 340px) { html.phone .jot-kinds svg { display: none; } }
 .jot.open .jot-head { grid-area: 2 / 1 / 3 / 6; position: relative; margin-top: 10px; padding: 12px 16px 13px; border-radius: 10px 10px 0 0; background: var(--chartreuse); }
 .jot.open .jot-head::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: var(--ink); }
 .jot.open .jot-cap { font: 700 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
