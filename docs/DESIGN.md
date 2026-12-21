@@ -171,7 +171,7 @@ behind the cards, a big dot cropped at each card's corner.
    **A page is just writing** (handoff 22, Starky 2026-12-20: "should we simplify what pages are and then that way it
    makes the project feel like the more obvious, robust option?"): a page with no updates shows no log anywhere: no
    Writing / Log tabs, no log column, no green bar (`hasLog` in `ui/logic/thread.mjs`: an update, a phase kept here or a
-   thread of pages). Its row gets one more ring, Update (the plus), after Attach: it shows the log with the cursor in its
+   thread of pages). Every page's row has one more ring, Update (the plus), after Attach, and keeps it once the log is there (Starky 2026-12-21): it shows the log with the cursor in its
    bar (the Log tab on the phone and in a docked page). From the first update on it looks as below. A note turned into
    a page only has its "Started as" line, so it starts bare too.
    **Make this a project** (handoff 22, `ui/logic/own-project.mjs`, `ui/pages/page-acts.js`): the Project ring (two
@@ -328,7 +328,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
 - **The open green box:** X (ring), Checklist / Page (switch), Save (main action, drawn in ink because the box itself is
   chartreuse), the paperclip (ring), a picked file's x (ring-sized press).
 - **A note or page:** back (ring), the shelf name (opens Move: a quiet chooser, never underlined), the kind dot (ring),
-  Pin / Attach / Update (a page with no log yet) / Move / Share / More; More turns the same row (same height, no
+  Pin / Attach / Update (every page) / Move / Share / More; More turns the same row (same height, no
   border or heading; Starky 2026-12-21) into Page / Project / Archive / Bin / Color and a Close X where More was
   (rings with words under them), Bin's armed "Sure?" (ring,
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
