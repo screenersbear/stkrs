@@ -84,7 +84,7 @@ export function wireTake(sheet, ctx, getScrap) {
     const text = words;
     hide();
     const answer = await ask(takeAsk());
-    if (!answer.ok) return;
+    if (!answer.ok) return soon(); // Cancel: the words are still highlighted, so the plus comes back (WebKit fires no selectionchange)
     const made = takeTo(getScrap(), text, answer.pick, { date: ctx.now(), from: document.documentElement.dataset.from });
     if (!made) return;
     try {

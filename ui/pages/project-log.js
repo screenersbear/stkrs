@@ -44,6 +44,15 @@ function make() {
     now: () => deps.now(),
     say: (why) => toast(why, true),
   });
+  // On the phone its green bar opens the green box with Update on (handoff 27): one way to write a project update.
+  const onPhoneBar = (event) => root.classList.contains('phone') && event.target.closest?.('.log-add');
+  el.addEventListener('pointerdown', (event) => { if (onPhoneBar(event)) event.preventDefault(); }); // no keyboard for the bar itself
+  el.addEventListener('click', (event) => {
+    if (!onPhoneBar(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    document.dispatchEvent(new Event('jot-update'));
+  }, true);
   el.addEventListener('input', (event) => { if (event.target.matches?.('.log-text, .log-words')) sizeBox(event.target); });
   el.addEventListener('click', (event) => {
     const hit = (key) => event.target.closest(`[data-${key}]`);
@@ -80,7 +89,7 @@ export function paintProjectLog(open, where) {
   shownId = open.id;
   // Beside a notebook on the Mac, its ring to hide it (handoff 28).
   const ring = !where.small && root.dataset.book === 'notebook' ? `<button type="button" class="ring-btn side-ring" data-side="stages" aria-label="Hide the stages" title="Hide the stages">${icon('sidebar')}</button>` : '';
-  box.innerHTML = ring + stageColumnHtml(open, deps.all(), { picked: deps.picked(), armed });
+  box.innerHTML = ring + stageColumnHtml(open, deps.all(), { picked: deps.picked(), armed, phone: root.classList.contains('phone') });
   if (bar) box.querySelector('.log-add').replaceWith(bar); // his half-typed update and picked files stay
   root.toggleAttribute('data-plog', !where.small);
   where.side.hidden = where.small;

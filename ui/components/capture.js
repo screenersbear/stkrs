@@ -1,11 +1,9 @@
-// The green bar (handoff 15; the whole story is in docs/DESIGN.md, Wall). At rest: the title line and the ring +. A tap
-// or the first letter opens one green box (phone: down to the keyboard; Mac: dropped over the wall) with the X,
-// Note | Checklist | Page (a white box slides to the one on) and Save above it; inside, the title, then the body.
-// Checklist rings every body line and keeps the rings; Page keeps a page, its writing tools over the body. The X
-// closes: an empty box is not kept; one with words stays as a draft. Command-Return or Save keeps it.
+// The green bar (handoff 15; the whole story is in docs/DESIGN.md, Wall): at rest the title line and the ring +; a tap
+// opens one green box with the X, Note | Checklist | Page (| Update in a project, 27) and Save, then title and body.
+// The X closes (words stay as a draft); Command-Return or Save keeps it.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
-import { backInRing, boxFit, composed, draftFrom, draftText, keepRings, mayDrag, newRingLine, nothingIn, ringed, titleLine } from '../logic/jot.mjs';
+import { backInRing, boxFit, composed, draftFrom, draftText, keepRings, mayDrag, newRingLine, nothingIn, ringed, titleLine, updateWords } from '../logic/jot.mjs';
 import { pickedHtml } from '../logic/attachments.mjs';
 
 const BODY_HINT = 'Return to write more. Or just Save.'; // the empty body (Checklist on shows its ring instead)
@@ -17,6 +15,8 @@ export function wireCapture({ form, onKeep, pageTools }) {
   const list = form.querySelector('.jot-list');
   const page = form.querySelector('.jot-page');
   const note = form.querySelector('.jot-note');
+  const update = form.querySelector('.jot-update');
+  let where = ''; // where an update lands; '' outside a project
   const kinds = form.querySelector('.jot-kinds');
   const cap = form.querySelector('.jot-cap');
   form.querySelector('.capture-go').innerHTML = icon('add');
@@ -26,6 +26,7 @@ export function wireCapture({ form, onKeep, pageTools }) {
   let tools;
   const isList = () => list.getAttribute('aria-pressed') === 'true';
   const isPage = () => page.getAttribute('aria-pressed') === 'true';
+  const isUpdate = () => update.getAttribute('aria-pressed') === 'true';
   const slide = () => {
     if (!form.classList.contains('open')) return; // open() draws it
     const on = kinds.querySelector('[aria-pressed="true"]');
@@ -36,13 +37,14 @@ export function wireCapture({ form, onKeep, pageTools }) {
     note.setAttribute('aria-pressed', String(kind === 'note'));
     list.setAttribute('aria-pressed', String(kind === 'list'));
     page.setAttribute('aria-pressed', String(kind === 'page'));
-    box.placeholder = kind === 'list' ? '' : BODY_HINT;
-    cap.textContent = { note: 'Title', list: 'Checklist title', page: 'Page title' }[kind];
+    update.setAttribute('aria-pressed', String(kind === 'update'));
+    box.placeholder = { list: '', update: 'No title. It is dated when you save.' }[kind] ?? BODY_HINT;
+    cap.textContent = { note: 'Title', list: 'Checklist title', page: 'Page title', update: where }[kind];
     form.dataset.kind = kind;
     if (kind === 'page' && !tools) tools = pageTools?.(form, box); // loaded on the first Page (ui/components/jot-tools.js)
     slide();
   };
-  // Photos and files picked for this note (the paperclip), waiting at the foot of the box until it is kept.
+  // Photos and files picked with the paperclip wait at the foot of the box.
   const fileBox = document.getElementById('jot-file');
   const pickedBox = document.getElementById('jot-picked');
   let picked = [];
@@ -63,6 +65,7 @@ export function wireCapture({ form, onKeep, pageTools }) {
     const text = box.value;
     const files = picked;
     if (nothingIn({ title: head, body: text }) && !files.length) { title.focus(); return; } // nothing but rings: nothing to keep
+    const asUpdate = isUpdate();
     const asPage = isPage();
     const made = composed({ title: head, body: text, list: isList() });
     title.value = '';
@@ -71,21 +74,24 @@ export function wireCapture({ form, onKeep, pageTools }) {
     showPicked();
     setKind('note');
     composer.close();
+    if (asUpdate) return onKeep(updateWords(head, text), { update: true, files });
     await onKeep(made.text, { list: made.list, page: asPage, files, title: made.title });
   };
   // A second press on Checklist or Page: back to a note.
   const pick = (kind) => {
-    const next = (kind === 'list' && isList()) || (kind === 'page' && isPage()) ? 'note' : kind;
+    const next = (kind === 'list' && isList()) || (kind === 'page' && isPage()) || (kind === 'update' && isUpdate()) ? 'note' : kind;
     box.value = ringed(box.value, next === 'list'); // only a checklist has rings
     setKind(next);
     box.focus();
   };
+  // The phone's Stages bar opens it with Update on (ui/pages/project-log.js).
+  document.addEventListener('jot-update', () => { if (!where) return; composer.open(); box.value = ringed(box.value, false); setKind('update'); box.focus(); });
   setKind('note');
   note.addEventListener('click', () => pick('note'));
   list.addEventListener('click', () => pick('list'));
   page.addEventListener('click', () => pick('page'));
-  // A press anywhere on the bar opens it (its edges count too: Starky, 2026-12-06). Open, a press on the green that is
-  // not a button goes to the body: a tap below the title line.
+  update.addEventListener('click', () => pick('update'));
+  // A press anywhere on the bar opens it (Starky, 2026-12-06); open, a press on the green below the title goes to the body.
   const press = (event) => {
     if (event.target.closest('button, .jot-picked')) return;
     if (!composer.isOpen()) composer.open();
@@ -95,8 +101,7 @@ export function wireCapture({ form, onKeep, pageTools }) {
   };
   if (window.PointerEvent) form.addEventListener('pointerdown', press);
   else ['touchstart', 'mousedown'].forEach((kind) => form.addEventListener(kind, press)); // iOS 12: touches, no pointers
-  // With Checklist on, the rings stay (Starky, 2026-12-09): Backspace never takes one, and a cut or a paste that
-  // left a line without one puts it back.
+  // With Checklist on, the rings stay (Starky, 2026-12-09): Backspace or a cut or paste never takes one.
   const show = (next) => { box.value = next.value; box.setSelectionRange(next.caret, next.caret); };
   box.addEventListener('input', () => {
     if (isList() && box.value !== ringed(box.value, true)) show(keepRings(box.value, box.selectionStart));
@@ -115,12 +120,16 @@ export function wireCapture({ form, onKeep, pageTools }) {
   });
   form.addEventListener('submit', (event) => { event.preventDefault(); keep(); });
   composer = wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFiles: () => picked.length > 0 });
-  // Inside a project the bar says "Add to this project" in place of "What's loose?" (handoff 8A).
-  const setHint = (words) => { title.placeholder = words || REST; };
+  // Inside a project the bar says "Add to this project" in place of "What's loose?" (handoff 8A); caption: see where.
+  const setHint = (words, caption = '') => {
+    title.placeholder = words || REST;
+    where = caption;
+    if (isUpdate()) setKind(where ? 'update' : 'note');
+  };
   return { focus: () => title.focus(), setHint };
 }
 
-// Opening and closing the box, and the draft the X keeps for next time.
+// Opening and closing the box, and the X's draft.
 const DRAFT = 'stkrs-draft';
 const stored = (text) => { try { if (text) localStorage.setItem(DRAFT, text); else localStorage.removeItem(DRAFT); } catch { /* private browsing: no draft */ } };
 const storedDraft = () => { try { return localStorage.getItem(DRAFT); } catch { return null; } };
@@ -130,17 +139,16 @@ function wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFi
   const band = form.parentElement;
   const view = window.visualViewport;
   const isOpen = () => form.classList.contains('open');
-  // Phone: the box ends at the keyboard, the visible part of the screen. Mac: it drops from where the bar was, and
-  // the band keeps the bar's height so nothing under it moves.
+  // Phone: the box ends at the keyboard. Mac: it drops from the bar, whose height the band keeps.
   const fit = () => {
     const at = boxFit({ inner: innerHeight, height: view ? view.height : innerHeight, top: view ? view.offsetTop : 0 });
     root.style.setProperty('--vvh', `${at.height}px`);
     root.style.setProperty('--vvt', `${at.top}px`);
     root.toggleAttribute('data-keys', at.keys);
-    if (!at.keys && scrollY) scrollTo(0, 0); // the keyboard went down: put back any scroll it left behind
+    if (!at.keys && scrollY) scrollTo(0, 0); // the keyboard went down
   };
   const later = () => setTimeout(fit, 300); // iOS reports the keyboard leaving a moment late
-  // A drag scrolls only the body's own words or the picked files; nothing under the box moves.
+  // A drag scrolls only the body or the picked files.
   const hold = (event) => {
     if (!root.classList.contains('phone')) return;
     const t = event.target;
@@ -148,7 +156,7 @@ function wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFi
     if (!mayDrag({ inBody, bodyScrolls: inBody && box.scrollHeight > box.clientHeight, inPicked: !!t.closest?.('.jot-picked') })) event.preventDefault();
   };
   const tall = () => { title.style.height = 'auto'; title.style.height = `${title.scrollHeight}px`; };
-  // A click on the wall closes it, like the X, and does only that: the card under it does not open too.
+  // A click on the wall closes it, like the X, and opens no card under it.
   const swallow = (event) => { event.preventDefault(); event.stopPropagation(); };
   const outside = (event) => {
     if (form.contains(event.target)) return;
@@ -203,8 +211,7 @@ function wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFi
     box.focus(); // Return: on to the body
     box.setSelectionRange(box.value.length, box.value.length);
   });
-  // The first letter typed at rest opens the box. The title is one line: words that arrive with a line break send the
-  // rest to the top of the body.
+  // The first letter typed at rest opens the box. The title is one line: a pasted line break sends the rest to the body.
   title.addEventListener('input', () => {
     if (!isOpen()) open();
     if (title.value.includes('\n')) {

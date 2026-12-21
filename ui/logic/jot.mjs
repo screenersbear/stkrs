@@ -130,3 +130,7 @@ export function revealBy({ top, bottom, boxTop, boxBottom, margin = 0 } = {}) {
   if (t < bt + m) return Math.floor(t - bt - m);
   return 0;
 }
+
+// A project update's words from the green box (handoff 27): it has no title, so anything typed in the title line
+// before Update was turned on starts the words.
+export const updateWords = (title, body) => [title, body].map((w) => String(w ?? '').trim()).filter(Boolean).join('\n');

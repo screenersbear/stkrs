@@ -56,3 +56,9 @@ export function stageMoveHtml(note, projects = []) {
     .map(({ s, i }) => row(s.start, s.name, pinned === i, pinned < 0 && i === byDate ? 'here by date' : ''));
   return `<h3 class="sh move-sh">Project stage</h3><ul class="shelf-picks stage-picks">${row('', 'By date', pinned < 0)}${rows.join('')}</ul>`;
 }
+
+// The caption over the green box with Update on (handoff 27): where a project update lands.
+export function updateCaption(project) {
+  const s = tidyStages(project?.stages);
+  return s.length ? `Project update · lands in ${s[s.length - 1].name}` : 'Project update · in this project';
+}

@@ -9,7 +9,7 @@ const showColumn = async (page, mac) => { if (!mac) await page.locator('.nb-tab[
 const showWall = async (page, mac) => { if (!mac) await page.locator('.nb-tab[data-nb="wall"]').click(); };
 
 async function startStage(page, name) {
-  await page.locator('.stage-col [data-stage-add]').click();
+  await page.locator('.stage-col .stage-add').click();
   await page.locator('#ask-text').fill(name);
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('#toast')).toContainText(`Stage started: ${name}.`);

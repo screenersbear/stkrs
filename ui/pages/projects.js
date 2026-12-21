@@ -7,7 +7,7 @@ import { archiveProject, restoreProject } from './stages.js';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { inProject, isProject, nameOf, newProject, wallColorOf, withSettings } from '../logic/projects.mjs';
-import { projectHeadHtml, projectSettingsHtml } from '../logic/project-html.mjs';
+import { projectHeadHtml, projectSettingsHtml, updateCaption } from '../logic/project-html.mjs';
 import { MOST_TITLE } from '../logic/titles.mjs';
 
 const root = document.documentElement;
@@ -46,7 +46,7 @@ export function showProject(project, { capture, onBack, onSettings, view = 'wall
     root.style.removeProperty('--project-wall');
     head.innerHTML = '';
   }
-  capture.setHint(!project ? '' : view === 'notebook' ? 'New page' : 'Add to this project');
+  capture.setHint(!project ? '' : view === 'notebook' ? 'New page' : 'Add to this project', project ? updateCaption(project) : '');
 }
 
 // Saves each scrap in turn; gives false (and says why) when one could not be saved.

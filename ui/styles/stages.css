@@ -86,3 +86,5 @@ button.sc-name[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-o
 .stage-empty .below { display: none; }
 @media (max-width: 900px) { .stage-empty .on-right { display: none; } .stage-empty .below { display: inline; } }
 .stage-head:has(.stage-empty) ~ .wall-empty { display: none; } /* the stage head already says it (17) */
+.sc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* phone: Stages, New stage (handoff 27) */
+.sc-top .sh { margin: 0; }

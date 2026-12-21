@@ -104,7 +104,7 @@ test('from inside a project with stages: the page stays in its project and stage
   await page.keyboard.type('Made-up portfolio');
   await page.keyboard.press('Enter');
   await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up portfolio');
-  await page.locator('.stage-col [data-stage-add]').click();
+  await page.locator('.stage-col .stage-add').click();
   await page.locator('#ask-text').fill('Shoot');
   await page.locator('.ask [data-ask="yes"]').click();
   await jot(page, 'Creative directing\nsteps one to five', { asPage: true });

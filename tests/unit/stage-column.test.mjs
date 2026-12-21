@@ -6,7 +6,7 @@ import { NEXT_STAGE, stageColumnHtml } from '../../ui/logic/stage-column-html.mj
 import { addStage } from '../../ui/logic/stages.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { addBarHtml } from '../../ui/logic/log-html.mjs';
-import { dotColor, dotSvg, ringSvg } from '../../ui/logic/dots.mjs';
+import { diamondSvg, dotColor, dotSvg, ringSvg } from '../../ui/logic/dots.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
 
 const T = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h));
@@ -83,7 +83,7 @@ describe('stageColumnHtml', () => {
     expect(html.startsWith(`<aside class="page-log project-log stage-col" aria-label="Stages"><h3 class="sh">Stages</h3>${addBarHtml('plog-words', 'Add a project update')}<ol class="sc-stages">`)).toBe(true);
     expect(html).toContain('<li class="sc-stage now"><div class="sc-head"><button type="button" class="sc-name" data-stage-pick="1" aria-pressed="false" aria-label="Stage 2, now: Shoot. Show only it">Shoot</button>'
       + `<span class="sc-when">From 6 Dec</span>${NEXT_STAGE}</div><ul class="sc-rows">`
-      + `<li class="sc-row sc-own">${RING}<textarea class="log-text" data-entry="0" rows="1" aria-label="Project update from 7 Dec · 9:00" placeholder="No words">Made-up: shot day one</textarea>`
+      + `<li class="sc-row sc-own">${diamondSvg(12)}<textarea class="log-text" data-entry="0" rows="1" aria-label="Project update from 7 Dec · 9:00" placeholder="No words">Made-up: shot day one</textarea>` // a project update: the diamond (handoff 27)
       + `<small class="sc-meta">7 Dec · 9:00</small><button type="button" class="log-drop" data-log="drop" data-entry="0" aria-label="Remove the update from 7 Dec · 9:00">${icon('close', 14)}</button></li></ul>`
       + '<p class="sc-tools"><button type="button" class="b-second" data-stage-rename="1" aria-label="Rename Shoot">Rename</button><button type="button" class="b-second sc-remove" data-stage-remove="1">Remove</button></p></li>');
     expect(html).toContain('<span class="sc-when">1 Dec to 6 Dec</span></div>'); // a past stage: its dates, no plus

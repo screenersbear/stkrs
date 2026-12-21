@@ -54,7 +54,7 @@ for (const where of ['/', '/?phone']) {
     await page.locator('.ask [data-ask="no"]', { hasText: 'Cancel' }).click();
     await expect(page.locator('.ask')).toHaveCount(0);
     await expect(page.locator('#view-wall .card')).toHaveCount(cards);
-    await highlight(page, 'long writing');
+    await expect(page.locator('.take-plus')).toBeVisible(); // the words are still highlighted, so the plus is back
     await page.locator('.take-plus').click();
     await page.locator('.ask [data-ask-pick="page"]').click();
     await expect(page.locator('#toast')).toContainText('Made a page');
