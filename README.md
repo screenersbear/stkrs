@@ -47,6 +47,8 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   this by `node bin/where-it-started.mjs [--notes ~/Documents/STKRS] [--yes]`. In the files: the project is its own note file
   (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
   `project: <its id>`. A note whose project is gone shows on the main wall again.
+  A project can sit inside another (`ui/logic/nest.mjs`), as deep as he likes: its folder shows on that project's wall,
+  its own file has the same `project:` line, and Back goes up one.
 - **The notebook.** Inside a project, the Wall / Notebook switch at the top shows it as stickers or as a notebook: its
   pinned pages first under "Pinned", then its pages (words, updates, date), then the stickers that are not pages yet. Each project remembers its view. On
   the Mac the page opens beside the list and New page starts one; on the phone the jot bar starts a page.

@@ -13,8 +13,8 @@ import { onWall } from './scrap-format.mjs';
 import { grownPages } from './grow.mjs';
 import { phasesNow, threadFeet } from './thread.mjs';
 import { isClosed } from './became.mjs';
-import { projectCardHtml, projectRowHtml } from './project-html.mjs';
-import { isProject } from './projects.mjs';
+import { NEW_INSIDE, projectCardHtml, projectRowHtml } from './project-html.mjs';
+import { isProject, subProjectsOf } from './projects.mjs';
 import { startedHtml } from './notebook.mjs';
 
 // "5 min ago", "Yesterday", "Nov 28".
@@ -72,8 +72,9 @@ const cardsHtml = (name, list, now, more, heading = name) => `<section class="ca
 const rowsHtml = (list, query) => `<section class="card-group earlier" aria-label="Earlier"><h3 class="sh rule">Earlier · ${list.length}</h3><div class="rows">${list.map((s) => rowHtml(s, { query })).join('')}</div></section>`;
 
 // The words when there is nothing to show.
-function emptyWords({ searching, project, archive, shelf }) {
+function emptyWords({ searching, project, archive, shelf, subs }) {
   if (searching) return 'Nothing matches that. Try fewer words.';
+  if (subs) return 'No stickers here yet. Type above to add one.';
   if (project) return 'Nothing in this project yet. Type above to add to it, or use Move in a note.';
   if (archive) return 'Nothing in the archive yet. Open a note and press Archive to put it here.';
   return shelf ? 'Nothing loose on this shelf.' : 'Nothing loose. Type a thought above; it finds its own shelf.';
@@ -95,7 +96,8 @@ export function wallHtml(scraps, { now = Date.now(), paired = true, searching = 
   const more = { query, numbers: numbersOf(all), grown: grownPages(all), feet: threadFeet(all), phases: phasesNow(all), all };
   const notes = live.filter((s) => !isProject(s));
   const head = shelf && !searching && !archive ? shelfHeadHtml(shelf, notes.length) : '';
-  const row = project ? startedHtml(project, all) : !shelf && !searching && !archive ? projectRowHtml(projectRowOf(live, all), all, { query }) : '';
+  const subs = project && !shelf ? projectRowOf(subProjectsOf(all, project.id).filter(onWall), all) : []; // the projects inside it
+  const row = project ? startedHtml(project, all) + (subs.length ? projectRowHtml(subs, all) : shelf ? '' : NEW_INSIDE) : !shelf && !searching && !archive ? projectRowHtml(projectRowOf(live, all), all, { query }) : '';
   const tail = `${keyHtml()}${halftoneHtml(every)}`;
   if (searching || archive) {
     if (!live.length) return `${note}${only}<p class="wall-empty">${emptyWords({ searching, archive })}</p>`;
@@ -104,7 +106,7 @@ export function wallHtml(scraps, { now = Date.now(), paired = true, searching = 
     const loose = live.filter((s) => !s.pinned);
     return `${note}${only}${found}${pinned.length ? cardsHtml('Pinned', pinned, now, more) : ''}${loose.length ? cardsHtml(archive ? 'Archived' : 'Loose', loose, now, more) : ''}${tail}`;
   }
-  if (!notes.length) return `${note}${row}${head}<p class="wall-empty">${emptyWords({ project, shelf })}</p>`;
+  if (!notes.length) return `${note}${row}${head}<p class="wall-empty">${emptyWords({ project, shelf, subs: subs.length })}</p>`;
   const { recent, earlier } = sectionsOf(notes, now);
   const count = `${notes.length} ${notes.length === 1 ? 'sticker' : 'stickers'}`;
   const heading = shelf ? '' : project ? `${count} · last 2 weeks` : 'Loose · last 2 weeks';

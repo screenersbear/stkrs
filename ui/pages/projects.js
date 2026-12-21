@@ -14,8 +14,9 @@ const root = document.documentElement;
 
 // The band and the wall for the project open now (null: the main wall). onBack, onSettings: its two buttons.
 // view: 'wall' or 'notebook'; onView(view): the switch pressed.
+// parent: the project it is inside, or null.
 // onStage({ life, add, pick }): the stage path pressed (9C): open Life, New stage, or one stage only (an index).
-export function showProject(project, { capture, onBack, onSettings, view = 'wall', onView = () => {}, onStage = () => {} }) {
+export function showProject(project, { capture, onBack, onSettings, view = 'wall', onView = () => {}, onStage = () => {}, parent = null }) {
   const head = document.getElementById('project-head');
   // On the phone the head takes the top bar's place (as drawn); on the Mac it sits over the jot bar.
   const home = root.classList.contains('phone') ? document.querySelector('.win-bar') : document.querySelector('.top-band');
@@ -25,7 +26,7 @@ export function showProject(project, { capture, onBack, onSettings, view = 'wall
     root.dataset.project = project.id;
     root.style.setProperty('--project-wall', wallColorOf(project).hex);
     root.dataset.book = view;
-    head.innerHTML = projectHeadHtml(project, view, { mac: !root.classList.contains('phone') });
+    head.innerHTML = projectHeadHtml(project, view, { mac: !root.classList.contains('phone'), parent });
     head.onclick = (event) => {
       const nb = event.target.closest('.nb-tab[data-nb]');
       if (nb) return onView(nb.dataset.nb);
@@ -61,11 +62,12 @@ async function saveAll(list, ctx) {
 
 // New project (the dashed folder that ends the Projects row): asks only for a name, then opens the empty project, ready
 // for its first sticker (mockup 12). onOpen(id): shows the project's wall.
-export async function makeProject(ctx, onOpen) {
-  const named = await ask({ title: 'New project', words: 'Only a name. It opens empty, ready for its first sticker.',
+// inside: the project whose wall it was pressed on, or null (the main wall); the new one starts in it.
+export async function makeProject(ctx, onOpen, inside = null) {
+  const named = await ask({ title: 'New project', words: `Only a name. It ${inside ? `goes inside ${nameOf(inside)} and ` : ''}opens empty, ready for its first sticker.`,
     field: { label: 'Name', placeholder: 'A name for the project', most: MOST_TITLE, oneLine: true }, yes: 'Start project', no: 'Not now' });
   if (!named.ok || !named.text) return;
-  const project = newProject(named.text, { date: ctx.now(), from: ctx.from });
+  const project = newProject(named.text, { date: ctx.now(), from: ctx.from, project: inside?.id });
   if (await saveAll([project], ctx)) onOpen(project.id);
 }
 
@@ -111,6 +113,7 @@ export function openProjectSettings(project, ctx, onGone, how = {}) {
     if (act === 'save') return save();
     if (act === 'no') return close();
     if (act === 'delete') { close(); return import('./project-acts.js').then((m) => m.deleteProject(project, ctx, onGone)); }
+    if (act === 'move') { close(); return import('./project-acts.js').then((m) => m.moveProject(project, ctx)); }
     if (act === 'archive') { close(); return archiveProject(project, ctx, onGone); }
     if (act === 'restore') { close(); return restoreProject(project, ctx); }
     return undefined;

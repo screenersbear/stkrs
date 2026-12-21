@@ -3,6 +3,8 @@
 // light color of its wall. Each sticker inside says so in its own header (`project: <the project's id>`), so every
 // note stays one plain file that any notes app and Mother still read. Stickers in a project leave the main wall and
 // keep their shelf, kind, pin and order. A note whose project is gone shows on the main wall again: no note is lost.
+// A project can sit inside another (Starky, 2026-12-21: "allow nest of projects in wall"): its own file then has the
+// same `project:` line, and its folder shows on that project's wall instead of the main one (ui/logic/nest.mjs moves it).
 // Pure; ui/pages/projects.js does the presses.
 import { newId } from './ids.mjs';
 import { onWall } from './scrap-format.mjs';
@@ -25,9 +27,27 @@ export const MOST_DESCRIPTION = 500;
 export const isProject = (scrap) => scrap?.kind === 'project';
 export const wallColorOf = (project) => WALL_COLORS.find((c) => c.id === project?.wallColor) ?? WALL_COLORS[0];
 
-// His projects, A to Z by name.
+// The projects a scrap is inside, the nearest first: [] on the main wall. Two projects that say they are inside each
+// other (two devices moved them at once) count as inside nothing, so neither can disappear.
+export function parentsOf(scrap, scraps) {
+  const up = [];
+  const next = (s) => (scraps ?? []).find((p) => p.id === s?.project && isProject(p));
+  for (let at = next(scrap); at && !up.includes(at); at = next(at)) {
+    if (at.id === scrap.id) return [];
+    up.push(at);
+  }
+  return up;
+}
+
+// The projects right inside this one, archived ones too.
+export const subProjectsOf = (scraps, id) => (scraps ?? []).filter((s) => id && s.project === id && isProject(s) && parentsOf(s, scraps).length);
+
+// Everything in a project, all the way down: its stickers, its projects, and theirs.
+export const allInside = (scraps, id) => [...projectWallOf(scraps, id), ...subProjectsOf(scraps, id).flatMap((p) => [p, ...allInside(scraps, p.id)])];
+
+// His projects, A to Z by name, without the ones put away (archived, or inside one that is).
 export function projectsOf(scraps) {
-  return (scraps ?? []).filter((s) => isProject(s) && onWall(s)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  return (scraps ?? []).filter((s) => isProject(s) && [s, ...parentsOf(s, scraps)].every(onWall)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 }
 export const nameOf = (project) => project?.title || 'A project';
 
@@ -42,10 +62,10 @@ export function projectToOpen(scrap, scraps) {
 // so a note pointing at one that is gone counts as loose.
 const liveIds = (scraps) => new Set((scraps ?? []).filter(isProject).map((p) => p.id));
 
-// The main wall's scraps: everything not inside a project (the project cards themselves included).
+// The main wall's scraps: everything not inside a project (the folders of projects inside no other included).
 export function mainWallOf(scraps) {
   const live = liveIds(scraps);
-  return (scraps ?? []).filter((s) => !live.has(s.project));
+  return (scraps ?? []).filter((s) => !live.has(s.project) || (isProject(s) && !parentsOf(s, scraps).length));
 }
 
 // A project's own wall: its stickers, archived ones too (the wall shows only the loose ones).
@@ -72,11 +92,11 @@ export function descriptionOf(project, scraps) {
   return lines.filter((l) => l && !same(l)).join(' · ');
 }
 
-// A new, empty project. name: what he typed. place: where its card goes on the main wall (the top unless told).
-export function newProject(name, { date, random = Math.random, from = 'mac', place = null, pinned = false, wallColor = 'mint' }) {
+// A new, empty project. project: the id of the one it starts inside, if any. name: what he typed. place: where its card goes on the main wall (the top unless told).
+export function newProject(name, { date, random = Math.random, from = 'mac', place = null, pinned = false, wallColor = 'mint', project = '' }) {
   const at = date.toISOString();
   return { id: newId(date, random), made: at, changed: at, kind: 'project', title: tidyTitle(name) || 'A project', shelf: '', sortedBy: 'you',
-    pinned, movedOn: '', archived: '', became: [], becameNote: '', from, place, project: '', wallColor, files: [], captions: {}, text: '' };
+    pinned, movedOn: '', archived: '', became: [], becameNote: '', from, place, project, wallColor, files: [], captions: {}, text: '' };
 }
 
 // The scrap put in a project (id) or taken out of one (''). Unchanged when it is already there. A pin to the old
@@ -86,9 +106,11 @@ export function inProject(scrap, id, now) {
   return { ...scrap, project: id || '', stage: null, changed: now };
 }
 
-// "Put its stickers back on the main wall": every sticker in it, out of it (the project card itself then goes).
+// What is in a project, out of it before it goes: its stickers and its projects move up to where it was itself (the
+// project it is inside, or the main wall).
 export function scatter(scraps, id, now) {
-  return projectWallOf(scraps, id).map((s) => inProject(s, '', now));
+  const to = parentsOf((scraps ?? []).find((s) => s.id === id), scraps)[0]?.id ?? '';
+  return [...projectWallOf(scraps, id).map((s) => inProject(s, to, now)), ...subProjectsOf(scraps, id).map((s) => ({ ...s, project: to, changed: now }))];
 }
 
 // The project after his settings: name, description and wall color (its log kept as it is). Unchanged when nothing

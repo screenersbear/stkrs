@@ -41,11 +41,15 @@ html.phone .folder-new .ring-btn { width: 44px; height: 44px; }
 .folder-new .ring-btn { width: 52px; height: 52px; }
 .folder-new:hover .ring-btn { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
+/* A project with no projects in it yet: the button that starts one, where their row would be. */
+.new-inside { margin: 16px var(--gut) 14px; }
+
 /* The head of a project's wall: back, "Project" over its name, settings. */
 .project-head { display: flex; align-items: center; gap: 12px; padding: 0 0 14px; }
 .project-head[hidden] { display: none; }
 .project-name { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; cursor: text; }
-.project-name b { max-width: 100%; }
+.project-name b, .project-name .sh { max-width: 100%; }
+.project-name .sh { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-name b { font: 700 calc(17px + var(--plus))/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.phone[data-project] .win-bar > :not(.project-head) { display: none; }
 html.phone .win-bar > .project-head { flex: 1; min-width: 0; padding: 0; }

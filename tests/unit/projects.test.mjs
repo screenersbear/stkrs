@@ -144,11 +144,12 @@ describe('in the files', () => {
     expect(text).not.toContain('wall_color');
     expect(readScrap(text).project).toBe(P);
   });
-  it("a project's own file keeps its color, and no project line of its own", () => {
+  it("a project's own file keeps its color, and since 2026-12-21 the project it is inside", () => {
     const text = writeScrap(project({ wallColor: 'Peach', project: '20261201-100000-aaaa', text: 'an app' }));
     expect(text).toContain('\nkind: project\ntitle: Summoning sickness\n');
-    expect(text).toContain('\nproject:\nwall_color: peach\nfiles:');
-    expect(readScrap(text)).toMatchObject({ kind: 'project', wallColor: 'peach', text: 'an app', project: '' });
+    expect(text).toContain('\nproject: 20261201-100000-aaaa\nwall_color: peach\nfiles:');
+    expect(writeScrap(project({ wallColor: 'peach' }))).toContain('\nproject:\nwall_color: peach\nfiles:');
+    expect(readScrap(text)).toMatchObject({ kind: 'project', wallColor: 'peach', text: 'an app', project: '20261201-100000-aaaa' });
   });
   it("a project's stages: one line after its color, read back the same; none, no line", () => {
     const stages = [{ name: 'Idea', start: '2026-11-21T09:00:00.000Z' }, { name: 'With Code', start: '2026-12-08T10:00:00.000Z' }];
