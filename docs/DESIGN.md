@@ -135,7 +135,12 @@ behind the cards, a big dot cropped at each card's corner.
    turns a line, points or a checklist into a page in place (same file, same card, the writing untouched; its log starts
    "Started as a line: <first line>" on the day it was made) and writes a dated "Next phase: a newsletter" line where the
    phase's part starts. The path reads Idea, then each phase kept, the last with chartreuse behind its name and "NOW"
-   under it; those dots are not links. The log reads in parts like a project's stages, newest first: "PHASE 2 · NOW",
+   under it; those dots do not open anything: pressing one asks under the path "Not a video after all?" / "Take Video off
+   this page's path. Every update in its log stays." with "Take off Video" (main) and "Keep it" (second) (Starky,
+   2026-12-21: "there needs to be a way to undo that"). Keep it here, its own page and taking a phase off each end with
+   a line that has Undo: right after Keep it here, Undo puts the note back exactly as it was (a line is a line again)
+   while nothing has been written since, otherwise it takes the phase off; Undo after its own page removes the new page
+   and the first page's mark and link (`unlinkPage`). The log reads in parts like a project's stages, newest first: "PHASE 2 · NOW",
    the name, "SINCE 13 DEC", the update bar and that part's updates; then "PHASE 1", "Idea", its dates and updates.
    An update sits in the part current when it was written. Pressing a picked phase takes it off: its line goes and its
    part folds into the one before, every update kept; it stays a page. Old "Just mark it" marks count as kept here (a
@@ -332,6 +337,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   crimson); checklist ticks (rings); "N done" and "Edit it all as text" folds (switch capitals); writing tools
   Heading / Bullet / Checkbox / Bold / Italic (switch capitals); Writing / Log (switch); the phase path's dots (links)
   and its Next phase ring (ring); phase picks (choices); "Keep it here" (main) and "Give the shoot its own page" (second);
+  a kept phase's dot on the path (link, asks); "Take off Video" (main) and "Keep it" (second);
   the stage offer's "Start Shoot stage" (main) and "Not now" (second); a log update's x and the bar's clip and plus
   (rings); a file's name (link) and Remove (second); Usual size (second).
 - **Move:** "Start a project from this" (ring with its words beside it); stage, shelf, kind and project rows (choices as
