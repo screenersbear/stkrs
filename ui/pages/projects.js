@@ -3,11 +3,11 @@
 // name and its settings in the band, and the jot bar reading "Add to this project". Making one: the New project folder
 // at the end of the main wall's Projects row, or the Project ring on a note (ui/pages/page-acts.js). Nothing is dragged (handoff 9A).
 // ctx: { all() -> every scrap, save(scrap), remove(id), now() -> Date, from: 'phone' or 'mac', render() }
-import { archiveProject, restoreProject } from './stages.js';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { inProject, isProject, nameOf, newProject, wallColorOf, withSettings } from '../logic/projects.mjs';
 import { projectHeadHtml, projectSettingsHtml, updateCaption } from '../logic/project-html.mjs';
+import { stageHeadHtml } from '../logic/stage-html.mjs';
 import { MOST_TITLE } from '../logic/titles.mjs';
 
 const root = document.documentElement;
@@ -15,8 +15,9 @@ const root = document.documentElement;
 // The band and the wall for the project open now (null: the main wall). onBack, onSettings: its two buttons.
 // view: 'wall' or 'notebook'; onView(view): the switch pressed.
 // parent: the project it is inside, or null.
-// onStage({ life, add, pick }): the stage path pressed (9C): open Life, New stage, or one stage only (an index).
-export function showProject(project, { capture, onBack, onSettings, view = 'wall', onView = () => {}, onStage = () => {}, parent = null }) {
+// stage: { here, holds }, the stage he is on. onStage({ life, add, pick }): the stage line pressed (29): open the Stages tab,
+// New stage, or go to a stage (an index).
+export function showProject(project, { capture, onBack, onSettings, view = 'wall', onView = () => {}, onStage = () => {}, parent = null, stage = {} }) {
   const head = document.getElementById('project-head');
   // On the phone the head takes the top bar's place (as drawn); on the Mac it sits over the jot bar.
   const home = root.classList.contains('phone') ? document.querySelector('.win-bar') : document.querySelector('.top-band');
@@ -26,7 +27,8 @@ export function showProject(project, { capture, onBack, onSettings, view = 'wall
     root.dataset.project = project.id;
     root.style.setProperty('--project-wall', wallColorOf(project).hex);
     root.dataset.book = view;
-    head.innerHTML = projectHeadHtml(project, view, { mac: !root.classList.contains('phone'), parent });
+    head.innerHTML = projectHeadHtml(project, view, { mac: !root.classList.contains('phone'), parent, stage });
+    fitStageLine(head);
     head.onclick = (event) => {
       const nb = event.target.closest('.nb-tab[data-nb]');
       if (nb) return onView(nb.dataset.nb);
@@ -46,7 +48,34 @@ export function showProject(project, { capture, onBack, onSettings, view = 'wall
     root.style.removeProperty('--project-wall');
     head.innerHTML = '';
   }
-  capture.setHint(!project ? '' : view === 'notebook' ? 'New page' : 'Add to this project', project ? updateCaption(project) : '');
+  capture.setHint(!project ? '' : view === 'notebook' ? 'New page' : 'Add to this project', project ? updateCaption(project, stage.here) : '');
+}
+
+// The Mac's stage line takes the room there is: every name beside its dot; or only the name he is on; or, in a narrow or
+// Small window, a row of its own under the project's name. Fitted again when the head changes width (the sidebar hidden).
+const LEAST_NAME = 96; // px the name needs to read as a name
+function fitStageLine(head) {
+  const line = head.querySelector('.stage-line');
+  if (!line || root.classList.contains('phone')) return;
+  const over = () => line.scrollWidth > line.clientWidth + 8; // the plus has a press area 7px past its ring
+  head.classList.remove('under');
+  line.classList.add('named');
+  if (over()) line.classList.remove('named');
+  if (!line.classList.contains('named') && (over() || line.firstElementChild.clientWidth < LEAST_NAME)) head.classList.add('under');
+  if (head.watched || !window.ResizeObserver) return;
+  let width = head.clientWidth;
+  head.watched = new ResizeObserver(() => {
+    if (head.clientWidth === width) return;
+    width = head.clientWidth;
+    fitStageLine(head);
+  });
+  head.watched.observe(head);
+}
+
+// Over a project's stickers, on the wall or in the notebook's list: how many are in this stage (or in all of them).
+export function showStageHead(el, project, count, how) {
+  el.querySelector('.stage-head')?.remove();
+  el.querySelector('.card-group, .wall-empty, .shelf-head, .nb-index > h3')?.insertAdjacentHTML('beforebegin', stageHeadHtml(project, count, how));
 }
 
 // Saves each scrap in turn; gives false (and says why) when one could not be saved.
@@ -60,15 +89,20 @@ async function saveAll(list, ctx) {
   }
 }
 
-// New project (the dashed folder that ends the Projects row): asks only for a name, then opens the empty project, ready
-// for its first sticker (mockup 12). onOpen(id): shows the project's wall.
+// New project (the dashed folder that ends the Projects row): asks for a name, then opens the empty project with
+// Name its stages over it (item 29). onOpen(id): shows the project's wall.
 // inside: the project whose wall it was pressed on, or null (the main wall); the new one starts in it.
 export async function makeProject(ctx, onOpen, inside = null) {
-  const named = await ask({ title: 'New project', words: `Only a name. It ${inside ? `goes inside ${nameOf(inside)} and ` : ''}opens empty, ready for its first sticker.`,
-    field: { label: 'Name', placeholder: 'A name for the project', most: MOST_TITLE, oneLine: true }, yes: 'Start project', no: 'Not now' });
+  const named = await ask({ title: 'New project', words: `Its name first${inside ? `; it goes inside ${nameOf(inside)}` : ''}. Then its stages, if you want to plan them.`,
+    field: { label: 'Name', placeholder: 'A name for the project', most: MOST_TITLE, oneLine: true }, yes: 'Next', no: 'Not now' });
   if (!named.ok || !named.text) return;
   const project = newProject(named.text, { date: ctx.now(), from: ctx.from, project: inside?.id });
-  if (await saveAll([project], ctx)) onOpen(project.id);
+  if (!(await saveAll([project], ctx))) return;
+  onOpen(project.id);
+  const { nameStages } = await import('./name-stages.js'); // item 29: its stages, over the new project
+  if (await nameStages(project, ctx)) return;
+  onOpen(inside?.id ?? ''); // Cancel: no project after all
+  await ctx.remove(project.id);
 }
 
 // Move in an open note (data-into): a project's id puts it in, '' takes it back to the main wall. (A new
@@ -114,8 +148,8 @@ export function openProjectSettings(project, ctx, onGone, how = {}) {
     if (act === 'no') return close();
     if (act === 'delete') { close(); return import('./project-acts.js').then((m) => m.deleteProject(project, ctx, onGone)); }
     if (act === 'move') { close(); return import('./project-acts.js').then((m) => m.moveProject(project, ctx)); }
-    if (act === 'archive') { close(); return archiveProject(project, ctx, onGone); }
-    if (act === 'restore') { close(); return restoreProject(project, ctx); }
+    if (act === 'archive') { close(); return import('./stages.js').then((m) => m.archiveProject(project, ctx, onGone)); }
+    if (act === 'restore') { close(); return import('./stages.js').then((m) => m.restoreProject(project, ctx)); }
     return undefined;
   });
   panel.querySelector('#set-name').focus();

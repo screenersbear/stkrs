@@ -2,7 +2,7 @@
 // economical"): one row in the Mac's notebook however narrow its column, each word centered close under its ring. The
 // wall's section titles once pushed the words down and to the right. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { jot, started } from './_helpers.mjs';
+import { jot, started, skipStages } from './_helpers.mjs';
 
 const row = (page) => page.locator('.sheet .acts').evaluate((acts) => ({
   tops: new Set([...acts.querySelectorAll('.ring-btn')].map((b) => Math.round(b.getBoundingClientRect().top))).size,
@@ -22,6 +22,7 @@ for (const width of [900, 1440, 1920]) {
     await page.locator('#view-wall [data-new-project]').click();
     await page.keyboard.type('Made-up zine');
     await page.keyboard.press('Enter');
+    await skipStages(page);
     await jot(page, 'Cover ideas\nthree made-up covers', { asPage: true });
     await page.locator('.nb-tab[data-nb="notebook"]').click();
     await page.locator('.nb-page').first().click();

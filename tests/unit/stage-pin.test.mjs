@@ -1,17 +1,19 @@
-// MOVE TO A STAGE (handoff item 13): a note or page pinned to one of its project's stages sits there whatever its date.
+// WHICH STAGE A THING IS IN (handoff items 13 and 29): a note or page says its stage in its file and sits there whatever its
+// date; one from before item 29 says none and sits where its date puts it. Move puts it in another by hand.
 // Made-up projects and notes only.
 import { describe, expect, it } from 'vitest';
 import { stageMoveHtml } from '../../ui/logic/stage-html.mjs';
 import { columnOf } from '../../ui/logic/stage-column.mjs';
-import { addStage, fixPins, idsInStage, pinnedAt, pinTo, removeStage, renameStage, stageOfThing } from '../../ui/logic/stages.mjs';
+import { homeOf, idsInStage, pinnedAt, stageOfThing } from '../../ui/logic/stages.mjs';
+import { addStage, fixPins, pinTo, renameStage } from '../../ui/logic/stage-changes.mjs';
 import { inProject } from '../../ui/logic/projects.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { readScrap as parse, writeScrap as serialize, tidy } from '../../ui/logic/scrap-format.mjs';
 
 const T = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h)).toISOString();
 const P0 = tidy({ id: '20261201-090000-proj', kind: 'project', title: 'Made-up', made: T(1), text: '' });
-const P = addStage(addStage(P0, 'Shoot', T(5)), 'Creation', T(9)); // Idea from 1 Dec, Shoot from 5 Dec, Creation from 9 Dec
-const [IDEA, SHOOT, MAKE] = P.stages;
+const P = addStage(addStage(P0, 'Shoot', T(5)), 'Creation', T(9)); // Started from 1 Dec, Shoot from 5 Dec, Creation from 9 Dec
+const [FIRST, SHOOT, MAKE] = P.stages;
 const note = (id, d, more = {}) => tidy({ id: `2026120${d}-090000-${id}`, kind: 'page', made: T(d), changed: T(d), project: P.id, shelf: 'Video', text: `Made-up ${id}`, ...more });
 
 describe('the stage line in the file', () => {
@@ -40,54 +42,61 @@ describe('pinnedAt and stageOfThing', () => {
     expect(pinnedAt(note('aaaa', 6, { stage: { name: 'Gone', start: T(20) } }), P.stages)).toBe(-1);
     expect(pinnedAt(undefined, P.stages)).toBe(-1);
   });
-  it('a pin wins over the date; with none the date stands', () => {
-    const notes = new Map([['a', note('aaaa', 2, { stage: MAKE })], ['b', note('bbbb', 2)]]);
-    expect(stageOfThing({ id: 'a' }, 0, P.stages, notes)).toBe(2);
-    expect(stageOfThing({ id: 'b' }, 0, P.stages, notes)).toBe(0);
-    expect(stageOfThing({}, 1, P.stages, notes)).toBe(1);
+  it('the stage it says wins over its date; with none the date stands', () => {
+    const a = note('aaaa', 2, { stage: MAKE });
+    const b = note('bbbb', 6);
+    expect(homeOf(a, P)).toBe(2);
+    expect(homeOf(b, P)).toBe(1);
+    expect(homeOf(note('oldd', 6, { made: '2026-11-01T09:00:00.000Z' }), P)).toBe(0); // from before the project
+    const notes = new Map([[a.id, a], [b.id, b]]);
+    expect(stageOfThing({ id: a.id, kind: 'page', at: 0 }, P, notes)).toBe(2);
+    expect(stageOfThing({ id: b.id, kind: 'page', at: 0 }, P, notes)).toBe(1);
+  });
+  it("a page's updates go with the page when it says its stage, or since item 29; older ones stay by date", () => {
+    const a = note('aaaa', 2, { stage: SHOOT });
+    const b = note('bbbb', 2);
+    const notes = new Map([[a.id, a], [b.id, b]]);
+    const upd = (id, at) => stageOfThing({ id, kind: 'update', at: Date.parse(at) }, P, notes);
+    expect(upd(a.id, T(12))).toBe(1);
+    expect(upd(b.id, T(12))).toBe(2); // by its date
+    expect(upd(b.id, '2026-12-22T23:59:00.000Z')).toBe(2);
+    expect(upd(b.id, '2026-12-23T00:00:00.000Z')).toBe(0); // with its page
+  });
+  it("the project's own update: the stage it says, else its date, else the last", () => {
+    const own = (at, stage) => stageOfThing({ entry: { stage }, at }, P, new Map());
+    expect(own(Date.parse(T(10)), FIRST)).toBe(0);
+    expect(own(Date.parse(T(6)))).toBe(1);
+    expect(own(Date.parse(T(6)), { name: 'Gone', start: T(20) })).toBe(1);
+    expect(own(NaN)).toBe(2);
+    expect(own(Date.parse(MAKE.start) - 59999)).toBe(2); // its stamp keeps only the minute
+    expect(own(Date.parse(MAKE.start) - 60000)).toBe(1);
   });
 });
 
 describe('pinTo', () => {
   const page = note('page', 6);
-  it('pins, with the stage as in the project file', () => expect(pinTo(page, MAKE, T(10))).toMatchObject({ stage: MAKE, changed: T(10) }));
-  it('By date takes it off', () => expect(pinTo(note('page', 6, { stage: MAKE }), null, T(10)).stage).toBeNull());
+  it('moves it, with the stage as in the project file', () => expect(pinTo(page, MAKE, T(10))).toMatchObject({ stage: MAKE, changed: T(10) }));
   it('the same again changes nothing', () => {
-    expect(pinTo(page, null, T(10))).toBe(page);
     const pinned = note('page', 6, { stage: MAKE });
     expect(pinTo(pinned, MAKE, T(10))).toBe(pinned);
   });
   it('a new name for the same stage is written', () => expect(pinTo(note('page', 6, { stage: MAKE }), { ...MAKE, name: 'Made' }, T(10)).stage.name).toBe('Made'));
-  it('a stage that does not read pins nothing', () => expect(pinTo(page, { name: '', start: 'x' }, T(10)).stage).toBeNull());
+  it('another stage of the same name is another stage', () => expect(pinTo(note('page', 6, { stage: MAKE }), { ...MAKE, start: T(11) }, T(10)).stage.start).toBe(T(11)));
+  it('no stage, or one that does not read, changes nothing', () => {
+    expect(pinTo(page, null, T(10))).toBe(page);
+    expect(pinTo(page, { name: '', start: 'x' }, T(10))).toBe(page);
+  });
 });
 
-describe('fixPins', () => {
+describe('fixPins, after a stage got a new name', () => {
   const a = note('aaaa', 2, { stage: MAKE });
   const b = note('bbbb', 6, { stage: SHOOT });
-  const c = note('cccc', 6);
-  const all = [P, a, b, c, note('else', 3, { project: '20261201-090000-othr', stage: MAKE })];
-  it('a rename rewrites the name in the pinned notes', () => {
-    const next = renameStage(P, 2, 'Made', T(11));
-    expect(fixPins(all, P.id, P.stages, next.stages, T(11))).toEqual([{ ...a, stage: { name: 'Made', start: MAKE.start }, changed: T(11) }]);
+  const all = [P, a, b, note('cccc', 6), note('else', 3, { project: '20261201-090000-othr', stage: MAKE })];
+  it('rewrites the name in the notes that say that stage, and in no others', () => {
+    expect(fixPins(all, renameStage(P, 2, 'Made', T(11)), T(11))).toEqual([{ ...a, stage: { name: 'Made', start: MAKE.start }, changed: T(11) }]);
   });
-  it('removing a stage unpins what was pinned to it, and keeps the rest in theirs', () => {
-    const next = removeStage(P, 1, T(11));
-    expect(fixPins(all, P.id, P.stages, next.stages, T(11), 1)).toEqual([{ ...b, stage: null, changed: T(11) }]);
-  });
-  it('removing the first: the next one takes its start, and its notes follow', () => {
-    const next = removeStage(P, 0, T(11));
-    const fixed = fixPins(all, P.id, P.stages, next.stages, T(11), 0);
-    expect(fixed).toEqual([{ ...b, stage: { name: 'Shoot', start: IDEA.start }, changed: T(11) }]);
-  });
-  it('down to one stage: every pin goes', () => {
-    const one = removeStage(removeStage(P, 2, T(11)), 1, T(11));
-    expect(fixPins(all, P.id, P.stages, one.stages, T(11), 1).map((n) => n.stage)).toEqual([null, null]);
-  });
-  it('a pin to a stage already gone goes back to its date', () => {
-    const stale = note('oldd', 2, { stage: { name: 'Gone', start: T(20) } });
-    expect(fixPins([stale], P.id, P.stages, P.stages, T(11))).toEqual([{ ...stale, stage: null, changed: T(11) }]);
-  });
-  it('nothing to fix, or no scraps', () => { expect(fixPins([c], P.id, P.stages, P.stages, T(11))).toEqual([]); expect(fixPins(null, P.id, [], [], T(11))).toEqual([]); });
+  it('leaves a note whose stage is gone alone', () => expect(fixPins([note('oldd', 2, { stage: { name: 'Gone', start: T(20) } })], P, T(11))).toEqual([]));
+  it('nothing to fix, or no scraps', () => { expect(fixPins(all, P, T(11))).toEqual([]); expect(fixPins(null, P, T(11))).toEqual([]); });
 });
 
 describe('where a pinned page shows', () => {
@@ -116,21 +125,16 @@ describe('where a pinned page shows', () => {
 
 describe('stageMoveHtml', () => {
   const projects = [P];
-  it('By date first, then the stages newest first; where it sits by date says so', () => {
+  it('the stages first to last, the one it is in marked, said or by its date', () => {
+    const rows = (html) => [...html.matchAll(/data-pin-stage="([^"]*)" aria-pressed="(\w+)">.*?<span>([^<]+)<\/span>/g)].map((m) => [m[3], m[2]]);
     const html = stageMoveHtml(note('page', 6), projects);
     expect(html).toContain('<h3 class="sh move-sh">Project stage</h3>');
-    expect([...html.matchAll(/data-pin-stage="([^"]*)" aria-pressed="(\w+)">.*?<span>([^<]+)<\/span>/g)].map((m) => [m[3], m[2]]))
-      .toEqual([['By date', 'true'], ['Creation', 'false'], ['Shoot', 'false'], ['Idea', 'false']]);
-    expect(html).toMatch(/<span>Shoot<\/span><small class="pin-why">here by date<\/small>/);
-  });
-  it('pinned: its stage marked, no by-date hint', () => {
-    const html = stageMoveHtml(note('page', 6, { stage: MAKE }), projects);
-    expect(html).toContain(`data-pin-stage="${MAKE.start}" aria-pressed="true"`);
-    expect(html).toContain('data-pin-stage="" aria-pressed="false"');
-    expect(html).not.toContain('pin-why');
+    expect(rows(html)).toEqual([['Started', 'false'], ['Shoot', 'true'], ['Creation', 'false']]);
+    expect(rows(stageMoveHtml(note('page', 6, { stage: MAKE }), projects))).toEqual([['Started', 'false'], ['Shoot', 'false'], ['Creation', 'true']]);
+    expect(html).toContain(`data-pin-stage="${MAKE.start}"`);
   });
   it('nothing for one stage, the main wall, a project, or no note', () => {
-    expect(stageMoveHtml(note('page', 6), [P0])).toBe(''); expect(stageMoveHtml(note('page', 6), [{ ...P0, stages: [IDEA] }])).toBe('');
+    expect(stageMoveHtml(note('page', 6), [P0])).toBe(''); expect(stageMoveHtml(note('page', 6), [{ ...P0, stages: [FIRST] }])).toBe('');
     expect(stageMoveHtml({ ...note('page', 6), project: '' }, projects)).toBe('');
     expect(stageMoveHtml(P, projects)).toBe('');
     expect(stageMoveHtml(null, projects)).toBe('');

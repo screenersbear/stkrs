@@ -62,7 +62,7 @@ export function renderSide(el, ctx) {
 }
 
 // ctx: { scraps (the ones this wall shows), all (every scrap), project (the one whose wall this is, or null), query,
-//   shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onLog(id, update), onNewProject() }.
+//   shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onLog(id, update), onNewProject(), stageOf(project) }.
 // Nothing on the wall is dragged (Starky, 2026-12-08: "let's leave the dragging altogether"): Move in a note does it.
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
@@ -71,7 +71,7 @@ export function renderWall(el, ctx) {
   const kept = el.scrollTop;
   const line = el.querySelector('.card-log'); // a card's open update line, kept into the new card
   const back = keepFocus(el);
-  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, all: ctx.all ?? ctx.scraps, archive: ctx.archive, project: ctx.project });
+  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, all: ctx.all ?? ctx.scraps, archive: ctx.archive, project: ctx.project, stageOf: ctx.stageOf });
   if (line) el.querySelector(`.card[data-id="${line.dataset.for}"]`)?.append(line);
   packCards(el, ctx.phone);
   back();
@@ -85,7 +85,7 @@ export function renderWall(el, ctx) {
     if (all) return ctx.onFilter(all.dataset.filter);
     const pin = event.target.closest('[data-pin]'); // pins or unpins without opening the note
     if (pin) return ctx.onPin(pin.dataset.pin);
-    const grown = event.target.closest('.card-grown, .started [data-open]'); // the folded corner, Where it started (26)
+    const grown = event.target.closest('.card-grown, .tag[data-open]'); // the folded corner, Where it started (26)
     if (grown) return ctx.onOpen(grown.dataset.open);
     // A page's ring plus opens "Add an update" on the card; presses inside that line stay there.
     const add = event.target.closest('[data-log-add]');

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, addStage, dayOf, idsInStage, removeStage, renameStage, spanWords, stageAt, stageShown, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages, usedNames } from '../../ui/logic/stages.mjs';
+import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, dayOf, homeOf, idsInStage, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages } from '../../ui/logic/stages.mjs';
+import { addStage, plannedStages, renameStage, usedNames } from '../../ui/logic/stage-changes.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 
 // Made-up projects and notes only.
@@ -50,21 +51,26 @@ describe('stagesLine and stagesFrom', () => {
 });
 
 describe('addStage', () => {
-  it('the first one also makes Idea, from when the project began', () => {
+  it('the first one also makes Started, from when the project began', () => {
     const next = addStage(P, 'Mockups', T(6));
     expect(next.stages).toEqual([{ name: FIRST_STAGE, start: P.made }, { name: 'Mockups', start: T(6) }]);
     expect(next.changed).toBe(T(6));
   });
   it('a later one starts now, after the others', () => {
     const two = addStage(addStage(P, 'Mockups', T(6)), 'Building', T(8));
-    expect(two.stages.map((s) => s.name)).toEqual(['Idea', 'Mockups', 'Building']);
+    expect(two.stages.map((s) => s.name)).toEqual(['Started', 'Mockups', 'Building']);
   });
-  it('does nothing with no name, no project, or a start not after the last', () => {
+  it('does nothing with no name, no project, or 30 stages already', () => {
     expect(addStage(P, '  ', T(6))).toBe(P);
     expect(addStage(null, 'Mockups', T(6))).toBe(null);
+    const full = { ...P, stages: plannedStages(Array.from({ length: MOST_STAGES }, (_, i) => `S${i}`), P.made) };
+    expect(addStage(full, 'One more', T(6))).toBe(full);
+    expect(addStage({ ...full, stages: full.stages.slice(1) }, 'One more', T(6)).stages).toHaveLength(MOST_STAGES);
+  });
+  it('always goes last, a millisecond on when the clock is not past the one before', () => {
     const one = addStage(P, 'Mockups', T(6));
-    expect(addStage(one, 'Again', T(6))).toBe(one);
-    expect(addStage(one, 'Earlier', T(5))).toBe(one);
+    expect(addStage(one, 'Again', T(6)).stages[2]).toEqual({ name: 'Again', start: '2026-12-06T09:00:00.001Z' });
+    expect(addStage(one, 'Earlier', T(5)).stages[2]).toEqual({ name: 'Earlier', start: '2026-12-06T09:00:00.001Z' });
   });
 });
 
@@ -85,22 +91,15 @@ describe('renameStage', () => {
   });
 });
 
-describe('removeStage', () => {
-  const three = addStage(addStage(P, 'Mockups', T(6)), 'Building', T(8));
-  it('folds a middle or last one into the one before', () => {
-    expect(removeStage(three, 1, T(9)).stages.map((s) => s.name)).toEqual(['Idea', 'Building']);
-    expect(removeStage(three, 2, T(9)).stages.map((s) => s.name)).toEqual(['Idea', 'Mockups']);
+describe('plannedStages (item 29)', () => {
+  it('the names he typed, in order, each a moment of its own; blank lines left out', () => {
+    expect(plannedStages(['What and why', '  ', ' The look '], T(6))).toEqual([{ name: 'What and why', start: '2026-12-06T09:00:00.000Z' }, { name: 'The look', start: '2026-12-06T09:00:00.001Z' }]);
   });
-  it('the first one folds into the next, which then starts when it did', () => {
-    expect(removeStage(three, 0, T(9)).stages).toEqual([{ name: 'Mockups', start: P.made }, { name: 'Building', start: T(8) }]);
+  it('no names, or none given: no stages', () => {
+    expect(plannedStages(['', ' '], T(6))).toEqual([]);
+    expect(plannedStages(undefined, T(6))).toEqual([]);
   });
-  it('one left is the same as none; a stage not there changes nothing', () => {
-    const two = addStage(P, 'Mockups', T(6));
-    expect(removeStage(two, 1, T(9)).stages).toEqual([]);
-    expect(removeStage(two, 0, T(9)).stages).toEqual([]);
-    expect(removeStage(two, 4, T(9))).toBe(two);
-    expect(removeStage(undefined, 0, T(9))).toBe(undefined);
-  });
+  it('never more than 30', () => expect(plannedStages(Array.from({ length: 40 }, (_, i) => `S${i}`), T(6))).toHaveLength(MOST_STAGES));
 });
 
 describe('stageAt', () => {
@@ -111,6 +110,13 @@ describe('stageAt', () => {
     expect(stageAt(stages, Date.parse(T(9)))).toBe(2);
   });
   it('a moment before them all is the first', () => expect(stageAt(stages, T(1, 2))).toBe(0));
+  it('of stages planned together, the first of them; one made on its own later counts', () => {
+    const planned = plannedStages(['A', 'B', 'C'], T(6));
+    expect(stageAt(planned, T(20))).toBe(0);
+    expect(stageAt([{ name: 'Z', start: T(1) }, ...planned], T(20))).toBe(1);
+    expect(stageAt([...planned, { name: 'D', start: T(8) }], T(20))).toBe(3);
+    expect(stageAt([{ name: 'A', start: '2026-12-06T09:00:00.000Z' }, { name: 'B', start: '2026-12-06T09:00:00.100Z' }], T(20))).toBe(1); // a tenth of a second apart: made by hand
+  });
   it('with no stages, the first', () => expect(stageAt([], T(1))).toBe(0));
 });
 
@@ -124,14 +130,8 @@ describe('usedNames', () => {
   it('none for nothing', () => expect(usedNames(undefined)).toEqual([]));
 });
 
-describe('dayOf and spanWords', () => {
+describe('dayOf', () => {
   it('names the day', () => expect(dayOf('2026-12-06T12:00:00.000Z')).toBe('6 Dec'));
-  it('a finished stage: from, to, and its length', () => {
-    expect(spanWords('2026-12-06T12:00:00.000Z', '2026-12-08T12:00:00.000Z')).toBe('6 Dec to 8 Dec · 2 days');
-    expect(spanWords('2026-12-06T12:00:00.000Z', '2026-12-07T12:00:00.000Z')).toBe('6 Dec to 7 Dec · 1 day');
-    expect(spanWords('2026-12-06T12:00:00.000Z', '2026-12-06T13:00:00.000Z')).toBe('6 Dec to 6 Dec · 0 days');
-  });
-  it('the current one: since', () => expect(spanWords('2026-12-08T12:00:00.000Z', '')).toBe('since 8 Dec'));
 });
 
 describe('thingsOf', () => {
@@ -177,9 +177,13 @@ describe('idsInStage', () => {
     expect([...idsInStage(three, notes, 0)]).toEqual(['20261122-090000-aaaa']);
   });
   it('none during a stage where nothing was added', () => expect([...idsInStage(three, notes, 2)]).toEqual([]));
+  it('a project with no stages has the one, Started, holding everything', () => expect(idsInStage(P, notes, 0).size).toBe(2));
+  it('no scraps: none; a project whose day does not read still puts a note somewhere', () => {
+    expect(idsInStage(three, undefined, 0).size).toBe(0);
+    expect(homeOf(note('20261207-090000-dddd', 7), { ...three, made: '' })).toBe(1);
+  });
   it('null for a stage that is not there', () => {
     expect(idsInStage(three, notes, 5)).toBe(null);
-    expect(idsInStage(P, notes, 0)).toBe(null);
   });
 });
 
@@ -190,11 +194,7 @@ describe('stages, to the letter', () => {
   });
   it('renaming one leaves the others as they were', () => {
     const three = addStage(addStage(P, 'Mockups', T(6)), 'Building', T(8));
-    expect(renameStage(three, 1, 'Sketches', T(9)).stages.map((s) => s.name)).toEqual(['Idea', 'Sketches', 'Building']);
-  });
-  it('a lone stage read from a file, taken out, leaves none', () => {
-    const one = { ...P, stages: [{ name: 'Only', start: T(6) }] };
-    expect(removeStage(one, 0, T(9)).stages).toEqual([]);
+    expect(renameStage(three, 1, 'Sketches', T(9)).stages.map((s) => s.name)).toEqual(['Started', 'Sketches', 'Building']);
   });
   it('names that differ only in a way upper case would join stay apart', () => {
     const a = { stages: [{ name: 'Maße', start: T(1) }, { name: 'MASSE', start: T(2) }] };
@@ -209,28 +209,5 @@ describe('stages, to the letter', () => {
     const long = addUpdate('Made-up page', { words: 'y'.repeat(120) }, new Date(T(8)), 0);
     const line = thingsOf([note('20261206-090000-long', 6, { kind: 'page', title: 'P', text: long })], P)[0].line;
     expect(line).toBe(`P: ${'y'.repeat(80)}`);
-  });
-});
-
-describe('stageShown (handoff 17)', () => {
-  const two = { stages: [{ name: 'Idea', start: T(6) }, { name: 'Shoot', start: T(8) }] };
-  it('by default the newest stage', () => {
-    expect(stageShown(two, null)).toBe(1);
-    expect(stageShown(two, undefined)).toBe(1);
-  });
-  it('the stage he pressed, or -1 for All stages', () => {
-    expect(stageShown(two, 0)).toBe(0);
-    expect(stageShown(two, '1')).toBe(1);
-    expect(stageShown(two, -1)).toBe(-1);
-  });
-  it('a stage that is not there, or bad input, shows everything', () => {
-    expect(stageShown(two, 5)).toBe(-1);
-    expect(stageShown(two, 0.5)).toBe(-1);
-    expect(stageShown(two, 'x')).toBe(-1);
-  });
-  it('a project with no stages shows everything', () => {
-    expect(stageShown({ stages: [] }, null)).toBe(-1);
-    expect(stageShown(null, null)).toBe(-1);
-    expect(stageShown({}, 0)).toBe(-1);
   });
 });

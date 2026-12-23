@@ -1,14 +1,14 @@
-// A PROJECT'S STAGES COLUMN, PRESSED (handoff item 10; ui/logic/stage-column-html.mjs draws it). It replaced the
-// project log and Life of the project: one timeline of stages, each with what came in during it. Its bar adds updates
-// about the whole project (kept in the project's own file under its description, as the project log was), landing in
-// the current stage. On the Mac it sits down the right of the project's Wall and Notebook (#plog) and scrolls on its
-// own; on the phone it is the Stages tab; in a small Mac window it comes under the wall. Loaded only once a project is
-// open, so the main wall starts as fast.
+// THE STAGES PANEL, PRESSED (handoff items 10 and 29; ui/logic/stage-column-html.mjs draws it): on top the switch between
+// stages, under it the log of the stage he is on, or of all of them. Its bar adds updates about the whole project (kept
+// in the project's own file under its description), in the stage he is on. On the Mac it sits down the right of the
+// project's Wall and Notebook (#plog) and scrolls on its own; on the phone it is the Stages tab; in a small Mac window
+// it comes under the wall. Loaded only once a project is open, so the main wall starts as fast.
 // deps: { get(id) -> the scrap now, all(), save(scrap, { quiet }), store(), now(), onStage({ add, pick }), onOpen(id),
-// picked() -> the stage shown alone or -1 }
+// stage() -> { here (the stage he is on), all (every stage shown) } }
 import { stageColumnHtml } from '../logic/stage-column-html.mjs';
 import { fitLog, wireLog } from './page-log.js';
-import { removeStageNow, renameStageAsk } from './stages.js';
+import { deleteStageNow, renameStageAsk } from './stages.js';
+import { stagesOf } from '../logic/stages.mjs';
 import { showFiles } from '../components/attach.js';
 import { toast } from '../components/toast.js';
 import { toggleSidebar } from './notebook.js';
@@ -17,7 +17,6 @@ import { icon } from '../logic/icons.mjs';
 const root = document.documentElement;
 let box = null; // one column, kept between draws so what he is typing and the photos he picked stay
 let shownId = '';
-let armed = -1; // the stage whose Remove was pressed once
 let deps = null;
 
 const sizeBox = (field) => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
@@ -37,6 +36,7 @@ function make() {
   };
   wireLog(el, {
     get: project,
+    stage: () => stagesOf(project())[deps.stage().here],
     keep: async (next, said) => { clearBar(); await save(next, said, false); },
     quiet: (next, said) => save(next, said, true),
     flush: async () => {},
@@ -63,13 +63,9 @@ function make() {
     if (hit('open')) return deps.onOpen(hit('open').dataset.open);
     if (hit('stage-pick')) return deps.onStage({ pick: Number(hit('stage-pick').dataset.stagePick) });
     if (hit('stage-rename')) return renameStageAsk(now, Number(hit('stage-rename').dataset.stageRename), deps);
-    const remove = hit('stage-remove');
-    if (!remove) return undefined;
-    const i = Number(remove.dataset.stageRemove);
-    if (armed !== i) { armed = i; return paintProjectLog(now, last); }
-    armed = -1;
-    if (deps.picked() >= 0) deps.onStage({ pick: deps.picked() }); // shown alone: back to all stages first
-    return removeStageNow(now, i, deps);
+    if (!hit('stage-delete')) return undefined;
+    const i = Number(hit('stage-delete').dataset.stageDelete);
+    return deleteStageNow(now, i, deps).then((gone) => { if (gone) deps.onStage({ pick: Math.max(0, i - 1) }); }); // on to the stage its things went to
   });
   return el;
 }
@@ -81,22 +77,21 @@ export function paintProjectLog(open, where) {
   last = where;
   deps = where.deps;
   box ??= make();
-  if (shownId !== open.id) armed = -1;
   const bar = shownId === open.id ? box.querySelector('.log-add') : null;
   const typing = bar?.contains(document.activeElement);
-  const list = box.querySelector('.sc-stages');
+  const list = box.querySelector('.stage-col'); // it scrolls as one on the Mac
   const kept = list?.scrollTop ?? 0;
   shownId = open.id;
   // Beside a notebook on the Mac, its ring to hide it (handoff 28).
   const ring = !where.small && root.dataset.book === 'notebook' ? `<button type="button" class="ring-btn side-ring" data-side="stages" aria-label="Hide the stages" title="Hide the stages">${icon('sidebar')}</button>` : '';
-  box.innerHTML = ring + stageColumnHtml(open, deps.all(), { picked: deps.picked(), armed, phone: root.classList.contains('phone') });
+  box.innerHTML = ring + stageColumnHtml(open, deps.all(), deps.stage());
   if (bar) box.querySelector('.log-add').replaceWith(bar); // his half-typed update and picked files stay
   root.toggleAttribute('data-plog', !where.small);
   where.side.hidden = where.small;
   (where.small ? where.wall : where.side).append(box);
   fitLog(box);
   showFiles(box, deps.store());
-  const again = box.querySelector('.sc-stages');
+  const again = box.querySelector('.stage-col');
   if (again) again.scrollTop = kept;
   if (typing) bar.querySelector('.log-words')?.focus();
 }

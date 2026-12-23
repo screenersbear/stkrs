@@ -29,7 +29,8 @@ the next beat. She should leave the words below `---` alone, and never send them
 She should also leave `project:` alone (the project a note, or another project, is in: the id of another file in the folder, one with
 `kind: project`, whose title is the project's name and whose words are its description; it also has `wall_color:`,
 and since 2026-12-09 may have `stages:`, its stages as `Idea 2026-11-21T09:00:00.000Z; Mockups 2026-12-06T10:00:00.000Z`,
-each a name then when it started, oldest first; she leaves that line alone too). Since 2026-12-12 a project file's
+each a name then the moment it was made, first to last; that moment is the stage's identity, and stages planned
+together are a millisecond apart; she leaves that line alone too). Since 2026-12-12 a project file's
 words may end in a `## Log` like a page's (dated `###` updates, newest first, `· STKRS` on the app's own lines); the
 description is the words above it. Until 2026-12-13 New stage wrote a "Next stage: Shoot" app line there; it no longer
 does, and the app hides the old ones (the `stages:` line is the record of when each stage began). A project file with `archived:` set is
@@ -51,10 +52,13 @@ phase's part starts, and `Started as a line: <first line>` dated the day the not
 from these lines (each update belongs to the phase current when it was written). Taking a phase off removes its
 `Next phase:` line and the word from `became`. Mother may read these lines; she should leave them as they are.
 
-A note or page in a project can be pinned to one of the project's stages (handoff 13, 2026-12-13): `stage: Creation
-2026-12-13T03:00:00.000Z`, the stage's name and the moment it started, as in the project's `stages:` line. It sits in
-that stage whatever its date; with no line it goes by its date. STKRS rewrites the line when the stage is renamed and
-takes it off when the stage is removed or the note leaves the project. Mother should leave it as it is.
+**Stages are places since 2026-12-23** (item 29; before, a stage was a stretch of time). Every note or page added to a
+project says the stage it is in: `stage: Creation 2026-12-13T03:00:00.000Z`, the stage's name and moment as in the
+project's `stages:` line. It sits there whatever its date until he moves it, and a page's updates go with the page. A
+project's own update ends with a last line of the same kind, `· in Creation 2026-12-13T03:00:00.000Z`, which is not part
+of its words. Notes and updates from before that say nothing, and sit where their date falls among the stages. A project
+with no `stages:` line has one stage, "Started", from the day it was made. STKRS rewrites the lines when a stage is
+renamed or deleted, and takes a note's off when it leaves the project. Mother should leave them all as they are.
 
 Building that reading on Mother's side is a separate change in shakusky-brain; it is noted in her handoff.
 

@@ -1,7 +1,7 @@
 // PROJECTS (handoff item 8A; the 01 and 02 mockups; folders since item 9A): a folder in the Projects row on the main
 // wall, its own wall inside, made from the Project ring or the New project folder; Move puts a note in one. Nothing is dragged. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, openMove, ownProjectWithNote } from './_helpers.mjs';
+import { watch, jot, openMove, ownProjectWithNote, skipStages } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 const projectCard = (page) => page.locator('#view-wall .folder:not(.folder-new)');
@@ -47,7 +47,7 @@ test('Start a project from a note; typing inside adds to it; the main wall shows
   await jot(page, 'Made-up: a sofa for old ideas');
   await expect(page.locator('#toast')).toContainText('Kept, in What if the hub');
   await expect(page.locator('#view-wall .card')).toHaveCount(2);
-  await expect(page.locator('#view-wall .card-group .sh').first()).toHaveText('2 stickers · last 2 weeks');
+  await expect(page.locator('#view-wall .stage-head .sh')).toHaveText('2 stickers in this stage');
   await page.reload();
   await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('2 stickers'); // kept, and back on the main wall
   await expect(card(page, 'a sofa for old ideas')).toHaveCount(0);
@@ -83,8 +83,10 @@ test('the New project folder ends the row, asks only for a name and opens the em
   await expect(page.locator('.ask-title')).toHaveText('New project');
   await page.keyboard.type('Made-up zine');
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await expect(page.locator('#project-head .project-name b')).toHaveText('Made-up zine');
-  await expect(page.locator('#view-wall .wall-empty')).toContainText('Nothing in this project yet.');
+  await expect(page.locator('#view-wall .stage-head')).toHaveText('Nothing in this stage yet');
+  await expect(page.locator('#view-wall .wall-empty')).toContainText('Type above to add to it');
   await page.locator('[data-proj="back"]').click();
   await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('0 stickers');
   await expect(folders.last()).toHaveClass(/folder-new/); // it always ends the row

@@ -23,7 +23,7 @@ html.mac:not(.tablet) .sheet.wide .page-cols.no-log, html.mac:not(.tablet) .shee
 .side-ring, .side-show { width: 30px; height: 30px; border-width: 1.25px; }
 .side-ring svg, .side-show svg { width: 16px; height: 16px; }
 .nb-side .side-ring { position: absolute; top: 10px; right: 10px; z-index: 2; }
-#plog .side-ring { position: absolute; top: 14px; left: 14px; z-index: 2; }
+#plog .side-ring { position: absolute; top: 14px; left: 14px; z-index: 3; }
 .side-show { position: absolute; top: 13px; z-index: 3; background: var(--paper); }
 .side-show-pages { left: 12px; }
 .side-show-stages { right: 14px; }
@@ -53,11 +53,8 @@ html[data-pages-off] .notebook.mac.dock > .nb-side { display: none; }
 .notebook.mac.dock .nb-sticker span:first-child { white-space: normal; overflow-wrap: anywhere; } /* the whole name, its day under it */
 .notebook.mac.dock .nb-meta { font-size: calc(12px + var(--plus)); }
 .notebook.mac.dock .nb-page.open { background: var(--white); border-left-color: var(--chartreuse); }
-.notebook.mac.dock .nb-side > .stage-head { padding: 0 46px 4px 14px; }
-.notebook.mac.dock .nb-side > .stage-head > svg { display: none; }
-.notebook.mac.dock .nb-side > .stage-head .shelf-head-name b { font-size: calc(16px + var(--plus)); }
-.notebook.mac.dock .nb-side .stage-head .stage-all { margin: 4px 0 0; min-height: 32px; padding: 0 10px; font-size: 13px; }
-.notebook.mac.dock .started { margin: 10px 46px 4px 14px; }
+.notebook.mac.dock .nb-index > .tag { width: calc(100% - 20px); margin: 46px 10px 8px; padding-left: 40px; padding-right: 8px; }
+.notebook.mac.dock .nb-index > .tag > .ring-btn { display: none; }
 
 @media (min-width: 901px) {
   html.mac[data-book="notebook"][data-plog] .middle { grid-template-columns: minmax(0, 1fr) 290px; }
@@ -67,7 +64,7 @@ html[data-pages-off] .notebook.mac.dock > .nb-side { display: none; }
   html.mac[data-book="notebook"][data-stages-off] #plog { display: none; }
   html.mac[data-book="notebook"] #plog { position: relative; border-left: 1px solid rgba(49, 61, 69, .35); }
   html.mac[data-book="notebook"] #plog .stage-col { padding-left: 14px; padding-right: 14px; }
-  html.mac[data-book="notebook"] #plog .stage-col > .sh { margin-left: 40px; line-height: 30px; } /* as tall as its ring, so the bar starts under both */
+  html.mac[data-book="notebook"] #plog .stage-col > .sh { margin-left: 40px; box-shadow: -40px 0 0 var(--paper); line-height: 30px; } /* as tall as its ring, so the rows start under both */
 }
 
 /* Phone: while the keyboard is up in a page, one slim line stays over the writing: back, the page's name in small

@@ -14,7 +14,7 @@ import { byTouched } from './wall-sections.mjs';
 import { onWall } from './scrap-format.mjs';
 import { MOST_TITLE } from './titles.mjs';
 import { viewSwitchHtml } from './notebook.mjs';
-import { folderStageHtml, stagePathHtml } from './stage-html.mjs';
+import { folderStageHtml, stageLineHtml } from './stage-html.mjs';
 
 export { updateCaption } from './stage-html.mjs'; // for the green box (handoff 27)
 
@@ -36,8 +36,9 @@ export function folderCount(inside, projects = 0) {
 // The folder's fill: its wall color's deeper step, mixed into white.
 export const folderFill = (project) => `color-mix(in srgb, ${wallColorOf(project).folder} ${FOLDER_MIX}%, #fff)`;
 
-// One project's folder on the main wall. scraps: all of them, to find its stickers. query: search words.
-export function projectCardHtml(project, scraps, { query = '' } = {}) {
+// One project's folder on the main wall. scraps: all of them, to find its stickers. query: search words. stageOf:
+// (project) -> the stage he is on in it and which hold something, { here, holds } (ui/components/stage-here.js).
+export function projectCardHtml(project, scraps, { query = '', stageOf = () => ({}) } = {}) {
   const inside = stickersOf(scraps, project.id).sort(byTouched);
   const count = folderCount(inside, subProjectsOf(scraps, project.id).filter(onWall).length);
   const name = nameOf(project);
@@ -50,7 +51,7 @@ export function projectCardHtml(project, scraps, { query = '' } = {}) {
     + '<p class="folder-cap">Project</p>'
     + `<h3 class="folder-name"><button type="button" class="card-open" data-open="${esc(project.id)}" aria-label="${esc(said)}">${marked(name, query)}</button></h3>`
     + `${words ? `<p class="folder-words">${marked(words, query)}</p>` : ''}`
-    + folderStageHtml(project)
+    + folderStageHtml(project, stageOf(project))
     + `<p class="folder-foot"><span>${shut}${count}</span><span class="project-dots">${dots}${more}</span></p></article>`;
 }
 
@@ -62,18 +63,17 @@ export const NEW_INSIDE = `<p class="new-inside"><button type="button" class="b-
 
 // The Projects row at the top of the main wall, and of a project with projects in it: a small caption with a hairline, the folders, then New project.
 // projects: in the row's order (ui/logic/wall-sections.mjs projectRowOf). scraps: every scrap.
-export function projectRowHtml(projects, scraps, { query = '' } = {}) {
-  return `<section class="project-row" aria-label="Projects"><h3 class="sh rule">Projects</h3><div class="folders">${(projects ?? []).map((p) => projectCardHtml(p, scraps, { query })).join('')}${NEW_FOLDER}</div></section>`;
+export function projectRowHtml(projects, scraps, { query = '', stageOf } = {}) {
+  return `<section class="project-row" aria-label="Projects"><h3 class="sh rule">Projects</h3><div class="folders">${(projects ?? []).map((p) => projectCardHtml(p, scraps, { query, stageOf })).join('')}${NEW_FOLDER}</div></section>`;
 }
 
 // The band's head inside a project: back, "Project" over its name, the Wall / Notebook switch (handoff 9B: beside the
-// name on the Mac, in a row of its own under it on the phone), on the phone its stage path (9C; it opens the Stages tab),
-// settings. The Mac's head has no Stages block since handoff 10: the Stages column at the right is it. view: the one
-// open now. The phone's switch has a third tab, Stages (view 'log'). parent: the project this one is inside, which back
+// name on the Mac, in a row of its own under it on the phone), its stage line (handoff 29) and settings. stage: { here,
+// holds }, the stage he is on. view: the one open now. The phone's switch has a third tab, Stages (view 'log'). parent: the project this one is inside, which back
 // goes to; its name then takes the place of "Project".
-export function projectHeadHtml(project, view = 'wall', { mac = false, parent = null } = {}) {
+export function projectHeadHtml(project, view = 'wall', { mac = false, parent = null, stage = {} } = {}) {
   return `<button type="button" class="ring-btn" data-proj="back" aria-label="Back to ${parent ? esc(nameOf(parent)) : 'the main wall'}">${icon('back')}</button>`
-    + `<button type="button" class="project-name" data-proj="rename" aria-label="Rename ${esc(nameOf(project))}"><span class="sh">${parent ? `In ${esc(nameOf(parent))}` : 'Project'}</span><b>${esc(nameOf(project))}</b></button>${viewSwitchHtml(view, { log: !mac })}${mac ? '' : stagePathHtml(project)}`
+    + `<button type="button" class="project-name" data-proj="rename" aria-label="Rename ${esc(nameOf(project))}"><span class="sh">${parent ? `In ${esc(nameOf(parent))}` : 'Project'}</span><b>${esc(nameOf(project))}</b></button>${viewSwitchHtml(view, { log: !mac })}${stageLineHtml(project, { ...stage, mac })}`
     + `<button type="button" class="ring-btn" data-proj="settings" aria-label="Project settings">${icon('options')}</button>`;
 }
 

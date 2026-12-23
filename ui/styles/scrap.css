@@ -196,5 +196,4 @@ button.tstop-in:hover .tname { text-decoration: underline; text-decoration-thick
 .tring button[aria-expanded="true"] .tname { font-weight: 700; }
 .path.picks { margin-top: 0; }
 html.mac .tstop-in { font-size: calc(10.5px + var(--plus)); }
-.became-project { display: flex; align-items: baseline; gap: 8px; margin: 4px var(--gut) 0; font-size: calc(13px + var(--plus) / 2); }
 .way-out { margin: 16px 0 0; }

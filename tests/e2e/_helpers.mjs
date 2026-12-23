@@ -175,15 +175,16 @@ export async function openMove(page, root = '.sheet') {
 }
 
 /** The open note made its own project AND put inside it, as Make this a project did before handoff 26 (the note now
- *  stays where it was): the Project ring, then Move from the new project's "Where it started" line. Ends inside the new
+ *  stays where it was): the Project ring, then Move from the new project's "Where it started" tag. Ends inside the new
  *  project, nothing open. name: the project's name (the note's own title when left out). */
 export async function ownProjectWithNote(page, name) {
   await press(page, 'project');
   if (name) await page.locator('.ask #ask-text').fill(name);
   else await page.locator('.ask .ask-name').click();
   await page.locator('.ask [data-ask="yes"]').click();
+  await skipStages(page);
   const title = (await page.locator('#project-head .project-name b').textContent()).trim();
-  await page.locator('#view-wall .started [data-open]').click();
+  await page.locator('#view-wall .tag.started').click();
   await openMove(page);
   await page.locator('.sheet .pick[data-into]', { hasText: title }).first().click();
   await page.locator('.sheet [data-act="close"]').first().click();
@@ -193,4 +194,33 @@ export async function ownProjectWithNote(page, name) {
 export async function showMore(page, root = '.sheet') {
   const more = page.locator(`${root} .acts [data-act="more"]`);
   if (await more.isVisible()) await more.click();
+}
+
+/** A new project asks for its stages (item 29): Skip leaves it with the one, "Started". */
+export async function skipStages(page) {
+  await page.locator('.name-stages [data-ns="skip"]').click();
+  await page.locator('.name-stages').waitFor({ state: 'detached' });
+}
+
+/** A new project from the New project ring, its stages named (none: Skip). Ends inside it, on its first stage. */
+export async function makeProject(page, name, stages = []) {
+  await page.locator('#view-wall [data-new-project]').click();
+  await page.locator('.ask #ask-text').fill(name);
+  await page.keyboard.press('Enter');
+  await page.locator('.name-stages').waitFor();
+  if (!stages.length) return skipStages(page);
+  for (const [i, stage] of stages.entries()) {
+    if (i) await page.keyboard.press('Enter'); // on to the next line
+    await page.locator('.ns-lines input').nth(i).fill(stage);
+  }
+  await page.locator('.name-stages [data-ns="start"]').click();
+  return page.locator('.name-stages').waitFor({ state: 'detached' });
+}
+
+/** New stage in the Stages panel (on the phone, its Stages tab is open already). He goes to it. */
+export async function addStage(page, name) {
+  await page.locator('.stage-col .sc-new').click();
+  await page.locator('#ask-text').fill(name);
+  await page.locator('.ask [data-ask="yes"]').click();
+  await page.locator('#project-head .stage-line b', { hasText: name }).waitFor({ state: 'attached' });
 }

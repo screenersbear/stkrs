@@ -1,69 +1,72 @@
 import { describe, expect, it } from 'vitest';
-import { folderStageHtml, shownStages, stageHeadHtml, stagePathHtml } from '../../ui/logic/stage-html.mjs';
-import { addStage } from '../../ui/logic/stages.mjs';
-import { addUpdate } from '../../ui/logic/page-log.mjs';
+import { MOST_STAGE_DOTS, foldStages, folderStageHtml, stageDot, stageHeadHtml, stageLineHtml } from '../../ui/logic/stage-html.mjs';
+import { addStage } from '../../ui/logic/stage-changes.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
 import { askHtml, namesHtml } from '../../ui/logic/ask-html.mjs';
-import { dotColor, dotSvg, INK } from '../../ui/logic/dots.mjs';
 
 // Made-up projects and notes only.
 const T = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h)).toISOString();
 const P = { id: '20261121-090000-proj', kind: 'project', title: 'Made-up', made: new Date(Date.UTC(2026, 10, 21, 9)).toISOString(), stages: [] };
 const three = addStage(addStage(P, 'Mockups', T(6)), 'Build <it>', T(8));
-const note = (id, d, more = {}) => ({ id, kind: 'note', shelf: 'Apps', title: '', text: `Made-up ${id.slice(-4)}`, made: T(d), changed: T(d), project: P.id, movedOn: '', archived: '', ...more });
-const DOT = '<i class="st-dot" aria-hidden="true"></i>';
+const FULL = '<i class="st-dot" aria-hidden="true"></i>';
+const EMPTY = '<i class="st-dot empty" aria-hidden="true"></i>';
 const NOW = '<i class="st-dot now" aria-hidden="true"></i>';
 const ADD = `<button type="button" class="ring-btn stage-add" data-stage-add aria-label="New stage">${icon('add', 16)}</button>`;
+const many = ['4', '5', '6', '7', '8', '9'].reduce((p, n, i) => addStage(p, n, T(9 + i)), three);
 
-describe('shownStages', () => {
-  it('his stages', () => expect(shownStages(three).map((s) => s.name)).toEqual(['Idea', 'Mockups', 'Build <it>']));
-  it('none: one Started, from the day the project began', () => expect(shownStages(P)).toEqual([{ name: 'Started', start: P.made }]));
-  it('no project: Started with no day', () => expect(shownStages(undefined)).toEqual([{ name: 'Started', start: '' }]));
+describe('stageDot', () => {
+  it('filled when it holds something, a ring when empty, marked where he is', () => {
+    expect([stageDot(true, false), stageDot(0, false), stageDot(true, true)]).toEqual([FULL, EMPTY, NOW]);
+    expect(stageDot(false, true)).toBe('<i class="st-dot empty now" aria-hidden="true"></i>');
+  });
 });
 
-describe('stagePathHtml', () => {
-  it('the phone: one button with a dot per stage, the current named, then a dotted line and the plus', () => {
-    expect(stagePathHtml(three)).toBe(`<div class="stage-path"><button type="button" class="st-line" data-life aria-label="Stages: stage 3, Build &lt;it&gt;">${DOT}${DOT}${NOW}<span class="st-name"><small class="sh" aria-hidden="true">Stages</small><b>Build &lt;it&gt;</b></span></button><span class="st-more" aria-hidden="true"></span>${ADD}</div>`);
+describe('foldStages', () => {
+  it('up to five, every one', () => { expect(foldStages(5, 0)).toEqual([0, 1, 2, 3, 4]); expect(MOST_STAGE_DOTS).toBe(5); });
+  it('more: the first, the one he is on with its neighbors, and the last, a count for each gap', () => {
+    expect(foldStages(9, 4)).toEqual([0, { more: 2 }, 3, 4, 5, { more: 2 }, 8]);
+    expect(foldStages(9, 0)).toEqual([0, 1, { more: 6 }, 8]);
+    expect(foldStages(9, 8)).toEqual([0, { more: 6 }, 7, 8]);
+    expect(foldStages(6, 2)).toEqual([0, 1, 2, 3, { more: 1 }, 5]);
   });
-  it('the phone with no stages: Started and the plus', () => {
-    expect(stagePathHtml(P)).toContain(`data-life aria-label="Stages: stage 1, Started">${NOW}<span class="st-name"><small class="sh" aria-hidden="true">Stages</small><b>Started</b></span></button>`);
-    expect(stagePathHtml(P)).not.toContain('stage-hint'); // the phone's bar has no room for the hint
+});
+
+describe('stageLineHtml', () => {
+  const go = (i, name, dot, on = '', span = '') => `<button type="button" class="st-go" data-stage-pick="${i}"${on} aria-label="${name}">${dot}${span}</button>`;
+  it('the phone: the name opens the Stages tab, a dot per stage goes there, then the dotted line and the plus', () => {
+    expect(stageLineHtml(three, { here: 1, holds: [true, true, false] })).toBe('<div class="stage-line"><button type="button" class="st-name" data-life aria-label="Stage 2 of 3: Mockups. Show the stages"><small class="sh">Stage 2 of 3</small><b>Mockups</b></button>'
+      + `<div class="st-dots" role="group" aria-label="Go to a stage">${go(0, 'Stage 1: Started', FULL)}${go(1, 'Stage 2: Mockups', NOW, ' aria-current="true"')}${go(2, 'Stage 3: Build &lt;it&gt;, empty', EMPTY)}</div><span class="st-more" aria-hidden="true"></span>${ADD}</div>`);
   });
-  // Handoff item 10: the Mac's head has no path; the Stages column is it. The phone keeps its small path.
-  it('the phone keeps the plus alone, with no Next stage words and no hint', () => {
-    expect(stagePathHtml(three)).not.toContain('Next stage');
-    expect(stagePathHtml(three)).not.toContain('stage-hint');
-    expect(stagePathHtml(three)).toContain(ADD);
+  it('the Mac: plain words, and each name beside its dot', () => {
+    const html = stageLineHtml(three, { here: 0, holds: [true], mac: true });
+    expect(html).toContain('<p class="st-name"><small class="sh">Stage 1 of 3</small><b>Started</b></p>');
+    expect(html).toContain(go(2, 'Stage 3: Build &lt;it&gt;, empty', EMPTY, '', '<span>Build &lt;it&gt;</span>'));
   });
+  it('too many fold into counts: a press on the phone, words on the Mac', () => {
+    expect(stageLineHtml(many, { here: 4 })).toContain('<button type="button" class="st-fold" data-life aria-label="2 more stages">+2</button>');
+    expect(stageLineHtml(many, { here: 3 })).toContain('aria-label="1 more stage">+1</button>');
+    expect(stageLineHtml(many, { here: 4, mac: true })).toContain('<span class="st-fold">+2</span>');
+  });
+  it('no stages named: Started, 1 of 1', () => expect(stageLineHtml(P)).toContain('<small class="sh">Stage 1 of 1</small><b>Started</b>'));
 });
 
 describe('folderStageHtml', () => {
-  it('the dots and the stage it is in', () => expect(folderStageHtml(three)).toBe(`<p class="folder-stage">${DOT}${DOT}${NOW}<span>Build &lt;it&gt;</span></p>`));
-  it('no stages: Started', () => expect(folderStageHtml(P)).toBe(`<p class="folder-stage">${NOW}<span>Started</span></p>`));
-  it('one dot per stage, however many', () => expect(folderStageHtml(addStage(three, 'Out', T(9))).match(/st-dot/g)).toHaveLength(4));
+  it('the dots and the stage he is on', () => expect(folderStageHtml(three, { here: 1, holds: [true, true, false] })).toBe(`<p class="folder-stage">${FULL}${NOW}${EMPTY}<span>Mockups</span></p>`));
+  it('no stages: Started', () => expect(folderStageHtml(P)).toBe('<p class="folder-stage"><i class="st-dot empty now" aria-hidden="true"></i><span>Started</span></p>'));
+  it('too many: a count', () => expect(folderStageHtml(many, { here: 0 })).toContain('<small class="st-fold">+6</small>'));
 });
 
 describe('stageHeadHtml', () => {
-  it('Stage n and the count, the name big, and Show all stages (words, no x)', () => {
-    expect(stageHeadHtml(three, 1, 4)).toBe(`<div class="shelf-head stage-head">${dotSvg({ color: INK, cut: 'full' }, 30)}`
-      + '<p class="shelf-head-name"><span class="sh">Stage 2 · 4 stickers</span><b>Mockups</b></p>'
-      + '<button type="button" class="b-second stage-all" data-stage-pick="">Show all stages</button></div>');
+  const head = (words, more = '') => `<div class="stage-head"><h3 class="sh rule">${words}</h3>${more}</div>`;
+  it('how many are in this stage', () => {
+    expect(stageHeadHtml(three, 4)).toBe(head('4 stickers in this stage'));
+    expect(stageHeadHtml(three, 1)).toBe(head('1 sticker in this stage'));
+    expect(stageHeadHtml(three, 2.7)).toBe(head('2 stickers in this stage'));
   });
-  it('one sticker, and a count that is not a number', () => {
-    expect(stageHeadHtml(three, 0, 1)).toContain('Stage 1 · 1 sticker</span>');
-    expect(stageHeadHtml(three, 0, 'x')).toContain('Stage 1 · 0 stickers</span>');
-    expect(stageHeadHtml(three, 0, -3)).toContain('Stage 1 · 0 stickers</span>');
-    expect(stageHeadHtml(three, 2, 2.7)).toContain('Build &lt;it&gt;</b>');
-  });
-  it('an empty stage says so, and where the earlier ones are (handoff 17)', () => {
-    expect(stageHeadHtml(three, 2, 0)).toContain('Show all stages</button><p class="stage-empty">Nothing in this stage yet.<br>Earlier stages are <span class="on-right">on the right</span><span class="below">below</span>.</p></div>');
-    expect(stageHeadHtml(three, 2, 0, { phone: true })).toContain('Earlier stages are in Stages.</p>');
-    expect(stageHeadHtml(three, 0, 0)).toContain('<p class="stage-empty">Nothing in this stage yet.</p>');
-    expect(stageHeadHtml(three, 1, 3)).not.toContain('stage-empty');
-  });
-  it('nothing for a stage that is not there', () => {
-    expect(stageHeadHtml(three, 9, 1)).toBe('');
-    expect(stageHeadHtml(P, 0, 1)).toBe('');
+  it('none, or a count that is not a number', () => [0, 'x', -3, undefined].forEach((n) => expect(stageHeadHtml(three, n)).toBe(head('Nothing in this stage yet'))));
+  it('all stages: the way back to the one he is on', () => {
+    expect(stageHeadHtml(three, 7, { all: true, here: 2 })).toBe(head('7 stickers in all stages', '<button type="button" class="b-second stage-all" data-stage-pick="2">Only Build &lt;it&gt;</button>'));
+    expect(stageHeadHtml(three, 0, { all: true })).toContain('0 stickers in all stages');
   });
 });
 
@@ -84,10 +87,6 @@ describe('the names he has used, under New stage', () => {
   });
 });
 
-describe('stage screens, to the letter', () => {
-  const two = addStage(P, 'Mockups', T(6));
-  it('the head over one stage: a full ink dot', () => {
-    expect(stageHeadHtml(two, 1, 0)).toContain(dotSvg({ color: INK, cut: 'full' }, 30));
-  });
+describe('names, with no list', () => {
   it('names with no list: nothing', () => expect(namesHtml({ heading: 'x' })).toBe(''));
 });

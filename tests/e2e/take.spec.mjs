@@ -2,7 +2,7 @@
 // "Take this to a new" Note or Page, keeps the new one where the old one lives, and offers Open and Undo. The old one
 // keeps its words. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, started } from './_helpers.mjs';
+import { watch, jot, started, skipStages } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 
@@ -72,6 +72,7 @@ test('Mac: words highlighted on a page take the plus too, and inside a project t
   await page.locator('#view-wall [data-new-project]').click();
   await page.locator('.ask #ask-text').fill('Made-up take project');
   await page.locator('.ask [data-ask="yes"]').click();
+  await skipStages(page);
   await expect(page.locator('#project-head')).toContainText('Made-up take project');
   await jot(page, 'Made-up page to take from\nthe part to lift out', { asPage: true });
   await card(page, 'Made-up page to take from').first().locator('.card-open').click();

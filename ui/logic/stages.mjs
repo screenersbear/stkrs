@@ -1,77 +1,42 @@
-// A PROJECT'S STAGES (handoff item 9C, mockups 09 and 10). Optional, and his to name. They live once, in the project's
-// own file, as one header line: `stages: Idea 2026-12-06T09:00:00.000Z; Shoot 2026-12-08T10:00:00.000Z` (each a name,
-// then the moment it started; oldest first). The notes are never touched: what belongs to a stage is whatever was added
-// to the project while it was the current one, by the things' own dates. Pure; the HTML is in stage-html.mjs.
+// A PROJECT'S STAGES (handoff item 9C; named places since item 29, Starky, 2026-12-21: "it would help if stages were
+// named... you should always be able to jump back and forth between stages though without losing any info"). A stage is
+// a named place in the project, not a stretch of time: a sticker, page or project update stays in the stage it was put
+// in until he moves it, and stages can be planned before anything is in them. They live once, in the project's own
+// file, as one header line: `stages: What and why 2026-12-21T09:00:00.000Z; The look 2026-12-21T09:00:00.001Z` (each a
+// name, then the moment it was made, which is how a note says which one it is in: `stage: The look 2026-12-21T...`).
+// What was added before item 29 says no stage: it sits where it showed then, by its date. Pure; what changes
+// them is in stage-changes.mjs, the HTML in stage-html.mjs and stage-column-html.mjs.
 import { entriesOf, timeOf, wordsOfPage } from './page-log.mjs';
 import { projectWallOf } from './projects.mjs';
 import { onWall } from './scrap-format.mjs';
 import { shownTitle } from './words.mjs';
-import { tidyStageName, tidyStages } from './stage-line.mjs';
+import { tidyStages } from './stage-line.mjs';
 
 export { MOST_STAGES, MOST_STAGE_NAME, tidyStageName, tidyStages, stagesLine, stagesFrom } from './stage-line.mjs';
 
-export const FIRST_STAGE = 'Idea'; // the time before the first stage he adds
-const DAY = 86400000;
+export const FIRST_STAGE = 'Started'; // a project whose stages he has not named has this one
+export const NAMED_SINCE = Date.parse('2026-12-23T00:00:00.000Z'); // item 29: a page's updates go with the page since
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const changedTo = (project, stages, now) => ({ ...project, stages: tidyStages(stages), changed: now });
-
-// A new stage, starting now. The first he adds also turns the time before it into stage 1, "Idea".
-export function addStage(project, name, now) {
-  const named = tidyStageName(name);
+// The project's stages: his, or with none, one "Started" from the day the project began.
+export function stagesOf(project) {
   const stages = tidyStages(project?.stages);
-  if (!project || !named) return project;
-  const before = stages.length ? stages : [{ name: FIRST_STAGE, start: project.made }];
-  if (Date.parse(now) <= Date.parse(before[before.length - 1].start)) return project; // never two at the same moment
-  return changedTo(project, [...before, { name: named, start: now }], now);
+  return stages.length ? stages : [{ name: FIRST_STAGE, start: project?.made ?? '' }];
 }
 
-// New stage, as pressed. date: a Date. Since handoff item 10 it writes no "Next stage: X" line in the project's log
-// (the stage's heading in the Stages column marks the moment).
-export function startStage(project, name, date) {
-  return addStage(project, name, date.toISOString());
-}
-
-// Stage i with a new name (a blank name leaves it as it was).
-export function renameStage(project, i, name, now) {
-  const stages = tidyStages(project?.stages);
-  const named = tidyStageName(name);
-  if (!stages[i] || !named || stages[i].name === named) return project;
-  return changedTo(project, stages.map((s, at) => (at === i ? { ...s, name: named } : s)), now);
-}
-
-// Stage i taken out: its time folds into the one before (the first one's into the next, which then starts when it did).
-// Taking out the last but one leaves none: a project with one stage is the same as a project with none.
-export function removeStage(project, i, now) {
-  const stages = tidyStages(project?.stages);
-  if (!stages[i]) return project;
-  const left = i === 0 ? [{ ...stages[1], start: stages[0].start }, ...stages.slice(2)] : stages.filter((_, at) => at !== i);
-  return changedTo(project, left.length > 1 ? left : null, now);
-}
-
-// Which stage a moment belongs to: the last that started at or before it (before them all: the first).
+// Which stage a moment falls in, for what says no stage of its own: the last one made at or before it (before them all:
+// the first). Of stages planned together (milliseconds apart) it is the first: nobody had moved on to the others yet.
 export function stageAt(stages, when) {
   const t = typeof when === 'number' ? when : Date.parse(when);
+  const start = (i) => Date.parse(stages[i].start);
   let at = 0;
-  stages.forEach((s, i) => { if (Date.parse(s.start) <= t) at = i; });
+  stages.forEach((s, i) => { if (start(i) <= t) at = i; });
+  while (at > 0 && start(at) - start(at - 1) < 100) at -= 1;
   return at;
-}
-
-// The stage names he has really used, in any project, most recent first, each once.
-export function usedNames(projects) {
-  const all = (projects?.flatMap((p) => tidyStages(p.stages)) ?? []).sort((a, b) => b.start.localeCompare(a.start));
-  const seen = new Set();
-  return all.map((s) => s.name).filter((n) => { const k = n.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
 // "6 Dec"
 export const dayOf = (iso) => { const d = new Date(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
-// "6 Dec to 8 Dec · 2 days", or for the current one "since 8 Dec".
-export function spanWords(start, end) {
-  if (!end) return `since ${dayOf(start)}`;
-  const days = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / DAY));
-  return `${dayOf(start)} to ${dayOf(end)} · ${days === 1 ? '1 day' : `${days} days`}`;
-}
 
 // What was added to the project, each with its moment: notes and pages by when they were made (never before the
 // project began), and each update kept on a page.
@@ -93,61 +58,53 @@ export function thingsOf(scraps, project) {
   return [...made, ...updates].sort((a, b) => b.at - a.at);
 }
 
-// WHICH STAGE A PROJECT SHOWS (handoff 17, Starky, 2026-12-13: "the new stage needs to be the default and the other
-// pages dont show from other stages"). picked: null for the default, the current (newest) stage; -1 for All stages;
-// else the stage he pressed. Gives the stage to show alone, or -1 for everything (a project with no stages, or All).
-export function stageShown(project, picked) {
-  const count = tidyStages(project?.stages).length;
-  if (picked === null || picked === undefined) return count - 1;
-  const i = Number(picked);
-  return Number.isInteger(i) && i >= 0 && i < count ? i : -1;
+// WHERE A THING IS. The stage a note, page or update says it is in (its `stage`), as an index into stages, or -1 (it
+// says none, or that stage is gone). The moment is what matches, so a renamed stage keeps its things.
+export function pinnedAt(thing, stages) {
+  if (!thing?.stage) return -1;
+  return tidyStages(stages).findIndex((s) => s.start === thing.stage.start);
 }
 
-// The ids of the project's notes added during stage i (a page counts when it was made, or updated, then).
+// The stage a note or page of the project is in: the one it says, else by the day it was made (never before the
+// project began).
+export function homeOf(note, project) {
+  const stages = stagesOf(project);
+  const said = pinnedAt(note, stages);
+  return said >= 0 ? said : stageAt(stages, Math.max(Date.parse(note.made), Date.parse(project.made) || 0));
+}
+
+const MINUTE = 60000;
+// The stage a row of the project sits in (one of thingsOf, or an update of the project's own, { entry, at }). A page's
+// updates go with the page; the ones from before item 29 on a page that says no stage stay where their date put them.
+// notes: id to note. An update's stamp keeps only the minute, so one from the minute a stage began belongs to it. An
+// update whose date cannot be read sits in the last stage.
+export function stageOfThing(thing, project, notes) {
+  const stages = stagesOf(project);
+  const note = notes.get(thing.id);
+  if (note && (thing.kind !== 'update' || pinnedAt(note, stages) >= 0 || thing.at >= NAMED_SINCE)) return homeOf(note, project);
+  const said = pinnedAt(thing.entry, stages);
+  if (said >= 0) return said;
+  return Number.isFinite(thing.at) ? stageAt(stages, thing.at + MINUTE - 1) : stages.length - 1;
+}
+const byId = (scraps) => new Map((scraps ?? []).map((s) => [s.id, s]));
+
+// The ids of the project's notes that show in stage i, or null for a stage that is not there.
 export function idsInStage(project, scraps, i) {
-  const stages = tidyStages(project.stages);
-  if (!stages[i]) return null;
-  // An update's stamp keeps only the minute: one written in the minute a stage began belongs to it (as in the column).
-  const when = (t) => (t.kind === 'update' ? t.at + 59999 : t.at);
-  const notes = new Map(scraps.map((s) => [s.id, s])); // a note pinned to a stage sits there whatever its date (item 13)
-  return new Set(thingsOf(scraps, project).filter((t) => stageOfThing(t, stageAt(stages, when(t)), stages, notes) === i).map((t) => t.id));
+  if (!stagesOf(project)[i]) return null;
+  const notes = byId(scraps);
+  return new Set(thingsOf(scraps, project).filter((t) => stageOfThing(t, project, notes) === i).map((t) => t.id));
 }
 
-// A NOTE PINNED TO A STAGE (handoff item 13, Starky, 2026-12-12: "i was thinking of moving that page for the shoot to
-// the creation stage"). A pin puts one note or page in a stage whatever its date, and its updates go with it (they keep
-// their own dates and times). In the note's file: `stage: Creation 2026-12-13T03:00:00.000Z`, the stage's name and
-// the moment it started. The moment is what matches, so a renamed stage keeps its notes.
-
-// The stage a note is pinned to, as an index into stages, or -1 (not pinned, or that stage is gone).
-export function pinnedAt(note, stages) {
-  if (!note?.stage) return -1;
-  return tidyStages(stages).findIndex((s) => s.start === note.stage.start);
+// THE STAGE HE IS ON: where new things land, and what the project shows. saved: the moment of the stage he went to last
+// on this device ('' for none, or it is gone). Then it is the furthest stage that holds something, or the newest one
+// made since, whichever is later; a project just planned starts at its first.
+export function hereOf(project, scraps, saved = '') {
+  const stages = stagesOf(project);
+  const at = saved ? stages.findIndex((s) => s.start === saved) : -1;
+  if (at >= 0) return at;
+  return projectWallOf(scraps, project?.id).filter(onWall).reduce((far, n) => Math.max(far, homeOf(n, project)), stageAt(stages, Infinity));
 }
+export const hereKey = (id) => `stkrs-stage-${id}`; // where the page keeps it, per device
 
-// The stage a thing of the project (from stages.mjs thingsOf) sits in: its note's pin, else byDate (the stage its date
-// falls in). notes: id to note.
-export function stageOfThing(thing, byDate, stages, notes) {
-  const pinned = pinnedAt(notes.get(thing.id), stages);
-  return pinned >= 0 ? pinned : byDate;
-}
-
-// Pinned to stage i of the project (a stage as in its file), or back to its date with no stage.
-export function pinTo(note, stage, now) {
-  const tidy = stage ? tidyStages([stage])[0] ?? null : null;
-  if ((note.stage?.start ?? '') === (tidy?.start ?? '') && (note.stage?.name ?? '') === (tidy?.name ?? '')) return note;
-  return { ...note, stage: tidy, changed: now };
-}
-
-// After the project's stages changed (renamed, removed): every note pinned to it, fixed. removed: the index taken out,
-// or -1. A note pinned to the stage taken out, or whose stage is gone, goes back to its date. Gives only the notes that
-// change.
-export function fixPins(scraps, projectId, before, after, now, removed = -1) {
-  const old = tidyStages(before);
-  const next = tidyStages(after);
-  const pinned = (scraps ?? []).filter((n) => n.project === projectId && n.stage);
-  return pinned.map((n) => {
-    const at = pinnedAt(n, old);
-    const to = at < 0 || at === removed ? -1 : at - (removed >= 0 && at > removed ? 1 : 0);
-    return pinTo(n, next[to] ?? null, now);
-  }).filter((n, i) => n !== pinned[i]);
-}
+// The note in stage i of the project, saying so in its file.
+export const inStage = (note, project, i) => ({ ...note, stage: stagesOf(project)[i] ?? null });

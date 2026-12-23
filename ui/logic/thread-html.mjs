@@ -6,10 +6,10 @@ import { escapeHtml as esc } from './markdown.mjs';
 import { addBarHtml, entryHtml } from './log-html.mjs';
 import { entriesOf, updateCount } from './page-log.mjs';
 import { shortLabel } from './became.mjs';
-import { dayOf } from './stages.mjs';
+import { dayOf, stagesOf } from './stages.mjs';
 import { aOf, foldTrail, pageName, phaseOf, phaseParts, threadOf, trailOf } from './thread.mjs';
 import { dotColor, dotSvg, lookOfScrap, ringSvg } from './dots.mjs';
-import { stagesOf } from './stage-column.mjs';
+
 import { nameOf } from './projects.mjs';
 
 const ARROW = '<svg class="thread-arrow" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -82,17 +82,16 @@ export function threadLogHtml(page, scraps, { bar } = {}) {
 }
 
 // THE STAGE OFFER (handoff 12B, mockup 15): right after "New page for the shoot" on a page in a project, one line under
-// the new page's head. Not when the project's current stage already has that name. project: the project, or null.
+// the new page's head. Not when the project already has a stage of that name. project: the project, or null. on: the
+// name of the stage he is on.
 export function offerFor(project, what) {
   if (!project || !what) return false;
-  const stages = stagesOf(project);
-  return stages[stages.length - 1].name.toLowerCase() !== shortLabel(what).toLowerCase();
+  return !stagesOf(project).some((s) => s.name.toLowerCase() === shortLabel(what).toLowerCase());
 }
-export function stageOfferHtml(project, what) {
+export function stageOfferHtml(project, what, on = stagesOf(project)[0].name) {
   if (!offerFor(project, what)) return '';
   const name = shortLabel(what);
-  const stages = stagesOf(project);
-  return `<div class="stage-offer" role="group" aria-label="Start a stage"><p>This page is ${esc(aOf(what))} now. The project is still on <b>${esc(stages[stages.length - 1].name)}</b>.<br>Start a <b>${esc(name)}</b> stage for ${esc(nameOf(project))} too?</p>`
+  return `<div class="stage-offer" role="group" aria-label="Start a stage"><p>This page is ${esc(aOf(what))} now. The project is still on <b>${esc(on)}</b>.<br>Start a <b>${esc(name)}</b> stage for ${esc(nameOf(project))} too?</p>`
     + `<div class="b-row"><button type="button" class="b-main offer-yes" data-offer="yes">Start ${esc(name)} stage</button>`
     + '<button type="button" class="b-second offer-no" data-offer="no">Not now</button></div></div>';
 }

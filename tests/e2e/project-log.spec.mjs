@@ -1,12 +1,13 @@
 // A PROJECT'S UPDATES (Starky, 2026-12-12), in the Stages column since handoff 10: on the Mac down the right of the
 // project's wall; on the phone under the Stages tab. Made-up projects only.
 import { test, expect } from '@playwright/test';
-import { watch, started, logReady } from './_helpers.mjs';
+import { addStage, watch, started, logReady, skipStages } from './_helpers.mjs';
 
 async function newProject(page, name) {
   await page.locator('[data-new-project]').click();
   await page.keyboard.type(name);
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await expect(page.locator('#project-head .project-name')).toContainText(name);
 }
 
@@ -32,14 +33,14 @@ test('Mac: the Stages column beside the wall keeps project updates; New stage wr
   await expect(col.locator('#plog-words')).toHaveValue('');
   await expect(col.locator('.sc-own .log-text')).toHaveValue('Made-up: booked the studio');
 
-  await col.locator('[data-stage-add]').click();
-  await page.locator('#ask-text').fill('Shoot');
-  await page.locator('.ask [data-ask="yes"]').click();
-  await expect(col.locator('.sc-name')).toHaveText(['Shoot', 'Idea']);
+  await addStage(page, 'Shoot');
+  await expect(col.locator('.sc-name')).toHaveText(['Shoot']); // the new stage's own log
   await expect(col).not.toContainText('Next stage: Shoot'); // no "Next stage: Shoot" line any more
   await col.locator('#plog-words').fill('Made-up: shoot went well');
   await col.locator('#plog-words').press('Enter');
-  await expect(col.locator('.sc-stage.now .log-text').first()).toHaveValue('Made-up: shoot went well'); // the current stage, on top
+  await expect(col.locator('.log-text')).toHaveValue('Made-up: shoot went well'); // it lands in the stage he is on
+  await col.locator('.sc-go', { hasText: 'All stages' }).click();
+  await expect(col.locator('.sc-name')).toHaveText(['Shoot', 'Started']); // the whole project in one run
 
   await page.locator('#project-head [data-proj="settings"]').click();
   await expect(page.locator('#set-words')).toHaveValue('');
@@ -49,10 +50,12 @@ test('Mac: the Stages column beside the wall keeps project updates; New stage wr
   await expect(col.locator('.log-text')).toHaveCount(2); // the updates kept
   await page.reload();
   await page.locator('#view-wall .folder', { hasText: 'Made-up log project' }).locator('.card-open').click();
-  await expect(page.locator('#plog .log-text')).toHaveCount(2);
-  await page.locator('#plog .sc-stage.now [data-log="drop"]').first().click();
+  await expect(page.locator('#plog .log-text')).toHaveValue('Made-up: shoot went well'); // back on the stage he was on
+  await page.locator('#plog [data-log="drop"]').click();
   await page.locator('.ask [data-ask="yes"]').click();
-  await expect(page.locator('#plog .log-text')).toHaveCount(1);
+  await expect(page.locator('#plog .log-text')).toHaveCount(0);
+  await page.locator('#plog .sc-go', { hasText: 'All stages' }).click();
+  await expect(page.locator('#plog .log-text')).toHaveValue('Made-up: booked the studio');
   await page.locator('#project-head [data-proj="back"]').click();
   await expect(page.locator('#plog')).toBeHidden();
   await expect(page.locator('#view-wall .folder', { hasText: 'Made-up log project' })).toContainText('Made-up description');

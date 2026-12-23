@@ -205,21 +205,22 @@ describe('Where it started, on the new project, and Became a project, on the not
   const was = page({ project: OLD });
   const made = ownProject(was, { date: DATE, random });
   const all = [oldProject, made.project, made.note];
-  it('the new project\'s notebook starts with the slim line, then says it has no pages yet', () => {
+  it('the new project\'s notebook starts with the tag, then says it has no pages yet', () => {
     const html = notebookHtml(all, made.project.id);
-    expect(html).toContain(`<p class="started"><span class="sh">Where it started</span><button type="button" class="b-link" data-open="${was.id}">Directing myself</button></p>`);
-    expect(html.indexOf('class="started"')).toBeLessThan(html.indexOf('No pages yet'));
+    expect(html).toContain(`<button type="button" class="tag started" data-open="${was.id}">`);
+    expect(html).toContain('<b>Directing myself</b><small>Page · in Made-up shoots · 10 Dec</small>');
+    expect(html.indexOf('tag started')).toBeLessThan(html.indexOf('No pages yet'));
     expect(notebookOf(all, made.project.id)).toEqual({ pinned: [], pages: [], stickers: [] });
   });
-  it('the new project\'s wall: the line on top, nothing else in it', () => {
+  it('the new project\'s wall: the tag on top, nothing else in it', () => {
     const html = wallHtml([], { all, project: made.project });
-    expect(html.indexOf('class="started"')).toBeGreaterThan(-1);
-    expect(html.indexOf('class="started"')).toBeLessThan(html.indexOf('wall-empty'));
-    expect(wallHtml([], { all, project: oldProject })).not.toContain('class="started"');
+    expect(html.indexOf('class="tag started"')).toBeGreaterThan(-1);
+    expect(html.indexOf('class="tag started"')).toBeLessThan(html.indexOf('wall-empty'));
+    expect(wallHtml([], { all, project: oldProject })).not.toContain('tag started');
   });
   it('the page says where it went, and its card says so at the foot', () => {
     const html = scrapHtml(made.note, { scraps: all });
-    expect(html).toContain('<p class="became-project"><span class="sh">Became a project</span><button type="button" class="b-link" data-act="to-project">Directing myself</button></p>');
+    expect(html).toContain('<button type="button" class="tag became-project" data-act="to-project">');
     expect(html.indexOf('scrap-top')).toBeLessThan(html.indexOf('became-project'));
     expect(cardHtml(made.note)).toContain('became a project');
     expect(cardHtml(was)).not.toContain('became a project');

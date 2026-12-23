@@ -11,13 +11,17 @@
 //   ### 2026-12-01 23:02 (-05:00) · STKRS
 //   Started as a note: Summoning sickness, the app
 //
+// A project's own update ends with the stage it is in (handoff 29), "· in The look 2026-12-21T09:00:00.000Z": the
+// stage's name and moment, as in the project's `stages:` line.
 // "· STKRS" marks a line the app wrote (drawn with a solid dot). Photos and files are ordinary links to stkrs/files/,
 // beside the notes, like any attachment. Pure; ui/pages/page-log.js does the pressing.
 import { isFileName, isImage, shownName } from './attachments.mjs';
+import { stagesFrom, stagesLine } from './stage-line.mjs';
 
 export const LOG = '## Log';
 const HEAD = /^### (\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) \(([+-]\d{2}:\d{2})\)( · STKRS)?\s*$/;
 const LINK = /^!?\[[^\]]*\]\(\.\.\/files\/([^)\s]+)\)$/;
+const STAGE = /^· in (\S.*)$/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const two = (n) => String(n).padStart(2, '0');
 
@@ -42,7 +46,7 @@ export const timeOf = (stamp) => {
   return m ? Date.parse(`${m[1]}T${m[2]}:00${m[3]}`) : NaN;
 };
 
-// { words, entries: [{ at, app, text, files }] }: his writing above the Log heading, and the updates under it.
+// { words, entries: [{ at, app, text, files, stage? }] }: his writing above the Log heading, and the updates under it.
 export function splitLog(text) {
   const lines = String(text ?? '').split('\n');
   const at = lines.findIndex((l) => l.trim() === LOG);
@@ -54,7 +58,9 @@ export function splitLog(text) {
     if (head) { open = { at: `${head[1]} ${head[2]}:${head[3]} (${head[4]})`, app: !!head[5], text: [], files: [] }; entries.push(open); continue; }
     if (!open) continue;
     const link = LINK.exec(line.trim());
+    const stage = STAGE.test(line) ? stagesFrom(STAGE.exec(line)[1])[0] : null;
     if (link && isFileName(link[1])) open.files.push(link[1]);
+    else if (stage) open.stage = stage;
     else open.text.push(line);
   }
   const words = lines.slice(0, at).join('\n').replace(/\s+$/, '');
@@ -62,7 +68,7 @@ export function splitLog(text) {
 }
 
 const linkOf = (name) => `${isImage(name) ? '!' : ''}[${shownName(name)}](../files/${name})`;
-const entryText = (e) => [`### ${e.at}${e.app ? ' · STKRS' : ''}`, ...(e.text ? [e.text] : []), ...e.files.map(linkOf)].join('\n');
+const entryText = (e) => [`### ${e.at}${e.app ? ' · STKRS' : ''}`, ...(e.text ? [e.text] : []), ...e.files.map(linkOf), ...(e.stage ? [`· in ${stagesLine([e.stage])}`] : [])].join('\n');
 
 // The page's whole text from its writing and its updates (newest first). No updates: no Log heading.
 export function joinLog(words, entries) {
@@ -79,13 +85,13 @@ export const withWords = (text, words) => joinLog(words, entriesOf(text));
 
 const tidyText = (t) => String(t ?? '').replace(/\r\n?/g, '\n').split('\n').filter((l) => !HEAD.test(l) && l.trim() !== LOG).join('\n').trim();
 
-// One more update: words and/or files. Nothing to keep: the text as it was.
-export function addUpdate(text, { words = '', files = [], app = false } = {}, date = new Date(), offset) {
+// One more update: words and/or files, and for a project's own, the stage it is in. Nothing to keep: the text as it was.
+export function addUpdate(text, { words = '', files = [], app = false, stage = null } = {}, date = new Date(), offset) {
   const clean = tidyText(words);
   const kept = (files ?? []).filter(isFileName);
   if (!clean && !kept.length) return String(text ?? '');
   const { words: page, entries } = splitLog(text);
-  return joinLog(page, [{ at: stampOf(date, offset), app, text: clean, files: kept }, ...entries]);
+  return joinLog(page, [{ at: stampOf(date, offset), app, text: clean, files: kept, ...(stage ? { stage } : {}) }, ...entries]);
 }
 
 // The update at index (newest first) with new words; its date stays what it was. A line the app wrote ("Next phase: a

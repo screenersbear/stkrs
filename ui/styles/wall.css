@@ -172,5 +172,3 @@ html.mac { --route-gap: 10px; }
    phone's own long-press menu and text picking stay off the cards, so the hold is ours. */
 #view-wall .card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 #view-wall .card.held { outline: 3px solid var(--ink); outline-offset: 2px; }
-.started { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 14px var(--gut) 4px; padding-bottom: 10px; border-bottom: 1px solid; font-size: calc(15px + var(--plus)); }
-.nb-index > .started { margin: 6px 8px 10px; }

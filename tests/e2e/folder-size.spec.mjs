@@ -1,5 +1,6 @@
 // Project folders all one size, and New project only the + in its ring (Starky, 2026-12-09). Made-up projects.
 import { test, expect } from '@playwright/test';
+import { skipStages } from './_helpers.mjs';
 
 for (const where of ['/', '/?phone']) {
   test(`${where === '/' ? 'Mac' : 'Phone'}: every folder the same height, and New project is a lone ring plus`, async ({ page }) => {
@@ -8,6 +9,7 @@ for (const where of ['/', '/?phone']) {
       await page.locator('#view-wall [data-new-project]').click();
       await page.locator('.ask input, .ask textarea').first().fill(name);
       await page.locator('.ask [data-ask="yes"]').click();
+      await skipStages(page);
       await page.locator('#project-head [data-proj="back"]').click();
     }
     const folders = page.locator('#view-wall .folder:not(.folder-new)');

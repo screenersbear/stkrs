@@ -3,7 +3,7 @@
 // (underlined words only ever go to another page or note: an <a>), and every "Not now" / "Cancel" looks the same,
 // beside a main action of the same height. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, jotTitled, press, openMove } from './_helpers.mjs';
+import { watch, jot, jotTitled, press, openMove, skipStages } from './_helpers.mjs';
 
 // Every visible pressable thing that breaks the family, described so a failure says which one.
 function misfits(page) {
@@ -71,9 +71,11 @@ for (const where of ['/', '/?phone']) {
     await page.locator('[data-new-project]').click();
     await page.keyboard.type('Made-up family');
     await page.keyboard.press('Enter');
+    await check('name its stages');
+    await skipStages(page);
     await check('project wall');
     if (!mac) await page.locator('.nb-tab[data-nb="log"]').click();
-    await page.locator('.stage-col .stage-add').click();
+    await page.locator('.stage-col .sc-new').click();
     await check('new stage popup');
     await page.locator('#ask-text').fill('Casting');
     await page.locator('.ask [data-ask="yes"]').click();
@@ -101,13 +103,14 @@ for (const where of ['/', '/?phone']) {
   });
 }
 
-test('Phone: the New stage popup as drawn: Start stage as the main action, Not now beside it at the same height', async ({ page }) => {
+test('Phone: the New stage popup as drawn: Add stage as the main action, Cancel beside it at the same height', async ({ page }) => {
   await page.goto('/?phone');
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up drawn');
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await page.locator('.nb-tab[data-nb="log"]').click();
-  await page.locator('.stage-col .stage-add').click();
+  await page.locator('.stage-col .sc-new').click();
   const yes = await page.locator('.ask [data-ask="yes"]').boundingBox();
   const no = await page.locator('.ask [data-ask="no"]').boundingBox();
   expect(Math.abs(yes.y - no.y)).toBeLessThanOrEqual(1);

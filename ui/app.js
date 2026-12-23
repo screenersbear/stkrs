@@ -24,15 +24,16 @@ import { MOST_TITLE, withTitle } from './logic/titles.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { allInside, isProject, mainWallOf, nameOf, parentsOf, projectToOpen, projectWallOf } from './logic/projects.mjs';
-import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
-import { newStage, showStageHead } from './pages/stages.js';
-import { idsInStage, stageShown } from './logic/stages.mjs';
+import { makeProject, openProjectSettings, showProject, showStageHead } from './pages/projects.js';
+import { idsInStage, stagesOf } from './logic/stages.mjs';
+import { goToStage, placed, stageNow, visitStages } from './components/stage-here.js';
+import { onWall } from './logic/scrap-format.mjs';
 import { fromOf, lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement, $ = (id) => document.getElementById(id);
-const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', stage: null, plog: false }; // stage: null = the project's current one (handoff 17)
+const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', all: false, plog: false }; // all: every stage of the project shown (29)
 let capture = null;
 
 async function pickStore() {
@@ -66,13 +67,13 @@ function render() {
   const project = state.view === 'wall' ? openProject() : null;
   if (!project) state.project = '';
   const book = project && !state.query ? bookView(project.id) : 'wall';
-  const shownStage = project ? stageShown(project, state.stage) : -1; // the current stage, unless he pressed another or All
-  const only = shownStage >= 0 ? idsInStage(project, state.scraps, shownStage) : null; // one stage only (9C, 17)
+  const stage = project ? stageNow(project, state.scraps) : {}; // the stage he is on (29)
+  const only = project && !state.all && !state.query ? idsInStage(project, state.scraps, stage.here) : null; // its things alone; a search looks in them all
   if (book !== 'notebook' && openNow()?.docked) openNow().close(true); // the page docked in a notebook goes with it
   const logTab = !!project && state.plog && state.look === 'phone';
   root.toggleAttribute('data-log-tab', logTab);
   const parent = parentsOf(project, state.scraps)[0] ?? null, up = () => enterProject(parent?.id ?? ''); // back goes to the project it is in
-  showProject(project, { capture, parent, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: up, onSettings: (p, how) => openProjectSettings(p, projectCtx, up, how), onStage: (what) => onStage(project, what) });
+  showProject(project, { capture, parent, stage, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: up, onSettings: (p, how) => openProjectSettings(p, projectCtx, up, how), onStage: (what) => onStage(project, what) });
   // What the wall shows: a project's own stickers, or the main wall (a search takes in the projects inside too, and so does the archive).
   const all = project ? (state.query ? allInside : projectWallOf)(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
   const shown = only ? all.filter((s) => only.has(s.id) || isProject(s) || s.project !== project.id) : all;
@@ -86,13 +87,13 @@ function render() {
     showNotebook(project, only);
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.look === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), hold: { ...ctx, open: openToType, move: (id) => open(id, { move: true }) },
+      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), stageOf: (p) => stageNow(p, state.scraps), hold: { ...ctx, open: openToType, move: (id) => open(id, { move: true }) },
       onNewProject: () => makeProject(projectCtx, enterProject, project) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
   }
-  if (only && !logTab) showStageHead($('view-wall'), project, shownStage, stickers.length, state.look === 'phone');
+  if (project && !logTab && !state.query) showStageHead($('view-wall'), project, stickers.filter(onWall).length, { all: state.all, here: stage.here });
   paintLog(project, logTab);
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
   renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.look === 'phone' || innerWidth <= 900, onFilter: filter }); repackCards($('view-wall'), state.look === 'phone');
@@ -122,26 +123,16 @@ async function newPage(project, pane) {
   if (!named.ok || !named.text) return;
   const date = new Date();
   const page = withTitle({ ...newScrap('', { date, from: projectCtx.from, kind: 'page' }), kind: 'page', project: project.id }, named.text, date.toISOString());
-  toCurrentStage(project); // it lands in the current stage (17)
   try { await ctx.save(page); } catch (error) { toast(error.message, true); return; }
   open(page.id, { typeNow: true, inside: pane });
 }
 
-// Something added while an older stage is shown lands in the current one, so the view goes there (handoff 17).
-function toCurrentStage(project) {
-  const shown = stageShown(project, state.stage);
-  if (shown >= 0 && shown !== stageShown(project, null)) state.stage = null;
-}
-
-// A stage pressed (handoff 9C, 10): New stage, or one stage only (pressed again: all stages). On the phone the path
-// in the head opens the Stages tab, and picking a stage there shows the wall.
+// The stages pressed (item 29): New stage (he goes to it), a stage to go to (-1: all of them in one run), or on the phone
+// the stage line's name, which opens the Stages tab. Only what shows and where new things land changes.
 function onStage(project, { life, add, pick }) {
-  if (add) return newStage(project, projectCtx).then((started) => { if (started) { state.stage = null; render(); } }); // to the new stage at once
+  if (add) return import('./pages/stages.js').then((m) => m.newStage(project, projectCtx)).then((made) => { if (made) onStage(openProject(), { pick: stagesOf(openProject()).length - 1 }); });
   if (life) state.plog = true;
-  if (pick !== undefined) {
-    state.stage = pick === stageShown(project, state.stage) || Number.isNaN(pick) ? -1 : pick;
-    if (state.look === 'phone') state.plog = false;
-  }
+  if (pick !== undefined) { state.all = pick < 0; if (pick >= 0) goToStage(project, pick); }
   render();
   $('view-wall').scrollTop = 0;
   return undefined;
@@ -152,7 +143,7 @@ function onStage(project, { life, add, pick }) {
 function paintLog(project, logTab) {
   const small = state.look === 'phone' || innerWidth <= 900;
   if (!project || (state.look === 'phone' && !logTab)) { root.removeAttribute('data-plog'); $('plog').hidden = true; return undefined; }
-  const deps = { ...ctx, onStage: (what) => onStage(project, what), onOpen: (id) => open(id, { typeNow: false }), picked: () => stageShown(project, state.stage) };
+  const deps = { ...ctx, onStage: (what) => onStage(openProject() ?? project, what), onOpen: (id) => open(id, { typeNow: false }), stage: () => ({ here: stageNow(openProject() ?? project, state.scraps).here, all: state.all }) };
   // Then the cards again: the column took width from the wall.
   return import('./pages/project-log.js').then((m) => { if (openProject()?.id === project.id) { m.paintProjectLog(openProject(), { wall: $('view-wall'), side: $('plog'), small, deps }); repackCards($('view-wall'), state.look === 'phone'); } });
 }
@@ -169,7 +160,7 @@ const ctx = {
   store: () => state.store,
   now: () => new Date(),
   async save(scrap, { quiet = false } = {}) { // quiet: kept without drawing again (a log update's words, as he leaves the box)
-    const saved = await state.store.save(scrap);
+    const saved = await state.store.save(placed(scrap, ctx.get(scrap.id), state.scraps));
     state.scraps = [...state.scraps.filter((s) => s.id !== saved.id), saved];
     if (!quiet) render();
     return saved;
@@ -186,9 +177,10 @@ function enterProject(id) {
   state.project = id;
   state.bookShown = '';
   state.shelf = '';
-  state.stage = null; // back to the current stage each time (handoff 17)
+  state.all = false;
   state.plog = false;
   state.view = 'wall';
+  visitStages(openProject(), state.scraps);
   render();
   $('view-wall').scrollTop = 0;
 }
@@ -224,8 +216,7 @@ async function keep(text, { list = false, page = false, files = [], title = '', 
   if (!scrap.text.trim() && !scrap.files?.length) return; // every file was left out, and there were no words
   if (title) scrap = withTitle(scrap, title, scrap.made);
   const project = openProject(); // typed on a project's wall: it lands in the project
-  if (project) scrap = { ...scrap, project: project.id };
-  if (project) toCurrentStage(project); // an older stage shown: on to the current one, where it lands (17)
+  if (project) scrap = { ...scrap, project: project.id }; // in the stage he is on (ctx.save)
   if (project && bookView(project.id) === 'notebook') scrap = { ...scrap, kind: 'page' }; // "New page" in its notebook
   try {
     await ctx.save(scrap);
@@ -280,7 +271,7 @@ async function start() {
   });
   $('find-text').addEventListener('input', (event) => { state.query = event.target.value; state.view = 'wall'; render(); });
   $('settings-btn').addEventListener('click', settings);
-  $('view-wall').addEventListener('click', (event) => { if (event.target.closest('.stage-head [data-stage-pick]')) onStage(openProject(), { pick: -1 }); });
+  $('view-wall').addEventListener('click', (event) => { const back = event.target.closest('.stage-head [data-stage-pick]'); if (back) onStage(openProject(), { pick: Number(back.dataset.stagePick) }); });
   document.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'f') { event.preventDefault(); if ($('find').hidden) $('search-btn').click(); else $('find-text').focus(); }
     if ((event.metaKey || event.ctrlKey) && event.key === 'n') { event.preventDefault(); window.bwCapture?.(); capture.focus(); }

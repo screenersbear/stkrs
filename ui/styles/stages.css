@@ -1,47 +1,77 @@
-/* A PROJECT'S STAGES (handoff items 9C and 10). One ink dot per stage joined by a hairline, the current one ringed in
-   chartreuse with its name beside it, then a dotted line to a ring plus: on the phone, in a row under the Wall /
-   Notebook / Stages tabs. The Mac's head has none since item 10: the Stages column at the right of the project is it. */
-.st-dot { position: relative; display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+/* A PROJECT'S STAGES (handoff items 9C, 10 and 29, mockup 23). One dot per stage joined by hairlines: filled ink when
+   it holds something, an ink ring when it is empty, on chartreuse where he is. */
+.st-dot { position: relative; display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--ink); }
+.st-dot.empty { background: var(--paper); }
 .st-dot.now { box-shadow: 0 0 0 4px var(--chartreuse); }
-.stage-path { display: flex; align-items: center; gap: 0; min-width: 0; }
-.st-line { display: flex; align-items: center; gap: 0; min-height: 44px; padding: 0 4px; color: var(--ink); font: 600 calc(14px + var(--plus)) var(--sans); }
-.st-line .st-dot + .st-dot { margin-left: 16px; }
-.st-line .st-dot + .st-dot::before { content: ""; position: absolute; right: 10px; top: 4.5px; width: 16px; border-top: 1px solid var(--ink); }
-.st-line b { margin-left: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32vw; }
-.st-more { flex: none; width: 18px; border-top: 1.5px dotted var(--ink); margin: 0 4px; }
-.stage-add.ring-btn { width: 30px; height: 30px; flex: none; }
-/* A 44px press area round the small plus. */
-.stage-add { position: relative; }
-.stage-add::after { content: ""; position: absolute; inset: -7px; }
+/* The stage line in the project's head: "Stage 2 of 4" over its name, then the dots, a dotted line and the small plus. */
+.stage-line { display: flex; align-items: center; min-width: 0; }
+.st-name { flex: 1; min-width: 0; margin: 0; text-align: left; color: var(--ink); }
+.st-name .sh, .st-name b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.st-name b { font: 800 calc(19px + var(--plus))/1.2 var(--sans); }
+.st-dots { display: flex; align-items: center; flex: none; margin-left: 12px; }
+.st-go { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 26px; height: 44px; color: var(--ink); } /* 44px tall to press */
+.st-go .st-dot { z-index: 1; }
+.st-dots > * + *::before { content: ""; position: absolute; left: -7px; top: 50%; width: 14px; border-top: 1.5px solid var(--ink); }
+.st-go span { display: none; }
+.st-fold { position: relative; min-width: 34px; height: 44px; display: grid; place-items: center; font: 600 calc(11px + var(--plus) / 2) var(--sans); color: var(--ink); }
+.st-more { flex: none; width: 14px; border-top: 1.5px dotted var(--ink); margin: 0 6px 0 2px; }
+.stage-add.ring-btn { position: relative; width: 30px; height: 30px; flex: none; }
+.stage-add::after { content: ""; position: absolute; inset: -7px; } /* a 44px press area */
+html.phone .project-head .stage-line { order: 4; flex: 1 1 100%; margin-top: -4px; } /* its own row under the three tabs */
+/* The Mac: in the slim head, right of the switch; every name beside its dot when there is room (.named). */
+html.mac .stage-line { flex: 1 1 0; max-width: 46%; margin-left: auto; }
+@media (min-width: 701px) { html.mac .stage-line { max-width: calc(50% - 158px); } } /* never under the centered switch */
+html.mac .st-name b { font-size: calc(15px + var(--plus)); }
+html.mac .st-name { text-align: right; }
+/* No room beside the switch: the line has its own row, the name at the left as on the phone. */
+html.mac .project-head.under { flex-wrap: wrap; row-gap: 6px; }
+html.mac .project-head.under .project-name { flex: 1 1 0; }
+html.mac .project-head.under .nb-switch { position: static; transform: none; margin: 0; }
+html.mac .project-head.under .stage-line { order: 4; flex: 1 1 100%; max-width: 100%; }
+html.mac .project-head.under .st-name { text-align: left; }
+.stage-line.named > .st-name { margin-left: auto; } /* at the right; a margin, so too long still counts as too long */
+.stage-line.named .st-name { flex: 0 0 auto; }
+.stage-line.named .st-name b { display: none; }
+.stage-line.named .st-dots { flex: 0 0 auto; }
+.stage-line.named .st-go { padding: 0 10px 0 6px; }
+.stage-line.named .st-go span { display: inline; white-space: nowrap; font: 500 calc(13.5px + var(--plus)) var(--sans); }
+.stage-line.named .st-go[aria-current] span { font-weight: 800; }
+@media (hover: hover) { .st-go:hover .st-dot:not(.now) { box-shadow: 0 0 0 3px var(--white); } }
 
-html.phone .project-head .stage-path { order: 4; flex: 1 1 100%; min-width: 0; justify-content: flex-start; margin-top: -8px; } /* its own row under the three tabs (2026-12-12) */
-html.phone .project-head .st-line { min-width: 0; overflow: hidden; }
-html.phone .project-head .st-line b { min-width: 0; max-width: none; }
-.stage-next { display: flex; align-items: center; gap: 8px; min-height: 30px; margin-top: -10px; color: var(--ink); font: 600 calc(13.5px + var(--plus)) var(--sans); white-space: nowrap; }
-.stage-next .ring-btn { width: 30px; height: 30px; flex: none; }
-.stage-next:hover .ring-btn { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-
-/* On the folder: the dots and the stage it is in, above the count. */
+/* On the folder: the dots and the stage he is on, above the count. */
 .folder-stage { display: flex; align-items: center; margin: 12px 0 0; font: 500 calc(13px + var(--plus)) var(--sans); color: var(--ink); opacity: .9; }
-.folder-stage .st-dot + .st-dot { margin-left: 14px; }
-.folder-stage .st-dot + .st-dot::before { content: ""; position: absolute; right: 10px; top: 4.5px; width: 14px; border-top: 1px solid var(--ink); }
+.folder-stage .st-dot { width: 10px; height: 10px; }
+.folder-stage .st-dot.empty { background: none; }
+.folder-stage .st-dot + .st-dot { margin-left: 12px; }
+.folder-stage .st-dot + .st-dot::before { content: ""; position: absolute; right: 9.5px; top: 2.75px; width: 9px; border-top: 1px solid var(--ink); }
+.folder-stage .st-fold { height: auto; min-width: 24px; }
 .folder-stage span { margin-left: 12px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .folder.archived { opacity: .6; }
 
-/* THE STAGES COLUMN (handoff item 10; the look of mockup 15): the project's right column on the Mac, the Stages tab
-   on the phone. Each stage: its name (the current one on chartreuse), "FROM 12 DEC" in small mono, the ring plus
-   beside the current one; then one row per thing that came in, its kind dot or a ring, the words, and small mono at
-   the right. A hairline between stages. */
-.stage-col > .sc-stages { list-style: none; margin: 16px 0 0; padding: 0; }
+/* THE STAGES PANEL (items 10 and 29): the project's right column on the Mac, the Stages tab on the phone. On top the
+   switch, a row per stage; the one he is on is a white row with the ink edge. Under it the log of that stage. */
+.sc-switch { list-style: none; margin: 8px 0 0; padding: 0; }
+.sc-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 10px; border: 1px solid transparent; border-radius: 10px; }
+.sc-pick.here { background: var(--white); border-color: var(--ink); }
+.sc-pick:not(.here) { padding: 0; }
+.sc-go { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; padding: 7px 10px; border-radius: 10px; color: var(--ink); text-align: left; }
+.sc-go > .b-second { flex: none; min-height: 36px; white-space: nowrap; padding: 0 12px; font-size: calc(13.5px + var(--plus) / 2); }
+@media (hover: hover) { .sc-go:hover { background: var(--band); } .sc-go:hover > .b-second { background: var(--white); } }
+.sc-pick .dot { flex: none; }
+.sc-words { flex: 1 1 100px; min-width: 0; }
+.sc-words > * { display: block; }
+.sc-pick .sc-words > .sh, .tag > .tag-words > .sh { margin: 0; } /* not the wall's wide section titles */
+.sc-words b { font: 700 calc(16px + var(--plus))/1.25 var(--sans); overflow-wrap: anywhere; }
+.sc-words small { margin-top: 1px; font: 500 calc(10.5px + var(--plus) / 2)/1.4 ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); }
+.sc-tools { display: flex; gap: 8px; flex: 1 1 100%; padding-left: 24px; } /* under the name, never squeezing it */
+.sc-tools .b-second { min-height: 36px; padding: 0 12px; font-size: calc(13.5px + var(--plus) / 2); }
+.sc-new { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 10px 4px; color: var(--ink); font: 600 calc(14.5px + var(--plus)) var(--sans); }
+.sc-new .ring-btn { width: 30px; height: 30px; }
+.sc-new:hover .ring-btn { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.sc-stages { margin: 14px 0 0; }
 .sc-stage { padding: 0 0 14px; }
 .sc-stage + .sc-stage { padding-top: 14px; border-top: 1px solid var(--ink); }
-.sc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; min-height: 36px; }
-.sc-name { margin: 0; padding: 1px 6px; margin-left: -6px; border-radius: 4px; font: 700 calc(17px + var(--plus))/1.25 var(--sans); color: var(--ink); text-align: left; min-width: 0; max-width: calc(100% - 44px); overflow-wrap: anywhere; }
-.sc-stage.now .sc-name { background: var(--chartreuse); }
-button.sc-name[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 1px; }
-@media (hover: hover) { .sc-stage:not(.now) button.sc-name:hover { background: var(--band); } }
-.sc-when { order: 1; flex: 0 0 100%; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
-.sc-head .stage-add { margin-left: 2px; }
+.sc-name { margin: 0; font: 700 calc(17px + var(--plus))/1.25 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
 .sc-rows { list-style: none; margin: 6px 0 0; padding: 0; }
 .sc-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 10px; min-height: 30px; padding: 5px 0; font: 500 calc(14px + var(--plus))/1.35 var(--sans); color: var(--ink); }
 .sc-row > svg, .sc-open > svg { flex: none; margin-top: 3px; }
@@ -56,40 +86,47 @@ button.sc-name[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-o
 html.mac .sc-row { padding: 7px 0; font-size: calc(16px + var(--plus)); }
 html.mac .sc-row svg { margin-top: 5px; }
 html.mac .sc-name { font-size: calc(19px + var(--plus)); }
-html.mac .sc-meta, html.mac .sc-when { font-size: calc(12px + var(--plus)); }
+html.mac .sc-words b { font-size: calc(17px + var(--plus)); }
+html.mac .sc-words small, html.mac .sc-meta { font-size: calc(12px + var(--plus)); }
 .sc-empty { margin: 4px 0 0; color: var(--grey); font-size: calc(14px + var(--plus)); }
-.sc-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; } /* Rename and Remove: second actions (19) */
-/* On the Mac its heading and bar hold still; only the stages scroll. */
 @media (min-width: 901px) {
-  html.mac #plog .stage-col > .sc-stages { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-left: -6px; padding: 0 0 28px 6px; }
+  /* The whole panel scrolls (many stages make the switch tall); its heading holds still. */
+  html.mac #plog .stage-col { overflow-y: auto; overscroll-behavior: contain; padding-top: 0; padding-bottom: 28px; }
+  html.mac #plog .stage-col > .sh { position: sticky; top: 0; z-index: 2; padding: 14px 0 6px; background: var(--paper); }
 }
 
 /* Names he has used, as chips under New stage's box. */
 .ask-names { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .ask-name { min-height: 36px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 8px; background: var(--white); color: var(--ink); font: 500 calc(14px + var(--plus)) var(--sans); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-line .st-name { display: grid; margin-left: 12px; min-width: 0; text-align: left; }
-.st-line .st-name .sh { font-size: calc(9.5px + var(--plus) / 2); line-height: 1.1; }
-.st-line .st-name b { margin-left: 0; }
-
-/* Move's Stage rows (handoff 13): the stage a note sits in by its date says so in small grey letters. */
-.stage-picks .pin-why { margin-left: auto; padding-left: 10px; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
-
-/* Handoff 17 (Starky, 2026-12-13: "make 'stages' bigger font"): the column's heading is a real heading, ink, 15px, 800,
-   in quiet capitals. The stage shown alone is boxed and underlined; the current one keeps its chartreuse too. */
+/* Over a project's stickers: how many are in this stage, on a hairline; showing them all, the way back to one. */
+.stage-head { display: flex; align-items: center; gap: 12px; margin: 16px var(--gut) 10px; }
+.stage-head > .sh { flex: 1; min-width: 0; margin: 0; }
+.stage-head .stage-all { flex: none; min-height: 36px; padding: 0 12px; max-width: 60%; font-size: calc(13.5px + var(--plus) / 2); }
+.nb-side .stage-head { margin: 10px 14px; flex-wrap: wrap; }
 .stage-col > h3.sh { font: 800 calc(15px + var(--plus))/1.3 var(--sans); letter-spacing: .14em; color: var(--ink); }
 
-/* The head over a stage shown alone: nothing can overlap at any name length. The caption on one line, the name under
-   it wrapping as it needs (long words break), All stages on its own row when the name needs the room (always in the
-   notebook's narrow list), and an empty stage's words under all of it. */
-.stage-head { flex-wrap: wrap; row-gap: 4px; }
-.stage-head .shelf-head-name { flex: 1 1 180px; }
-.stage-head .shelf-head-name .sh { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage-head .shelf-head-name b { overflow-wrap: anywhere; }
-.stage-head .stage-all { flex: none; min-height: 40px; padding: 0 16px; margin-left: auto; }
-.nb-side .stage-head .stage-all { margin: 6px 0 0 44px; }
-.stage-empty { flex-basis: calc(100% - 44px); margin: 6px 0 0 44px; font-size: calc(15px + var(--plus)); line-height: 1.5; color: var(--grey); }
-.stage-empty .below { display: none; }
-@media (max-width: 900px) { .stage-empty .on-right { display: none; } .stage-empty .below { display: inline; } }
-.stage-head:has(.stage-empty) ~ .wall-empty { display: none; } /* the stage head already says it (17) */
-.sc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; } /* phone: Stages, New stage (handoff 27) */
-.sc-top .sh { margin: 0; }
+/* A luggage tag (29): where a project started, and on a note the project it became. */
+.tag { position: relative; display: flex; align-items: center; gap: 10px; width: calc(100% - 2 * var(--gut)); max-width: 460px; min-height: 84px; margin: 16px var(--gut) 6px; padding: 10px 14px 10px 46px; background: none; color: var(--ink); text-align: left; --tag: #FBF3D0; }
+.tag.became-project { --tag: #E9F3EA; }
+.tag::before { content: ""; position: absolute; left: 25.5px; right: 0; top: 0; bottom: 0; border: 1.2px solid var(--ink); border-left: 0; border-radius: 0 8px 8px 0; background: var(--tag); }
+.tag-cut { position: absolute; left: 0; top: 0; width: 26px; height: 100%; overflow: visible; }
+.tag-cut path { fill: var(--tag); stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.tag-hole { position: absolute; left: 17px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 1.2px solid var(--ink); background: var(--project-wall, var(--paper)); }
+.tag-hole::before { content: ""; position: absolute; right: 13px; top: 50%; width: 18px; margin-top: -1px; border-top: 1.5px dotted var(--ink); }
+.tag-words { position: relative; flex: 1; min-width: 0; }
+.tag-words > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tag-words .sh { color: var(--ink); }
+.tag-words b { margin-top: 2px; font: 800 calc(16px + var(--plus))/1.25 var(--sans); }
+.tag-words small { margin-top: 3px; font: 500 calc(9.5px + var(--plus) / 2)/1.4 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.tag > .ring-btn { position: relative; width: 36px; height: 36px; }
+@media (hover: hover) { .tag:hover > .ring-btn { background: var(--ink); color: var(--paper); } }
+.nb-index > .tag { width: calc(100% - 8px); margin: 6px 0 10px 8px; }
+
+/* Name its stages (29): numbered lines to type on. */
+.ns-lines { list-style: none; margin: 10px 0 0; padding: 0; }
+.ns-lines li { display: flex; align-items: center; gap: 12px; }
+.ns-n { width: 14px; font: 500 calc(10.5px + var(--plus) / 2) ui-monospace, Menlo, monospace; color: var(--grey); }
+.name-stages .ask-names .b-choice { max-width: 100%; }
+.name-stages .sc-new { margin: 10px 0 0; }
+.ns-skip { width: 100%; margin-top: 8px; border-color: transparent; background: none; }
+html.phone .project-back .name-stages { width: 100%; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: calc(16px + var(--safe-bottom)); }

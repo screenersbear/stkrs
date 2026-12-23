@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { offerFor, phaseAskHtml, stageOfferHtml, threadLogHtml } from '../../ui/logic/thread-html.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
-import { addStage } from '../../ui/logic/stages.mjs';
+import { addStage } from '../../ui/logic/stage-changes.mjs';
 import { scrapHtml } from '../../ui/logic/scrap-html.mjs';
 import { cardHtml } from '../../ui/logic/card-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -82,7 +82,8 @@ describe('the stage offer', () => {
     expect(offerFor(shootStage, 'shoot')).toBe(false); expect(offerFor(addStage(P, 'SHOOT', T(2).toISOString()), 'shoot')).toBe(false);
     expect(stageOfferHtml(shootStage, 'shoot')).toBe('');
   });
-  it('a later phase still asks', () => expect(stageOfferHtml(shootStage, 'video')).toContain('still on <b>Shoot</b>'));
+  it('not when any of its stages has that name, not only the one he is on (29)', () => expect(offerFor(addStage(shootStage, 'Edit', T(3).toISOString()), 'shoot')).toBe(false));
+  it('a later phase still asks, and says the stage he is on', () => expect(stageOfferHtml(shootStage, 'video', 'Shoot')).toContain('still on <b>Shoot</b>'));
   it('no project (the main wall), or no phase', () => {
     expect(offerFor(null, 'shoot')).toBe(false); expect(offerFor(P, '')).toBe(false); expect(stageOfferHtml(undefined, 'shoot')).toBe('');
   });
