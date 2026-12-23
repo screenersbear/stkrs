@@ -1,11 +1,11 @@
 // A PROJECT'S STAGES (handoff items 9C, 10 and 29): New stage, renaming and deleting a stage (pressed in the Stages
 // panel, ui/pages/project-log.js), and Archive project. The logic is in ui/logic/stages.mjs, stage-html.mjs and
-// name-stages.mjs.
+// name-stages.mjs. Loaded only when pressed.
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { openNow } from '../components/sheet.js';
-import { addStage, deleteStage, fixPins, renameStage, stagesOf, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
-import { stageHeadHtml } from '../logic/stage-html.mjs';
+import { stagesOf, MOST_STAGE_NAME } from '../logic/stages.mjs';
+import { addStage, deleteStage, fixPins, renameStage, usedNames } from '../logic/stage-changes.mjs';
 import { nameOf, projectsOf } from '../logic/projects.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { attachTo } from '../components/attach.js';
@@ -74,9 +74,3 @@ export async function archiveProject(project, ctx, onGone) {
 
 // Restore project (its settings, from the archive): back on the wall with its stickers.
 export const restoreProject = (project, ctx) => saved(ctx, unarchive(project, iso(ctx)), 'Back on the wall.');
-
-// Over a project's stickers, on the wall or in the notebook's list: how many are in this stage (or in all of them).
-export function showStageHead(el, project, count, how) {
-  el.querySelector('.stage-head')?.remove();
-  el.querySelector('.card-group, .wall-empty, .shelf-head, .nb-index > h3')?.insertAdjacentHTML('beforebegin', stageHeadHtml(project, count, how));
-}

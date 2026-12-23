@@ -1,7 +1,7 @@
 // A PROJECT'S LOG (Starky, 2026-12-12): the same log a page has, kept under the project's description, with a marked
 // line for each new stage, and a Log tab in the phone's switch. Made-up projects only.
 import { describe, expect, it } from 'vitest';
-import { addStage } from '../../ui/logic/stages.mjs';
+import { addStage } from '../../ui/logic/stage-changes.mjs';
 import { addUpdate, entriesOf } from '../../ui/logic/page-log.mjs';
 import { descriptionOf, ownDescription, withSettings, MOST_DESCRIPTION } from '../../ui/logic/projects.mjs';
 import { addBarHtml, logHtml, pageTabsHtml } from '../../ui/logic/log-html.mjs';

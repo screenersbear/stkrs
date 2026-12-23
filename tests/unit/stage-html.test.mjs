@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MOST_STAGE_DOTS, foldStages, folderStageHtml, stageDot, stageHeadHtml, stageLineHtml } from '../../ui/logic/stage-html.mjs';
-import { addStage } from '../../ui/logic/stages.mjs';
+import { addStage } from '../../ui/logic/stage-changes.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
 import { askHtml, namesHtml } from '../../ui/logic/ask-html.mjs';
 

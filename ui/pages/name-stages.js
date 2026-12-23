@@ -1,7 +1,8 @@
 // NAME ITS STAGES, PRESSED (item 29; ui/logic/name-stages.mjs draws it). Loaded once a project is made. It opens over the
 // new project, which is saved already with one stage, "Started", so closing the app here loses nothing.
 import { nameStagesHtml, namesToOffer, offeredHtml, stageLineField } from '../logic/name-stages.mjs';
-import { MOST_STAGES, plannedStages, usedNames } from '../logic/stages.mjs';
+import { MOST_STAGES } from '../logic/stages.mjs';
+import { plannedStages, usedNames } from '../logic/stage-changes.mjs';
 import { projectsOf } from '../logic/projects.mjs';
 import { toast } from '../components/toast.js';
 

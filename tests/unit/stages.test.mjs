@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, addStage, dayOf, homeOf, idsInStage, plannedStages, renameStage, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages, usedNames } from '../../ui/logic/stages.mjs';
+import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, dayOf, homeOf, idsInStage, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages } from '../../ui/logic/stages.mjs';
+import { addStage, plannedStages, renameStage, usedNames } from '../../ui/logic/stage-changes.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 
 // Made-up projects and notes only.

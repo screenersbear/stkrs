@@ -1,7 +1,7 @@
 // NAME ITS STAGES (item 29): the sheet over a project just made, and the words Delete stage asks with. Made up only.
 import { describe, expect, it } from 'vitest';
 import { deleteStageAsk, nameStagesHtml, namesToOffer, offeredHtml, stageLineField } from '../../ui/logic/name-stages.mjs';
-import { plannedStages } from '../../ui/logic/stages.mjs';
+import { plannedStages } from '../../ui/logic/stage-changes.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 import { icon } from '../../ui/logic/icons.mjs';

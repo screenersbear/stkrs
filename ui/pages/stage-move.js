@@ -1,6 +1,7 @@
 // MOVE TO A STAGE (handoff item 13): a press on one of Move's stage rows puts the note there, and it stays until he
 // moves it. The logic is in ui/logic/stages.mjs; the rows in stage-html.mjs. Loaded only when pressed.
-import { pinTo, stagesOf } from '../logic/stages.mjs';
+import { stagesOf } from '../logic/stages.mjs';
+import { pinTo } from '../logic/stage-changes.mjs';
 
 // start: the stage's moment. s: the open note's sheet state.
 export function stagePinPressed(start, s) {

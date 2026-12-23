@@ -251,7 +251,7 @@ behind the cards, a big dot cropped at each card's corner.
    Log shows the page's log with its bar on top in a 560px reading column. The Stages column stays at the right in both.
    With two green bars on screen, the page's reads "Add an update to this page" and the project's (always) "Add a
    project update"; a page on the main wall keeps "Add an update/context" beside its writing.
-   **Stages** (handoff 9C, mockups 09 and 10; the column since handoff 10, `ui/logic/stages.mjs`,
+   **Stages** (handoff 9C, mockups 09 and 10; the column since handoff 10, `ui/logic/stages.mjs`, `ui/logic/stage-changes.mjs`,
    `ui/logic/stage-column.mjs`, `ui/logic/stage-column-html.mjs`, `ui/pages/project-log.js`, `ui/styles/stages.css`):
    named places (item 29, Starky, 2026-12-21: "you should always be able to jump back and forth between stages though
    without losing any info"; mockup 23), project-wide; the log is per page (Starky, 2026-12-12). What he adds lands in

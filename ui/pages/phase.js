@@ -8,7 +8,7 @@ import { toast } from '../components/toast.js';
 import { labelOf, shortLabel } from '../logic/became.mjs';
 import { aOf, keepHere, phasePage, takeOff, unlinkPage } from '../logic/thread.mjs';
 import { offerFor } from '../logic/thread-html.mjs';
-import { addStage, pinTo, stagesOf } from '../logic/stages.mjs';
+import { stagesOf } from '../logic/stages.mjs';
 import { goToStage, hereIn } from '../components/stage-here.js';
 
 // Undo (Starky, 2026-12-21: "i accidentally made a page into a video... there needs to be a way to undo that"): the
@@ -71,6 +71,7 @@ async function answerOffer(yes, s) {
   view.offer = null;
   const project = offer && ctx.get(offer.project);
   if (yes && project) {
+    const { addStage, pinTo } = await import('../logic/stage-changes.mjs');
     const next = addStage(project, shortLabel(offer.what), s.iso());
     const last = stagesOf(next).length - 1;
     if (next !== project) {

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { columnOf, isStageLine, projectUpdatesOf, stagesOf } from '../../ui/logic/stage-column.mjs';
 import { stageColumnHtml } from '../../ui/logic/stage-column-html.mjs';
-import { addStage, plannedStages } from '../../ui/logic/stages.mjs';
+import { addStage, plannedStages } from '../../ui/logic/stage-changes.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { addBarHtml } from '../../ui/logic/log-html.mjs';
 import { stageDot } from '../../ui/logic/stage-html.mjs';

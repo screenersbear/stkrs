@@ -1,7 +1,8 @@
 // STAGES ARE PLACES (item 29): the stage he is on, what a stage holds, and deleting one three ways. Made-up projects and
 // notes only.
 import { describe, expect, it } from 'vitest';
-import { deleteStage, hereKey, hereOf, homeOf, inStage, inStageNow, plannedStages } from '../../ui/logic/stages.mjs';
+import { hereKey, hereOf, homeOf, inStage } from '../../ui/logic/stages.mjs';
+import { deleteStage, inStageNow, plannedStages } from '../../ui/logic/stage-changes.mjs';
 import { addUpdate, entriesOf } from '../../ui/logic/page-log.mjs';
 import { readScrap, tidy, writeScrap } from '../../ui/logic/scrap-format.mjs';
 

@@ -5,7 +5,8 @@
 // ui/pages/name-stages.js shows it.
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
-import { FIRST_STAGE, MOST_STAGE_NAME, inStageNow, stagesOf } from './stages.mjs';
+import { FIRST_STAGE, MOST_STAGE_NAME, stagesOf } from './stages.mjs';
+import { inStageNow } from './stage-changes.mjs';
 
 const MOST_USED = 8; // names offered: the most recent ones
 

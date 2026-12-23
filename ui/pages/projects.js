@@ -3,11 +3,11 @@
 // name and its settings in the band, and the jot bar reading "Add to this project". Making one: the New project folder
 // at the end of the main wall's Projects row, or the Project ring on a note (ui/pages/page-acts.js). Nothing is dragged (handoff 9A).
 // ctx: { all() -> every scrap, save(scrap), remove(id), now() -> Date, from: 'phone' or 'mac', render() }
-import { archiveProject, restoreProject } from './stages.js';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { inProject, isProject, nameOf, newProject, wallColorOf, withSettings } from '../logic/projects.mjs';
 import { projectHeadHtml, projectSettingsHtml, updateCaption } from '../logic/project-html.mjs';
+import { stageHeadHtml } from '../logic/stage-html.mjs';
 import { MOST_TITLE } from '../logic/titles.mjs';
 
 const root = document.documentElement;
@@ -70,6 +70,12 @@ function fitStageLine(head) {
     fitStageLine(head);
   });
   head.watched.observe(head);
+}
+
+// Over a project's stickers, on the wall or in the notebook's list: how many are in this stage (or in all of them).
+export function showStageHead(el, project, count, how) {
+  el.querySelector('.stage-head')?.remove();
+  el.querySelector('.card-group, .wall-empty, .shelf-head, .nb-index > h3')?.insertAdjacentHTML('beforebegin', stageHeadHtml(project, count, how));
 }
 
 // Saves each scrap in turn; gives false (and says why) when one could not be saved.
@@ -142,8 +148,8 @@ export function openProjectSettings(project, ctx, onGone, how = {}) {
     if (act === 'no') return close();
     if (act === 'delete') { close(); return import('./project-acts.js').then((m) => m.deleteProject(project, ctx, onGone)); }
     if (act === 'move') { close(); return import('./project-acts.js').then((m) => m.moveProject(project, ctx)); }
-    if (act === 'archive') { close(); return archiveProject(project, ctx, onGone); }
-    if (act === 'restore') { close(); return restoreProject(project, ctx); }
+    if (act === 'archive') { close(); return import('./stages.js').then((m) => m.archiveProject(project, ctx, onGone)); }
+    if (act === 'restore') { close(); return import('./stages.js').then((m) => m.restoreProject(project, ctx)); }
     return undefined;
   });
   panel.querySelector('#set-name').focus();

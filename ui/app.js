@@ -24,8 +24,7 @@ import { MOST_TITLE, withTitle } from './logic/titles.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { allInside, isProject, mainWallOf, nameOf, parentsOf, projectToOpen, projectWallOf } from './logic/projects.mjs';
-import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
-import { newStage, showStageHead } from './pages/stages.js';
+import { makeProject, openProjectSettings, showProject, showStageHead } from './pages/projects.js';
 import { idsInStage, stagesOf } from './logic/stages.mjs';
 import { goToStage, placed, stageNow, visitStages } from './components/stage-here.js';
 import { onWall } from './logic/scrap-format.mjs';
@@ -131,7 +130,7 @@ async function newPage(project, pane) {
 // The stages pressed (item 29): New stage (he goes to it), a stage to go to (-1: all of them in one run), or on the phone
 // the stage line's name, which opens the Stages tab. Only what shows and where new things land changes.
 function onStage(project, { life, add, pick }) {
-  if (add) return newStage(project, projectCtx).then((made) => { if (made) onStage(openProject(), { pick: stagesOf(openProject()).length - 1 }); });
+  if (add) return import('./pages/stages.js').then((m) => m.newStage(project, projectCtx)).then((made) => { if (made) onStage(openProject(), { pick: stagesOf(openProject()).length - 1 }); });
   if (life) state.plog = true;
   if (pick !== undefined) { state.all = pick < 0; if (pick >= 0) goToStage(project, pick); }
   render();

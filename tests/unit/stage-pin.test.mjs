@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { stageMoveHtml } from '../../ui/logic/stage-html.mjs';
 import { columnOf } from '../../ui/logic/stage-column.mjs';
-import { addStage, fixPins, homeOf, idsInStage, pinnedAt, pinTo, renameStage, stageOfThing } from '../../ui/logic/stages.mjs';
+import { homeOf, idsInStage, pinnedAt, stageOfThing } from '../../ui/logic/stages.mjs';
+import { addStage, fixPins, pinTo, renameStage } from '../../ui/logic/stage-changes.mjs';
 import { inProject } from '../../ui/logic/projects.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { readScrap as parse, writeScrap as serialize, tidy } from '../../ui/logic/scrap-format.mjs';

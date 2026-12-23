@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { offerFor, phaseAskHtml, stageOfferHtml, threadLogHtml } from '../../ui/logic/thread-html.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
-import { addStage } from '../../ui/logic/stages.mjs';
+import { addStage } from '../../ui/logic/stage-changes.mjs';
 import { scrapHtml } from '../../ui/logic/scrap-html.mjs';
 import { cardHtml } from '../../ui/logic/card-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
