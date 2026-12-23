@@ -187,3 +187,38 @@ test('Bin inside an opened note counts as deleted when it comes back to the revi
   await sheet.locator('[data-review="prev"]').click();
   await expect(sheet).toContainText('Deleted.');
 });
+
+// Starky, 2026-12-22: "add 'pin it' as an option too", and going back to a kept note "was formatted weird" (its line
+// hung off the left edge).
+test('Pin it pins the note and moves on; back on a done note its line sits under the card, and Undo unpins', async ({ page, baseURL }) => {
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  await started(page);
+  await page.locator('#settings-btn').click();
+  await page.locator('.sheet [data-act="review"]').click();
+  const sheet = page.locator('.sheet .review');
+  const card = page.locator('#view-wall .card', { hasText: LENS });
+  const linedUp = async () => {
+    const [note, line] = await Promise.all(['.review-note', '.review-done'].map((s) => sheet.locator(s).boundingBox()));
+    expect(Math.abs(line.x - note.x)).toBeLessThanOrEqual(1);
+  };
+  const [pin, bin] = await Promise.all(['pin', 'delete'].map((act) => sheet.locator(`[data-review="${act}"]`).boundingBox()));
+  expect(bin.y).toBe(pin.y); // Delete never alone on a line of its own
+  await sheet.locator('[data-review="pin"]').click();
+  await expect(sheet.locator('h2')).toHaveText(BOOKS);
+  await page.locator('.sheet [data-act="close"]').first().click(); // out to the wall: it is pinned there
+  await expect(page.locator('.sheet')).toHaveCount(0); // faded out
+  await expect(card.locator('.card-pin')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#review-bar [data-review="resume"]').click();
+  await sheet.locator('[data-review="keep"]').click();
+  await expect(sheet).toContainText('Kept on the wall.');
+  await linedUp();
+  await sheet.locator('[data-review="prev"]').click();
+  await expect(sheet).toContainText('Pinned to the top.');
+  await linedUp();
+  await sheet.locator('[data-review-back]').click();
+  await expect(sheet.locator('[data-review="pin"]')).toBeVisible();
+  await page.locator('.sheet [data-act="close"]').first().click();
+  await expect(card.locator('.card-pin')).toHaveAttribute('aria-pressed', 'false');
+  expect(problems).toEqual([]);
+});

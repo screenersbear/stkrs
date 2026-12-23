@@ -46,7 +46,7 @@ export function ageWords(scrap, now = Date.now()) {
 }
 
 // A review as he goes: the notes it started with (ids), where he is, the way he is looking (one by one or the list),
-// the ones ticked in the list, and what he did with each ('archived', 'kept' or 'deleted').
+// the ones ticked in the list, and what he did with each ('archived', 'pinned', 'kept' or 'deleted').
 export const startReview = (ids, mode = 'one') => ({ ids: [...(ids ?? [])], at: 0, mode: mode === 'list' ? 'list' : 'one', picked: [], done: {} });
 
 // How many are still to look at.
@@ -55,7 +55,7 @@ export const leftOf = (review) => review.ids.filter((id) => !review.done[id]).le
 // Back (-1) or Next (+1), never past either end.
 export const stepped = (review, by) => ({ ...review, at: Math.min(Math.max(0, review.at + by), Math.max(0, review.ids.length - 1)) });
 
-// After he archives or keeps one: on to the next he has not looked at, after this one (or before it, when it was the
+// After he archives, pins or keeps one: on to the next he has not looked at, after this one (or before it, when it was the
 // last), else stay.
 export function onToNext(review) {
   const { ids, at, done } = review;
@@ -65,7 +65,7 @@ export function onToNext(review) {
   return { ...review, at: next };
 }
 
-// One note archived, kept, or brought back ('' forgets what he did with it).
+// One note archived, pinned, kept, or brought back ('' forgets what he did with it).
 export function marked(review, id, what) {
   const done = { ...review.done };
   if (what) done[id] = what; else delete done[id];
@@ -90,7 +90,7 @@ export function allPicked(review) {
 }
 
 // Back from a note he opened from the review (Starky, 2026-12-15: "it should go back to the review screen"): what he did
-// to it there counts. notes: { id: scrap } for the ones still there. A note gone is deleted, one put away is archived;
+// to it there counts. notes: { id: scrap } for the ones still there. A note gone is deleted, one put away is archived, one pinned is pinned;
 // when the note he was on is done now, on to the next.
 export function synced(review, notes, isPutAway) {
   let next = review;
@@ -98,6 +98,7 @@ export function synced(review, notes, isPutAway) {
     if (next.done[id]) continue;
     if (!notes?.[id]) next = marked(next, id, 'deleted');
     else if (isPutAway(notes[id])) next = marked(next, id, 'archived');
+    else if (notes[id].pinned) next = marked(next, id, 'pinned');
   }
   return next.done[next.ids[next.at]] && !review.done[review.ids[review.at]] ? onToNext(next) : next;
 }
@@ -109,9 +110,26 @@ export function promptOptions(count) {
     title: 'Time for the weekly review?',
     words: `${n} ${n === 1 ? 'note has' : 'notes have'} sat untouched for two weeks or more. Look through them and archive what is done. You can open any note on the way and come back. The review is always in Options too, whenever you want it.`,
     picks: [
-      { id: 'one', label: 'One by one', words: 'Each note on its own: archive it, keep it or delete it.' },
+      { id: 'one', label: 'One by one', words: 'Each note on its own: archive it, pin it, keep it or delete it.' },
       { id: 'list', label: 'All in a list', words: 'Tick the ones to archive, then archive them together.' },
     ],
     yes: '', no: 'Not this week',
   };
+}
+
+const ITEM = /^\s*[-*]\s+\[( |x|X)\]\s?(.*)$/;
+const BULLET = /^\s*[-*]\s+(.*)$/;
+
+// One line as it reads, with no markdown marks: an open ring or a full dot for a thing to tick, a small dot for a bullet.
+const plainLine = (line) => line.replace(/^#+\s*/, '')
+  .replace(ITEM, (_, tick, words) => `${tick === ' ' ? '○' : '●'} ${words}`).replace(BULLET, '• $1')
+  .replace(/(\*\*?)(\S|\S.*?\S)\1/g, '$2').replace(/\s+/g, ' ').trim();
+
+// The words after the title for the review's preview, each line on its own (Starky, 2026-12-22: run together with their
+// "- [ ]" marks they looked "formatted weird"), at most `most` letters and `rows` lines.
+export function restOf(text, most = 220, rows = 8) {
+  const lines = String(text ?? '').split('\n').filter((l) => l.trim()).slice(1).map(plainLine);
+  const rest = lines.slice(0, rows).join('\n');
+  if (rest.length > most) return `${rest.slice(0, most - 1).trimEnd()}…`;
+  return lines.length > rows ? `${rest}\n…` : rest;
 }
