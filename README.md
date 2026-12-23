@@ -34,16 +34,16 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   line and the writing keeps a 720px line width; in a project's notebook the Pages list and the Stages column each hide
   with their own ring (kept per project). On the phone a page keeps only back, its name and Done while typing.
 - **Phone project updates** (handoff 27). Inside a project the phone's green box has Update after Checklist and Page:
-  no title, Save keeps a project update in the current stage (a diamond in Stages). The Stages screen's bar opens it.
+  no title, Save keeps a project update in the stage he is on (a diamond in Stages). The Stages screen's bar opens it.
 - **Projects.** A project holds stickers that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it
   is a folder in the Projects row (handoff 9A), filled with a deeper step of its wall color: "Project", its name, its
   description (or the start of its first note), "5 stickers · 2 pages" and, on the Mac, a dot per sticker; the most
   recently changed project first. Its stickers leave the main wall and keep their shelf, kind, pin and order. Opening
   it shows the same wall on the project's light color, with a back button, its name and its settings (name,
   description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
-  "Add to this project". Made by the ring plus at the end of the row (it asks only for a name and
+  "Add to this project". Made by the ring plus at the end of the row (it asks for a name, then its stages, and
   opens the empty project), or from a note or page by its Project ring (handoff 22; where Move was since handoff 23, Move is under More): the popup asks for the project's name first, then it makes the project, writes "Made into a project" in a page's
-  log, and opens it, with Undo. The note stays where it was (handoff 26): the project starts with one line, "Where it
+  log, and opens it, with Undo. The note stays where it was (handoff 26): the project starts with a luggage tag, "Where it
   started", that opens it (`started_from:` / `started_name:`), and the note says "Became a project" (`became_project:`).
   Projects made the older way (the note moved in, a row "<name> · now its own project" left behind) are turned into
   this by `node bin/where-it-started.mjs [--notes ~/Documents/STKRS] [--yes]`. In the files: the project is its own note file
@@ -54,11 +54,12 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 - **The notebook.** Inside a project, the Wall / Notebook switch at the top shows it as stickers or as a notebook: its
   pinned pages first under "Pinned", then its pages (words, updates, date), then the stickers that are not pages yet. Each project remembers its view. On
   the Mac the page opens beside the list and New page starts one; on the phone the jot bar starts a page.
-- **Stages.** A project can have stages, named by you, in its Stages column (the Mac: down the right of the Wall and
-  the Notebook; the phone: the Stages tab). Next stage starts one (the time before the first becomes Idea). Under each
-  stage, newest first, is what came in during it: notes, pages, page updates, and the project's own updates, added
-  with the green bar at the top of the column. A stage pressed shows only what came in then. A page keeps its own
-  log. Archive project, in its settings, puts it away whole, with Undo.
+- **Stages.** A project's stages are named places, planned when it starts ("Name its stages": one, all, or Skip) or added
+  later (item 29). What is added lands in the stage he is on and stays there until it is moved, so he can go back and
+  forth without anything changing. The stage line in the project's head shows "Stage 2 of 4", its name and a dot per
+  stage; the Stages panel (the Mac: down the right; the phone: the Stages tab) is a switch between them, with Rename,
+  Delete and New stage, over the log of the stage he is on; All stages shows the whole project in one run. Which stage
+  he is on is kept per device. A page keeps its own log. Archive project, in its settings, puts it away whole, with Undo.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
 - **A scrap.** One quiet line at the top: a small dot (press it to change the kind) and what it is, where it came
   from and when. "Next phase" folded to one small line that opens a path of rings. Picking one asks: Keep it here (the

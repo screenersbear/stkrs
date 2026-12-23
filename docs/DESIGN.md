@@ -167,7 +167,7 @@ behind the cards, a big dot cropped at each card's corner.
    foot, and the dotted route joins them. **The stage offer** (12B, mockup 15): right after a new page in a project whose
    current stage has another name, one line under the head: "This page is a shoot now. The project is still on Idea.
    Start a Shoot stage for <project> too?" with "Start Shoot stage" (chartreuse) and "Not now". Start makes the stage
-   from the moment the page was made; either answer, or leaving the page, ends it for good.
+   with the new page in it, and he goes to it; either answer, or leaving the page, ends it for good.
    **Photos and files** (2026-12-06, `ui/styles/files.css`): a card shows its first photo in a fixed 4:3 box
    (6px corners, the faux white behind it while it loads, so the wall never jumps) and names its other files in one grey
    line with a thin ring; the open note shows every photo whole and every file as an underlined name, each with a quiet
@@ -190,11 +190,13 @@ behind the cards, a big dot cropped at each card's corner.
    log gets the app line "Made into a project: X" (a page with no log starts one with it).
    **Where it started** (handoff 26, Starky 2026-12-21: "what if the new pinned note said, 'Where it started:' and then
    had the name of the last note after it"; `ui/logic/notebook.mjs` startedHtml / becameProjectHtml): the note stays
-   exactly where it was (its project and stage, or the main wall). The new project is empty but for one slim line on
-   top of its wall and its notebook (`.started`: "WHERE IT STARTED" in small capitals, the note's name as an underlined
-   link, a 1px ink rule under it; never a card), which opens the note where it lives; plain words once the note is
-   archived or binned. The note gets a small line under its title, "BECAME A PROJECT" and the project's name as a link
-   that opens it, and its card's foot adds "became a project". Files: `started_from:` + `started_name:` on the project,
+   exactly where it was (its project and stage, or the main wall). The new project is empty but for a **luggage tag** on
+   top of its wall and its notebook (item 29, Starky, 2026-12-21: "the where it came from button should look more
+   interesting"; `.tag`, `tagHtml`): two left corners cut off, a punched hole with a short dotted string, a pale butter
+   wash, "WHERE IT STARTED", the note's name (800), "PAGE · IN NOISE:MCHN · 20 DEC" in small mono and an arrow ring. The
+   whole tag opens the note where it lives; no press once the note is archived or binned. The note gets the same tag in
+   mint, "BECAME A PROJECT" and the project's name, which
+   opens it, and its card's foot adds "became a project". Files: `started_from:` + `started_name:` on the project,
    `became_project:` on the note. The rows item 22 left ("X · now its own project", `now_project:`) still open their
    project; `bin/where-it-started.mjs` turns item 22's projects into this (dry run first, `--yes` to do it).
    **A page's log** (handoff 8B, mockup 03, `ui/styles/log.css`): on a wide Mac window the page and its log sit in two
@@ -251,40 +253,37 @@ behind the cards, a big dot cropped at each card's corner.
    project update"; a page on the main wall keeps "Add an update/context" beside its writing.
    **Stages** (handoff 9C, mockups 09 and 10; the column since handoff 10, `ui/logic/stages.mjs`,
    `ui/logic/stage-column.mjs`, `ui/logic/stage-column-html.mjs`, `ui/pages/project-log.js`, `ui/styles/stages.css`):
-   optional, his to name. Stages are project-wide, the log is per page (Starky, 2026-12-12). **The Stages column** is
-   the project's right column on the Mac (340px, 380px in a window of 1400 or more, a 1px ink rule at its left, on its Wall and its Notebook) and the
-   phone's third tab, Stages (the look of mockup 15). "STAGES", then the chartreuse "Add an update/context" bar (clip,
-   plus) for updates about the whole project, which land in the current stage dated and timed like a page's; then each
-   stage newest first, a hairline between them: its name (17px 700, 19px on the Mac; the current one on a chartreuse chip; press it to
-   show only that stage), "FROM 12 DEC" or "11 DEC TO 12 DEC" in small mono under it, and beside the current one
-   the ring plus for Next stage. Under it one row per thing that came in, newest first: notes and pages (their kind dot
-   in the shelf color, the line, "PAGE · 12 DEC") and page updates (a thin ring, the words, "12 DEC · 12:19") open
-   them; **the small mono always sits under the words, never beside them** (Starky, 2026-12-22: "we shouldnt make space
-   so much that you cant read things"); the project's own updates are a box he can change, their day and time, and a small x that asks. Stage 1 ends
-   with a ring and "Project started"; a later empty stage says "Nothing came in yet."; RENAME and REMOVE sit in quiet
-   grey capitals under each stage he made (Remove asks by pressing twice and folds the time into the stage before).
-   One stage shown alone heads the wall or the notebook's list like a picked shelf: "STAGE 2 · N STICKERS", its name
-   big, "ALL STAGES" with a ring X. **A project opens on its current stage** (handoff 17, `stageShown`): the newest stage alone is the
-   default; a new stage shows at once, saying "Nothing in this stage yet. Earlier stages are on the right" (phone: "in
-   Stages"); All stages or an older stage last until he leaves the project, and anything added while an older stage is
-   shown lands in the current one, which the view goes to. A long stage name wraps in the head, never under ALL STAGES.
-   The column's "STAGES" heading is 15px 800 in ink. With no stages: one "Started". The Mac's head has no Stages block (just back, PROJECT and the
-   name, Wall / Notebook, settings), so "Add to this project" sits right under it. The phone keeps its small path
-   under the tabs (dots joined by a hairline, the current name, a ring plus); pressing it opens the Stages tab. The
-   folder shows the same dots and the stage it is in, above the count.
-   **Move to a stage** (handoff 13, `ui/logic/stages.mjs`, `stage-html.mjs`): in Move, a note or page in a
-   project with more than one stage gets a small "PROJECT STAGE" heading (handoff 22: "Stages" is only ever a
-   project's word; on a note or page the phase control is always "Next phase") at the top, then Move's own
-   rows: "By date" first, then the stages newest first, the one it is pinned to bold with a full dot; with no pin, By
-   date is marked and the stage its date falls in says "HERE BY DATE" in small grey mono. A pinned note and its
-   updates (with their real dates) sit in that stage in the column and when the stage is shown alone. In its file:
-   `stage: <name> <start>`, matched by the start, rewritten on a rename, taken off when the stage is removed or the note
-   leaves the project. Nothing is asked when adding notes.
-   New stage is the centre popup: one box, "Names
-   you have used" as chips (only real ones), Start stage; the first one also turns the time before into stage 1,
-   "Idea". It writes nothing in the log (the old "Next stage: X" lines are hidden). What belongs to a stage is what
-   was added while it was current (notes and pages by when they were made, updates by their stamp, which keeps the
-   minute: one written in the minute a stage began is in it); nothing is written into the notes. Inside a page nothing
+   named places (item 29, Starky, 2026-12-21: "you should always be able to jump back and forth between stages though
+   without losing any info"; mockup 23), project-wide; the log is per page (Starky, 2026-12-12). What he adds lands in
+   the stage he is on and stays there until he moves it; going to a stage changes only what shows and where new things
+   land (kept per device, `ui/components/stage-here.js`). There is always at least one ("Started" until he names it).
+   **Name its stages** (`ui/logic/name-stages.mjs`, `ui/pages/name-stages.js`) opens over a project just made, a popup in the middle on
+   the Mac and a sheet from the foot on the phone: numbered lines to type on (Return: the next), names he has used as
+   choices, a ring plus "Another stage", Start project (main), Cancel (no project after all) and "Skip, name them later".
+   **The stage line** (`.stage-line`) sits in the project's head: "STAGE 2 OF 4" over the name (800, 19px on the phone),
+   then a dot per stage joined by hairlines: filled ink when it holds something, an ink ring when empty, a chartreuse
+   ring round the one he is on; a dotted line and a small ring plus. Each dot is 44px tall to press. More than five fold
+   to the first, his and its neighbors, and the last, with "+3" between. On the Mac every name sits beside its dot when
+   there is room; in a narrow or Small window the line takes its own row under the project's name. The wall and the
+   notebook's list are headed "2 STICKERS IN THIS STAGE" on a hairline. A project's folder shows the same dots and name.
+   **The Stages panel** is the project's right column on the Mac (340px, 380px in a window of 1400 or more, a 1px ink
+   rule at its left, on its Wall and its Notebook) and the phone's third tab, Stages. On top the switch (Starky,
+   2026-12-22: "it should have a way of switching between stages and then each stage has its own log"): a row per stage,
+   its dot, "STAGE 2", its name (700) and "2 STICKERS · SINCE 21 DEC" or "EMPTY" in small mono; the one he is on is a
+   white row with the ink edge, "YOU ARE HERE", Rename and Delete; every other row goes there, with Go to. Then All
+   stages (everything in one run, newest stage first; what he adds still lands in the stage he is on) and a ring plus
+   "New stage", which goes at the end, empty. Under it the chartreuse "Add a project update" bar and that stage's log:
+   one row per thing, newest first: notes and pages (their kind dot in the shelf color, the line, "PAGE · 12 DEC") and
+   page updates (a thin ring, the words, "12 DEC · 12:19") open them; **the small mono always sits under the words,
+   never beside them** (Starky, 2026-12-22: "we shouldnt make space so much that you cant read things"); the project's
+   own updates (a diamond) are a box he can change and a small x that asks. Stage 1 ends with "Project started".
+   **Delete** always asks. Empty: once. Full: "Keep them in the project" (the stage before; from the first, the next),
+   "Move them to the main wall", "Delete them" (big choices), Cancel. Archived notes are never deleted with a stage.
+   **Move to a stage** (handoff 13): in Move, a note or page in a project with more than one stage gets a small "PROJECT
+   STAGE" heading (handoff 22: "Stages" is only ever a project's word; on a note or page the phase control is always
+   "Next phase") and the stages as rows, first to last, the one it is in bold with a full dot. In the files: every note
+   says `stage: <name> <moment>`, matched by the moment; a page's updates go with the page; what is from before item 29
+   says nothing and sits where its date falls (`stageAt`). Inside a page nothing
    changes: its own log, no stage controls. Archive project (in its settings) is the Archive popup: the
    project file is archived and its stickers stay with it, off the main wall; Routes shows it by what it became;
    Undo, or Restore project in its settings from the archive, brings it back.
@@ -348,7 +347,7 @@ hide them." Styles in `ui/styles/typing.css`, loaded once the wall is up (`ui/pa
   the window once the writing has its 420px) are on by default, without boxes: a 35% ink divider, 16px names, the open page a white row with a chartreuse left edge. Each has a small sidebar ring
   at its top (`data-side`); pressed, that side hides and the writing takes its room, and the same ring waits at that end
   of the page's top line (`.side-show`). Kept per project on the device (`stkrs-sidebars-<id>`: `pages`, `stages`).
-  The project head is one slim line (about 48px, no "Project" caption); the shown stage's heading is the Pages list's
+  The project head is one slim line (about 48px, no "Project" caption); the stage head is the Pages list's
   small caption.
 - **Narrow windows:** the writing needs 420px (`WRITING_ROOM`, `dockFits` / `stagesFit` in `ui/logic/notebook.mjs`).
   Stages step aside first when they would squeeze it; with no room even then, a page opens over the window.
@@ -395,7 +394,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   list rows with their dot); "Let STKRS sort it again" and "Back on the main wall" (second actions).
 - **Every ask has a way out** (handoff 25, Starky 2026-12-21: "i had to esc. out of there with no cancel button"; rule in
   `Claude Brain/taste.md`): nothing that opens over the screen relies on Esc or a press outside alone. Popups (every
-  `ask()`: New project, New stage, Rename, Archive, Delete, Make this a project, captions, Share): "Not now"; Take this to a new: "Cancel". The phase
+  `ask()`: New project, Rename, Archive, Delete, Make this a project, captions, Share): "Not now"; Name its stages, New stage, Rename and Delete stage, Take this to a new: "Cancel". The phase
   ask in a note: "Cancel" (a page offers only "New page for the X" + Cancel; a sticker Keep it here / its own page +
   Cancel; "A full page" is never offered on a page). The stage offer: "Not now". Move and the four kinds: "Cancel" at
   their foot (`.way-out`). Color: "Close". More: "Close". Options: "Close" at the foot. How it works: "Got it". Project
@@ -405,7 +404,7 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   (choices); Archive's became rings (rings); "Add a file" (second); a chip's x (ring-sized press); Share's PDF / Card /
   Link (choices, big, with a line under each).
 - **Project:** back and settings (rings); its name (pressing it renames, Starky 2026-12-21); Wall / Notebook / Stages
-  (switch); the stage path and its plus (ring); "Show all stages" (second; it was a ring with an x, which read as close); in the notebook, New page (ring with words) and its pages and stickers (links).
+  (switch); the stage line's dots (links), its name on the phone (link to Stages) and its plus (ring); "Only <stage>" while all stages show (second); the "Where it started" tag (one press, the whole tag); in the notebook, New page (ring with words) and its pages and stickers (links).
 - **Project settings:** wall colors (choices with a small color dot); "Archive project" / "Restore project" and "Delete
   project" side by side (second actions); Save (main) and Not now (second). Delete project (Starky 2026-12-21) asks first:
   "Keep its stickers" (back on the main wall) or "Delete its stickers too" (big choices), the second asking once more.
@@ -415,9 +414,9 @@ underlined action, or a "Not now" / "Cancel" that looks different from the other
   colors for a folder); Open, Rename (folders only), Move (stickers only, 2026-12-21: opens the note on its Move choices and closes it
   once moved), Pin / Unpin (stickers only), Archive / Restore and Delete (second actions, Delete's words
   crimson); Not now (second). Delete always asks in the popup; a folder's Delete is Delete project (keep its stickers, or delete them too).
-- **Stages column:** the update bar's clip and plus (rings); a stage's name (shows it alone: a quiet chooser, boxed
-  when picked); Next stage (ring); Rename and Remove (second actions; Remove keeps its two presses, crimson when armed);
-  what came in (links).
+- **Stages panel:** a row of the switch (one press, the whole row) with Go to, Rename and Delete drawn as second actions;
+  New stage and Another stage (ring with words); the update bar's clip and plus (rings); what is in a stage (links).
+- **Name its stages:** names he has used (choices); Start project (main); Cancel and Skip (second actions).
 - **Weekly review** (`ui/pages/review.js`): the weekly popup's One by one / All in a list (choices, big) and Not this
   week (second); in the sheet One by one / All in a list (switch), Archive and "Archive N ticked" (main), Pin it (Starky, 2026-12-22), Keep it, Delete,
   Back, Open the note, Next, Open, Bring it back, Undo, Tick all and Finish the review (second); a note's tick (ring);
