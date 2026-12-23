@@ -81,6 +81,7 @@ html.phone[data-log-tab] #view-wall .project-log { margin-top: 14px; }
 .project-log { padding-bottom: 28px; }
 @media (min-width: 901px) {
   html.mac[data-plog] .middle { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); column-gap: 0; }
+  @media (min-width: 1400px) { html.mac[data-plog] .middle { grid-template-columns: minmax(0, 1fr) 380px; } }
   html.mac[data-plog] .top-band { grid-column: 1 / -1; }
   html.mac[data-plog] #view-wall { grid-column: 1; grid-row: 2; }
   html.mac[data-plog] #plog { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }

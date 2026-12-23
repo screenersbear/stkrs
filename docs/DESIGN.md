@@ -252,14 +252,15 @@ behind the cards, a big dot cropped at each card's corner.
    **Stages** (handoff 9C, mockups 09 and 10; the column since handoff 10, `ui/logic/stages.mjs`,
    `ui/logic/stage-column.mjs`, `ui/logic/stage-column-html.mjs`, `ui/pages/project-log.js`, `ui/styles/stages.css`):
    optional, his to name. Stages are project-wide, the log is per page (Starky, 2026-12-12). **The Stages column** is
-   the project's right column on the Mac (340px, a 1px ink rule at its left, on its Wall and its Notebook) and the
+   the project's right column on the Mac (340px, 380px in a window of 1400 or more, a 1px ink rule at its left, on its Wall and its Notebook) and the
    phone's third tab, Stages (the look of mockup 15). "STAGES", then the chartreuse "Add an update/context" bar (clip,
    plus) for updates about the whole project, which land in the current stage dated and timed like a page's; then each
-   stage newest first, a hairline between them: its name (17px 700; the current one on a chartreuse chip; press it to
-   show only that stage), "FROM 12 DEC" or "11 DEC TO 12 DEC" in small mono at the right, and beside the current one
+   stage newest first, a hairline between them: its name (17px 700, 19px on the Mac; the current one on a chartreuse chip; press it to
+   show only that stage), "FROM 12 DEC" or "11 DEC TO 12 DEC" in small mono under it, and beside the current one
    the ring plus for Next stage. Under it one row per thing that came in, newest first: notes and pages (their kind dot
    in the shelf color, the line, "PAGE · 12 DEC") and page updates (a thin ring, the words, "12 DEC · 12:19") open
-   them; the project's own updates are a box he can change, their day and time, and a small x that asks. Stage 1 ends
+   them; **the small mono always sits under the words, never beside them** (Starky, 2026-12-22: "we shouldnt make space
+   so much that you cant read things"); the project's own updates are a box he can change, their day and time, and a small x that asks. Stage 1 ends
    with a ring and "Project started"; a later empty stage says "Nothing came in yet."; RENAME and REMOVE sit in quiet
    grey capitals under each stage he made (Remove asks by pressing twice and folds the time into the stage before).
    One stage shown alone heads the wall or the notebook's list like a picked shelf: "STAGE 2 · N STICKERS", its name
@@ -343,8 +344,8 @@ hide them." Styles in `ui/styles/typing.css`, loaded once the wall is up (`ui/pa
   to screen readers; the labelled row at the foot is gone. The shelf stays at the left of that line (a docked page drops
   the project caption: its head already names it). The writing keeps a 720px line width in the middle of a wide sheet.
   Color still opens at the foot. iPad keeps the labelled row (no hover there).
-- **Mac, a project's notebook with a page docked:** Pages (204px) and Stages (226px) are on by default, without boxes:
-  a 35% ink divider, 13.5px names, the open page a white row with a chartreuse left edge. Each has a small sidebar ring
+- **Mac, a project's notebook with a page docked:** Pages (204 to 240px) and Stages (226 to 290px, growing with
+  the window once the writing has its 420px) are on by default, without boxes: a 35% ink divider, 16px names, the open page a white row with a chartreuse left edge. Each has a small sidebar ring
   at its top (`data-side`); pressed, that side hides and the writing takes its room, and the same ring waits at that end
   of the page's top line (`.side-show`). Kept per project on the device (`stkrs-sidebars-<id>`: `pages`, `stages`).
   The project head is one slim line (about 48px, no "Project" caption); the shown stage's heading is the Pages list's

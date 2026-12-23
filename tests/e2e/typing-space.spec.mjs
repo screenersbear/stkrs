@@ -102,3 +102,31 @@ test('Phone: with the keyboard up a page keeps one slim line, back, its name and
   expect(await page.evaluate(() => document.activeElement?.id)).not.toBe('words');
   expect(problems).toEqual([]);
 });
+
+// Starky, 2026-12-22: "we shouldnt make space so much that you cant read things."
+test('Mac: the Stages column reads: the kind and day under the words, and its ring clear of the bar', async ({ page, baseURL }, info) => {
+  test.skip(info.project.name !== 'desktop-chrome', 'the Mac notebook dock needs a wide window');
+  const problems = watch(page, new URL(baseURL).origin);
+  await page.goto('/');
+  await started(page);
+  for (const width of [1440, 1310]) {
+    await page.setViewportSize({ width, height: 900 });
+    if (width === 1440) await projectWithPage(page, 'Made-up documenting project');
+    await expect(page.locator('#plog .sc-open').first()).toBeVisible();
+    await expect(async () => { // measured in one go: a sync may draw the column again between two looks
+      const at = await page.evaluate(() => {
+        const box = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; };
+        return { row: box('#plog .sc-open'), words: box('#plog .sc-open > span'), meta: box('#plog .sc-open .sc-meta'), ring: box('#plog .side-ring'),
+          heading: box('#plog h3.sh'), bar: box('#plog .log-add'), column: box('#plog'), sheet: box('.nb-sheet .sheet.docked') };
+      });
+      expect(at.meta.top).toBeGreaterThanOrEqual(at.words.bottom);
+      expect(at.words.width).toBeGreaterThan(at.row.width - 30); // the whole line is the words'
+      expect(at.ring.bottom).toBeLessThanOrEqual(at.bar.top);
+      expect(at.ring.right).toBeLessThanOrEqual(at.heading.left);
+      expect(at.column.right).toBeLessThanOrEqual(width);
+      expect(at.column.width).toBeGreaterThanOrEqual(width === 1440 ? 285 : 226);
+      expect(at.sheet.width).toBeGreaterThanOrEqual(419);
+    }).toPass({ timeout: 5000 });
+  }
+  expect(problems).toEqual([]);
+});
