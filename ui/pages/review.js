@@ -52,6 +52,7 @@ export function openReview(ctx, mode) {
       const scrap = ctx.get(id);
       if (!scrap) continue;
       if (what === 'archived') await ctx.save(archive(scrap, iso()), { quiet: true });
+      if (what === 'pinned') await ctx.save({ ...scrap, pinned: true, changed: iso() }, { quiet: true });
       review = marked(review, id, what);
     }
   };
@@ -72,6 +73,7 @@ export function openReview(ctx, mode) {
       const scrap = ctx.get(back);
       const was = review.done[back];
       if (was === 'archived' && scrap) await ctx.save(unarchive(scrap, iso()), { quiet: true });
+      if (was === 'pinned' && scrap) await ctx.save({ ...scrap, pinned: false, changed: iso() }, { quiet: true });
       if (was === 'kept') write(KEPT_KEY, JSON.stringify(Object.fromEntries(Object.entries(kept(Date.now())).filter(([k]) => k !== back))));
       review = marked(review, back, '');
       if (was === 'archived') toast('Back on the wall.');
@@ -82,6 +84,7 @@ export function openReview(ctx, mode) {
     if (act === 'one' || act === 'list') { review = { ...review, mode: act }; return paint(); }
     if (act === 'prev' || act === 'next') { review = stepped(review, act === 'prev' ? -1 : 1); return paint(); }
     if (act === 'archive' && id) { await put([id], 'archived'); review = onToNext(review); toast('Archived.'); return paint(); }
+    if (act === 'pin' && id) { await put([id], 'pinned'); review = onToNext(review); toast('Pinned to the top.'); return paint(); } // Starky, 2026-12-22
     if (act === 'keep' && id) {
       write(KEPT_KEY, JSON.stringify(withKept(kept(Date.now()), id, Date.now())));
       review = onToNext(marked(review, id, 'kept'));

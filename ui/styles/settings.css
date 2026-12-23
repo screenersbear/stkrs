@@ -42,10 +42,14 @@
 .review-note h2 { margin: 6px 0 6px; font: 700 calc(21px + var(--plus))/1.25 var(--sans); }
 .review-note p:last-child { margin: 0; font-size: calc(15px + var(--plus)); line-height: 1.45; white-space: pre-wrap; }
 .review-meta { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 calc(11.5px + var(--plus)) var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
+@media (max-width: 520px) { /* a phone or a narrow window: Archive on its own line, the other three share the next */
+  .review > .b-row:not(.review-bulk) > * { flex: 1 1 auto; }
+  .review > .b-row:not(.review-bulk) > .b-main { flex-basis: 100%; }
+}
 .review-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .review-nav .b-second { flex: 1 1 auto; }
 .review .b-second[disabled], .review .b-main[disabled] { opacity: .45; cursor: default; }
-.review-done { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; min-height: 48px; font-size: calc(15px + var(--plus)); }
+.review-done { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 0; margin-bottom: 0; min-height: 48px; font-size: calc(15px + var(--plus)); }
 .review-list { list-style: none; padding: 0; margin-top: 0; margin-bottom: 14px; display: grid; gap: 8px; }
 .review-row { display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 4px; border: 1px solid var(--ink); border-radius: 10px; background: var(--shelf-wash, #fff); }
 .review-row[style*="--wash"] { background: var(--wash); }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { asChecklist, itemsOf, jotAsList, kindOf, restOf, splitItems, shownTitle, tally, titleOf, toggleItem } from '../../ui/logic/words.mjs';
+import { asChecklist, itemsOf, jotAsList, kindOf, splitItems, shownTitle, tally, titleOf, toggleItem } from '../../ui/logic/words.mjs';
+import { restOf } from '../../ui/logic/review.mjs';
 
 describe('titleOf', () => {
   it('takes the first line with words, without marks', () => {
@@ -21,8 +22,18 @@ describe('titleOf', () => {
 });
 
 describe('restOf', () => {
+  it('shows no markdown marks: rings for things to tick, dots for bullets, plain headings and words', () => {
+    expect(restOf('t\n- [ ] milk\n- [x] eggs\n* bread\n## Later\na **bold** and *soft* word')).toBe('○ milk\n● eggs\n• bread\nLater\na bold and soft word');
+    expect(restOf('t\n**a** 2 * 3 * 4\n#tag  ')).toBe('a 2 * 3 * 4\ntag');
+  });
+  it('stops after so many lines and says there is more', () => {
+    const text = ['t', 1, 2, 3, 4, 5, 6, 7, 8].join('\n');
+    expect(restOf(text)).toBe('1\n2\n3\n4\n5\n6\n7\n8');
+    expect(restOf(`${text}\n9`)).toBe('1\n2\n3\n4\n5\n6\n7\n8\n…');
+    expect(restOf('t\na\nb', 220, 1)).toBe('a\n…');
+  });
   it('joins the lines after the title', () => {
-    expect(restOf('Title\none\n\ntwo   three')).toBe('one two three');
+    expect(restOf('Title\none\n\ntwo   three')).toBe('one\ntwo three');
     expect(restOf('only')).toBe('');
     expect(restOf(undefined)).toBe('');
   });
@@ -130,14 +141,14 @@ describe('kindOf', () => {
 
 describe('words, at the edges', () => {
   it('titles: headings, exact length, trailing spaces before the dots', async () => {
-    const { titleOf, restOf, itemsOf, kindOf, asChecklist, toggleItem } = await import('../../ui/logic/words.mjs');
+    const { titleOf, itemsOf, kindOf, asChecklist, toggleItem } = await import('../../ui/logic/words.mjs');
     expect(titleOf('## Big')).toBe('Big');
     expect(titleOf('#tag line')).toBe('tag line');
     expect(titleOf('a # b')).toBe('a # b');
     expect(titleOf('abcde', 5)).toBe('abcde');
     expect(titleOf('abc defg', 5)).toBe('abc…');
     expect(titleOf('   \n  real')).toBe('real');
-    expect(restOf('t\n\n  one \n\n two  three', 50)).toBe('one two three');
+    expect(restOf('t\n\n  one \n\n two  three', 50)).toBe('one\ntwo three');
     expect(restOf('t\nabcde', 5)).toBe('abcde');
     expect(restOf('t\nabc defg', 5)).toBe('abc…');
     expect(itemsOf('- [ ]   spaced  \n  * [X] Upper\n-[ ] no space\n- [ ]tight')).toEqual([

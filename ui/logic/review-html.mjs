@@ -3,8 +3,8 @@
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { cardStyle, dotSvg, INK, lookOfScrap, ringSvg } from './dots.mjs';
-import { restOf, shownTitle } from './words.mjs';
-import { ageWords, leftOf } from './review.mjs';
+import { shownTitle } from './words.mjs';
+import { ageWords, leftOf, restOf } from './review.mjs';
 
 const left = (n) => `${n} ${n === 1 ? 'note' : 'notes'} left`;
 
@@ -16,18 +16,21 @@ const switchHtml = (mode) => `<div class="review-switch" role="group" aria-label
   + `<button type="button" class="b-switch" data-review="one" aria-pressed="${mode === 'one'}">One by one</button>`
   + `<button type="button" class="b-switch" data-review="list" aria-pressed="${mode === 'list'}">All in a list</button></div>`;
 
-const shelfLine = (scrap, now) => `<p class="review-meta">${dotSvg(lookOfScrap(scrap), 14)}<span>${esc(scrap.shelf || 'Ideas')} · ${esc(ageWords(scrap, now))}</span></p>`;
+// How long it has sat, or that he pinned it just now.
+const sat = (scrap, what, now) => (what === 'pinned' ? 'Pinned' : esc(ageWords(scrap, now)));
 
-// What he did with it ('archived' or 'kept'), and the way to undo that.
+const shelfLine = (scrap, what, now) => `<p class="review-meta">${dotSvg(lookOfScrap(scrap), 14)}<span>${esc(scrap.shelf || 'Ideas')} · ${sat(scrap, what, now)}</span></p>`;
+
+// What he did with it ('archived', 'pinned' or 'kept'), and the way to undo that.
 const doneHtml = (id, what) => (what === 'archived'
   ? `<p class="review-done"><b>Archived.</b> <button type="button" class="b-second" data-review-back="${esc(id)}">Bring it back</button></p>`
-  : `<p class="review-done"><b>Kept on the wall.</b> <button type="button" class="b-second" data-review-back="${esc(id)}">Undo</button></p>`);
+  : `<p class="review-done"><b>${what === 'pinned' ? 'Pinned to the top.' : 'Kept on the wall.'}</b> <button type="button" class="b-second" data-review-back="${esc(id)}">Undo</button></p>`);
 
 // Back and Next, under every note (a deleted one too, so he can go on).
 const navHtml = (review, open) => `<div class="review-nav"><button type="button" class="b-second" data-review="prev"${review.at === 0 ? ' disabled' : ''}>Back</button>${open}`
   + `<button type="button" class="b-second" data-review="next"${review.at >= review.ids.length - 1 ? ' disabled' : ''}>Next</button></div>`;
 
-// One note: its title, shelf and age, its first words, then Archive / Keep, and Back / Open / Next.
+// One note: its title, shelf and age, its first words, then Archive / Pin / Keep / Delete, and Back / Open / Next.
 export function oneHtml(review, notes, now) {
   const id = review.ids[review.at];
   const scrap = notes[id];
@@ -36,10 +39,10 @@ export function oneHtml(review, notes, now) {
   const what = review.done[id];
   const rest = restOf(scrap.text, 400);
   const acts = what ? doneHtml(id, what)
-    : '<div class="b-row"><button type="button" class="b-main" data-review="archive">Archive</button><button type="button" class="b-second" data-review="keep">Keep it</button>'
+    : '<div class="b-row"><button type="button" class="b-main" data-review="archive">Archive</button><button type="button" class="b-second" data-review="pin">Pin it</button><button type="button" class="b-second" data-review="keep">Keep it</button>'
       + '<button type="button" class="b-second" data-review="delete">Delete</button></div>';
   return count
-    + `<article class="review-note" style="${cardStyle(scrap)}">${shelfLine(scrap, now)}<h2>${esc(shownTitle(scrap) || 'Empty scrap')}</h2>${rest ? `<p>${esc(rest)}</p>` : ''}</article>`
+    + `<article class="review-note" style="${cardStyle(scrap)}">${shelfLine(scrap, what, now)}<h2>${esc(shownTitle(scrap) || 'Empty scrap')}</h2>${rest ? `<p>${esc(rest)}</p>` : ''}</article>`
     + acts + navHtml(review, `<button type="button" class="b-second" data-review-open="${esc(id)}">Open the note</button>`);
 }
 
@@ -52,7 +55,7 @@ export function listHtml(review, notes, now) {
     const title = esc(shownTitle(scrap) || 'Empty scrap');
     const tick = what === 'archived'
       ? `<span class="review-tick off">${ringSvg(20, INK, 1)}<span><b>${title}</b><span>Archived</span></span></span>`
-      : `<button type="button" class="review-tick" data-tick="${esc(id)}" aria-pressed="${on}">${on ? dotSvg({ color: INK, cut: 'full' }, 20) : ringSvg(20, INK, 1.5)}<span><b>${title}</b><span>${esc(scrap.shelf || 'Ideas')} · ${esc(ageWords(scrap, now))}</span></span></button>`;
+      : `<button type="button" class="review-tick" data-tick="${esc(id)}" aria-pressed="${on}">${on ? dotSvg({ color: INK, cut: 'full' }, 20) : ringSvg(20, INK, 1.5)}<span><b>${title}</b><span>${esc(scrap.shelf || 'Ideas')} · ${sat(scrap, what, now)}</span></span></button>`;
     const side = what === 'archived' ? `<button type="button" class="b-second" data-review-back="${esc(id)}">Bring it back</button>`
       : `<button type="button" class="b-second" data-review-open="${esc(id)}">Open</button>`;
     return `<li class="review-row" style="${cardStyle(scrap)}">${tick}${side}</li>`;

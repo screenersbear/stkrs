@@ -143,6 +143,10 @@ describe('synced: back from a note opened in the review', () => {
     expect(v.done).toEqual({ b: 'archived', d: 'deleted' });
     expect(v.at).toBe(0);
   });
+  it('a note he pinned in there counts as pinned, and an archived one stays archived', () => {
+    const v = synced(startReview(['a', 'b']), { a: { id: 'a', pinned: true }, b: { id: 'b', pinned: true, archived: 'x' } }, put);
+    expect(v.done).toEqual({ a: 'pinned', b: 'archived' });
+  });
   it('the note he was on, done in it now, moves him on to the next', () => {
     const v = synced({ ...startReview(['a', 'b', 'c']), at: 1 }, notes, put);
     expect(v.at).toBe(2);
@@ -192,6 +196,7 @@ describe('review HTML', () => {
     expect(html).toContain('data-review="archive">Archive</button>');
     expect(html).toContain('data-review="keep">Keep it</button>');
     expect(html).toContain('data-review="delete">Delete</button>');
+    expect(html).toContain('data-review="pin">Pin it</button>');
     expect(html).toContain('data-review="prev" disabled>Back</button>');
     expect(html).toContain(`data-review-open="${a.id}">Open the note</button>`);
     expect(html).toContain('data-review="next">Next</button>');
@@ -207,6 +212,15 @@ describe('review HTML', () => {
     expect(html).not.toContain('<p>the rest');
     expect(oneHtml(marked(start('one'), a.id, 'kept'), notes, NOW)).toContain('<b>Kept on the wall.</b>');
     expect(oneHtml(marked(start('one'), a.id, 'kept'), notes, NOW)).toContain('>Undo</button>');
+  });
+  it('a pinned one says so with Undo, and in the list too; the preview shows no raw marks', () => {
+    const v = marked(start('one'), a.id, 'pinned');
+    expect(oneHtml(v, notes, NOW)).toContain(`<b>Pinned to the top.</b> <button type="button" class="b-second" data-review-back="${a.id}">Undo</button>`);
+    expect(oneHtml(v, notes, NOW)).not.toContain('data-review="pin"');
+    expect(oneHtml(v, notes, NOW)).toContain('<span>Shoots · Pinned</span>');
+    expect(listHtml(v, notes, NOW)).toContain('<span>Shoots · Pinned</span>');
+    const list = mk(4, 30, { text: 'Made-up list\n- [ ] one\n- [x] two' });
+    expect(oneHtml(startReview([list.id]), { [list.id]: list }, NOW)).toContain('<p>○ one\n● two</p>');
   });
   it('a note gone since, an empty one and one with no shelf', () => {
     expect(oneHtml(startReview(['gone']), notes, NOW)).toContain('<b>This note is gone.</b>');

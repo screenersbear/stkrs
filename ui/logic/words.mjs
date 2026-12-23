@@ -22,13 +22,6 @@ export function shownTitle(scrap) {
   return titleOf(text) || filesTitle(scrap); // a note of only photos is called Photo
 }
 
-// The words after the title, joined, for a card's preview.
-export function restOf(text, most = 220) {
-  const lines = String(text ?? '').split('\n').filter((l) => l.trim());
-  const rest = lines.slice(1).join(' ').replace(/\s+/g, ' ').trim();
-  return rest.length > most ? `${rest.slice(0, most - 1).trimEnd()}…` : rest;
-}
-
 // [{ index (its line), done, text }] for every checkbox line.
 // A line under an item that belongs to it (Starky, 2026-12-07: Shift-Return goes to the next line in the same item):
 // indented two spaces or more, with words, and not a box or bullet of its own.
