@@ -1,7 +1,7 @@
 // The composer (handoff 15, Starky, 2026-12-13: "I dont like giving the title last"; the Mac too, his pick). The bar opens into one
 // green box, title first; Checklist, Page and Save above it; the X keeps a draft. The checks the handoff lists.
 import { test, expect } from '@playwright/test';
-import { started } from './_helpers.mjs';
+import { started, skipStages } from './_helpers.mjs';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -155,6 +155,7 @@ test('inside a project the bar reads "Add to this project", and a note saved the
   await page.locator('#view-wall [data-new-project]').click();
   await page.keyboard.type('Made-up project');
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await expect(page.locator('#jot-title')).toHaveAttribute('placeholder', 'Add to this project');
   await page.locator('#capture').click();
   await page.keyboard.type('in the project');

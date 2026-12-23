@@ -157,13 +157,13 @@ describe('the walls', () => {
     expect(html).not.toContain('project-row');
     expect(html).not.toContain('card folder');
   });
-  it("a project's own wall: no Projects row, its stickers counted at the top, pinned first; empty words", () => {
-    expect(wallHtml([sticker(1), sticker(2)], { project: project(), now: NOW })).toContain('<h3 class="sh rule">2 stickers · last 2 weeks</h3>');
-    expect(wallHtml([sticker(1)], { project: project(), now: NOW })).toContain('<h3 class="sh rule">1 sticker · last 2 weeks</h3>');
+  it("a project's own wall: no Projects row, no heading of its own (the stage head counts them), pinned first; empty words", () => {
+    expect(wallHtml([sticker(1), sticker(2)], { project: project(), now: NOW })).not.toContain('last 2 weeks');
+    expect(wallHtml([sticker(1), sticker(2)], { now: NOW })).toContain('Loose · last 2 weeks');
     const both = wallHtml([sticker(1, { pinned: true }), sticker(2)], { project: project(), now: NOW });
     expect(both).not.toContain('project-row');
     expect(both.indexOf('Made-up 1')).toBeLessThan(both.indexOf('Made-up 2'));
-    expect(wallHtml([], { project: project(), now: NOW })).toContain('Nothing in this project yet. Type above to add to it, or use Move in a note.');
+    expect(wallHtml([], { project: project(), now: NOW })).toContain('>Type above to add to it, or use Move in a note.');
   });
 });
 
@@ -180,7 +180,7 @@ describe('Options: Projects', () => {
 describe('stages on the folder, in the head, and archiving (handoff 9C)', () => {
   const stages = [{ name: 'Idea', start: '2026-12-07T15:00:00.000Z' }, { name: 'Mockups', start: '2026-12-08T10:00:00.000Z' }];
   it('the folder shows its stage above the count', () => {
-    const html = projectCardHtml(project({ stages }), []);
+    const html = projectCardHtml(project({ stages }), [], { stageOf: (p) => ({ here: p.stages.length - 1, holds: [true, false] }) });
     expect(html.indexOf('<p class="folder-stage">')).toBeLessThan(html.indexOf('<p class="folder-foot">'));
     expect(html).toContain('<span>Mockups</span></p>');
     expect(projectCardHtml(project(), [])).toContain('<span>Started</span></p>');
@@ -191,15 +191,16 @@ describe('stages on the folder, in the head, and archiving (handoff 9C)', () => 
     expect(html).toContain('<p class="folder-foot"><span>Archived · 0 stickers</span>');
     expect(projectCardHtml(project(), [])).toContain('<article class="card folder" ');
   });
-  it('the phone\'s head has the stage path after the switch; the Mac\'s has none (handoff 10: the Stages column is it)', () => {
-    expect(projectHeadHtml(project({ stages })).indexOf('stage-path')).toBeGreaterThan(projectHeadHtml(project({ stages })).indexOf('nb-switch'));
+  it('the head has the stage line after the switch, on both; on the phone its name opens the Stages tab (29)', () => {
+    const phone = projectHeadHtml(project({ stages }), 'wall', { stage: { here: 1, holds: [true, false] } });
+    expect(phone.indexOf('class="stage-line"')).toBeGreaterThan(phone.indexOf('nb-switch'));
+    expect(phone).toContain('data-life aria-label="Stage 2 of 2: Mockups. Show the stages"');
     const mac = projectHeadHtml(project({ stages }), 'wall', { mac: true });
-    expect(mac).not.toContain('stage-path');
-    expect(mac).not.toContain('Next stage');
+    expect(mac).toContain('<p class="st-name"><small class="sh">Stage 1 of 2</small><b>Idea</b></p>');
+    expect(mac).not.toContain('data-life');
     expect(mac).toContain('data-proj="back"');
     expect(mac).toContain('data-proj="settings"');
     expect(mac).toContain('data-nb="notebook"');
-    expect(projectHeadHtml(project({ stages }))).toContain('data-life');
   });
   it('settings offers Archive project, or Restore project once archived', () => {
     expect(projectSettingsHtml(project())).toContain('<div class="set-acts"><button type="button" class="b-second" data-set="archive">Archive project</button>');

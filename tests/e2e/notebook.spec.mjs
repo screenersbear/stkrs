@@ -2,7 +2,7 @@
 // pages as a list with "Stickers · not pages yet" under them. On the Mac the page opens beside the list and New page
 // asks for its title; on the phone the jot bar makes a page and a page opens full screen. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press, logReady, ownProjectWithNote } from './_helpers.mjs';
+import { watch, jot, press, logReady, ownProjectWithNote, skipStages } from './_helpers.mjs';
 
 // A Mac window wide enough for a page beside the list (a narrower one opens it over the window: small-notebook.spec).
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -88,6 +88,7 @@ test('Phone: the jot bar makes a page, and a page opens full screen with Add an 
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up project');
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await expect(page.locator('.nb-empty')).toContainText('No pages yet. Type above to start one');
   await expect(page.locator('[data-new-page]')).toHaveCount(0);
@@ -116,6 +117,7 @@ test('Mac: a page docked in a project gets Writing / Log tabs; the Stages column
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up tabs project');
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await jot(page, `Made-up long page\n${'Made-up line of writing.\n'.repeat(60)}`, { asPage: true });
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await page.locator('.nb-page').first().click();
@@ -146,7 +148,7 @@ test('Mac: a page docked in a project gets Writing / Log tabs; the Stages column
   await words.fill('Made-up: tabs update');
   await words.press('Enter');
   await expect(sheet.locator('[data-page-tab="log"]')).toHaveText('Log · 2');
-  await expect(page.locator('#plog .sc-stage.now')).toContainText('Made-up: tabs update'); // in the current stage
+  await expect(page.locator('#plog .sc-stage')).toContainText('Made-up: tabs update'); // in the current stage
   await expect(page.locator('#plog .stage-col')).toBeVisible();
   await sheet.locator('[data-page-tab="words"]').click();
   await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(at - 2); // back where the writing was

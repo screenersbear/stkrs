@@ -173,6 +173,6 @@ describe('drawn', () => {
     const html = wallHtml([], { project: studio, all: [studio, shoots] });
     expect(html).toContain('No stickers here yet. Type above to add one.');
     expect(html).not.toContain('Nothing in this project yet.');
-    expect(wallHtml([], { project: studio, all: [studio, { ...shoots, archived: NOW }] })).toContain('Nothing in this project yet.');
+    expect(wallHtml([], { project: studio, all: [studio, { ...shoots, archived: NOW }] })).toContain('Type above to add to it, or use Move in a note.');
   });
 });

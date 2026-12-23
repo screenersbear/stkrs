@@ -2,7 +2,7 @@
 // photos and files; Grow and a picked phase write their own lines; a ring plus on the card adds one from the wall.
 // Made-up pages and files only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, press, started, logReady, showLog, openMove } from './_helpers.mjs';
+import { watch, jot, press, started, logReady, showLog, openMove, skipStages } from './_helpers.mjs';
 
 const sheet = { name: 'made-up shot list.txt', mimeType: 'text/plain', buffer: Buffer.from('Made-up shot list\n') };
 const openManifesto = async (page) => {
@@ -206,6 +206,7 @@ test('Mac: a page\'s update bar is one line at the top of its log column, never 
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up bar project');
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await jot(page, 'Made-up: a page in a project', { asPage: true });
   await page.locator('#view-wall .card', { hasText: 'a page in a project' }).locator('.card-open').click();
   await expect(page.locator('.sheet .page-log')).toHaveCount(0); // handoff 22: just writing until it has a log

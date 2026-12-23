@@ -13,18 +13,18 @@ import { tidy } from '../../ui/logic/scrap-format.mjs';
 const project = (over = {}) => tidy({ id: '20261201-100000-proj', kind: 'project', title: 'Made-up noise', made: '2026-12-01T10:00:00.000Z', ...over });
 
 describe('updateCaption', () => {
-  it('names the current stage, the newest one', () => {
-    expect(updateCaption(project({ stages: 'Idea 2026-12-01T10:00:00.000Z; Creating the MCHN 2026-12-09T10:00:00.000Z' }))).toBe('Project update · lands in Creating the MCHN');
+  const two = project({ stages: 'Idea 2026-12-01T10:00:00.000Z; Creating the MCHN 2026-12-09T10:00:00.000Z' });
+  it('names the stage he is on', () => {
+    expect(updateCaption(two, 1)).toBe('Project update · lands in Creating the MCHN');
+    expect(updateCaption(two)).toBe('Project update · lands in Idea');
   });
-  it('a project with no stages: in this project', () => {
-    expect(updateCaption(project())).toBe('Project update · in this project');
-  });
+  it('a project with no stages: Started', () => expect(updateCaption(project())).toBe('Project update · lands in Started'));
   it('the project head passes it on', () => {
     expect(fromHead).toBe(updateCaption);
   });
   it('nothing given still reads', () => {
-    expect(updateCaption(null)).toBe('Project update · in this project');
-    expect(updateCaption(undefined)).toBe('Project update · in this project');
+    expect(updateCaption(null)).toBe('Project update · lands in Started');
+    expect(updateCaption(undefined)).toBe('Project update · lands in Started');
   });
 });
 
@@ -59,9 +59,10 @@ describe('the Stages list and screen', () => {
     expect(html).toContain(`<li class="sc-row sc-own">${diamondSvg(12)}<textarea`);
     expect(html).toContain('Made-up: booked the studio');
   });
-  it('the phone has New stage beside the heading; the Mac keeps the plain heading', () => {
-    expect(stageColumnHtml(withUpdate, [withUpdate], { phone: true })).toContain('<div class="sc-top"><h3 class="sh">Stages</h3><button type="button" class="b-second sc-new" data-stage-add>New stage</button></div>');
-    expect(stageColumnHtml(withUpdate, [withUpdate])).not.toContain('sc-new');
-    expect(stageColumnHtml(withUpdate, [withUpdate])).toContain('aria-label="Stages"><h3 class="sh">Stages</h3>');
+  it('New stage ends the switch, over the bar', () => {
+    const html = stageColumnHtml(withUpdate, [withUpdate]);
+    expect(html).toContain('aria-label="Stages"><h3 class="sh">Stages</h3><ol class="sc-switch">');
+    expect(html.indexOf('data-stage-add')).toBeGreaterThan(html.indexOf('</ol>'));
+    expect(html.indexOf('data-stage-add')).toBeLessThan(html.indexOf('plog-words'));
   });
 });

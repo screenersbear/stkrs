@@ -1,6 +1,6 @@
 // A PROJECT INSIDE A PROJECT (Starky, 2026-12-21: "allow nest of projects in wall"). Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, started } from './_helpers.mjs';
+import { watch, jot, started, skipStages } from './_helpers.mjs';
 
 const folder = (page, name) => page.locator('#view-wall .folder[data-project]', { hasText: name });
 const card = (page, words) => page.locator('#view-wall .card:not(.folder)', { hasText: words });
@@ -11,6 +11,7 @@ async function make(page, name) {
   await page.locator('#view-wall [data-new-project]').click();
   await page.locator('#ask-text').fill(name);
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await expect(title(page)).toHaveText(name);
 }
 

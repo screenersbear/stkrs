@@ -63,7 +63,9 @@ function make() {
     if (hit('open')) return deps.onOpen(hit('open').dataset.open);
     if (hit('stage-pick')) return deps.onStage({ pick: Number(hit('stage-pick').dataset.stagePick) });
     if (hit('stage-rename')) return renameStageAsk(now, Number(hit('stage-rename').dataset.stageRename), deps);
-    return hit('stage-delete') ? deleteStageNow(now, Number(hit('stage-delete').dataset.stageDelete), deps) : undefined;
+    if (!hit('stage-delete')) return undefined;
+    const i = Number(hit('stage-delete').dataset.stageDelete);
+    return deleteStageNow(now, i, deps).then((gone) => { if (gone) deps.onStage({ pick: Math.max(0, i - 1) }); }); // on to the stage its things went to
   });
   return el;
 }
@@ -77,7 +79,7 @@ export function paintProjectLog(open, where) {
   box ??= make();
   const bar = shownId === open.id ? box.querySelector('.log-add') : null;
   const typing = bar?.contains(document.activeElement);
-  const list = box.querySelector('.sc-stages');
+  const list = box.querySelector('.stage-col'); // it scrolls as one on the Mac
   const kept = list?.scrollTop ?? 0;
   shownId = open.id;
   // Beside a notebook on the Mac, its ring to hide it (handoff 28).
@@ -89,7 +91,7 @@ export function paintProjectLog(open, where) {
   (where.small ? where.wall : where.side).append(box);
   fitLog(box);
   showFiles(box, deps.store());
-  const again = box.querySelector('.sc-stages');
+  const again = box.querySelector('.stage-col');
   if (again) again.scrollTop = kept;
   if (typing) bar.querySelector('.log-words')?.focus();
 }

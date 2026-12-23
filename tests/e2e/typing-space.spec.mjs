@@ -3,12 +3,13 @@
 // and stay hidden per project; a narrow window hides Stages first. On the phone, with the keyboard up, a page keeps one
 // slim line: back, its name and Done. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, started } from './_helpers.mjs';
+import { watch, jot, started, skipStages } from './_helpers.mjs';
 
 async function projectWithPage(page, name) {
   await page.locator('[data-new-project]').click();
   await page.keyboard.type(name);
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await jot(page, `Made-up typing page\n${'Made-up line of writing.\n'.repeat(20)}`, { asPage: true });
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await page.locator('.nb-page').first().click();

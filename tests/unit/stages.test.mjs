@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, addStage, dayOf, idsInStage, plannedStages, renameStage, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages, usedNames } from '../../ui/logic/stages.mjs';
+import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, addStage, dayOf, homeOf, idsInStage, plannedStages, renameStage, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages, usedNames } from '../../ui/logic/stages.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 
 // Made-up projects and notes only.
@@ -177,6 +177,10 @@ describe('idsInStage', () => {
   });
   it('none during a stage where nothing was added', () => expect([...idsInStage(three, notes, 2)]).toEqual([]));
   it('a project with no stages has the one, Started, holding everything', () => expect(idsInStage(P, notes, 0).size).toBe(2));
+  it('no scraps: none; a project whose day does not read still puts a note somewhere', () => {
+    expect(idsInStage(three, undefined, 0).size).toBe(0);
+    expect(homeOf(note('20261207-090000-dddd', 7), { ...three, made: '' })).toBe(1);
+  });
   it('null for a stage that is not there', () => {
     expect(idsInStage(three, notes, 5)).toBe(null);
   });

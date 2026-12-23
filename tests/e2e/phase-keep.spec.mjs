@@ -3,7 +3,7 @@
 // parts; taking a phase off folds its part back; its own page still works, and the stage offer follows only that.
 // The short message never covers a button. Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot, jotTitled, logReady, showLog } from './_helpers.mjs';
+import { watch, jot, jotTitled, logReady, showLog, skipStages } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 const openCard = (page, words) => card(page, words).first().locator('.card-open').click();
@@ -95,6 +95,7 @@ test('Mac: its own page from a note on the main wall: two cards and no stage off
   await page.locator('[data-new-project]').click();
   await page.keyboard.type('Made-up keep project');
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await jotTitled(page, 'Made-up box page', 'Made-up words'); // a sticker: Keep it here makes it a page
   await openCard(page, 'Made-up box page');
   await pick(page, 'video');

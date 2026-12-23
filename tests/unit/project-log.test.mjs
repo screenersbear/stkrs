@@ -1,7 +1,7 @@
 // A PROJECT'S LOG (Starky, 2026-12-12): the same log a page has, kept under the project's description, with a marked
 // line for each new stage, and a Log tab in the phone's switch. Made-up projects only.
 import { describe, expect, it } from 'vitest';
-import { startStage, addStage } from '../../ui/logic/stages.mjs';
+import { addStage } from '../../ui/logic/stages.mjs';
 import { addUpdate, entriesOf } from '../../ui/logic/page-log.mjs';
 import { descriptionOf, ownDescription, withSettings, MOST_DESCRIPTION } from '../../ui/logic/projects.mjs';
 import { addBarHtml, logHtml, pageTabsHtml } from '../../ui/logic/log-html.mjs';
@@ -13,27 +13,12 @@ const T = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h));
 const project = (more = {}) => ({ id: '20261201-090000-proj', kind: 'project', title: 'Made-up project', made: T(1).toISOString(), changed: T(1).toISOString(), stages: [], text: '', wallColor: 'mint', ...more });
 const logged = (text) => addUpdate(text, { words: 'Made-up: booked the studio' }, T(5), 0);
 
-describe('startStage', () => {
-  // Handoff item 10: the stage heading in the Stages column marks the moment, so no "Next stage" line is written.
-  it('starts the stage and writes nothing in the log', () => {
-    const next = startStage(project({ text: 'About magic' }), 'Shoot', T(6));
-    expect(next.stages.map((s) => s.name)).toEqual(['Idea', 'Shoot']);
-    expect(next.stages[1].start).toBe(T(6).toISOString());
-    expect(entriesOf(next.text)).toEqual([]);
-    expect(next.text).toBe('About magic');
-  });
-  it('keeps the updates already written as they are', () => {
-    const one = startStage(project({ text: logged('About') }), 'Mock;ups', T(6));
-    const two = startStage(one, 'Building', T(8));
-    expect(two.stages.map((s) => s.name)).toEqual(['Idea', 'Mock ups', 'Building']);
-    expect(entriesOf(two.text).map((e) => e.text)).toEqual(['Made-up: booked the studio']);
-  });
-  it('changes nothing when no stage starts (no name, the same moment, no project)', () => {
-    const p = project();
-    expect(startStage(p, '  ', T(6))).toBe(p);
-    const one = addStage(p, 'Shoot', T(6).toISOString());
-    expect(startStage(one, 'Again', T(6))).toBe(one);
-    expect(startStage(null, 'Shoot', T(6))).toBe(null);
+describe('a new stage', () => {
+  // Handoff item 10: the Stages panel says it, so no "Next stage" line is written.
+  it('writes nothing in the log, and keeps the updates already there as they are', () => {
+    const next = addStage(project({ text: logged('About') }), 'Mock;ups', T(6).toISOString());
+    expect(next.stages.map((s) => s.name)).toEqual(['Started', 'Mock ups']);
+    expect(next.text).toBe(logged('About'));
   });
 });
 

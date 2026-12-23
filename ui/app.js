@@ -27,7 +27,7 @@ import { allInside, isProject, mainWallOf, nameOf, parentsOf, projectToOpen, pro
 import { makeProject, openProjectSettings, showProject } from './pages/projects.js';
 import { newStage, showStageHead } from './pages/stages.js';
 import { idsInStage, stagesOf } from './logic/stages.mjs';
-import { goToStage, placed, stageNow } from './components/stage-here.js';
+import { goToStage, placed, stageNow, visitStages } from './components/stage-here.js';
 import { onWall } from './logic/scrap-format.mjs';
 import { fromOf, lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs';
 
@@ -144,7 +144,7 @@ function onStage(project, { life, add, pick }) {
 function paintLog(project, logTab) {
   const small = state.look === 'phone' || innerWidth <= 900;
   if (!project || (state.look === 'phone' && !logTab)) { root.removeAttribute('data-plog'); $('plog').hidden = true; return undefined; }
-  const deps = { ...ctx, onStage: (what) => onStage(project, what), onOpen: (id) => open(id, { typeNow: false }), stage: () => ({ here: stageNow(openProject() ?? project, state.scraps).here, all: state.all }) };
+  const deps = { ...ctx, onStage: (what) => onStage(openProject() ?? project, what), onOpen: (id) => open(id, { typeNow: false }), stage: () => ({ here: stageNow(openProject() ?? project, state.scraps).here, all: state.all }) };
   // Then the cards again: the column took width from the wall.
   return import('./pages/project-log.js').then((m) => { if (openProject()?.id === project.id) { m.paintProjectLog(openProject(), { wall: $('view-wall'), side: $('plog'), small, deps }); repackCards($('view-wall'), state.look === 'phone'); } });
 }
@@ -181,6 +181,7 @@ function enterProject(id) {
   state.all = false;
   state.plog = false;
   state.view = 'wall';
+  visitStages(openProject(), state.scraps);
   render();
   $('view-wall').scrollTop = 0;
 }

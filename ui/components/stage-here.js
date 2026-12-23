@@ -5,11 +5,21 @@ import { hereKey, hereOf, inStage, pinnedAt, stagesOf } from '../logic/stages.mj
 import { columnOf } from '../logic/stage-column.mjs';
 
 const kept = new Map();
-const saved = (id) => { try { return localStorage.getItem(hereKey(id)) ?? kept.get(id); } catch { return kept.get(id); } };
+let visit = {}; // the project open now, and the stage it opened on: only a press takes him to another
+const saved = (id) => {
+  const here = () => kept.get(id) ?? (visit.id === id ? visit.start : '');
+  try { return localStorage.getItem(hereKey(id)) ?? here(); } catch { return here(); }
+};
 
 export const hereIn = (project, scraps) => hereOf(project, scraps, saved(project.id));
 // The same, and which stages hold something: what the stage line and a folder draw.
 export const stageNow = (project, scraps) => ({ here: hereIn(project, scraps), holds: columnOf(project, scraps).map((s) => s.items.length > 0) });
+
+// A project opened (null: left). Until he picks a stage it stays on the one it opened on, whatever is moved meanwhile.
+export function visitStages(project, scraps) {
+  visit = {};
+  if (project) visit = { id: project.id, start: stagesOf(project)[hereIn(project, scraps)].start };
+}
 
 export function goToStage(project, i) {
   const start = stagesOf(project)[i]?.start;

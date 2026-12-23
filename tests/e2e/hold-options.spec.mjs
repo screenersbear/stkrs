@@ -1,7 +1,7 @@
 // PRESS AND HOLD ON THE WALL (Starky, 2026-12-16: "allow press and hold on a folder or sticker to let you select it and
 // see options like changing its color deleting or archiving from the wall"). Made-up notes only.
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, skipStages } from './_helpers.mjs';
 
 // Holds the mouse (or finger) still on the middle of a card for longer than the hold, then lets go.
 async function hold(page, card) {
@@ -73,6 +73,7 @@ for (const where of ['/', '/?phone']) {
     await page.locator('#view-wall [data-new-project]').click();
     await page.keyboard.type('Made-up hold folder');
     await page.keyboard.press('Enter');
+    await skipStages(page);
     await jot(page, 'Made-up inside the folder');
     await page.locator('[data-proj="back"]').click();
     const folder = page.locator('#view-wall .folder[data-project]', { hasText: 'Made-up hold folder' });

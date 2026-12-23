@@ -1,12 +1,13 @@
 // A THREAD OF PAGES (handoff item 12) and the stage offer (12B): a Next phase on a page can make the phase a page of
 // its own, joined to the first; in a project, the new page offers to start a stage of that name. Made-up pages only.
 import { test, expect } from '@playwright/test';
-import { watch, jotTitled, press, showLog } from './_helpers.mjs';
+import { watch, jotTitled, press, showLog, skipStages } from './_helpers.mjs';
 
 async function newProject(page, name) {
   await page.locator('[data-new-project]').click();
   await page.keyboard.type(name);
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await expect(page.locator('#project-head .project-name')).toContainText(name);
 }
 async function newPage(page, title, words) {
@@ -126,13 +127,13 @@ test('in a project: the stage offer, Not now, Start, leaving the page, and no of
   await pickPhase(page, 'video');
   await page.locator('.sheet [data-phase-new]').click();
   await page.locator('.sheet .stage-offer [data-offer="yes"]').click();
-  await expect(page.locator('#toast')).toContainText('Stage started: Video.');
+  await expect(page.locator('#toast')).toContainText('New stage: Video.');
   await expect(page.locator('.sheet .stage-offer')).toHaveCount(0);
   await close(page);
-  const now = page.locator('#plog .sc-stage.now');
+  const now = page.locator('#plog .sc-stage');
   await expect(now.locator('.sc-name')).toHaveText('Video');
   await expect(now.locator('.sc-open', { hasText: 'Made-up box idea [shoot] [video]' })).toBeVisible(); // the page sits in its stage
-  // A video page again, from the last page: the project is already on Video, so nothing is offered.
+  // A video page again, from the last page: the project has a Video stage already, so nothing is offered.
   await openCard(page, 'Made-up box idea [shoot] [video]');
   await pickPhase(page, 'video');
   await page.locator('.sheet [data-phase-new]').click();

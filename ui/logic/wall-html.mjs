@@ -109,6 +109,6 @@ export function wallHtml(scraps, { now = Date.now(), paired = true, searching = 
   }
   if (!notes.length) return `${note}${row}${head}<p class="wall-empty">${emptyWords({ project, shelf, subs: subs.length })}</p>`;
   const { recent, earlier } = sectionsOf(notes, now);
-  const heading = shelf ? '' : project ? '' : 'Loose · last 2 weeks';
+  const heading = shelf || project ? '' : 'Loose · last 2 weeks';
   return `${note}${row}${head}${recent.length ? cardsHtml('Loose', recent, now, more, heading) : ''}${earlier.length ? rowsHtml(earlier, query) : ''}${tail}`;
 }

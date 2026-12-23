@@ -64,7 +64,7 @@ html[data-pages-off] .notebook.mac.dock > .nb-side { display: none; }
   html.mac[data-book="notebook"][data-stages-off] #plog { display: none; }
   html.mac[data-book="notebook"] #plog { position: relative; border-left: 1px solid rgba(49, 61, 69, .35); }
   html.mac[data-book="notebook"] #plog .stage-col { padding-left: 14px; padding-right: 14px; }
-  html.mac[data-book="notebook"] #plog .stage-col > .sh { padding-left: 40px; line-height: 30px; } /* as tall as its ring, so the rows start under both */
+  html.mac[data-book="notebook"] #plog .stage-col > .sh { margin-left: 40px; box-shadow: -40px 0 0 var(--paper); line-height: 30px; } /* as tall as its ring, so the rows start under both */
 }
 
 /* Phone: while the keyboard is up in a page, one slim line stays over the writing: back, the page's name in small

@@ -2,7 +2,7 @@
 // 2 weeks as cards and Earlier as rows, a nearly finished checklist as one line, and a picked shelf's heading.
 // The demo's notes are made-up and dated back from now (engine/demo.mjs).
 import { test, expect } from '@playwright/test';
-import { watch, jot } from './_helpers.mjs';
+import { watch, jot, skipStages } from './_helpers.mjs';
 
 test('the last 2 weeks as cards, Earlier as rows; a row opens the note, and changing it brings it back up', async ({ page, baseURL }, info) => {
   test.skip(info.project.name === 'iphone', 'the demo notes are on the Mac; the phone starts empty');
@@ -66,6 +66,7 @@ test('the phone: folders two across, and New project ends the row', async ({ pag
   await page.locator('#view-wall [data-new-project]').click();
   await page.keyboard.type('Made-up winter');
   await page.keyboard.press('Enter');
+  await skipStages(page);
   await page.locator('[data-proj="back"]').click();
   const folders = page.locator('#view-wall .folders > *');
   await expect(folders).toHaveCount(2);
