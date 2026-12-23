@@ -45,7 +45,8 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a), rel
         loading = loading || Promise.resolve(loadQuiet?.()).catch(() => { loading = null; });
         const quiet = await loading;
         try {
-          const got = await call('GET', quiet?.half() ? './api/version?half=1' : './api/version');
+          const why = quiet?.why() ?? ''; // why an update would wait now, for the engine's log
+          const got = await call('GET', `./api/version${quiet?.half() ? '?half=1&' : '?'}why=${encodeURIComponent(why)}`);
           syncLine = got.sync?.error || (got.sync?.lastLook ? 'Syncing with your phone.' : '');
           if (got.version !== undefined && got.version !== version) { version = got.version; onChange(); }
           // The engine is a newer STKRS than this page (the PC, updated with the window open): load the new page, when he

@@ -1,20 +1,26 @@
 // Watches whether he is using the page, so an update goes in only when he is not (ui/logic/quiet.mjs).
-import { halfDone, mayRestart } from '../logic/quiet.mjs';
+import { FRESH_MS, halfDone, waitWhy } from '../logic/quiet.mjs';
 
 const SETTLE_MS = 1500; // a title, caption or log line is kept as its box is left: time for that to reach the folder
 
-// Gives { half(), offer(update) }. update(): tells the engine to go ahead.
+// Gives { half(), why(), offer(update) }. update(): tells the engine to go ahead.
 export function watchQuiet({ now = () => Date.now() } = {}) {
-  let touched = now();
+  const opened = now();
+  let touched = opened;
   let settling = false;
-  for (const what of ['keydown', 'input', 'pointerdown', 'pointermove', 'wheel', 'drop']) addEventListener(what, () => { touched = now(); }, { capture: true, passive: true });
+  let pressed = false; // a key, a press, a scroll or a drop since the page opened (a pointer passing by does not count)
+  for (const what of ['keydown', 'input', 'pointerdown', 'pointermove', 'wheel', 'drop']) {
+    addEventListener(what, () => { touched = now(); if (what !== 'pointermove') pressed = true; }, { capture: true, passive: true });
+  }
   const composing = () => 'composing' in document.documentElement.dataset;
   const seen = () => ({ touchedMs: now() - touched, open: composing() || !!document.querySelector('.sheet'),
-    asking: !!document.querySelector('.ask-back'), files: document.getElementById('jot-picked').children.length });
+    asking: !!document.querySelector('.ask-back'), files: document.getElementById('jot-picked').children.length,
+    fresh: !pressed && now() - opened < FRESH_MS });
   return {
     half: () => halfDone(seen()),
+    why: () => waitWhy(seen()),
     async offer(update) {
-      if (settling || !mayRestart(seen())) return;
+      if (settling || waitWhy(seen())) return;
       settling = true;
       const since = touched;
       if (composing()) document.querySelector('.jot-x').click(); // the X keeps its words as a draft

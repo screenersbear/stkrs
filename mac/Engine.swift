@@ -29,8 +29,7 @@ final class Engine {
         process.arguments = [script, "--app"]
         let logDir = "\(home)/Library/Application Support/stkrs/logs"
         try? FileManager.default.createDirectory(atPath: logDir, withIntermediateDirectories: true)
-        FileManager.default.createFile(atPath: "\(logDir)/engine.log", contents: nil)
-        process.standardError = FileHandle(forWritingAtPath: "\(logDir)/engine.log")
+        process.standardError = AppLog.keep("\(logDir)/engine.log") // kept across restarts (Dec 23: each start wiped it)
         let out = Pipe()
         process.standardOutput = out
         var buffer = ""
