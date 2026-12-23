@@ -202,8 +202,9 @@ test('Pin it pins the note and moves on; back on a done note its line sits under
     const [note, line] = await Promise.all(['.review-note', '.review-done'].map((s) => sheet.locator(s).boundingBox()));
     expect(Math.abs(line.x - note.x)).toBeLessThanOrEqual(1);
   };
-  const [pin, bin] = await Promise.all(['pin', 'delete'].map((act) => sheet.locator(`[data-review="${act}"]`).boundingBox()));
-  expect(bin.y).toBe(pin.y); // Delete never alone on a line of its own
+  // Both read in the same moment: the sheet may still be sliding in.
+  const [pin, bin] = await sheet.evaluate((el) => ['pin', 'delete'].map((act) => el.querySelector(`[data-review="${act}"]`).getBoundingClientRect().y));
+  expect(bin).toBe(pin); // Delete never alone on a line of its own
   await sheet.locator('[data-review="pin"]').click();
   await expect(sheet.locator('h2')).toHaveText(BOOKS);
   await page.locator('.sheet [data-act="close"]').first().click(); // out to the wall: it is pinned there

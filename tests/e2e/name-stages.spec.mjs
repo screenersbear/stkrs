@@ -89,7 +89,7 @@ test('Phone: the stage line\'s name opens the Stages tab, and the line never cov
 
 test('Mac: every stage\'s name shows beside its dot when there is room; the Stages heading is ink and big', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-chrome', 'the Mac look');
-  await page.setViewportSize({ width: 1440, height: 860 });
+  await page.setViewportSize({ width: 1600, height: 860 }); // room to spare: text is a few px wider on some computers
   await page.goto('/');
   await started(page);
   await makeProject(page, 'Made-up', ['Idea', 'Look', 'Shoot']);
