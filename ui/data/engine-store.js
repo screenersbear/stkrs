@@ -41,8 +41,10 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a), rel
     watch(onChange, loadQuiet) {
       clearInterval(timer);
       let loading = null;
+      let pressed = false; // pressed or typed anything since the page opened, before the watch loaded
+      for (const what of ['keydown', 'input', 'pointerdown', 'wheel', 'drop']) addEventListener(what, () => { pressed = true; }, { capture: true, passive: true, once: true });
       timer = setInterval(async () => {
-        loading = loading || Promise.resolve(loadQuiet?.()).catch(() => { loading = null; });
+        loading = loading || Promise.resolve(loadQuiet?.({ pressedBefore: () => pressed })).catch(() => { loading = null; });
         const quiet = await loading;
         try {
           const why = quiet?.why() ?? ''; // why an update would wait now, for the engine's log
