@@ -51,11 +51,8 @@ html[data-pages-off] .notebook.mac.dock > .nb-side { display: none; }
 .notebook.mac.dock .nb-sticker { font-size: calc(13.5px + var(--plus)); }
 .notebook.mac.dock .nb-meta { font-size: 10px; }
 .notebook.mac.dock .nb-page.open { background: var(--white); border-left-color: var(--chartreuse); }
-.notebook.mac.dock .nb-side > .stage-head { padding: 0 46px 4px 14px; }
-.notebook.mac.dock .nb-side > .stage-head > svg { display: none; }
-.notebook.mac.dock .nb-side > .stage-head .shelf-head-name b { font-size: calc(13.5px + var(--plus)); }
-.notebook.mac.dock .nb-side .stage-head .stage-all { margin: 4px 0 0; min-height: 32px; padding: 0 10px; font-size: 13px; }
-.notebook.mac.dock .started { margin: 10px 46px 4px 14px; }
+.notebook.mac.dock .nb-index > .tag { width: calc(100% - 20px); margin: 46px 10px 8px; padding-left: 40px; padding-right: 8px; }
+.notebook.mac.dock .nb-index > .tag > .ring-btn { display: none; }
 
 @media (min-width: 901px) {
   html.mac[data-book="notebook"][data-plog] .middle { grid-template-columns: minmax(0, 1fr) 226px; }

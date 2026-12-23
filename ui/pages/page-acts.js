@@ -18,12 +18,13 @@ function startLog({ view, paint, sheet }) {
 
 // Undo: the new project gone, and the note as it was (no "Became a project", no log line); whatever was written in it
 // since stays. Back where the note lives: its project, or the main wall.
-async function undoOwn(made, was, ctx) {
+async function undoOwn(made, was, ctx, reopen = false) {
   try {
     const now = ctx.get(made.note.id) ?? made.note;
     await ctx.save(notOwn(now, made, was, ctx.now().toISOString()));
     await ctx.remove(made.project.id);
     if (now.project) ctx.open(now.project); // back inside the project it is in
+    if (reopen) ctx.open(now.id); // Cancel: back in the note he was in
     toast('Put back as it was.');
   } catch (error) {
     toast(error.message, true);
@@ -46,6 +47,8 @@ async function makeOwn({ scrap, ctx, sheet }) {
   }
   sheet.close();
   ctx.open(made.project.id); // a project opens its own wall
+  const { nameStages } = await import('./name-stages.js'); // item 29: its stages, over the new project
+  if (!(await nameStages(made.project, ctx))) return undoOwn(made, scrap, ctx, true);
   toast(ownSaid(made), false, { label: 'Undo', run: () => undoOwn(made, scrap, ctx) });
 }
 

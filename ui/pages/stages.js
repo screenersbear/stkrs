@@ -1,9 +1,10 @@
-// A PROJECT'S STAGES (handoff items 9C and 10): New stage, renaming and removing a stage (pressed in the Stages
-// column, ui/pages/project-log.js), and Archive project. The logic is in
-// ui/logic/stages.mjs and ui/logic/stage-html.mjs.
+// A PROJECT'S STAGES (handoff items 9C, 10 and 29): New stage, renaming and deleting a stage (pressed in the Stages
+// panel, ui/pages/project-log.js), and Archive project. The logic is in ui/logic/stages.mjs, stage-html.mjs and
+// name-stages.mjs.
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
-import { fixPins, startStage, removeStage, renameStage, tidyStages, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
+import { openNow } from '../components/sheet.js';
+import { addStage, deleteStage, fixPins, renameStage, stagesOf, usedNames, MOST_STAGE_NAME } from '../logic/stages.mjs';
 import { stageHeadHtml } from '../logic/stage-html.mjs';
 import { nameOf, projectsOf } from '../logic/projects.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
@@ -14,36 +15,44 @@ async function saved(ctx, scrap, said) {
   try { await ctx.save(scrap); if (said) toast(said); return true; } catch (error) { toast(error.message, true); return false; }
 }
 
-// New stage: one typed box, the names he has used as chips under it, and Start stage. It starts now.
+// New stage: one typed box, the names he has used as chips under it, and Add stage. It goes at the end, empty.
+// Gives true once it is there: the project then goes to it.
 export async function newStage(project, ctx) {
-  const names = usedNames(projectsOf(ctx.all()).concat(ctx.all().filter((s) => s.id === project.id)));
-  const first = !tidyStages(project.stages).length;
-  const named = await ask({ title: 'New stage', words: `Starts today. What you add from now on lands in this stage.${first ? ' The time before it becomes stage 1, Idea.' : ''}`,
-    field: { label: 'Name', placeholder: 'A name for the stage', most: MOST_STAGE_NAME, oneLine: true },
-    names: names.length ? { heading: 'Names you have used', items: names } : null, yes: 'Start stage', no: 'Not now' });
-  if (!named.ok || !named.text) return;
-  const next = startStage(project, named.text, ctx.now());
-  if (next === project) return false;
-  return saved(ctx, next, `Stage started: ${tidyStages(next.stages).slice(-1)[0].name}.`); // true: the project then shows it (handoff 17)
+  const names = usedNames(projectsOf(ctx.all()));
+  const named = await ask({ title: 'New stage', words: `It goes after ${stagesOf(project).pop().name}. Nothing moves; what you add while you are on it lands there.`,
+    field: { label: 'Name', placeholder: 'A name for the stage', most: MOST_STAGE_NAME, oneLine: true, need: true },
+    names: names.length ? { heading: 'Names you have used', items: names } : null, yes: 'Add stage', no: 'Cancel' });
+  if (!named.ok) return false;
+  const next = addStage(project, named.text, iso(ctx));
+  if (next === project) { toast('A project holds 30 stages at most.', true); return false; }
+  return saved(ctx, next, `New stage: ${stagesOf(next).pop().name}.`);
 }
 
 // Rename stage i: the popup with its name in the box. A blank name leaves it as it was.
 export async function renameStageAsk(project, i, ctx) {
-  const named = await ask({ title: 'Rename this stage', field: { label: 'Name', value: tidyStages(project.stages)[i]?.name ?? '', most: MOST_STAGE_NAME, oneLine: true }, yes: 'Rename', no: 'Not now' });
+  const named = await ask({ title: 'Rename this stage', field: { label: 'Name', value: stagesOf(project)[i].name, most: MOST_STAGE_NAME, oneLine: true }, yes: 'Rename', no: 'Cancel' });
   if (!named.ok) return;
   const next = renameStage(project, i, named.text, iso(ctx));
-  if (next !== project && await saved(ctx, next, 'Stage renamed.')) await repin(project, next, ctx);
+  if (next === project || !(await saved(ctx, next, 'Stage renamed.'))) return;
+  for (const note of fixPins(ctx.all(), next, iso(ctx))) await saved(ctx, note); // their files say its name
 }
 
-// Remove stage i (pressed twice, like Bin): its time folds into the one before. What was pinned to it goes back to its date.
-export async function removeStageNow(project, i, ctx) {
-  const next = removeStage(project, i, iso(ctx));
-  if (await saved(ctx, next, 'Stage removed. Its time is in the one before.')) await repin(project, next, ctx, i);
-}
-
-// The notes pinned to the project's stages (handoff 13), kept in step with a rename or a removal.
-async function repin(before, after, ctx, removed = -1) {
-  for (const note of fixPins(ctx.all(), before.id, before.stages, after.stages, iso(ctx), removed)) await saved(ctx, note);
+// Delete stage i: always asks; one that holds things asks what becomes of them. Gives true when it went.
+export async function deleteStageNow(project, i, ctx) {
+  const { deleteStageAsk } = await import('../logic/name-stages.mjs');
+  const sure = await ask(deleteStageAsk(project, ctx.all(), i));
+  if (!sure.ok) return false;
+  if (openNow()?.docked) openNow().close(true); // a page open beside the list may be one that goes
+  const now = ctx.all().find((s) => s.id === project.id) ?? project;
+  const plan = deleteStage(now, ctx.all(), i, sure.pick || 'keep', iso(ctx));
+  if (!plan) return false;
+  try {
+    for (const note of plan.save) await ctx.save(note);
+    for (const id of plan.remove) await ctx.remove(id);
+    await ctx.save(plan.project);
+  } catch (error) { toast(error.message, true); return false; }
+  toast(`Deleted the stage ${stagesOf(now)[i].name}.`);
+  return true;
 }
 
 // Archive project (in its settings): the Archive popup from item 8C. The folder and its stickers leave the wall
@@ -66,9 +75,8 @@ export async function archiveProject(project, ctx, onGone) {
 // Restore project (its settings, from the archive): back on the wall with its stickers.
 export const restoreProject = (project, ctx) => saved(ctx, unarchive(project, iso(ctx)), 'Back on the wall.');
 
-// Over the wall, or the notebook's list, when one stage is shown alone: its head, with All stages to clear it.
-export function showStageHead(el, project, i, count, phone = false) {
-  const into = el.querySelector('.nb-side') ?? el;
-  into.querySelector(':scope > .stage-head')?.remove();
-  into.insertAdjacentHTML('afterbegin', stageHeadHtml(project, i, count, { phone }));
+// Over a project's stickers, on the wall or in the notebook's list: how many are in this stage (or in all of them).
+export function showStageHead(el, project, count, how) {
+  el.querySelector('.stage-head')?.remove();
+  el.querySelector('.card-group, .wall-empty, .shelf-head, .nb-index > h3')?.insertAdjacentHTML('beforebegin', stageHeadHtml(project, count, how));
 }

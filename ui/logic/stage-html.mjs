@@ -1,64 +1,83 @@
-// A PROJECT'S STAGES ON SCREEN (handoff item 9C, mockups 09 and 10): the path in the project's head, the same dots on
-// its folder, and the head over a wall that shows one stage only (the Stages column is in stage-column-html.mjs). Pure strings.
+// A PROJECT'S STAGES ON SCREEN (handoff items 9C and 29, mockup 23): the stage line in the project's head, the dots on
+// its folder, Move's stage rows and the tag that says where a project started (the Stages panel is in
+// stage-column-html.mjs). here: the stage he is on, as an index. holds: for each stage, whether something is in it.
+// Pure strings.
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { dotSvg, ringSvg } from './dots.mjs';
-import { pinnedAt, stageAt, tidyStages } from './stages.mjs';
-import { stagesOf } from './stage-column.mjs';
+import { homeOf, stagesOf } from './stages.mjs';
 
-// The stages to draw: his, or with none, one "Started" from the day the project began.
-export const shownStages = stagesOf;
-
-const dot = (now) => `<i class="st-dot${now ? ' now' : ''}" aria-hidden="true"></i>`;
 const ADD = `<button type="button" class="ring-btn stage-add" data-stage-add aria-label="New stage">${icon('add', 16)}</button>`;
 
-// The phone's path in the project's head: one button (it opens the Stages tab, handoff 10): a dot per stage joined by
-// a hairline, the current one marked, its name beside it; then a dotted line to the ring plus. The Mac has no path in
-// its head since handoff 10: the Stages column is it.
-export function stagePathHtml(project) {
-  const stages = shownStages(project);
-  const last = stages.length - 1;
-  const said = `Stages: stage ${stages.length}, ${stages[last].name}`;
-  return `<div class="stage-path"><button type="button" class="st-line" data-life aria-label="${esc(said)}">${stages.map((_, i) => dot(i === last)).join('')}<span class="st-name"><small class="sh" aria-hidden="true">Stages</small><b>${esc(stages[last].name)}</b></span></button><span class="st-more" aria-hidden="true"></span>${ADD}</div>`;
+// One stage's dot: filled ink when something is in it, an ink ring when it is empty, on chartreuse where he is.
+export const stageDot = (held, now) => `<i class="st-dot${held ? '' : ' empty'}${now ? ' now' : ''}" aria-hidden="true"></i>`;
+
+// Which dots show when there are more than fit: the first, the one he is on with its neighbors, and the last; each gap
+// between them a count of the stages folded there. Gives indexes and { more: n }.
+export const MOST_STAGE_DOTS = 5;
+export function foldStages(count, here, most = MOST_STAGE_DOTS) {
+  const all = Array.from({ length: count }, (_, i) => i);
+  if (count <= most) return all;
+  const shown = all.filter((i) => i === 0 || i === count - 1 || Math.abs(i - here) <= 1);
+  return shown.flatMap((i, at) => {
+    const gap = at ? i - shown[at - 1] - 1 : 0;
+    return gap ? [{ more: gap }, i] : [i];
+  });
 }
 
-// On the project's folder on the main wall: the same dots and the stage it is in, above the count.
-export function folderStageHtml(project) {
-  const stages = shownStages(project);
-  return `<p class="folder-stage">${stages.map((_, i) => dot(i === stages.length - 1)).join('')}<span>${esc(stages[stages.length - 1].name)}</span></p>`;
+// THE STAGE LINE: "Stage 2 of 4" over the stage's name, big; then a dot per stage joined by hairlines (press one to go
+// there), a dotted line and the small plus for a new stage. On the phone the name and a folded count open the Stages
+// tab; the Mac has the Stages panel beside it, so there they are plain words, and each dot has its name, shown
+// when there is room (ui/pages/projects.js).
+export function stageLineHtml(project, { here = 0, holds = [], mac = false } = {}) {
+  const stages = stagesOf(project);
+  const words = `<small class="sh">Stage ${here + 1} of ${stages.length}</small><b>${esc(stages[here].name)}</b>`;
+  const name = mac ? `<p class="st-name">${words}</p>` : `<button type="button" class="st-name" data-life aria-label="${esc(`Stage ${here + 1} of ${stages.length}: ${stages[here].name}. Show the stages`)}">${words}</button>`;
+  const dot = (i) => `<button type="button" class="st-go" data-stage-pick="${i}"${i === here ? ' aria-current="true"' : ''} aria-label="${esc(`Stage ${i + 1}: ${stages[i].name}${holds[i] ? '' : ', empty'}`)}">${stageDot(holds[i], i === here)}${mac ? `<span>${esc(stages[i].name)}</span>` : ''}</button>`;
+  const more = (n) => (mac ? `<span class="st-fold">+${n}</span>` : `<button type="button" class="st-fold" data-life aria-label="${n} more ${n === 1 ? 'stage' : 'stages'}">+${n}</button>`);
+  const dots = foldStages(stages.length, here).map((s) => (s.more ? more(s.more) : dot(s))).join('');
+  return `<div class="stage-line">${name}<div class="st-dots" role="group" aria-label="Go to a stage">${dots}</div><span class="st-more" aria-hidden="true"></span>${ADD}</div>`;
 }
 
-// Over a wall or a notebook that shows one stage only: "Stage 2 · 4 stickers", its name big (wrapping as it needs), and
-// "Show all stages", a second action in words (Starky, 2026-12-21: the x it had read as close, not as show everything). An empty stage says so under it, and where the earlier ones are (handoff 17). phone: "in Stages".
-export function stageHeadHtml(project, i, count, { phone = false } = {}) {
-  const s = tidyStages(project.stages)[i];
-  if (!s) return '';
+// On the project's folder on the main wall: the same dots and the stage he is on, above the count.
+export function folderStageHtml(project, { here = 0, holds = [] } = {}) {
+  const stages = stagesOf(project);
+  const dots = foldStages(stages.length, here).map((s) => (s.more ? `<small class="st-fold">+${s.more}</small>` : stageDot(holds[s], s === here))).join('');
+  return `<p class="folder-stage">${dots}<span>${esc(stages[here].name)}</span></p>`;
+}
+
+// Over a project's stickers: "2 stickers in this stage" (or, showing every stage, "in all stages" with the way back to
+// the one he is on). A project with one stage shown whole says the same.
+export function stageHeadHtml(project, count, { all = false, here = 0 } = {}) {
   const n = Math.max(0, Math.floor(Number(count) || 0));
-  const empty = n ? '' : `<p class="stage-empty">Nothing in this stage yet.${i > 0 ? `<br>Earlier stages are ${phone ? 'in Stages' : '<span class="on-right">on the right</span><span class="below">below</span>'}.` : ''}</p>`;
-  return `<div class="shelf-head stage-head">${dotSvg({}, 30)}`
-    + `<p class="shelf-head-name"><span class="sh">Stage ${i + 1} · ${n} ${n === 1 ? 'sticker' : 'stickers'}</span><b>${esc(s.name)}</b></p>`
-    + `<button type="button" class="b-second stage-all" data-stage-pick="">Show all stages</button>${empty}</div>`;
+  const words = !n && !all ? 'Nothing in this stage yet' : `${n} ${n === 1 ? 'sticker' : 'stickers'} in ${all ? 'all stages' : 'this stage'}`;
+  const back = all ? `<button type="button" class="b-second stage-all" data-stage-pick="${here}">Only ${esc(stagesOf(project)[here].name)}</button>` : '';
+  return `<div class="stage-head"><h3 class="sh rule">${words}</h3>${back}</div>`;
 }
 
 // MOVE TO A STAGE (handoff item 13): in Move, for a note or page inside a project with more than one stage, a small
-// "Project stage" heading (handoff 22: "Stages" is only ever a project's word) and the project's stages as rows, newest first. "By date" is first and puts a pinned note back. The
-// stage it sits in now is marked. No drawing was made for this: Move's own list rows.
+// "Project stage" heading (handoff 22: "Stages" is only ever a project's word) and the project's stages as rows, first
+// to last, the one it is in marked.
 // note: the open note. projects: the projects there are (its own is found among them). '' when there is nothing to pick.
 export function stageMoveHtml(note, projects = []) {
-  const project = note?.project ? projects.find((p) => p.id === note.project) : null;
-  const stages = tidyStages(project?.stages);
-  if (!note || note.kind === 'project' || stages.length < 2) return '';
-  const pinned = pinnedAt(note, stages);
-  const byDate = stageAt(stages, note.made);
-  const row = (start, name, on, words = '') => `<li><button type="button" class="pick" data-pin-stage="${esc(start)}" aria-pressed="${on}">`
-    + `${on ? dotSvg({ color: 'var(--ink)', cut: 'full' }, 16) : ringSvg(16)}<span>${esc(name)}</span>${words ? `<small class="pin-why">${esc(words)}</small>` : ''}</button></li>`;
-  const rows = stages.map((s, i) => ({ s, i })).reverse()
-    .map(({ s, i }) => row(s.start, s.name, pinned === i, pinned < 0 && i === byDate ? 'here by date' : ''));
-  return `<h3 class="sh move-sh">Project stage</h3><ul class="shelf-picks stage-picks">${row('', 'By date', pinned < 0)}${rows.join('')}</ul>`;
+  const project = note?.project && note.kind !== 'project' ? projects.find((p) => p.id === note.project) : null;
+  const stages = stagesOf(project);
+  if (stages.length < 2) return '';
+  const at = homeOf(note, project);
+  const row = (s, i) => `<li><button type="button" class="pick" data-pin-stage="${esc(s.start)}" aria-pressed="${i === at}">`
+    + `${i === at ? dotSvg({ color: 'var(--ink)', cut: 'full' }, 16) : ringSvg(16)}<span>${esc(s.name)}</span></button></li>`;
+  return `<h3 class="sh move-sh">Project stage</h3><ul class="shelf-picks stage-picks">${stages.map(row).join('')}</ul>`;
 }
 
 // The caption over the green box with Update on (handoff 27): where a project update lands.
-export function updateCaption(project) {
-  const s = tidyStages(project?.stages);
-  return s.length ? `Project update · lands in ${s[s.length - 1].name}` : 'Project update · in this project';
+export const updateCaption = (project, here = 0) => `Project update · lands in ${stagesOf(project)[here].name}`;
+
+// A LUGGAGE TAG (item 29, Starky, 2026-12-21: "the where it came from button should look more interesting"): two left
+// corners cut off, a punched hole with a short dotted string, a pale wash, then a caption, a name in heavy type, a
+// small mono line and an arrow ring. The whole tag is one button; with no press it is only words. attrs: the button's.
+export function tagHtml({ caption, name, meta = '', attrs = '', kind = '' }) {
+  const shape = '<svg class="tag-cut" viewBox="0 0 26 100" preserveAspectRatio="none" aria-hidden="true"><path d="M26 .6L.6 27V73L26 99.4"/></svg><i class="tag-hole" aria-hidden="true"></i>';
+  const words = `<span class="tag-words"><span class="sh">${esc(caption)}</span><b>${esc(name)}</b>${meta ? `<small>${esc(meta)}</small>` : ''}</span>`;
+  return attrs ? `<button type="button" class="tag ${kind}" ${attrs}>${shape}${words}<span class="ring-btn" aria-hidden="true">${icon('move', 16)}</span></button>`
+    : `<p class="tag ${kind}">${shape}${words}</p>`;
 }

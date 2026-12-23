@@ -75,7 +75,7 @@ const rowsHtml = (list, query) => `<section class="card-group earlier" aria-labe
 function emptyWords({ searching, project, archive, shelf, subs }) {
   if (searching) return 'Nothing matches that. Try fewer words.';
   if (subs) return 'No stickers here yet. Type above to add one.';
-  if (project) return 'Nothing in this project yet. Type above to add to it, or use Move in a note.';
+  if (project) return 'Type above to add to it, or use Move in a note.';
   if (archive) return 'Nothing in the archive yet. Open a note and press Archive to put it here.';
   return shelf ? 'Nothing loose on this shelf.' : 'Nothing loose. Type a thought above; it finds its own shelf.';
 }
@@ -87,17 +87,18 @@ function emptyWords({ searching, project, archive, shelf, subs }) {
 // highlighter in the cards (a search, and the archive, show whole cards as before). every: all his scraps, for the
 // running numbers and the halftone's colors (scraps may be only the ones a search found). archive: show only the
 // archived notes instead (with the ones checked off before 7 December 2026). project: the project whose own wall this
-// is. all: every scrap, for the folders to find what is inside them.
-export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps, archive = false, project = null, all = every } = {}) {
+// is (the count over its stickers is the stage head, ui/logic/stage-html.mjs). stageOf: the stage each project is on, for
+// its folder. all: every scrap, for the folders to find what is inside them.
+export function wallHtml(scraps, { now = Date.now(), paired = true, searching = false, shelf = '', query = '', every = scraps, archive = false, project = null, all = every, stageOf } = {}) {
   const shown = archive ? isClosed : onWall; // notes checked off with the old Done button are in the archive too
   const live = (scraps ?? []).filter((s) => shown(s) && (!shelf || (!isProject(s) && (s.shelf || 'Ideas') === shelf))).sort(byTouched);
   const note = paired ? '' : '<p class="paired-note">Only on this phone for now. <button type="button" class="b-second" data-pair>Pair it with your Mac</button></p>';
   const only = archive ? '<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="b-second" data-filter="">Back to the wall</button></p>' : '';
-  const more = { query, numbers: numbersOf(all), grown: grownPages(all), feet: threadFeet(all), phases: phasesNow(all), all };
+  const more = { query, numbers: numbersOf(all), grown: grownPages(all), feet: threadFeet(all), phases: phasesNow(all), all, stageOf };
   const notes = live.filter((s) => !isProject(s));
   const head = shelf && !searching && !archive ? shelfHeadHtml(shelf, notes.length) : '';
   const subs = project && !shelf ? projectRowOf(subProjectsOf(all, project.id).filter(onWall), all) : []; // the projects inside it
-  const row = project ? startedHtml(project, all) + (subs.length ? projectRowHtml(subs, all) : shelf ? '' : NEW_INSIDE) : !shelf && !searching && !archive ? projectRowHtml(projectRowOf(live, all), all, { query }) : '';
+  const row = project ? startedHtml(project, all) + (subs.length ? projectRowHtml(subs, all, { stageOf }) : shelf ? '' : NEW_INSIDE) : !shelf && !searching && !archive ? projectRowHtml(projectRowOf(live, all), all, { query, stageOf }) : '';
   const tail = `${keyHtml()}${halftoneHtml(every)}`;
   if (searching || archive) {
     if (!live.length) return `${note}${only}<p class="wall-empty">${emptyWords({ searching, archive })}</p>`;
@@ -108,7 +109,6 @@ export function wallHtml(scraps, { now = Date.now(), paired = true, searching = 
   }
   if (!notes.length) return `${note}${row}${head}<p class="wall-empty">${emptyWords({ project, shelf, subs: subs.length })}</p>`;
   const { recent, earlier } = sectionsOf(notes, now);
-  const count = `${notes.length} ${notes.length === 1 ? 'sticker' : 'stickers'}`;
-  const heading = shelf ? '' : project ? `${count} · last 2 weeks` : 'Loose · last 2 weeks';
+  const heading = shelf ? '' : project ? '' : 'Loose · last 2 weeks';
   return `${note}${row}${head}${recent.length ? cardsHtml('Loose', recent, now, more, heading) : ''}${earlier.length ? rowsHtml(earlier, query) : ''}${tail}`;
 }

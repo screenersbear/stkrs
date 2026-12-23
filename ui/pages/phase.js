@@ -8,7 +8,8 @@ import { toast } from '../components/toast.js';
 import { labelOf, shortLabel } from '../logic/became.mjs';
 import { aOf, keepHere, phasePage, takeOff, unlinkPage } from '../logic/thread.mjs';
 import { offerFor } from '../logic/thread-html.mjs';
-import { startStage } from '../logic/stages.mjs';
+import { addStage, pinTo, stagesOf } from '../logic/stages.mjs';
+import { goToStage, hereIn } from '../components/stage-here.js';
 
 // Undo (Starky, 2026-12-21: "i accidentally made a page into a video... there needs to be a way to undo that"): the
 // note back exactly as it was, while nothing has been written since. Written since: fallback(current) instead.
@@ -59,10 +60,10 @@ async function newPage(what, s) {
   try { await ctx.save(child); await ctx.save(page); } catch (error) { toast(error.message, true); return; }
   toast(`New page for the ${shortLabel(what).toLowerCase()}. This one stays as it is.`, false, { label: 'Undo', run: () => undoNewPage(page, child, ctx) });
   const project = child.project ? ctx.get(child.project) : null;
-  ctx.open(child.id, { offer: offerFor(project, what) ? { what, project: project.id, since: child.made } : null });
+  ctx.open(child.id, { offer: offerFor(project, what) ? { what, project: project.id, on: stagesOf(project)[hereIn(project, ctx.all())].name } : null });
 }
 
-// The stage offer answered: Start (a stage named after the phase, from the moment its page was made, so the page sits in it) or Not now. Either way
+// The stage offer answered: Start (a stage named after the phase, with the new page in it, and he goes to it) or Not now. Either way
 // it goes for good.
 async function answerOffer(yes, s) {
   const { view, ctx } = s;
@@ -70,9 +71,10 @@ async function answerOffer(yes, s) {
   view.offer = null;
   const project = offer && ctx.get(offer.project);
   if (yes && project) {
-    const next = startStage(project, shortLabel(offer.what), offer.since ? new Date(offer.since) : ctx.now());
+    const next = addStage(project, shortLabel(offer.what), s.iso());
+    const last = stagesOf(next).length - 1;
     if (next !== project) {
-      try { await ctx.save(next); toast(`Stage started: ${shortLabel(offer.what)}.`); } catch (error) { toast(error.message, true); }
+      try { await ctx.save(next); goToStage(next, last); await s.keep(pinTo(s.scrap, stagesOf(next)[last], s.iso())); toast(`New stage: ${shortLabel(offer.what)}.`); } catch (error) { toast(error.message, true); }
     }
   }
   return s.paint();

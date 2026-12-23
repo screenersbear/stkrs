@@ -3,7 +3,7 @@
 // An update's words keep as he leaves its box (the app's own lines too); its date never changes. The x asks in the
 // popup in the middle of the screen before the update goes (his rule: anything that needs a yes asks there).
 // ctx: { get() -> the page now, keep(next, said) -> saves and draws again, quiet(next, said) -> saves without drawing,
-// flush() -> keeps what is being typed in the writing, store(), now() -> Date, say(why) }
+// flush() -> keeps what is being typed in the writing, store(), now() -> Date, say(why), stage() -> the stage a project's own update is in (29) }
 import { addUpdate, dropUpdate, editUpdate, logFiles } from '../logic/page-log.mjs';
 import { chipsHtml } from '../logic/ask-html.mjs';
 import { storeFiles } from '../components/attach.js';
@@ -37,7 +37,7 @@ export function wireLog(root, ctx) {
     const page = ctx.get();
     const files = picked.length ? await storeFiles(page, picked, ctx.store(), ctx.say, logFiles(page.text)) : [];
     picked = [];
-    const text = addUpdate(page.text, { words, files }, ctx.now());
+    const text = addUpdate(page.text, { words, files, stage: ctx.stage?.() }, ctx.now());
     if (text === page.text) return;
     await ctx.keep({ ...page, text, changed: ctx.now().toISOString() }, 'Update kept.');
     root.querySelector('.log-words')?.focus();
