@@ -25,6 +25,7 @@ const showRing = (which, name) => `<button type="button" class="ring-btn side-sh
 export function showSidebars(id, on) {
   const hid = sidebarsOf(on ? saved(id) : '');
   const squeezed = on && !stagesFit(innerWidth, root.hasAttribute('data-side-hidden'), hid.pages);
+  root.toggleAttribute('data-docked', on);
   root.toggleAttribute('data-pages-off', on && hid.pages);
   root.toggleAttribute('data-stages-off', on && (hid.stages || squeezed));
   document.querySelectorAll('.side-show').forEach((b) => { b.hidden = !root.hasAttribute(`data-${b.dataset.side}-off`); });

@@ -73,18 +73,26 @@ html.mac .project-head.under .st-name { text-align: left; }
 .sc-stage + .sc-stage { padding-top: 14px; border-top: 1px solid var(--ink); }
 .sc-name { margin: 0; font: 700 calc(17px + var(--plus))/1.25 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
 .sc-rows { list-style: none; margin: 6px 0 0; padding: 0; }
-.sc-row { display: flex; align-items: flex-start; gap: 10px; min-height: 30px; padding: 5px 0; font: 500 calc(14px + var(--plus))/1.35 var(--sans); color: var(--ink); }
+.sc-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 10px; min-height: 30px; padding: 5px 0; font: 500 calc(14px + var(--plus))/1.35 var(--sans); color: var(--ink); }
 .sc-row > svg, .sc-open > svg { flex: none; margin-top: 3px; }
-.sc-open { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 0; text-align: left; color: var(--ink); font: inherit; }
+.sc-open { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 10px; width: 100%; padding: 0; text-align: left; color: var(--ink); font: inherit; }
 .sc-open > span, .sc-began > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sc-open:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.sc-meta { flex: none; margin-top: 2px; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+/* What it is and its day go under the words, never beside them (Starky, 2026-12-22: the words had no room to be read). */
+.sc-meta { order: 1; flex: 0 0 calc(100% - 22px); margin: 2px 0 0 22px; font: 500 calc(10.5px + var(--plus)) ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 .sc-own .log-text { flex: 1; min-width: 0; font: inherit; }
 .sc-own .log-drop { width: 28px; height: 28px; margin: -4px -8px 0 -4px; }
 .sc-began { color: var(--ink); }
+html.mac .sc-row { padding: 7px 0; font-size: calc(16px + var(--plus)); }
+html.mac .sc-row svg { margin-top: 5px; }
+html.mac .sc-name { font-size: calc(19px + var(--plus)); }
+html.mac .sc-words b { font-size: calc(17px + var(--plus)); }
+html.mac .sc-words small, html.mac .sc-meta { font-size: calc(12px + var(--plus)); }
 .sc-empty { margin: 4px 0 0; color: var(--grey); font-size: calc(14px + var(--plus)); }
 @media (min-width: 901px) {
-  html.mac #plog .stage-col { overflow-y: auto; overscroll-behavior: contain; }
+  /* The whole panel scrolls (many stages make the switch tall); its heading holds still. */
+  html.mac #plog .stage-col { overflow-y: auto; overscroll-behavior: contain; padding-top: 0; padding-bottom: 28px; }
+  html.mac #plog .stage-col > .sh { position: sticky; top: 0; z-index: 2; padding: 14px 0 6px; background: var(--paper); }
 }
 
 /* Names he has used, as chips under New stage's box. */
