@@ -1,4 +1,4 @@
-// A sheet: one scrap or Options. On the Mac it slides in over the wall from the right; on a phone it is the
+// A sheet: one scrap or Options. On the Mac it is a popup in the middle, over the wall; on a phone it is the
 // whole screen. Escape, the back button or a press beside it closes it. One at a time. inside: an element to dock it in
 // instead (a project's notebook on the Mac, handoff 9B): no shade behind it, and the rest of the page stays usable.
 import { boxFit, revealBy } from '../logic/jot.mjs';

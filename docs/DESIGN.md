@@ -295,7 +295,7 @@ behind the cards, a big dot cropped at each card's corner.
    **The order** (`ui/logic/wall-sections.mjs`): pinned first, then the most recently changed, so changing an old note
    brings it back up. Dragging went on 2026-12-08; a note's old `place:` line stays readable in its file but no longer
    decides anything on the wall.
-2. **Open scrap.** It opens over the wall (the whole screen on a phone, a 440px panel from the right on the Mac). Its top is
+2. **Open scrap.** It opens over the wall (the whole screen on a phone, a popup in the middle on the Mac; the weekly review, Options and How it works too, 620px wide and as tall as what is in them, never a panel at the far side: Starky, 2026-12-22). Its top is
    quiet so the writing shows at once (Starky, 2026-12-09): one line, a 22px dot then small grey words (kind, progress,
    where it came from, the date, with dots between), and under it "NEXT PHASE" folded to one small line naming the
    picks ("Not yet") that opens the path of rings. The writing is 19px (items too), the title 23px on the Mac. Pressing the dot
