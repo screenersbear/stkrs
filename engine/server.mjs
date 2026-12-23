@@ -3,9 +3,10 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { shouldSqueeze } from './logic/squeeze.mjs';
+import { addressOf, fileIn } from './logic/web-path.mjs';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.ico': 'image/x-icon' };
@@ -28,7 +29,8 @@ const worldOf = (req) => /(?:^|;\s*)bw-world=([a-f0-9]{16})/.exec(req.headers.co
 // side never change each other's scraps.
 export function startServer({ uiDir, routes, routesFor, token, port = 0, onReady }) {
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://127.0.0.1');
+    const url = addressOf(req.url);
+    if (!url) return sendJson(res, 404, { ok: false });
     const key = `${req.method} ${url.pathname}`;
     if (url.pathname.startsWith('/api/')) {
       // A photo shown in the page can't send a header, so a file may carry the key in its address (?k=) instead.
@@ -47,8 +49,8 @@ export function startServer({ uiDir, routes, routesFor, token, port = 0, onReady
         return sendJson(res, 500, { ok: false, error: String(error?.message ?? error) });
       }
     }
-    const file = normalize(join(uiDir, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname)));
-    if (!file.startsWith(uiDir)) return sendJson(res, 404, { ok: false });
+    const file = fileIn(uiDir, url.pathname === '/' ? 'index.html' : url.pathname);
+    if (!file) return sendJson(res, 404, { ok: false });
     try {
       const data = await readFile(file);
       const head = { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' };
