@@ -34,10 +34,26 @@ export function watch(page, origin) {
       problems.push(`HTTP ${r.status()} for ${r.url()}`);
     }
   });
+  // A reload cancels what the page was still fetching (its look every two seconds, code that loads after the wall):
+  // that is the browser leaving, not a failure. A cancelled request counts unless the page left within the second.
+  let left = 0;
+  let cancelled = [];
+  page.on('framenavigated', (frame) => {
+    if (frame !== page.mainFrame()) return;
+    left = Date.now();
+    for (const one of cancelled) if (left - one.at < 1000) problems.splice(problems.indexOf(one.said), 1);
+    cancelled = [];
+  });
   page.on('requestfailed', (r) => {
-    if (r.url().startsWith(origin) && !ignored(r.url())) {
-      problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`);
+    if (!r.url().startsWith(origin) || ignored(r.url())) return;
+    const why = r.failure()?.errorText;
+    const said = `request failed: ${r.url()} (${why})`;
+    const at = Date.now();
+    if (/aborted|cancelled/i.test(why ?? '')) {
+      if (at - left < 1000) return;
+      cancelled.push({ said, at });
     }
+    problems.push(said);
   });
   // Never let an alert/confirm freeze the run. Dismiss = the "cancel" path.
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
@@ -149,9 +165,13 @@ export async function jotTitled(page, title, words, { asPage = false } = {}) {
 // is, so on a Mac the tests press Command-Left, the key a Mac person uses (seen on Starky's Mac, 2026-12-14).
 export const LINE_START = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home';
 
+/** The open note is up: its code loads just after the wall, so the first one can come a moment after the press. */
+const noteUp = (page, root, act = 'more') => page.locator(`${root} .acts, ${root} [data-act="${act}"]`).first().waitFor({ state: 'attached' });
+
 /** Press one of an open note's buttons. Page, Archive (Restore), Bin and Color sit behind More since 2026-12-16 (his
  *  pick "Four buttons + More"): More opens first when the button is not showing. root: the open note. */
 export async function press(page, act, root = '.sheet') {
+  await noteUp(page, root, act);
   const button = page.locator(`${root} [data-act="${act}"]`).first();
   if (!(await button.isVisible())) await page.locator(`${root} .acts [data-act="more"]`).click();
   await button.click();
@@ -160,6 +180,7 @@ export async function press(page, act, root = '.sheet') {
 /** Show an open page's log: its Log tab where the log has one (a narrow screen), and on a page with no log yet the
  *  Update ring, which starts one (handoff 22: a new page is just writing). root: the open note. */
 export async function showLog(page, root = '.sheet') {
+  await noteUp(page, root);
   const update = page.locator(`${root} .acts [data-act="update"]`);
   if (await update.isVisible()) return update.click();
   const tab = page.locator(`${root} [data-page-tab="log"]`);
@@ -192,6 +213,7 @@ export async function ownProjectWithNote(page, name) {
 }
 
 export async function showMore(page, root = '.sheet') {
+  await noteUp(page, root);
   const more = page.locator(`${root} .acts [data-act="more"]`);
   if (await more.isVisible()) await more.click();
 }

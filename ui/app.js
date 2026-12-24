@@ -11,8 +11,6 @@ import { renderSide, renderWall, repackCards } from './pages/wall.js';
 import { renderRoutes } from './pages/routes.js';
 import { newPage, renderNotebook } from './pages/notebook.js';
 import { dockFits, viewKey, viewOf } from './logic/notebook.mjs';
-import { openScrap } from './pages/scrap.js';
-import { openReviewNow, openSettings, weeklyReview } from './pages/settings.js';
 import { openHowFirstTime } from './pages/how.js';
 import { showTextSize } from './components/text-size.js';
 import { wireSideToggle } from './components/side-toggle.js';
@@ -158,13 +156,21 @@ function enterProject(id) {
   $('view-wall').scrollTop = 0;
 }
 
+// The code for an open note, and for Options with the weekly review, comes in just after the wall is up (or at the first
+// press, if that is sooner), so the wall itself shows sooner (2026-12-24).
+let noteCode = null;
+const loadNote = async () => { noteCode = await import('./pages/scrap.js'); return noteCode; };
+const loadOptions = () => import('./pages/settings.js');
+
 // One scrap open, over the wall (on the Mac too, since the cards came in). A project card opens the project's wall.
 // inside: the notebook's page column, to open it docked there (the Mac's notebook).
 function open(id, { typeNow = false, inside = null, offer = null, after = null, move = false } = {}) { // offer: 12B's stage offer; after: runs once it closes; move: Move open
   const into = projectToOpen(ctx.get(id), state.scraps); if (into) return enterProject(into); // a project, or the row a page left when it became one (22)
   state.open = id;
-  openScrap(id, { ...ctx, typeNow, inside, offer, move, open: (other, more = {}) => open(other, { typeNow: state.mode !== 'phone', inside, ...more }), onClose: () => { if (state.open === id) { state.open = ''; render(); } after?.(); } });
+  const shown = ({ openScrap }) => openScrap(id, { ...ctx, typeNow, inside, offer, move, open: (other, more = {}) => open(other, { typeNow: state.mode !== 'phone', inside, ...more }), onClose: () => { if (state.open === id) { state.open = ''; render(); } after?.(); } });
+  if (noteCode) shown(noteCode); else loadNote().then((code) => { if (state.open === id) shown(code); }).catch(() => { state.open = ''; toast('It did not open. Try again in a moment.', true); });
   if (inside) render(); // the list marks the page open now
+  return undefined;
 }
 
 // A card pressed on the Mac's wall opens with the cursor already in its words (Starky, 2026-12-03: "click on the
@@ -214,7 +220,7 @@ function showArchive() { state.archive = true; state.shelf = ''; state.project =
 
 // Options, and the weekly review of old notes it holds (Starky, 2026-12-15), which also asks by itself once a week.
 const reviewCtx = () => ({ ...ctx, open: (id, after) => open(id, { typeNow: false, after }), refresh: () => { if (!sheetOpen()) render(); } });
-function settings() { openSettings({ ...ctx, store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive, onReview: () => openReviewNow(reviewCtx()) }); }
+const settings = () => loadOptions().then((m) => m.openSettings({ ...ctx, store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive, onReview: () => m.openReviewNow(reviewCtx()) }));
 
 async function start() {
   const picked = await pickStore();
@@ -269,8 +275,10 @@ async function start() {
   ctx.clearOld(); // what has been in the Bin 30 days
   state.store.watch(reload, () => import('./components/quiet.js').then((m) => m.watchQuiet())); // the Mac app updates itself when he is not using it
   if (state.mode !== 'phone') capture.focus();
-  if (!openHowFirstTime()) weeklyReview(reviewCtx()); // a new device sees How it works first
-  document.addEventListener('visibilitychange', () => weeklyReview(reviewCtx())); // the Mac app stays open for days
+  const review = () => loadOptions().then((m) => m.weeklyReview(reviewCtx()));
+  const howFirst = openHowFirstTime(); // a new device sees How it works first
+  document.addEventListener('visibilitychange', review); // the Mac app stays open for days
+  setTimeout(() => { loadNote(); loadOptions(); if (!howFirst) review(); }, 1500);
 }
 
 if (!window.stkrsOld || import.meta.url.includes('/old/')) start(); // the copy for older Safari runs alone (index.html)
