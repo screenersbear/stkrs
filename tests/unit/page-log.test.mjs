@@ -170,3 +170,29 @@ describe('updateCount and logFiles', () => {
     expect(logFiles(undefined)).toEqual([]);
   });
 });
+
+// 2026-12-24: a heading of his own that says "Log" made everything under it disappear.
+describe('a Log heading of his own', () => {
+  const kept = '## Log\n\n### 2026-12-07 09:12 (-05:00)\nSecond pass.';
+  it('is his writing, with everything under it', () => {
+    const page = 'Trip\n\n## Log\nDay one: rain.\n- packed';
+    expect(splitLog(page)).toEqual({ words: page, entries: [] });
+    expect(withWords(page, `${page}!`)).toBe(`${page}!`);
+    expect(splitLog('## Log')).toEqual({ words: '## Log', entries: [] });
+  });
+  it('stays beside the app’s own log', () => {
+    const page = `## Log\nDay one.\n\n${kept}`;
+    expect(splitLog(page).words).toBe('## Log\nDay one.');
+    expect(splitLog(page).entries.map((e) => e.text)).toEqual(['Second pass.']);
+    expect(withWords(page, '## Log\nDay one, dry.')).toBe('## Log\nDay one, dry.\n\n## Log\n\n### 2026-12-07 09:12 (-05:00)\nSecond pass.\n');
+  });
+  it('keeps lines written above the first update', () => {
+    const page = 'Words\n\n## Log\nA loose line.\n\n### 2026-12-07 09:12 (-05:00)\nSecond pass.';
+    expect(splitLog(page).words).toContain('A loose line.');
+    expect(splitLog(withWords(page, splitLog(page).words))).toEqual(splitLog(page));
+  });
+  it('a dated heading with no Log above it is his writing', () => {
+    const page = '### 2026-12-07 09:12 (-05:00)\nNot a log.';
+    expect(splitLog(page)).toEqual({ words: page, entries: [] });
+  });
+});

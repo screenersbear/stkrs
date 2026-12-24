@@ -27,14 +27,15 @@ import { attachTo, showFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 import { projectsOf } from '../logic/projects.mjs';
 import { moveToProject } from './projects.js';
+import { fromCopy, takesNewer } from './open-copy.js';
 
-// What Page will do, asked in the popup before it does it (handoff 21, Starky: "don't drop the confirm box"): the note
-// itself becomes a page, where it is.
+// What Page will do, asked before it does it (handoff 21, Starky: "don't drop the confirm box").
 const pageWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
   ? 'It becomes a page for long writing, with its words. It stays where it is. Every item comes with it, as a line.'
   : 'It becomes a page for long writing, with its words. It stays where it is.');
 
-export function openScrap(id, ctx) {
+export function openScrap(id, page) {
+  const ctx = fromCopy(page, id);
   let scrap = ctx.get(id);
   if (!scrap) return null;
   // projects: his projects, for Move (read each time Move opens). ask: the phase being asked about (handoff 12);
@@ -76,6 +77,7 @@ export function openScrap(id, ctx) {
   const tinted = () => sheet.el.style.setProperty('--paper', tintHex(scrap)); // his color for the note, or the plain paper
   tinted();
   const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); tinted(); barPinned(); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
+  takesNewer(sheet, ctx, { typing: () => typing, show: (kept) => { scrap = kept; paint(); } });
   const moved = () => (ctx.move ? sheet.close() : undefined); // back to the wall when Move came from it
   const keep = async (next, said) => {
     scrap = next;
@@ -162,11 +164,9 @@ export function openScrap(id, ctx) {
     if (event.target.matches?.('.item-words[data-add]')) addFrom(event.target);
   });
 
-  // The folded done items stay open or closed as he left them while the sheet is drawn again.
   // Attach: the picked photos and files join the note (made ready and kept by ui/components/attach.js).
   sheet.el.addEventListener('change', async (event) => {
-    // A caption keeps as he leaves its box. The box already shows it, so nothing is drawn again (a press he is making
-    // on a button lands where he aimed).
+    // A caption keeps as he leaves its box; nothing is drawn again, so a press he is making lands where he aimed.
     if (event.target.matches('.file-caption')) {
       const next = withCaption(scrap, event.target.dataset.caption, event.target.value, iso());
       if (next === scrap) return;
@@ -225,7 +225,7 @@ export function openScrap(id, ctx) {
       view.open = view.open === act ? '' : act;
       view.projects = projectsOf(ctx.all());
       paint();
-      // The shelves show at the top of the note, so bring them into view (Move is at the bottom). Color opens at the foot.
+      // The shelves show at the top of the note, so bring them into view.
       return view.open === 'move' ? sheet.el.querySelector('.move-panel')?.scrollIntoView?.({ block: 'nearest' }) : undefined;
     }
     if (hit.dataset.kind) {

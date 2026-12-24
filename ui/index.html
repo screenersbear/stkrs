@@ -27,6 +27,17 @@
   <link rel="stylesheet" href="styles/projects.css">
   <link rel="stylesheet" href="styles/notebook.css">
   <link rel="stylesheet" href="styles/stages.css">
+  <!-- The phone's store, asked for at once where it is needed (ui/app.js pickStore): never on the Mac's own page. -->
+  <script>
+    if (['127.0.0.1', 'localhost'].indexOf(location.hostname) < 0 || /[?&]phone\b/.test(location.search)) {
+      ['data/phone-store.js', 'data/github.js', 'data/idb.js', 'data/bytes.js', 'logic/sync-plan.mjs'].forEach(function (file) {
+        var link = document.createElement('link');
+        link.rel = 'modulepreload';
+        link.href = file;
+        document.head.appendChild(link);
+      });
+    }
+  </script>
   <!-- Older Safari (iOS 12, his iPad mini 3) cannot read this app's code. The phone site also carries a copy written
        for it in old/ (tools/build-site.mjs); only a browser that cannot read today's code, or ?old, switches to it. -->
   <script>

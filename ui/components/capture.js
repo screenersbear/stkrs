@@ -65,8 +65,8 @@ export function wireCapture({ form, onKeep, pageTools }) {
     const text = box.value;
     const files = picked;
     if (nothingIn({ title: head, body: text }) && !files.length) { title.focus(); return; } // nothing but rings: nothing to keep
-    const asUpdate = isUpdate();
-    const asPage = isPage();
+    const kind = form.dataset.kind;
+    const draft = draftText({ title: head, body: text, list: isList(), page: isPage() });
     const made = composed({ title: head, body: text, list: isList() });
     title.value = '';
     box.value = '';
@@ -74,8 +74,20 @@ export function wireCapture({ form, onKeep, pageTools }) {
     showPicked();
     setKind('note');
     composer.close();
-    if (asUpdate) return onKeep(updateWords(head, text), { update: true, files });
-    await onKeep(made.text, { list: made.list, page: asPage, files, title: made.title });
+    stored(draft); // the words stay as a draft until they are kept
+    const kept = await (kind === 'update' ? onKeep(updateWords(head, text), { update: true, files })
+      : onKeep(made.text, { list: made.list, page: kind === 'page', files, title: made.title }));
+    if (kept === false) giveBack({ head, text, files, kind });
+    else if (storedDraft() === draft) stored('');
+  };
+  // Not kept (the engine was away, the phone is full): the words and files come back to the box, under anything typed since.
+  const giveBack = ({ head, text, files, kind }) => {
+    if (nothingIn({ title: title.value, body: box.value })) { title.value = head; box.value = text; setKind(kind); }
+    else box.value = [box.value, head, text].filter(Boolean).join('\n');
+    picked = [...files, ...picked];
+    showPicked();
+    stored(draftText({ title: title.value, body: box.value, list: isList(), page: isPage() }));
+    if (document.activeElement === document.body) composer.open();
   };
   // A second press on Checklist or Page: back to a note.
   const pick = (kind) => {

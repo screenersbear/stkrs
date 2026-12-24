@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BECAME, addBecame, archive, becameFrom, becameLine, shortLabel, closedAt, dropBecame, isClosed, isKnown, labelOf, unarchive } from '../../ui/logic/became.mjs';
 import { edited, newId, newScrap } from '../../ui/logic/ids.mjs';
-import { mergeCopies } from '../../ui/logic/merge.mjs';
+import { joinSave, mergeCopies } from '../../ui/logic/merge.mjs';
 import { isId, tidy } from '../../ui/logic/scrap-format.mjs';
 
 const T = '2026-12-02T15:00:00.000Z';
@@ -132,5 +132,30 @@ describe('mergeCopies', () => {
   });
   it('a tie keeps the local copy', () => {
     expect(mergeCopies({ ...older, text: 'L' }, { ...older, text: 'R' }, make).keep.text).toBe('L');
+  });
+});
+
+describe('joinSave: a save from a note left open', () => {
+  const open = { id: 'a', text: 'start', changed: '2026-12-24T10:00:00.000Z', pinned: true };
+  const mine = { ...open, text: 'typed here', changed: '2026-12-24T12:00:00.000Z' };
+  const came = { ...open, text: 'from the phone', changed: '2026-12-24T11:00:00.000Z' };
+  const id = () => 'b';
+  it('keeps a version that came in since as the other copy', () => {
+    const { keep, extra } = joinSave(mine, came, open.changed, id);
+    expect(keep).toBe(mine);
+    expect(extra).toMatchObject({ id: 'b', pinned: false, changed: came.changed });
+    expect(extra.text).toBe('from the phone\n\n(The other copy, kept when this scrap changed on two devices at once.)');
+  });
+  it('makes no copy when nothing came in, or it is not known', () => {
+    for (const [stored, from] of [[open, open.changed], [null, open.changed], [came, ''], [came, undefined], [mine, open.changed]]) {
+      expect(joinSave(mine, stored, from, id)).toEqual({ keep: mine, extra: null });
+    }
+  });
+  it('makes no copy of the same words or of an empty note', () => {
+    expect(joinSave(mine, { ...came, text: mine.text }, open.changed, id).extra).toBe(null);
+    expect(joinSave(mine, { ...came, text: ' \n' }, open.changed, id).extra).toBe(null);
+  });
+  it('keeps his save even when the other device’s clock is ahead', () => {
+    expect(joinSave(mine, { ...came, changed: '2027-01-01T00:00:00.000Z' }, open.changed, id).keep).toBe(mine);
   });
 });

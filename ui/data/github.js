@@ -64,16 +64,27 @@ export async function readFile(cfg, path) {
   return { sha: got.sha, text: fromBase64(got.content ?? '') };
 }
 
+const put = (cfg, path, content, sha, message) => call(cfg, `/repos/${cfg.repo}/contents/${pathInUrl(path)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ message, content, ...(sha ? { sha } : {}) }) });
+
 // Writes over the version sha (none for a new file). Its new version, or null when GitHub has a newer one.
 export const writeFile = (cfg, path, text, sha, message) => writeBase64(cfg, path, toBase64(text), sha, message);
 
 // The same, for bytes already in base64 (a photo or a file on a note).
 export async function writeBase64(cfg, path, content, sha, message) {
-  const body = { message, content, ...(sha ? { sha } : {}) };
-  const res = await call(cfg, `/repos/${cfg.repo}/contents/${pathInUrl(path)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await put(cfg, path, content, sha, message);
   if (res.status === 409 || res.status === 422) return null;
   if (!res.ok) throw explain(res);
   return (await res.json()).content.sha;
+}
+
+// Sends a new photo or file. True once it is in the repo (422: it was there already); false when GitHub was busy with
+// another device's write (409), so it has to be sent again.
+export async function sendNewFile(cfg, path, content, message) {
+  const res = await put(cfg, path, content, undefined, message);
+  if (res.status === 409) return false;
+  if (!res.ok && res.status !== 422) throw explain(res);
+  return true;
 }
 
 // A photo or file's bytes, as a Blob, or null when there is none.
