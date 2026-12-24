@@ -47,7 +47,7 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a), rel
         loading = loading || Promise.resolve(loadQuiet?.({ pressedBefore: () => pressed })).catch(() => { loading = null; });
         const quiet = await loading;
         try {
-          const why = quiet?.why() ?? ''; // why an update would wait now, for the engine's log
+          const why = quiet?.why?.() ?? ''; // why an update would wait now, for the engine's log
           const got = await call('GET', `./api/version${quiet?.half() ? '?half=1&' : '?'}why=${encodeURIComponent(why)}`);
           syncLine = got.sync?.error || (got.sync?.lastLook ? 'Syncing with your phone.' : '');
           if (got.version !== undefined && got.version !== version) { version = got.version; onChange(); }
