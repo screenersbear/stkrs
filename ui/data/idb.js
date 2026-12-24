@@ -15,16 +15,34 @@ function open() {
   });
 }
 
+// One connection, kept while it works. A phone short of space can cancel a save (onabort, with no onerror), and iOS can
+// drop the connection of an app long in the background: either way it is let go of and the next call opens a new one
+// (2026-12-24: it stayed on the broken one, and nothing synced until STKRS was fully closed).
 let dbp = null;
-const db = () => (dbp ??= open());
+const letGo = (one) => { if (dbp === one) dbp = null; one.then((d) => d.close(), () => {}); };
+function db() {
+  if (dbp) return dbp;
+  const one = open();
+  dbp = one;
+  one.then((d) => { d.onclose = () => letGo(one); d.onversionchange = () => letGo(one); }, () => letGo(one));
+  return one;
+}
 
-async function go(store, mode, work) {
-  const d = await db();
+async function go(store, mode, work, again = true) {
+  const one = db();
+  const d = await one;
+  let tx;
+  try { tx = d.transaction(store, mode); } catch (error) { // the connection is gone: once more, on a new one
+    letGo(one);
+    if (again) return go(store, mode, work, false);
+    throw error;
+  }
   return new Promise((done, fail) => {
-    const tx = d.transaction(store, mode);
-    const got = work(tx.objectStore(store));
+    const failed = () => { letGo(one); fail(tx.error ?? new Error('The phone did not keep that.')); };
     tx.oncomplete = () => done(got?.result);
-    tx.onerror = () => fail(tx.error);
+    tx.onerror = failed;
+    tx.onabort = failed;
+    const got = work(tx.objectStore(store));
   });
 }
 

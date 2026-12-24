@@ -23,7 +23,7 @@ const { saveConfig } = await import('../../ui/data/pairing.js');
 const { writeScrap, readScrap } = await import('../../ui/logic/scrap-format.mjs');
 const { newScrap, edited } = await import('../../ui/logic/ids.mjs');
 
-const repo = { files: new Map(), etag: 0, during: null }; // during(method, path): what happens while GitHub is answering
+const repo = { files: new Map(), etag: 0, during: null, lost: null }; // during(method, path): what happens while GitHub is answering; lost(method): the write lands and its answer never comes
 const shaOf = (body) => { let h = 7; for (const c of body) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `sha${h}`; };
 const b64 = (text) => Buffer.from(text).toString('base64');
 const answer = (status, body = {}, headers = {}) => new Response(status === 304 ? null : JSON.stringify(body), { status, headers });
@@ -44,6 +44,7 @@ async function github(url, { method = 'GET', headers = {}, body } = {}) {
   if (now && sent.sha !== shaOf(now)) return answer(409);
   if (method === 'PUT') repo.files.set(file, sent.content); else repo.files.delete(file);
   repo.etag += 1;
+  if (repo.lost?.(method)) { repo.lost = null; throw new TypeError('Failed to fetch'); }
   return answer(200, { content: { sha: shaOf(sent.content ?? '') } });
 }
 const inRepo = () => [...repo.files].filter(([p]) => p.endsWith('.md')).map(([p, c]) => readScrap(Buffer.from(c, 'base64').toString(), p.match(/\d{8}-\d{6}-\w{4}/)[0]).text);
@@ -56,7 +57,7 @@ const once = (test, run) => { repo.during = async (method, path) => { if (!test(
 let store;
 beforeEach(() => {
   kept.scraps.clear(); kept.meta.clear();
-  Object.assign(repo, { files: new Map(), etag: 0, during: null });
+  Object.assign(repo, { files: new Map(), etag: 0, during: null, lost: null });
   vi.stubGlobal('fetch', github);
   vi.stubGlobal('localStorage', (() => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; })());
   saveConfig({ key: `github_pat_${'a'.repeat(60)}`, repo: 'screenersbear/rounds-data' });
@@ -175,5 +176,90 @@ describe('a save from a note left open', () => {
     const a = await store.save(note('a'));
     await store.save(edited(a, 'b', at()), a.changed);
     expect(onPhone()).toEqual(['b']);
+  });
+});
+
+describe('a send whose answer was lost, or that GitHub was too busy for', () => {
+  const losing = (method) => { repo.lost = (m) => m === method; };
+  const mdFiles = () => [...repo.files.keys()].filter((p) => p.endsWith('.md'));
+  it('goes to the same file when its first words change before the next send', async () => {
+    const one = note('call the lab');
+    await store.save(one);
+    losing('PUT');
+    await store.lookNow();
+    await store.save(edited(one, 'ring the lab', at()));
+    await settle();
+    expect(mdFiles()).toHaveLength(1);
+    expect(inRepo()).toEqual(['ring the lab']);
+    expect(onPhone()).toEqual(['ring the lab']);
+  });
+  it('sends an unchanged note again without a copy of it', async () => {
+    await store.save(note('just once'));
+    losing('PUT');
+    await settle();
+    expect(inRepo()).toEqual(['just once']);
+    expect(onPhone()).toEqual(['just once']);
+    expect(kept.meta.get('sent')).toEqual({});
+  });
+  it('makes no copy when GitHub only said it was busy', async () => {
+    const one = note('before');
+    await store.save(one);
+    await settle();
+    await store.save(edited(one, 'quite different', at()));
+    once((method) => method === 'PUT', () => 409);
+    await settle();
+    expect(inRepo()).toEqual(['quite different']);
+    expect(onPhone()).toEqual(['quite different']);
+  });
+  it('still keeps both when the Mac changed it meanwhile', async () => {
+    const one = note('before');
+    await store.save(one);
+    await settle();
+    repo.files.set(mdFiles()[0], b64(writeScrap(edited(one, 'from the Mac', at()))));
+    await store.save(edited(one, 'from the phone', at()));
+    await settle();
+    expect(inRepo().join('|')).toMatch(/from the Mac/);
+    expect(inRepo().join('|')).toMatch(/from the phone/);
+  });
+});
+
+describe('a note thrown away on the phone', () => {
+  const sent = async (text) => { const one = note(text); await store.save(one); await settle(); return one; };
+  const isDelete = (method) => method === 'DELETE';
+  it('goes from the repo', async () => {
+    const one = await sent('gone');
+    await store.remove(one.id);
+    await settle();
+    expect(inRepo()).toEqual([]);
+    expect(onPhone()).toEqual([]);
+  });
+  it('goes with the next look when GitHub was busy', async () => {
+    const one = await sent('gone');
+    await store.remove(one.id);
+    once(isDelete, () => { once(isDelete, () => 409); return 409; });
+    await store.lookNow();
+    await settle();
+    expect(inRepo()).toEqual([]);
+    expect(kept.meta.get('deleted')).toEqual({});
+  });
+  it('comes back when the Mac changed it first, and nothing waits forever', async () => {
+    const one = await sent('mine');
+    repo.files.set([...repo.files.keys()].find((p) => p.endsWith('.md')), b64(writeScrap(edited(one, 'the Mac wrote more', at()))));
+    repo.etag += 1;
+    await store.remove(one.id);
+    await settle();
+    expect(inRepo()).toEqual(['the Mac wrote more']);
+    expect(onPhone()).toEqual(['the Mac wrote more']);
+    expect(kept.meta.get('deleted')).toEqual({});
+  });
+  it('goes too when the answer to its first send was lost', async () => {
+    const one = note('sent and lost');
+    await store.save(one);
+    repo.lost = (m) => m === 'PUT';
+    await store.lookNow();
+    await store.remove(one.id);
+    await settle();
+    expect(inRepo()).toEqual([]);
+    expect(onPhone()).toEqual([]);
   });
 });

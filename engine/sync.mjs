@@ -5,7 +5,7 @@
 // (ui/logic/merge.mjs): the newer wins and the older words come back as a scrap of their own.
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
-import { git as realGit } from './io/git.mjs';
+import { clearLock, git as realGit } from './io/git.mjs';
 import { changedPaths, commitMessage, conflicted, gonePaths, nextLookMs, remoteHead } from './logic/git-parse.mjs';
 import { FOLDER, idOfPath, readScrap, writeScrap } from '../ui/logic/scrap-format.mjs';
 import { FILES } from '../ui/logic/attachments.mjs';
@@ -23,16 +23,23 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
   const state = { lastPull: null, lastPush: null, lastLook: null, error: '', quiet: 0, busy: false };
   const who = ['-c', `user.name=STKRS on ${place}`, '-c', 'user.email=stkrs@users.noreply.github.com']; // secret-check: ok (GitHub's no-reply address, no one's own)
 
+  let held = ''; // why this beat's notes did not go, or ''
   async function commitHere() {
+    held = '';
     const status = await git(dir, ['status', '--porcelain', '--untracked-files=all', '--', SCRAPS, FILED]);
     const paths = changedPaths(status.out);
     if (!paths.length) return '';
     // One pathspec at a time: git adds nothing at all when one of them matches no file.
-    if (paths.some((p) => p.startsWith(`${FOLDER}/`))) await git(dir, ['add', '-A', '--', SCRAPS]);
-    if (paths.some((p) => p.startsWith(`${FILES}/`))) await git(dir, ['add', '-A', '--', FILED]);
+    const added = [];
+    if (paths.some((p) => p.startsWith(`${FOLDER}/`))) added.push(await git(dir, ['add', '-A', '--', SCRAPS]));
+    if (paths.some((p) => p.startsWith(`${FILES}/`))) added.push(await git(dir, ['add', '-A', '--', FILED]));
     const message = commitMessage(paths, place, gonePaths(status.out));
     const done = await git(dir, [...who, 'commit', '-q', '-m', message]);
-    return done.code === 0 ? message : '';
+    if (done.code === 0) return message;
+    // git turned it down (a lock left behind, a full disk): said in the window, not passed over (2026-12-24).
+    const bad = [...added, done].find((one) => one.code !== 0 && one.err.trim());
+    if (bad) { held = `${place[0].toUpperCase()}${place.slice(1)}'s new notes could not be packed to send yet. They are safe here, and it tries again.`; log(`commit: ${bad.err.trim().split('\n')[0]}`); }
+    return '';
   }
 
   // Both sides changed the same files: settle each one, then finish the merge.
@@ -61,6 +68,7 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
     let pulled = false;
     let pushed = false;
     try {
+      if (clearLock(dir)) log('took away a git lock left from before');
       const committed = await commitHere();
       const head = remoteHead((await git(dir, ['ls-remote', 'origin', 'refs/heads/main'], { timeoutMs: 15_000 })).out);
       const known = (await git(dir, ['rev-parse', '--verify', '-q', 'origin/main'])).out.trim();
@@ -81,7 +89,7 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
         state.lastPush = now().toISOString();
         log(`pushed: ${committed || `${place}'s waiting changes`}`);
       }
-      state.error = '';
+      state.error = held;
     } catch (error) {
       state.error = String(error?.message ?? error);
       log(`sync: ${state.error}`);

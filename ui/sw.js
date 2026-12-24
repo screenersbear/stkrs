@@ -1,7 +1,16 @@
 // Keeps STKRS' own files on the phone so it opens at once, even offline (his scraps live in IndexedDB, never here).
 // Network first for the page itself, so an update shows on the next open; the cache answers when there is no network.
-const CACHE_NAME = 'stkrs-v49';
-self.addEventListener('install', (event) => { self.skipWaiting(); event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./', './index.html']))); });
+// The whole app is stored before the copy from the last build goes (2026-12-24: after an update it held the page alone, and
+// without signal STKRS opened with no buttons). tools/build-site.mjs writes the build's name and its files in here.
+const CACHE_NAME = 'stkrs-v50';
+const FILES = ['./', './index.html'];
+const OLD_FILES = []; // old/, for a browser that cannot read today's code
+const readsToday = () => { try { return !!new Function('var a; return !a?.b'); } catch (e) { return false; } };
+const fresh = (path) => new Request(path, { cache: 'no-cache', credentials: 'same-origin' });
+self.addEventListener('install', (event) => {
+  const all = readsToday() ? FILES : FILES.concat(OLD_FILES);
+  event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(all.map(fresh))).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });

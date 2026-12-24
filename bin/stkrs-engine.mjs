@@ -14,6 +14,7 @@ import { makeApp } from '../engine/app.mjs';
 import { portFor } from '../engine/logic/ports.mjs';
 import { machineOf, placeOf, supportOf } from '../engine/logic/platform.mjs';
 import { updateFiles } from '../engine/logic/update.mjs';
+import { git as gitIn } from '../engine/io/run.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -51,7 +52,9 @@ if (demo) {
     updater = makeUpdater({ support, log, put: (sha) => spawn(process.execPath, [updateFiles(support).updater, sha], { detached: true, stdio: 'ignore' }).unref() });
   }
 }
-app = makeApp({ ...parts, updater, demo, log, machine: demo ? (flag('machine', 'mac') === 'pc' ? 'pc' : 'mac') : machineOf(process.platform) });
+// The code as it was when this engine started (the PC's is a git clone; the Mac's restarts as a whole, window and all).
+const build = demo ? '' : (await gitIn(root, ['rev-parse', 'HEAD'])).out.trim();
+app = makeApp({ ...parts, updater, demo, log, build, machine: demo ? (flag('machine', 'mac') === 'pc' ? 'pc' : 'mac') : machineOf(process.platform) });
 let routesFor;
 if (demo) { // a fresh made-up world for each browser (see engine/server.mjs)
   const { makeDemo } = await import('../engine/demo.mjs');

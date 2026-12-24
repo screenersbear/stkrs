@@ -4,7 +4,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { fileNameFor } from '../../ui/logic/file-names.mjs';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeFolderStore, makeMemoryStore, swapIn } from '../../engine/folder-store.mjs';
@@ -98,6 +98,21 @@ describe('the notes folder', () => {
     expect(store.remove(old.id)).toBe(true);
     expect(readdirSync(folder)).toEqual([]);
   });
+  it('one note in two files becomes one file, and the page rests (2026-12-24)', () => {
+    const dir = mkdtempSync(join(tmp, 'twice-'));
+    const store = makeFolderStore(dir);
+    const old = store.save(scrap('call the lab'));
+    const newer = { ...old, text: 'ring the lab', changed: new Date(Date.now() + 60_000).toISOString() };
+    const folder = join(dir, 'stkrs', 'scraps');
+    writeFileSync(join(folder, `ring the lab ${old.id}.md`), writeScrap(newer));
+    store.rescan();
+    const files = readdirSync(folder).filter((n) => n.includes(old.id));
+    expect(files).toEqual([`ring the lab ${old.id}.md`]);
+    expect(store.list().map((s) => s.text).join('|')).toMatch(/ring the lab/);
+    expect(store.list().map((s) => s.text).join('|')).toMatch(/call the lab/); // words only the older one has
+    expect(store.list()).toHaveLength(2);
+    expect(store.rescan()).toBe(false);
+  });
   it('the memory store does the same in memory', () => {
     const store = makeMemoryStore([scrap('a'), { id: 'bad' }]);
     expect(store.list()).toHaveLength(1);
@@ -163,6 +178,30 @@ describe('sync through git', () => {
     await t.sync.tick();
     expect(t.sync.state().error).toMatch(/wait here/);
     expect(t.store.list()).toHaveLength(1);
+  });
+  it('a git lock left behind is cleared, and the notes go (2026-12-24)', async () => {
+    const { mac, remote, store, sync } = setup('lock');
+    const lock = join(mac, '.git', 'index.lock');
+    writeFileSync(lock, '');
+    utimesSync(lock, new Date(Date.now() - 600_000), new Date(Date.now() - 600_000));
+    store.save(scrap('waited for the lock'));
+    await sync.tick();
+    expect(existsSync(lock)).toBe(false);
+    expect(sync.state().error).toBe('');
+    expect(sh(remote, 'ls-tree', '-r', '--name-only', 'main')).toMatch(/stkrs\/scraps\/.+\.md/);
+  });
+  it('says so when git will not take the notes, and sends them once it does', async () => {
+    const { mac, remote, store, sync } = setup('held');
+    const lock = join(mac, '.git', 'index.lock');
+    writeFileSync(lock, ''); // just made: another git may be working, so it is left alone
+    store.save(scrap('held back'));
+    await sync.tick();
+    expect(existsSync(lock)).toBe(true);
+    expect(sync.state().error).toMatch(/could not be packed to send yet/);
+    rmSync(lock);
+    await sync.tick();
+    expect(sync.state().error).toBe('');
+    expect(sh(remote, 'ls-tree', '-r', '--name-only', 'main')).toMatch(/stkrs\/scraps\/.+\.md/);
   });
   it('tells the app after each pull or push (so the status file stays current) and logs it', async () => {
     const t = setup('told');

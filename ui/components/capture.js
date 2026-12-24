@@ -131,6 +131,8 @@ export function wireCapture({ form, onKeep, pageTools }) {
     show(newRingLine(box.value, box.selectionStart, box.selectionEnd));
   });
   form.addEventListener('submit', (event) => { event.preventDefault(); keep(); });
+  // Every letter is in the draft, so a reload or a phone that lets STKRS go loses nothing (2026-12-24).
+  form.addEventListener('input', () => stored(draftText({ title: title.value, body: box.value, list: isList(), page: isPage() })));
   composer = wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFiles: () => picked.length > 0 });
   // Inside a project the bar says "Add to this project" in place of "What's loose?" (handoff 8A); caption: see where.
   const setHint = (words, caption = '') => {

@@ -90,7 +90,7 @@ test('an old note with a page grown beside it still has its folded corner and it
   await page.goto('/');
   await started(page);
   await expect(page.locator('#view-wall .card').first()).toBeVisible();
-  const made = '2026-12-10T10:00:00.000Z';
+  const made = new Date(Date.now() - 86_400_000).toISOString(); // yesterday: a note two weeks old leaves the wall's first section
   const note = { id: '20261210-100000-oldn', made, changed: made, kind: 'note', shelf: 'Ideas', text: 'Made-up old note' };
   const grown = { id: '20261210-100100-oldp', made, changed: made, kind: 'page', shelf: 'Ideas', grewFrom: note.id, text: 'Made-up old note\n\n## Log\n\n### 2026-12-10 10:00 (+00:00) · STKRS\nStarted as a note: Made-up old note\n' };
   for (const scrap of [note, grown]) expect((await page.request.post('/api/save', { data: { scrap } })).ok()).toBe(true);

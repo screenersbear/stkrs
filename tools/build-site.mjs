@@ -7,6 +7,7 @@ import { dirname, join, relative } from 'node:path';
 import { buildSync } from 'esbuild';
 import { transform as transformCss } from 'lightningcss';
 import { addFlexGaps, boxKinds, pushedRight, expandInset, oldEntry, oldPathOf, oneMoreStepUp } from '../engine/logic/old-safari.mjs';
+import { filledWorker } from '../engine/logic/site-files.mjs';
 import { lowerHas } from '../engine/logic/old-has.mjs';
 
 const OLD_SAFARI = 12 << 16; // lightningcss writes versions as major << 16
@@ -39,5 +40,7 @@ buildSync({
   outfile: join(out, 'old/app.js'), logLevel: 'error',
 });
 // Which build this is, so the phone's app can tell an update is live and reload (ui/components/phone-update.js).
-writeFileSync(join(out, 'version.txt'), `${process.env.GITHUB_SHA || Date.now()}\n`);
+const build = process.env.GITHUB_SHA || Date.now();
+writeFileSync(join(out, 'version.txt'), `${build}\n`);
+writeFileSync(join(out, 'sw.js'), filledWorker(readFileSync('ui/sw.js', 'utf8'), { build, paths: walk(out).map((file) => relative(out, file).replaceAll('\\', '/')) }));
 console.log(`Site built in ${out}: ${count} styles (${hasRules.length} :has() made classes) and one script (old/app.js) also written for older Safari in old/.`);
