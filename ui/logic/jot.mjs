@@ -3,6 +3,8 @@
 // so it already looks like the checklist it will be. The rings are only a picture: jotAsList (words.mjs) turns each
 // ringed line into a box ("- [ ] milk") when it is kept. Pure strings; ui/components/capture.js wires the keys.
 
+import { splitTitle } from './titles.mjs';
+
 export const RING = '○ ';
 const RINGED = /^\s*○\s?/;
 
@@ -62,9 +64,10 @@ const isEmpty = (text) => !String(text ?? '').replace(BARE, '').trim();
 // What Save keeps: { text, title, list }. Title only is a plain line note, as before (no title of its own); a title and
 // a body is the body with that title; a body alone is the body. Checklist on with no items is a plain note too.
 export function composed({ title = '', body = '', list = false } = {}) {
-  const head = String(title ?? '').replace(/\s+/g, ' ').trim();
-  const rest = String(body ?? '');
-  if (isEmpty(rest)) return { text: head, title: '', list: false };
+  const typed = String(title ?? '').replace(/\s+/g, ' ').trim();
+  if (isEmpty(body)) return { text: typed, title: '', list: false };
+  const { title: head, over } = splitTitle(typed); // a title too long for one goes on in the body (ui/logic/titles.mjs)
+  const rest = [over && `${list ? RING : ''}${over}`, String(body)].filter(Boolean).join('\n');
   if (!head) return { text: rest, title: '', list: !!list };
   return { text: rest, title: head, list: !!list };
 }

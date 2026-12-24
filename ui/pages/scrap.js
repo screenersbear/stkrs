@@ -1,33 +1,33 @@
 // One scrap, open. Typing saves by itself (a moment after he stops); every press answers with a toast.
-// A checklist's items are typed straight into (Return adds one under it, Backspace in an empty one takes it away).
+// The typing itself is in ui/pages/note-typing.js.
 // ctx: { get(id), all() -> every scrap, save(scrap) -> Promise, remove(id) -> Promise, now() -> Date, open(id): open
 // another scrap in its place, onClose(), typeNow: put the cursor in the words straight away, inside: an element to dock
 // it in (the notebook's page column on the Mac) }
 import { openSheet } from '../components/sheet.js';
 import '../components/page-words.js'; // a page's words, written as they look
 import { toast } from '../components/toast.js';
-import { checklistHtml, scrapHtml, topHtml } from '../logic/scrap-html.mjs';
+import { scrapHtml } from '../logic/scrap-html.mjs';
 import { KIND_WORDS, CUTS, tintHex, TINTS, withTint } from '../logic/dots.mjs';
-import { edited } from '../logic/ids.mjs';
 import { toggleItem, shownTitle, asChecklist, wordsForKind } from '../logic/words.mjs';
 import { showPageTab } from '../components/page-tabs.js';
-import { addItemAfter, addItemBefore, appendItem, dropItem, setItemText } from '../logic/item-edits.mjs';
 import { moveTo } from '../logic/sort.mjs';
 import { unarchive } from '../logic/became.mjs';
-import { askArchive } from './wall-acts.js';
+import { archiveNote } from './wall-acts.js';
+import { binnedSaid } from '../components/bin-undo.js';
 import { phasePressed } from './phase.js';
 import { applyTool } from '../logic/write-tools.mjs';
 import { turnToPage } from '../logic/thread.mjs';
 import { shownName, withFile, withoutFile } from '../logic/attachments.mjs';
 import { MOST_CAPTION, photosToCaption, withCaption } from '../logic/captions.mjs';
 import { withTitle } from '../logic/titles.mjs';
-import { withWords } from '../logic/page-log.mjs';
 import { roomBelow } from '../logic/jot.mjs';
 import { attachTo, showFiles } from '../components/attach.js';
+import { keepsUpdate, updateSent, waitingUpdate } from '../components/log-draft.js';
 import { ask } from '../components/ask.js';
 import { projectsOf } from '../logic/projects.mjs';
 import { moveToProject } from './projects.js';
 import { fromCopy, takesNewer } from './open-copy.js';
+import { wireTyping } from './note-typing.js';
 
 // What Page will do, asked before it does it (handoff 21, Starky: "don't drop the confirm box").
 const pageWords = (scrap) => (scrap.kind === 'list' || scrap.kind === 'points'
@@ -44,8 +44,7 @@ export function openScrap(id, page) {
   // move: opened by Move in a held card's options (Starky, 2026-12-21), so Move shows at once and the note closes once moved.
   const view = { docked: !!ctx.inside, open: ctx.move ? 'move' : '', armed: false, projects: ctx.move ? projectsOf(ctx.all()) : [], ask: '', off: '', offer: ctx.offer ?? null, get scraps() { return ctx.all(); },
     projectName: projectsOf(ctx.all()).find((p) => p.id === scrap.project)?.title ?? '' }; // its project, named over the shelf
-  let typing = null;
-  const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { flush(); ctx.onClose?.(); } });
+  const sheet = openSheet({ html: scrapHtml(scrap, view), wide: scrap.kind === 'page', label: shownTitle(scrap) || 'Scrap', inside: ctx.inside, onClose: () => { typing.stop(); ctx.onClose?.(); } });
   sheet.el.classList.add('note'); // the Mac opens a note as a popup in the middle (scrap.css)
   import('../components/note-extras.js').then((m) => m.wireExtras(sheet, ctx, () => scrap)); // the take plus (24), Done (28)
   const iso = () => ctx.now().toISOString();
@@ -76,94 +75,19 @@ export function openScrap(id, page) {
   };
   const tinted = () => sheet.el.style.setProperty('--paper', tintHex(scrap)); // his color for the note, or the plain paper
   tinted();
-  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); tinted(); barPinned(); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
-  takesNewer(sheet, ctx, { typing: () => typing, show: (kept) => { scrap = kept; paint(); } });
+  const paint = () => { sheet.el.innerHTML = scrapHtml(scrap, view); tinted(); barPinned(); waitingUpdate(sheet.el, scrap.id); sheet.setWide(scrap.kind === 'page'); fit(); sizeItems(); showFiles(sheet.el, ctx.store?.()); };
+  takesNewer(sheet, ctx, { typing: () => typing.busy(), show: (kept) => { scrap = kept; paint(); } });
   const moved = () => (ctx.move ? sheet.close() : undefined); // back to the wall when Move came from it
   const keep = async (next, said) => {
     scrap = next;
     paint();
     try { await ctx.save(scrap); if (said) toast(said); } catch (error) { toast(error.message, true); }
   };
-  async function flush() {
-    if (!typing) return;
-    if (!ctx.get(scrap.id)) { clearTimeout(typing.timer); typing = null; return; } // thrown away
-    clearTimeout(typing.timer);
-    const { text, from } = typing;
-    typing = null;
-    const next = edited(scrap, text, ctx.now());
-    if (next === scrap) return;
-    const kindChanged = next.kind !== scrap.kind;
-    scrap = next;
-    if (kindChanged) {
-      sheet.el.querySelector('.scrap-top').outerHTML = topHtml(scrap, { open: view.open === 'kind' });
-      sheet.setWide(scrap.kind === 'page');
-    }
-    const list = sheet.el.querySelector('.items');
-    if (list && from !== 'item') list.outerHTML = checklistHtml(scrap, view) || '<span></span>';
-    try { await ctx.save(scrap); } catch (error) { toast(error.message, true); }
-  }
-
-  sheet.el.addEventListener('input', (event) => {
-    if (event.target.matches?.('.item-words, .file-caption, .title-words, .log-text, .log-words')) sizeItem(event.target);
-    const item = event.target.closest('.item-words[data-line]');
-    if (event.target.id !== 'words' && !item) return;
-    const before = typing?.text ?? scrap.text;
-    if (!typing) typing = { text: '', timer: null, from: '' };
-    typing.from = item ? 'item' : 'box';
-    // A page's box holds only the writing above its log (ui/logic/page-log.mjs), so the log is kept as it is.
-    const box = scrap.kind === 'page' ? withWords(before, event.target.value) : event.target.value;
-    typing.text = item ? setItemText(before, Number(item.dataset.line), item.value) : box;
-    if (!item) fit();
-    clearTimeout(typing.timer);
-    typing.timer = setTimeout(flush, 500);
-  });
-
-  // The cursor into one item after the sheet is drawn again (-1: the Add an item row).
-  const focusItem = (index) => {
-    const field = sheet.el.querySelector(index >= 0 ? `.item-words[data-line="${index}"]` : '.item-words[data-add]');
-    if (field) { field.focus(); field.setSelectionRange(field.value.length, field.value.length); }
-  };
-  const addFrom = async (field) => {
-    const words = field.value.trim();
-    if (!words) return;
-    field.value = '';
-    await flush();
-    const next = appendItem(scrap.text, words);
-    keep({ ...scrap, text: next.text, changed: iso() });
-    focusItem(-1);
-  };
-  sheet.el.addEventListener('keydown', async (event) => {
-    // A caption or a title is one line: Return keeps it (by leaving the box).
-    if (event.target.matches?.('.file-caption, .title-words') && event.key === 'Enter' && !event.isComposing) { event.preventDefault(); return event.target.blur(); }
-    const field = event.target.closest('.item-words');
-    if (!field || event.isComposing) return;
-    // Shift-Return goes to the next line in the same item, as everywhere (Starky, 2026-12-07); Return makes a new item.
-    if (event.key === 'Enter' && event.shiftKey) return undefined;
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      if (field.dataset.add !== undefined) return addFrom(field);
-      await flush();
-      // The caret before the first letter: the item moves down one and he types on the new one where it was.
-      const atStart = field.value && field.selectionStart === 0 && field.selectionEnd === 0;
-      const next = (atStart ? addItemBefore : addItemAfter)(scrap.text, Number(field.dataset.line));
-      keep({ ...scrap, text: next.text, changed: iso() });
-      return focusItem(next.index);
-    }
-    if (event.key === 'Backspace' && field.value === '' && field.dataset.line !== undefined) {
-      event.preventDefault();
-      await flush();
-      const next = dropItem(scrap.text, Number(field.dataset.line));
-      keep({ ...scrap, text: next.text, changed: iso() });
-      return focusItem(next.index);
-    }
-  });
+  const typing = wireTyping({ sheet, view, ctx, fit, sizeItem, keep, iso, get scrap() { return scrap; }, set scrap(next) { scrap = next; } }); // ui/pages/note-typing.js
+  const { flush } = typing;
   // The log's wiring loads when a note is first opened, so the wall opens as fast as before (ui/pages/page-log.js).
-  import('./page-log.js').then(({ wireLog }) => wireLog(sheet.el, { get: () => scrap, keep, flush, now: ctx.now, store: () => ctx.store(), say: (why) => toast(why, true),
+  import('./page-log.js').then(({ wireLog }) => wireLog(sheet.el, { get: () => scrap, keep, flush, sent: () => updateSent(scrap.id), now: ctx.now, store: () => ctx.store(), say: (why) => toast(why, true),
     quiet: async (next, said) => { scrap = next; try { await ctx.save(scrap); toast(said); } catch (error) { toast(error.message, true); } } }));
-  sheet.el.addEventListener('focusout', (event) => {
-    if (event.target.matches?.('.item-words[data-add]')) addFrom(event.target);
-  });
-
   // Attach: the picked photos and files join the note (made ready and kept by ui/components/attach.js).
   sheet.el.addEventListener('change', async (event) => {
     // A caption keeps as he leaves its box; nothing is drawn again, so a press he is making lands where he aimed.
@@ -179,6 +103,7 @@ export function openScrap(id, page) {
       await flush();
       const next = withTitle(scrap, event.target.value, iso());
       if (next === scrap) return;
+      if (next.text !== scrap.text) return keep(next, 'A long title goes on in the note.');
       scrap = next;
       try { await ctx.save(scrap); toast(scrap.title ? 'Title kept.' : 'Title taken off.'); } catch (error) { toast(error.message, true); }
       return;
@@ -269,21 +194,20 @@ export function openScrap(id, page) {
       return toast('Now a page.', false, { label: 'Undo', run: undo });
     }
     if (act === 'archive') { // the one way to close (handoff 8C), asked as on the wall's press-and-hold (wall-acts.js)
-      const next = await askArchive(scrap, ctx.store(), iso());
-      if (!next) return undefined;
-      await keep(next, 'Archived. It shows in Routes, and in Options under Archive.');
-      return sheet.close();
+      return (await archiveNote(scrap, ctx, (next) => keep(next))) ? sheet.close() : undefined;
     }
     if (act === 'restore') return keep(unarchive(scrap, iso()), 'Back on the wall.');
     if (act === 'bin') {
       if (!view.armed) { view.armed = true; return paint(); } // Sure? on the red bin says it; no line at the bottom
       sheet.close();
-      await ctx.remove(scrap.id);
-      return toast('Thrown away.');
+      try { await ctx.remove(scrap.id); binnedSaid(ctx, [scrap]); } catch (error) { toast(error.message, true); }
+      return undefined;
     }
   });
 
   barPinned();
+  waitingUpdate(sheet.el, scrap.id);
+  keepsUpdate(sheet.el, () => scrap.id);
   fit();
   sizeItems();
   showFiles(sheet.el, ctx.store?.());

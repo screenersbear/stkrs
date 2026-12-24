@@ -9,9 +9,10 @@ export function fromCopy(ctx, id) {
     ...ctx,
     async save(scrap, how = {}) {
       const mine = scrap.id === id;
-      const saved = await ctx.save(scrap, mine ? { ...how, from } : how);
-      if (mine) from = saved?.changed ?? from;
-      return saved;
+      if (!mine) return ctx.save(scrap, how);
+      const start = from;
+      from = scrap.changed; // the next save goes on from this one, also while this one is held (ui/data/held-saves.js)
+      return ctx.save(scrap, { ...how, from: start });
     },
     stale() { const kept = ctx.get(id); return kept && kept.changed !== from ? kept : null; },
     took(scrap) { from = scrap.changed; },

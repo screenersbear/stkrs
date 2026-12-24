@@ -27,7 +27,7 @@ describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
     expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', title: '', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', archived: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', cameFrom: '', cameAs: '', becamePages: [], project: '', nowProject: '', becameProject: '', startedFrom: '', startedName: '', stage: null, wallColor: '', stages: [], files: [], tint: '', captions: {}, sticker: '', color: '', edge: '', text: '' });
+      pinned: false, movedOn: '', archived: '', binned: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', cameFrom: '', cameAs: '', becamePages: [], project: '', nowProject: '', becameProject: '', startedFrom: '', startedName: '', stage: null, wallColor: '', stages: [], files: [], tint: '', captions: {}, sticker: '', color: '', edge: '', text: '' });
   });
   it('where it started (handoff 26): became_project on a note, started_from and started_name on a project, through the file', () => {
     const P = '20261221-090000-proj';

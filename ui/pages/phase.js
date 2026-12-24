@@ -44,7 +44,7 @@ async function takeOffPhase(what, s) {
 // Undo its own page: the new page goes, and the first one loses the phase and its link (it opens again).
 async function undoNewPage(page, child, ctx) {
   try {
-    await ctx.remove(child.id);
+    await ctx.unmake(child);
     const now = ctx.get(page.id) ?? page;
     await ctx.save(unlinkPage(now, child, ctx.now().toISOString()));
     ctx.open(page.id);

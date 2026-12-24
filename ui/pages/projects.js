@@ -102,7 +102,7 @@ export async function makeProject(ctx, onOpen, inside = null) {
   const { nameStages } = await import('./name-stages.js'); // item 29: its stages, over the new project
   if (await nameStages(project, ctx)) return;
   onOpen(inside?.id ?? ''); // Cancel: no project after all
-  await ctx.remove(project.id);
+  await ctx.erase(project.id);
 }
 
 // Move in an open note (data-into): a project's id puts it in, '' takes it back to the main wall. (A new
@@ -124,15 +124,20 @@ export function openProjectSettings(project, ctx, onGone, how = {}) {
   document.body.append(back);
   const panel = back.querySelector('.project-set');
   let wall = wallColorOf(project).id;
+  const shown = { name: panel.querySelector('#set-name').value, description: panel.querySelector('#set-words').value, wallColor: wall };
   const close = () => { document.removeEventListener('keydown', onKey, true); back.remove(); };
   function onKey(event) {
     if (event.key === 'Escape') { event.stopImmediatePropagation(); close(); }
     if (event.key === 'Enter' && event.target.id === 'set-name') { event.preventDefault(); save(); }
   }
   async function save() {
-    const next = withSettings(project, { name: panel.querySelector('#set-name').value, description: panel.querySelector('#set-words').value, wallColor: wall }, ctx.now().toISOString());
+    // Only what he changed here, on the project as it is now (another device may have changed the rest meanwhile).
+    const typed = { name: panel.querySelector('#set-name').value, description: panel.querySelector('#set-words').value, wallColor: wall };
+    const changed = Object.fromEntries(Object.entries(typed).filter(([key, value]) => value !== shown[key]));
+    const now = ctx.get(project.id) ?? project;
+    const next = withSettings(now, changed, ctx.now().toISOString());
     close();
-    if (next !== project && (await saveAll([next], ctx))) toast('Project saved.');
+    if (next !== now && (await saveAll([next], ctx))) toast('Project saved.');
   }
   document.addEventListener('keydown', onKey, true);
   back.addEventListener('click', (event) => {

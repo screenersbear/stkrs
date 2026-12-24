@@ -126,8 +126,8 @@ describe('deleting a project with projects in it', () => {
     expect(deleteAsk(zine, ALL).yes).toBe('Delete project');
   });
   it('asks once more with everything counted', () => {
-    expect(deleteAllAsk(studio, ALL)).toMatchObject({ title: 'Delete all 3 stickers and 2 projects for good?', yes: 'Delete all 5' });
-    expect(deleteAllAsk(shoots, [studio, shoots, pier])).toMatchObject({ title: 'Delete its project for good?', yes: 'Delete it' });
+    expect(deleteAllAsk(studio, ALL)).toMatchObject({ title: 'Delete all 3 stickers and 2 projects too?', yes: 'Delete all 5' });
+    expect(deleteAllAsk(shoots, [studio, shoots, pier])).toMatchObject({ title: 'Delete its project too?', yes: 'Delete it' });
   });
 });
 

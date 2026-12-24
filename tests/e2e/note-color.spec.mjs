@@ -69,8 +69,8 @@ test('Phone: the buttons at the foot of an open note sit in one short row', asyn
   await jot(page, 'Made-up: one row');
   await page.locator('#view-wall .card', { hasText: 'Made-up: one row' }).locator('.card-open').first().click();
   const acts = page.locator('.sheet.note > .acts .act');
+  await expect(acts).toHaveCount(5); // Pin, Attach, Move, Share, More (his pick, 2026-12-16), once the note has loaded
   const boxes = await acts.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
-  expect(boxes.length).toBe(5); // Pin, Attach, Move, Share, More (his pick, 2026-12-16)
   expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1); // one row
   const row = await page.locator('.sheet.note > .acts').boundingBox();
   expect(row.height).toBeLessThanOrEqual(80);

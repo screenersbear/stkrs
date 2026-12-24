@@ -28,7 +28,8 @@ export function lessonsFor(before, after, at) {
 
 // The status file the hub and Mother can read: counts and the last sync, never words.
 // syncs: false when the notes folder is not a clone of the private repo yet (scraps stay on this Mac).
-export function statusOf({ scraps = [], sync = {}, at, syncs = true }) {
+export function statusOf({ scraps: all = [], sync = {}, at, syncs = true }) {
+  const scraps = all.filter((s) => !s.binned); // not what waits in the Bin
   const live = scraps.filter((s) => !s.movedOn && !s.archived);
   const error = sync.error ?? '';
   const count = `${live.length} loose ${live.length === 1 ? 'scrap' : 'scraps'}`;

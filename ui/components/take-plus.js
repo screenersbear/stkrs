@@ -90,7 +90,7 @@ export function wireTake(sheet, ctx, getScrap) {
     try {
       await ctx.save(made);
       letGo();
-      const undo = async () => { await ctx.remove(made.id); toast('Taken back.'); };
+      const undo = async () => { await ctx.unmake(made); toast('Taken back.'); };
       toast(takeSaid(answer.pick), false, [{ label: 'Open', run: () => ctx.open(made.id) }, { label: 'Undo', run: undo }]);
     } catch (error) {
       toast(error.message, true);

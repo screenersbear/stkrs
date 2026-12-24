@@ -53,6 +53,10 @@ The key opens only that one private repo. If the phone is lost, delete the key o
 The newer change wins, and the older words come back as a new scrap of their own ("The other copy said..."), so no
 words are ever lost (`ui/logic/merge.mjs`). Scraps have unique time-based ids, so two new scraps never collide.
 
+Every save says which copy it started from (`ui/data/notes.js`), also from a popup or the wall, so a newer copy that came
+in meanwhile is never written over without being kept. A delete is a change too: the note's file gets a `binned:` line
+and is taken out of the folder only 30 days later, or when he empties the Bin.
+
 ## What is never sent anywhere public
 
 The public repo and GitHub Pages hold code only. Scraps go phone -> private repo -> Mac, and nowhere else. Mother is

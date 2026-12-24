@@ -133,7 +133,7 @@ test('Delete project can throw its stickers away too, after asking a second time
   await page.locator('[data-proj="settings"]').click();
   await page.locator('[data-set="delete"]').click();
   await page.locator('.ask [data-ask-pick="all"]').click();
-  await expect(page.locator('.ask-title')).toHaveText('Delete its sticker for good?');
+  await expect(page.locator('.ask-title')).toHaveText('Delete its sticker too?');
   await page.locator('.ask [data-ask="no"]').click(); // the second Not now keeps everything
   await expect(page.locator('#project-head')).toBeVisible();
   await page.locator('[data-proj="settings"]').click();

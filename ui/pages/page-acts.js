@@ -22,7 +22,7 @@ async function undoOwn(made, was, ctx, reopen = false) {
   try {
     const now = ctx.get(made.note.id) ?? made.note;
     await ctx.save(notOwn(now, made, was, ctx.now().toISOString()));
-    await ctx.remove(made.project.id);
+    await ctx.unmake(made.project);
     if (now.project) ctx.open(now.project); // back inside the project it is in
     if (reopen) ctx.open(now.id); // Cancel: back in the note he was in
     toast('Put back as it was.');

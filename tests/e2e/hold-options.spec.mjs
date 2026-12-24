@@ -60,10 +60,10 @@ for (const where of ['/', '/?phone']) {
     await hold(page, two);
     await page.locator('.hold-menu [data-hold="delete"]').click();
     await page.locator('.ask .ask-yes').click();
-    await expect(page.locator('#toast')).toContainText('Thrown away.');
+    await expect(page.locator('#toast')).toContainText('In the Bin');
     await expect(cardOf(page, 'Made-up hold two')).toHaveCount(0);
     await page.reload();
-    await expect(cardOf(page, 'Made-up hold two')).toHaveCount(0); // gone for good
+    await expect(cardOf(page, 'Made-up hold two')).toHaveCount(0); // in the Bin
     expect(problems).toEqual([]);
   });
 

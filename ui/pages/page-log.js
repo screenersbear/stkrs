@@ -39,6 +39,7 @@ export function wireLog(root, ctx) {
     picked = [];
     const text = addUpdate(page.text, { words, files, stage: ctx.stage?.() }, ctx.now());
     if (text === page.text) return;
+    ctx.sent?.(); // no longer waiting (ui/components/log-draft.js)
     await ctx.keep({ ...page, text, changed: ctx.now().toISOString() }, 'Update kept.');
     root.querySelector('.log-words')?.focus();
   }

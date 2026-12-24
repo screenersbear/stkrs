@@ -49,14 +49,16 @@ export function wireCapture({ form, onKeep, pageTools }) {
   const pickedBox = document.getElementById('jot-picked');
   let picked = [];
   const showPicked = () => { pickedBox.innerHTML = pickedHtml(picked); };
+  const heldFiles = () => import('../data/picked-draft.js'); // they wait with the draft; loaded once there are some
+  const setPicked = (files) => { picked = files; showPicked(); heldFiles().then((m) => m.keepPicked(picked)); };
+  if (flagged()) heldFiles().then((m) => m.waitingPicked()).then((files) => { if (files.length) { picked = [...files, ...picked]; showPicked(); } });
   form.querySelector('.jot-attach').innerHTML = icon('attach');
   form.querySelector('.jot-attach').addEventListener('click', () => fileBox.click());
-  fileBox.addEventListener('change', () => { picked = [...picked, ...fileBox.files]; fileBox.value = ''; showPicked(); box.focus(); });
+  fileBox.addEventListener('change', () => { setPicked([...picked, ...fileBox.files]); fileBox.value = ''; box.focus(); });
   pickedBox.addEventListener('click', (event) => {
     const off = event.target.closest('[data-unpick]');
     if (!off) return;
-    picked = picked.filter((_, i) => i !== Number(off.dataset.unpick));
-    showPicked();
+    setPicked(picked.filter((_, i) => i !== Number(off.dataset.unpick)));
   });
   let composer;
   const keep = async () => {
@@ -74,11 +76,15 @@ export function wireCapture({ form, onKeep, pageTools }) {
     showPicked();
     setKind('note');
     composer.close();
+    if (!document.documentElement.classList.contains('phone')) title.focus(); // on to the next thought, no click needed (2026-12-24)
     stored(draft); // the words stay as a draft until they are kept
     const kept = await (kind === 'update' ? onKeep(updateWords(head, text), { update: true, files })
       : onKeep(made.text, { list: made.list, page: kind === 'page', files, title: made.title }));
     if (kept === false) giveBack({ head, text, files, kind });
-    else if (storedDraft() === draft) stored('');
+    else {
+      if (storedDraft() === draft) stored('');
+      if (files.length) heldFiles().then((m) => m.keepPicked(picked));
+    }
   };
   // Not kept (the engine was away, the phone is full): the words and files come back to the box, under anything typed since.
   const giveBack = ({ head, text, files, kind }) => {
@@ -87,7 +93,7 @@ export function wireCapture({ form, onKeep, pageTools }) {
     picked = [...files, ...picked];
     showPicked();
     stored(draftText({ title: title.value, body: box.value, list: isList(), page: isPage() }));
-    if (document.activeElement === document.body) composer.open();
+    if (document.activeElement === document.body || document.activeElement === title) composer.open();
   };
   // A second press on Checklist or Page: back to a note.
   const pick = (kind) => {
@@ -146,6 +152,7 @@ export function wireCapture({ form, onKeep, pageTools }) {
 // Opening and closing the box, and the X's draft.
 const DRAFT = 'stkrs-draft';
 const stored = (text) => { try { if (text) localStorage.setItem(DRAFT, text); else localStorage.removeItem(DRAFT); } catch { /* private browsing: no draft */ } };
+const flagged = () => { try { return localStorage.getItem('stkrs-draft-files'); } catch { return null; } }; // ui/data/picked-draft.js
 const storedDraft = () => { try { return localStorage.getItem(DRAFT); } catch { return null; } };
 
 function wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFiles }) {

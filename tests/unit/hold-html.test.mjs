@@ -71,15 +71,15 @@ describe('the colors to pick from', () => {
 });
 
 describe('what Delete asks', () => {
-  it('a note goes for good', () => {
-    expect(deleteAsk(note({ title: 'The doubt' }))).toEqual({ title: 'Delete this note?', words: '"The doubt" goes for good, from this device and your notes folder.', yes: 'Delete' });
+  it('a note goes to the Bin', () => {
+    expect(deleteAsk(note({ title: 'The doubt' }))).toEqual({ title: 'Delete this note?', words: '"The doubt" goes to the Bin for 30 days, then for good.', yes: 'Delete' });
   });
   it('a folder with stickers asks what becomes of them: keep them, or delete them too', () => {
     const asked = deleteAsk(project(), [project(), ...inside(3)]);
-    expect(asked).toMatchObject({ title: 'Delete Made-up shoot?', words: 'The folder goes for good, with its stages and its log. What happens to what is in it?', yes: '' });
+    expect(asked).toMatchObject({ title: 'Delete Made-up shoot?', words: 'The folder goes to the Bin for 30 days, with its stages and its log. What happens to what is in it?', yes: '' });
     expect(asked.picks).toEqual([
       { id: 'keep', label: 'Keep its 3 stickers', words: 'They go back on the main wall, as they are.' },
-      { id: 'all', label: 'Delete its 3 stickers too', words: 'Every note and page in it goes for good, from this device and your notes folder.' }]);
+      { id: 'all', label: 'Delete its 3 stickers too', words: 'Every note and page in it goes to the Bin with it, for 30 days.' }]);
   });
   it('one sticker is said as one', () => {
     const picks = deleteAsk(project(), [project(), ...inside(1)]).picks;
@@ -87,7 +87,7 @@ describe('what Delete asks', () => {
     expect(picks[0].words).toBe('It goes back on the main wall, as it is.');
   });
   it('an empty folder just asks yes or no', () => {
-    expect(deleteAsk(project())).toEqual({ title: 'Delete Made-up shoot?', words: 'The folder goes for good, with its stages and its log. Nothing is in it.', yes: 'Delete project' });
+    expect(deleteAsk(project())).toEqual({ title: 'Delete Made-up shoot?', words: 'The folder goes to the Bin for 30 days, with its stages and its log. Nothing is in it.', yes: 'Delete project' });
     expect(deleteAsk(project(), [project()]).picks).toBeUndefined();
   });
   it('archived stickers count too: they go with the folder', () => {
@@ -97,12 +97,12 @@ describe('what Delete asks', () => {
 });
 
 describe('the second ask before its stickers go', () => {
-  it('says how many, and that it cannot be undone', () => {
-    expect(deleteAllAsk(project(), [project(), ...inside(3)])).toEqual({ title: 'Delete all 3 stickers for good?', words: 'Every note and page in Made-up shoot goes for good. This cannot be undone.', yes: 'Delete all 3' });
-    expect(deleteAllAsk(project(), [project(), ...inside(1)])).toMatchObject({ title: 'Delete its sticker for good?', yes: 'Delete it' });
+  it('says how many, and that they can be put back', () => {
+    expect(deleteAllAsk(project(), [project(), ...inside(3)])).toEqual({ title: 'Delete all 3 stickers too?', words: 'Every note and page in Made-up shoot goes to the Bin with it. You can put them back for 30 days.', yes: 'Delete all 3' });
+    expect(deleteAllAsk(project(), [project(), ...inside(1)])).toMatchObject({ title: 'Delete its sticker too?', yes: 'Delete it' });
   });
   it('bad input: no project or no scraps', () => {
-    expect(deleteAllAsk(project()).title).toBe('Delete all 0 stickers for good?');
+    expect(deleteAllAsk(project()).title).toBe('Delete all 0 stickers too?');
     expect(() => deleteAllAsk(undefined)).not.toThrow();
   });
 });
