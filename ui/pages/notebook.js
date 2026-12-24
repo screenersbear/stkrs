@@ -8,6 +8,10 @@
 // window), onOpen(id), onNewPage() }
 import { notebookHtml, sidebarsKey, sidebarsOf, stagesFit, toggledSidebar } from '../logic/notebook.mjs';
 import { icon } from '../logic/icons.mjs';
+import { ask } from '../components/ask.js';
+import { toast } from '../components/toast.js';
+import { newScrap } from '../logic/ids.mjs';
+import { MOST_TITLE, withTitle } from '../logic/titles.mjs';
 
 const root = document.documentElement;
 // Its styles only dress an open page and a notebook (ui/styles/typing.css): they come when first needed, or a few
@@ -58,4 +62,16 @@ export function renderNotebook(el, ctx) {
     return hit ? ctx.onOpen(hit.dataset.open) : undefined;
   };
   return book.querySelector('.nb-sheet');
+}
+
+// New page (the Mac's notebook): asks only for a title, then opens the empty page beside the list, ready to write.
+// ctx: { from: 'mac', 'pc' or 'phone', save(scrap), open(id) }
+export async function newPage(project, ctx) {
+  const named = await ask({ title: 'New page', words: 'Only a title. It opens empty, ready to write.',
+    field: { label: 'Title', placeholder: 'A title for the page', most: MOST_TITLE, oneLine: true }, yes: 'Start page', no: 'Not now' });
+  if (!named.ok || !named.text) return;
+  const date = new Date();
+  const page = withTitle({ ...newScrap('', { date, from: ctx.from, kind: 'page' }), kind: 'page', project: project.id }, named.text, date.toISOString());
+  try { await ctx.save(page); } catch (error) { toast(error.message, true); return; }
+  ctx.open(page.id);
 }

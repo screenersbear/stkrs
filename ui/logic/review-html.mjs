@@ -72,7 +72,7 @@ export function reviewHtml(review, notes, now = Date.now()) {
   const body = none ? '<p class="dim review-empty">No old notes to look at. Everything on the wall was touched in the last two weeks, or kept in a review lately.</p>'
     : review.mode === 'list' ? listHtml(review, notes, now) : oneHtml(review, notes, now);
   return `${head}<div class="sheet-body review">${none ? '' : switchHtml(review.mode)}${body}`
-    + '<p class="dim review-foot">Archive keeps a note in your files; Restore in the archive brings it back. Delete throws it away for good. A note you open comes back here when you close it; the back arrow steps out to the wall and the review waits for you.</p>'
+    + '<p class="dim review-foot">Archive keeps a note in your files; Restore in the archive brings it back. Delete puts it in the Bin for 30 days. A note you open comes back here when you close it; the back arrow steps out to the wall and the review waits for you.</p>'
     + '<button type="button" class="b-second review-finish" data-review="finish">Finish the review</button></div>';
 }
 

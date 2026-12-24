@@ -36,8 +36,8 @@ export async function openSettings(ctx) {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const { settingsPart } = await import('./review.js'); // the weekly review's part, loaded with Options
   const review = () => settingsPart(ctx.scraps());
-  const html = () => (mac ? macSettingsHtml({ ...state, scraps: ctx.scraps(), textSize: textSize(ctx.mode), review: review() })
-    : phoneSettingsHtml({ scraps: ctx.scraps(), paired: ctx.store.paired(), line: ctx.store.status(), standalone, textSize: textSize(ctx.mode), review: review() }));
+  const html = () => (mac ? macSettingsHtml({ ...state, scraps: ctx.scraps(), textSize: textSize(ctx.mode), review: review(), bin: ctx.bin() })
+    : phoneSettingsHtml({ scraps: ctx.scraps(), paired: ctx.store.paired(), line: ctx.store.status(), standalone, textSize: textSize(ctx.mode), review: review(), bin: ctx.bin() }));
   // Closing Options shows the wall as it is now.
   const sheet = openSheet({ html: html(), label: 'Options', onClose: () => ctx.refresh?.() });
   const paint = () => { sheet.el.innerHTML = html(); };
@@ -73,6 +73,7 @@ export async function openSettings(ctx) {
     if (act === 'text-usual') { keepTextSize(defaultSize(ctx.mode), ctx.mode); return paint(); }
     if (act === 'how') { sheet.close(true); return openHow(); }
     if (act === 'archive') { sheet.close(true); return ctx.onArchive?.(); }
+    if (act === 'open-bin') { sheet.close(true); return import('./bin.js').then((m) => m.openBin(ctx, () => ctx.refresh?.())); }
     if (act === 'review') { sheet.close(true); return ctx.onReview?.(); }
     if (act === 'new-key') { await ctx.store.open('new-key'); return toast('GitHub is opening in your browser.'); }
     if (act === 'folder') { await ctx.store.open('folder'); return toast('Opening the notes folder.'); }

@@ -3,7 +3,7 @@
 // ctx: { get(id), save(scrap), store() }
 import { attachTo, storeFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
-import { archive, BECAME, shortLabel } from '../logic/became.mjs';
+import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { addUpdate, logFiles } from '../logic/page-log.mjs';
 import { toast } from '../components/toast.js';
 
@@ -27,13 +27,27 @@ export async function pinFromWall(ctx, id) {
 
 // Archive (Starky, 2026-12-07, handoff item 8C: the one way to close): what it became, where it went, and a file. Nothing
 // in it is needed; it all stays with the note, even if he brings it back. Gives the note archived, or null for Not now.
-export async function askArchive(scrap, store, now) {
+// newest(): the note as it is once he answers (another device may have changed it while the popup was up).
+export async function askArchive(scrap, store, now, newest = () => scrap) {
   const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => ({ id: w, label: shortLabel(w), on: true }));
   const put = await ask({ title: 'Archive this note?',
     choices: { heading: 'What did it become?', items: [...BECAME.map((b) => ({ id: b.id, label: shortLabel(b.id), on: scrap.became.includes(b.id) })), ...theirs] },
     field: { heading: 'Where did it go?', label: 'Where did it go?', value: scrap.filedNote || scrap.becameNote, placeholder: 'A link, a place, a date, or why it is put away', oneLine: true },
     file: { label: 'Add a file' }, yes: 'Archive', no: 'Not now' });
   if (!put.ok) return null;
-  const next = put.files.length ? await attachTo(scrap, put.files, store, now, (why) => toast(why, true)) : scrap;
+  const next = put.files.length ? await attachTo(newest(), put.files, store, now, (why) => toast(why, true)) : newest();
   return archive(next, now, put.text, put.picked);
+}
+
+// Archive, asked and done, with Undo (2026-12-24: bringing one back took five presses). save(next): keeps it.
+export async function archiveNote(scrap, ctx, save) {
+  const iso = () => ctx.now().toISOString();
+  const newest = () => ctx.get(scrap.id) ?? scrap;
+  const next = await askArchive(scrap, ctx.store(), iso(), newest);
+  if (!next) return false;
+  const pinned = newest().pinned;
+  try { await save(next); } catch (error) { toast(error.message, true); return false; }
+  const undo = async () => { try { await ctx.save({ ...unarchive(newest(), iso()), pinned }); toast('Back on the wall.'); } catch (error) { toast(error.message, true); } };
+  toast('Archived. It shows in Routes, and in Options under Archive.', false, { label: 'Undo', run: undo });
+  return true;
 }

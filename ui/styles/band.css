@@ -83,6 +83,7 @@ html.phone[data-project] .jot-kinds button { padding: 0 5px; gap: 4px; letter-sp
 .jot.open .jot-head::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: var(--ink); }
 .jot.open .jot-cap { font: 700 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
 .jot.open .jot-head textarea { min-height: 0; padding: 0; font: 600 calc(22px + var(--plus) / 2)/calc(27px + var(--plus) / 2) var(--sans); }
+.jot.open .jot-head textarea { max-height: 32vh; overflow-y: auto; } /* a paragraph pasted as the title */
 .jot.open .jot-head textarea::placeholder { opacity: .45; }
 .jot .write-tools { display: none; }
 .jot.open[data-kind="page"] .write-tools { display: flex; flex-wrap: nowrap; grid-area: 3 / 1 / 4 / 6; margin: 0; padding: 6px 10px 0; background: var(--chartreuse); }

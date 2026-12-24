@@ -2,13 +2,14 @@
 // folder through it; anywhere else (the phone, from GitHub Pages) it keeps scraps on the phone and syncs them with the
 // private repo. Same screens either way.
 import { makeEngineStore } from './data/engine-store.js';
+import { makeNotes } from './data/notes.js';
 import { makeWindowBar } from './components/window-bar.js';
 import { wireCapture } from './components/capture.js';
 import { toast } from './components/toast.js';
 import { openNow, sheetOpen } from './components/sheet.js';
 import { renderSide, renderWall, repackCards } from './pages/wall.js';
 import { renderRoutes } from './pages/routes.js';
-import { renderNotebook } from './pages/notebook.js';
+import { newPage, renderNotebook } from './pages/notebook.js';
 import { dockFits, viewKey, viewOf } from './logic/notebook.mjs';
 import { openScrap } from './pages/scrap.js';
 import { openReviewNow, openSettings, weeklyReview } from './pages/settings.js';
@@ -18,22 +19,22 @@ import { wireSideToggle } from './components/side-toggle.js';
 import { attachTo, showFiles } from './components/attach.js';
 import { logFromWall, pinFromWall } from './pages/wall-acts.js';
 import { newScrap } from './logic/ids.mjs';
-import { ask } from './components/ask.js';
-import { MOST_TITLE, withTitle } from './logic/titles.mjs';
+import { withTitle } from './logic/titles.mjs';
 import { icon } from './logic/icons.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { allInside, isProject, mainWallOf, nameOf, parentsOf, projectToOpen, projectWallOf } from './logic/projects.mjs';
 import { makeProject, openProjectSettings, showProject, showStageHead } from './pages/projects.js';
 import { idsInStage, stagesOf } from './logic/stages.mjs';
-import { goToStage, placed, stageNow, visitStages } from './components/stage-here.js';
+import { goToStage, stageNow, visitStages } from './components/stage-here.js';
 import { onWall } from './logic/scrap-format.mjs';
 import { fromOf, lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs';
 
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement, $ = (id) => document.getElementById(id);
-const state = { scraps: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', all: false, plog: false }; // all: every stage of the project shown (29)
+const state = { scraps: [], bin: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', all: false, plog: false }; // all: every stage of the project shown (29)
 let capture = null;
+let ctx = null; // the notes and every way to change them (ui/data/notes.js), once the store is picked
 
 async function pickStore() {
   if (local) {
@@ -73,7 +74,7 @@ function render() {
   const logTab = !!project && state.plog && state.look === 'phone';
   root.toggleAttribute('data-log-tab', logTab);
   const parent = parentsOf(project, state.scraps)[0] ?? null, up = () => enterProject(parent?.id ?? ''); // back goes to the project it is in
-  showProject(project, { capture, parent, stage, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: up, onSettings: (p, how) => openProjectSettings(p, projectCtx, up, how), onStage: (what) => onStage(project, what) });
+  showProject(project, { capture, parent, stage, view: logTab ? 'log' : book, onView: (v) => setBookView(project.id, v), onBack: up, onSettings: (p, how) => openProjectSettings(p, ctx, up, how), onStage: (what) => onStage(project, what) });
   // What the wall shows: a project's own stickers, or the main wall (a search takes in the projects inside too, and so does the archive).
   const all = project ? (state.query ? allInside : projectWallOf)(state.scraps, project.id) : state.query || state.archive ? state.scraps : mainWallOf(state.scraps);
   const shown = only ? all.filter((s) => only.has(s.id) || isProject(s) || s.project !== project.id) : all;
@@ -88,7 +89,7 @@ function render() {
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.look === 'phone',
       paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), stageOf: (p) => stageNow(p, state.scraps), hold: { ...ctx, open: openToType, move: (id) => open(id, { move: true }) },
-      onNewProject: () => makeProject(projectCtx, enterProject, project) });
+      onNewProject: () => makeProject(ctx, enterProject, project) });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
@@ -97,7 +98,7 @@ function render() {
   paintLog(project, logTab);
   // A phone, or a Mac window too narrow for the left column, shows the rings as one row over the cards.
   renderSide($('side'), { scraps: stickers, shelf: state.shelf, small: state.look === 'phone' || innerWidth <= 900, onFilter: filter }); repackCards($('view-wall'), state.look === 'phone');
-  $('sync-line').textContent = state.store.status();
+  $('sync-line').textContent = ctx.line();
 }
 
 // A project's notebook (handoff 9B). On the Mac a page opens docked at the right, and the newest page is opened there
@@ -108,7 +109,7 @@ function showNotebook(project, only) {
   const dock = mac && !root.classList.contains('small') && dockFits(innerWidth, root.hasAttribute('data-side-hidden'));
   if (!dock && openNow()?.docked) { const id = state.open; openNow().close(true); return open(id, { typeNow: false }); } // it stays open, over the window
   const pane = renderNotebook($('view-wall'), { scraps: only ? state.scraps.filter((s) => isProject(s) || only.has(s.id)) : state.scraps, project, open: openNow()?.docked ? state.open : '', mac, dock,
-    onOpen: (id) => open(id, { typeNow: false, inside: dock ? pane : null }), onNewPage: () => newPage(project, dock ? pane : null) });
+    onOpen: (id) => open(id, { typeNow: false, inside: dock ? pane : null }), onNewPage: () => newPage(project, { from: root.dataset.from, save: ctx.save, open: (id) => open(id, { typeNow: true, inside: dock ? pane : null }) }) });
   showFiles($('view-wall'), state.store);
   if (!dock || state.bookShown === project.id || openNow()) return;
   state.bookShown = project.id;
@@ -116,21 +117,10 @@ function showNotebook(project, only) {
   if (first) open(first.dataset.open, { inside: pane });
 }
 
-// New page (the Mac's notebook): asks only for a title, then opens the empty page beside the list, ready to write.
-async function newPage(project, pane) {
-  const named = await ask({ title: 'New page', words: 'Only a title. It opens empty, ready to write.',
-    field: { label: 'Title', placeholder: 'A title for the page', most: MOST_TITLE, oneLine: true }, yes: 'Start page', no: 'Not now' });
-  if (!named.ok || !named.text) return;
-  const date = new Date();
-  const page = withTitle({ ...newScrap('', { date, from: projectCtx.from, kind: 'page' }), kind: 'page', project: project.id }, named.text, date.toISOString());
-  try { await ctx.save(page); } catch (error) { toast(error.message, true); return; }
-  open(page.id, { typeNow: true, inside: pane });
-}
-
 // The stages pressed (item 29): New stage (he goes to it), a stage to go to (-1: all of them in one run), or on the phone
 // the stage line's name, which opens the Stages tab. Only what shows and where new things land changes.
 function onStage(project, { life, add, pick }) {
-  if (add) return import('./pages/stages.js').then((m) => m.newStage(project, projectCtx)).then((made) => { if (made) onStage(openProject(), { pick: stagesOf(openProject()).length - 1 }); });
+  if (add) return import('./pages/stages.js').then((m) => m.newStage(project, ctx)).then((made) => { if (made) onStage(openProject(), { pick: stagesOf(openProject()).length - 1 }); });
   if (life) state.plog = true;
   if (pick !== undefined) { state.all = pick < 0; if (pick >= 0) goToStage(project, pick); }
   render();
@@ -149,29 +139,11 @@ function paintLog(project, logTab) {
 }
 
 async function reload() {
-  state.scraps = await state.store.list();
+  await ctx.load();
   if (!sheetOpen()) return render();
-  $('sync-line').textContent = state.store.status();
+  $('sync-line').textContent = ctx.line();
   return openNow().newer?.(); // an open note takes a newer version in (ui/pages/open-copy.js)
 }
-
-const ctx = {
-  get: (id) => state.scraps.find((s) => s.id === id) ?? null,
-  all: () => state.scraps,
-  store: () => state.store,
-  now: () => new Date(),
-  async save(scrap, { quiet = false, from = '' } = {}) { // quiet: kept without drawing again (a log update's words, as he leaves the box)
-    const saved = await state.store.save(placed(scrap, ctx.get(scrap.id), state.scraps), from); // from: ui/pages/open-copy.js
-    state.scraps = [...state.scraps.filter((s) => s.id !== saved.id), saved];
-    if (!quiet) render();
-    return saved;
-  },
-  async remove(id) {
-    await state.store.remove(id);
-    state.scraps = state.scraps.filter((s) => s.id !== id);
-    render();
-  },
-};
 
 // A project's own wall (an id), or back to the main wall (''). The wall starts at its top.
 function enterProject(id) {
@@ -198,7 +170,15 @@ function open(id, { typeNow = false, inside = null, offer = null, after = null, 
 // A card pressed on the Mac's wall opens with the cursor already in its words (Starky, 2026-12-03: "click on the
 // sticker itself and immediately start typing"). On the phone it opens to read, so the keyboard does not cover it.
 const openToType = (id) => open(id, { typeNow: state.mode !== 'phone' });
-const projectCtx = { all: () => state.scraps, save: (s) => ctx.save(s), remove: (id) => ctx.remove(id), now: () => new Date(), store: () => state.store, get from() { return root.dataset.from; } };
+
+// Command-N, and the Mac's shortcut from anywhere: the green bar, ready for a thought. What was open over it closes, and
+// a project's notebook, which has no bar, gives way to its wall (2026-12-24: what he typed there went nowhere).
+function jotNow() {
+  openNow()?.close();
+  state.view = 'wall';
+  if (openProject() && bookView(state.project) === 'notebook') setBookView(state.project, 'wall'); else render();
+  capture.focus();
+}
 
 // Only one shelf's cards (a shelf pressed in the left column), or every shelf (''). "Back to the wall" leaves the archive.
 function filter(shelf) {
@@ -233,13 +213,14 @@ async function keep(text, { list = false, page = false, files = [], title = '', 
 function showArchive() { state.archive = true; state.shelf = ''; state.project = ''; state.view = 'wall'; render(); }
 
 // Options, and the weekly review of old notes it holds (Starky, 2026-12-15), which also asks by itself once a week.
-const reviewCtx = { ...ctx, open: (id, after) => open(id, { typeNow: false, after }), refresh: () => { if (!sheetOpen()) render(); } };
-function settings() { openSettings({ store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive, onReview: () => openReviewNow(reviewCtx) }); }
+const reviewCtx = () => ({ ...ctx, open: (id, after) => open(id, { typeNow: false, after }), refresh: () => { if (!sheetOpen()) render(); } });
+function settings() { openSettings({ ...ctx, store: state.store, mode: state.mode, scraps: () => state.scraps, refresh: reload, onArchive: showArchive, onReview: () => openReviewNow(reviewCtx()) }); }
 
 async function start() {
   const picked = await pickStore();
   state.store = picked.store;
   state.mode = picked.mode;
+  ctx = makeNotes(state, { store: state.store, render, say: toast });
   state.look = lookFor(state.mode, screen.width, screen.height, touchesOf(navigator, window)); // an iPad keeps notes like the phone, looks like the Mac
   root.classList.add(state.look, ...lookExtras(state.mode, state.look));
   root.dataset.mode = state.mode;
@@ -255,7 +236,7 @@ async function start() {
     const small = (on) => { bar.setSmall(on); if (openNow()?.docked) openNow().close(true); else render(); }; // a docked page can't fit the Small window
     const bar = makeWindowBar({ onCompact: (on) => { small(on); bar.post({ compact: on }); toast(on ? 'Small window.' : 'Full window.'); } });
     window.bwCompact = small;
-    window.bwCapture = () => { state.view = 'wall'; render(); capture.focus(); };
+    window.bwCapture = jotNow;
   } else if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {}); import('./components/phone-update.js').then((m) => m.watchUpdates()); // reloads after an update
   }
@@ -277,7 +258,7 @@ async function start() {
   $('view-wall').addEventListener('click', (event) => { const back = event.target.closest('.stage-head [data-stage-pick]'); if (back) onStage(openProject(), { pick: Number(back.dataset.stagePick) }); });
   document.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'f') { event.preventDefault(); if ($('find').hidden) $('search-btn').click(); else $('find-text').focus(); }
-    if ((event.metaKey || event.ctrlKey) && event.key === 'n') { event.preventDefault(); window.bwCapture?.(); capture.focus(); }
+    if ((event.metaKey || event.ctrlKey) && event.key === 'n') { event.preventDefault(); jotNow(); }
   });
   let width = innerWidth;
   const refit = () => { if (state.view === 'wall') render(); }; // big titles are fitted in the real font, at his size
@@ -285,10 +266,11 @@ async function start() {
   addEventListener('stkrs-text-size', refit);
   addEventListener('resize', () => { if (Math.abs(innerWidth - width) > 40 && state.view === 'wall') { width = innerWidth; render(); } });
   await reload();
+  ctx.clearOld(); // what has been in the Bin 30 days
   state.store.watch(reload, () => import('./components/quiet.js').then((m) => m.watchQuiet())); // the Mac app updates itself when he is not using it
   if (state.mode !== 'phone') capture.focus();
-  if (!openHowFirstTime()) weeklyReview(reviewCtx); // a new device sees How it works first
-  document.addEventListener('visibilitychange', () => weeklyReview(reviewCtx)); // the Mac app stays open for days
+  if (!openHowFirstTime()) weeklyReview(reviewCtx()); // a new device sees How it works first
+  document.addEventListener('visibilitychange', () => weeklyReview(reviewCtx())); // the Mac app stays open for days
 }
 
 if (!window.stkrsOld || import.meta.url.includes('/old/')) start(); // the copy for older Safari runs alone (index.html)

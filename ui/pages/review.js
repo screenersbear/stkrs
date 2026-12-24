@@ -3,6 +3,7 @@
 // ctx: { all(), get(id), save(scrap), remove(id), open(id, after), now(), refresh() }
 import { openSheet, sheetOpen } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
+import { binnedSaid } from '../components/bin-undo.js';
 import { ask } from '../components/ask.js';
 import { archive, isClosed, REVIEW_LAST_KEY, unarchive } from '../logic/became.mjs';
 import { allPicked, KEPT_KEY, keptFrom, marked, oldNotes, onToNext, promptOptions, startReview, stepped, synced, toggled, withKept } from '../logic/review.mjs';
@@ -91,11 +92,12 @@ export function openReview(ctx, mode) {
       return paint();
     }
     if (act === 'delete' && id) {
-      const sure = await ask({ title: 'Delete this note?', words: 'It is thrown away for good, not archived. Archive keeps it in your files instead.', yes: 'Delete', no: 'Not now' });
+      const sure = await ask({ title: 'Delete this note?', words: 'It goes to the Bin for 30 days, then for good. Archive keeps it in your files instead.', yes: 'Delete', no: 'Not now' });
       if (!sure.ok) return undefined;
+      const was = ctx.get(id);
       await ctx.remove(id);
       review = onToNext(marked(review, id, 'deleted'));
-      toast('Deleted.');
+      binnedSaid(ctx, [was], {}, () => { review = marked(review, id, ''); if (sheet) paint(); });
       return paint();
     }
     if (act === 'pick-all') { review = allPicked(review); return paint(); }

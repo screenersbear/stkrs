@@ -14,6 +14,8 @@
 // ctx: { all(), save(scrap), remove(id), now() -> Date }
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
+import { binnedSaid } from '../components/bin-undo.js';
+import { updatesPage } from '../logic/bin.mjs';
 import { deleteAllAsk, deleteAsk } from '../logic/hold-html.mjs';
 import { allInside, nameOf, parentsOf, scatter, withSettings } from '../logic/projects.mjs';
 import { MOST_TITLE } from '../logic/titles.mjs';
@@ -23,8 +25,9 @@ import { MAIN, nestAsk, nestIn } from '../logic/nest.mjs';
 export async function renameProject(project, ctx) {
   const named = await ask({ title: 'Rename project', field: { label: 'Name', value: nameOf(project), most: MOST_TITLE, oneLine: true }, yes: 'Rename', no: 'Not now' });
   if (!named.ok || !named.text) return false;
-  const next = withSettings(project, { name: named.text }, ctx.now().toISOString());
-  if (next === project) return false;
+  const now = ctx.get(project.id) ?? project; // another device may have changed it while the popup was up
+  const next = withSettings(now, { name: named.text }, ctx.now().toISOString());
+  if (next === now) return false;
   try { await ctx.save(next); } catch (error) { toast(error.message, true); return false; }
   toast(`Renamed ${nameOf(next)}.`);
   return true;
@@ -56,9 +59,14 @@ export async function deleteProject(project, ctx, onGone = () => {}) {
   const up = parentsOf(project, ctx.all())[0]; // where what is kept goes: the project it is in, or the main wall
   const all = first.pick === 'all';
   if (all && !(await ask({ ...deleteAllAsk(project, ctx.all()), no: 'Not now' })).ok) return false;
+  const now = ctx.get(project.id) ?? project;
+  const moved = all ? [] : scatter(ctx.all(), project.id, ctx.now().toISOString());
+  const was = [now, ...(all ? inside : moved.map((s) => ctx.get(s.id)))];
+  const updates = all ? null : updatesPage(now, up?.id ?? '', { date: ctx.now(), from: ctx.from }); // his own updates stay, as a page
   try {
     if (all) for (const s of inside) await ctx.remove(s.id);
-    else for (const s of scatter(ctx.all(), project.id, ctx.now().toISOString())) await ctx.save(s);
+    for (const s of moved) await ctx.save(s);
+    if (updates) await ctx.save(updates);
     await ctx.remove(project.id);
   } catch (error) {
     toast(error.message, true);
@@ -66,6 +74,7 @@ export async function deleteProject(project, ctx, onGone = () => {}) {
   }
   onGone();
   const name = nameOf(project);
-  toast(all ? `${name} and everything in it are gone.` : inside.length ? `${name} is gone. What was in it is ${up ? `in ${nameOf(up)}` : 'on the main wall'}.` : `${name} is gone.`);
+  const said = all ? `${name} and everything in it are in the Bin.` : inside.length ? `${name} is in the Bin. What was in it is ${up ? `in ${nameOf(up)}` : 'on the main wall'}.` : `${name} is in the Bin.`;
+  binnedSaid(ctx, was, Object.fromEntries(moved.map((s) => [s.id, s])), updates ? () => ctx.unmake(updates) : undefined, said);
   return true;
 }

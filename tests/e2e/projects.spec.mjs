@@ -48,6 +48,7 @@ test('Start a project from a note; typing inside adds to it; the main wall shows
   await expect(page.locator('#toast')).toContainText('Kept, in What if the hub');
   await expect(page.locator('#view-wall .card')).toHaveCount(2);
   await expect(page.locator('#view-wall .stage-head .sh')).toHaveText('2 stickers in this stage');
+  await page.waitForResponse((r) => r.url().includes('/api/version')); // reload between two looks at the engine, never through one
   await page.reload();
   await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('2 stickers'); // kept, and back on the main wall
   await expect(card(page, 'a sofa for old ideas')).toHaveCount(0);
@@ -133,7 +134,7 @@ test('Delete project can throw its stickers away too, after asking a second time
   await page.locator('[data-proj="settings"]').click();
   await page.locator('[data-set="delete"]').click();
   await page.locator('.ask [data-ask-pick="all"]').click();
-  await expect(page.locator('.ask-title')).toHaveText('Delete its sticker for good?');
+  await expect(page.locator('.ask-title')).toHaveText('Delete its sticker too?');
   await page.locator('.ask [data-ask="no"]').click(); // the second Not now keeps everything
   await expect(page.locator('#project-head')).toBeVisible();
   await page.locator('[data-proj="settings"]').click();

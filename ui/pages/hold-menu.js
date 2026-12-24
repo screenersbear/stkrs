@@ -8,7 +8,8 @@ import { TINTS, withTint } from '../logic/dots.mjs';
 import { unarchive } from '../logic/became.mjs';
 import { isProject, WALL_COLORS, withSettings } from '../logic/projects.mjs';
 import { archiveProject, restoreProject } from './stages.js';
-import { askArchive } from './wall-acts.js';
+import { archiveNote } from './wall-acts.js';
+import { binnedSaid } from '../components/bin-undo.js';
 
 let shown = null; // the options on screen now, so a second hold (or a right-click after a long press) opens no other
 
@@ -21,6 +22,7 @@ async function kept(ctx, scrap, said) {
 export function openHoldMenu(card, ctx) {
   const scrap = ctx.get(card?.dataset.id);
   if (!scrap || shown) return null;
+  const newest = () => ctx.get(scrap.id) ?? scrap; // another device may have changed it while the options were open
   card.classList.add('held');
   const back = document.createElement('div');
   back.className = 'ask-back hold-back';
@@ -44,11 +46,11 @@ export function openHoldMenu(card, ctx) {
     if (!pressedHere && event.detail !== 0) return undefined;
     if (event.target === back) return close();
     const color = event.target.closest('[data-hold-color]');
-    if (color) { close(); return recolor(scrap, color.dataset.holdColor, ctx); }
+    if (color) { close(); return recolor(newest(), color.dataset.holdColor, ctx); }
     const act = event.target.closest('[data-hold]')?.dataset.hold;
     if (!act) return undefined;
     close();
-    return act === 'no' ? undefined : pressed(act, scrap, ctx);
+    return act === 'no' ? undefined : pressed(act, newest(), ctx);
   });
   back.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
   return back;
@@ -74,8 +76,7 @@ async function pressed(act, scrap, ctx) {
   if (act === 'restore') return isProject(scrap) ? restoreProject(scrap, ctx) : kept(ctx, unarchive(scrap, now), 'Back on the wall.');
   if (act === 'archive') {
     if (isProject(scrap)) return archiveProject(scrap, ctx, () => {});
-    const next = await askArchive(scrap, ctx.store(), now);
-    return next ? kept(ctx, next, 'Archived. It shows in Routes, and in Options under Archive.') : undefined;
+    return archiveNote(scrap, ctx, (next) => ctx.save(next));
   }
   if (act === 'delete') return remove(scrap, ctx);
   if (act === 'rename') return (await import('./project-acts.js')).renameProject(scrap, ctx);
@@ -88,8 +89,9 @@ async function remove(scrap, ctx) {
   const sure = await ask({ ...deleteAsk(scrap, ctx.all()), no: 'Not now' });
   if (!sure.ok) return;
   try {
+    const was = ctx.get(scrap.id) ?? scrap;
     await ctx.remove(scrap.id);
-    toast('Thrown away.');
+    binnedSaid(ctx, [was]);
   } catch (error) {
     toast(error.message, true);
   }

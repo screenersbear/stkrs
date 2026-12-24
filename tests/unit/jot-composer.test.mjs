@@ -82,3 +82,13 @@ describe('drafts', () => {
     expect(draftFrom('{"body":"b"}')).toEqual({ title: '', body: 'b', list: false, page: false });
   });
 });
+
+describe('a paragraph in the title line', () => {
+  const long = `${'word '.repeat(30)}end`;
+  it('goes on in the body when saved, whole (2026-12-24)', () => {
+    const got = composed({ title: long, body: 'more' });
+    expect(`${got.title} ${got.text}`).toBe(`${long}\nmore`);
+    expect(composed({ title: long, body: '○ milk', list: true }).text).toMatch(/^○ word.*end\n○ milk$/);
+    expect(composed({ title: long }).text).toBe(long);
+  });
+});

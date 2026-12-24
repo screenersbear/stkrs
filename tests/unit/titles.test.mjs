@@ -2,7 +2,7 @@
 // edit it later"), and the shelf's name at the top of an open note that opens Move ("an ability to change the shelf a
 // sticker is on if it got mislabeled"). Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { MOST_TITLE, tidyTitle, withTitle } from '../../ui/logic/titles.mjs';
+import { MOST_TITLE, tidyTitle, withTitle, splitTitle } from '../../ui/logic/titles.mjs';
 import { readScrap, writeScrap, tidy } from '../../ui/logic/scrap-format.mjs';
 import { shownTitle } from '../../ui/logic/words.mjs';
 import { cardHtml, openingOf } from '../../ui/logic/card-html.mjs';
@@ -92,11 +92,36 @@ describe('the title shown', () => {
   });
 });
 
+describe('a title too long for one', () => {
+  const long = `${'word '.repeat(30)}end`; // 153 letters
+  it('ends at a space, and nothing is lost', () => {
+    const { title, over } = splitTitle(long);
+    expect(title.length).toBeLessThanOrEqual(MOST_TITLE);
+    expect(title.endsWith('word')).toBe(true);
+    expect(`${title} ${over}`).toBe(long);
+    expect(splitTitle('a'.repeat(120))).toEqual({ title: 'a'.repeat(120), over: '' });
+    expect(splitTitle('a'.repeat(125))).toEqual({ title: 'a'.repeat(120), over: 'aaaaa' });
+    expect(splitTitle(`${'a'.repeat(120)} b`)).toEqual({ title: 'a'.repeat(120), over: 'b' });
+  });
+  it('is tidied like any title', () => {
+    expect(splitTitle('--- Pier\n at  dusk ')).toEqual({ title: 'Pier at dusk', over: '' });
+    expect(splitTitle(null)).toEqual({ title: '', over: '' });
+  });
+  it('goes on at the top of the note: a line, or a thing to do on a checklist', () => {
+    const { over } = splitTitle(long);
+    expect(withTitle(note({ text: 'the words' }), long, NOW).text).toBe(`${over}\nthe words`);
+    expect(withTitle(note({ text: '' }), long, NOW).text).toBe(over);
+    expect(withTitle(note({ kind: 'list', text: '- [ ] milk' }), long, NOW).text).toBe(`- [ ] ${over}\n- [ ] milk`);
+    const same = note({ title: splitTitle(long).title, text: 'the words' });
+    expect(withTitle(same, long, NOW)).toMatchObject({ title: same.title, text: `${over}\nthe words`, changed: NOW });
+  });
+});
+
 describe('the title box in the open note', () => {
   it('holds the title, with Add a title when there is none', () => {
     expect(titleBoxHtml(note({ title: 'Tom & Ana' }))).toContain('>Tom &amp; Ana</textarea>');
     expect(titleBoxHtml(note())).toContain('placeholder="Add a title"');
-    expect(titleBoxHtml(note())).toContain(`maxlength="${MOST_TITLE}"`);
+    expect(titleBoxHtml(note())).not.toContain('maxlength'); // it cut a pasted paragraph (2026-12-24); splitTitle keeps the rest
     expect(titleBoxHtml({})).toContain('></textarea>');
   });
   it('sits over the words of every kind while writing', () => {

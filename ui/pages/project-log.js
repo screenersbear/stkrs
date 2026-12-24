@@ -9,6 +9,7 @@ import { stageColumnHtml } from '../logic/stage-column-html.mjs';
 import { fitLog, wireLog } from './page-log.js';
 import { deleteStageNow, renameStageAsk } from './stages.js';
 import { stagesOf } from '../logic/stages.mjs';
+import { keepsUpdate, updateSent, waitingUpdate } from '../components/log-draft.js';
 import { showFiles } from '../components/attach.js';
 import { toast } from '../components/toast.js';
 import { toggleSidebar } from './notebook.js';
@@ -40,10 +41,12 @@ function make() {
     keep: async (next, said) => { clearBar(); await save(next, said, false); },
     quiet: (next, said) => save(next, said, true),
     flush: async () => {},
+    sent: () => updateSent(shownId),
     store: () => deps.store(),
     now: () => deps.now(),
     say: (why) => toast(why, true),
   });
+  keepsUpdate(el, () => shownId);
   // On the phone its green bar opens the green box with Update on (handoff 27): one way to write a project update.
   const onPhoneBar = (event) => root.classList.contains('phone') && event.target.closest?.('.log-add');
   el.addEventListener('pointerdown', (event) => { if (onPhoneBar(event)) event.preventDefault(); }); // no keyboard for the bar itself
@@ -85,6 +88,7 @@ export function paintProjectLog(open, where) {
   // Beside a notebook on the Mac, its ring to hide it (handoff 28).
   const ring = !where.small && root.dataset.book === 'notebook' ? `<button type="button" class="ring-btn side-ring" data-side="stages" aria-label="Hide the stages" title="Hide the stages">${icon('sidebar')}</button>` : '';
   box.innerHTML = ring + stageColumnHtml(open, deps.all(), deps.stage());
+  if (!bar) waitingUpdate(box, open.id);
   if (bar) box.querySelector('.log-add').replaceWith(bar); // his half-typed update and picked files stay
   root.toggleAttribute('data-plog', !where.small);
   where.side.hidden = where.small;

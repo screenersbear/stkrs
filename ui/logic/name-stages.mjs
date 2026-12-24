@@ -42,5 +42,5 @@ export function deleteStageAsk(project, scraps, i) {
   const wall = { id: 'wall', label: 'Move them to the main wall', words: updates ? `The project’s updates go to ${to}.` : 'Out of the project, as they are.' };
   return { title, words: `${stages[i].name} holds ${holds}.`, yes: '', no: 'Cancel', picks: [
     { id: 'keep', label: 'Keep them in the project', words: `They go to ${to}.` }, ...(loose.length ? [wall] : []),
-    { id: 'all', label: 'Delete them', words: 'They go for good, from this device and your notes folder.' }] };
+    { id: 'all', label: 'Delete them', words: 'They go to the Bin for 30 days, then for good.' }] };
 }

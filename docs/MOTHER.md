@@ -26,6 +26,7 @@ sorted_by: mother
 
 STKRS never moves a scrap that Mother (or Starky) placed. The engine commits her change and it reaches the phone on
 the next beat. She should leave the words below `---` alone, and never send them off the Mac.
+A file with a `binned:` line is in the Bin: he deleted it, and it goes for good 30 days after that time. She should skip it.
 She should also leave `project:` alone (the project a note, or another project, is in: the id of another file in the folder, one with
 `kind: project`, whose title is the project's name and whose words are its description; it also has `wall_color:`,
 and since 2026-12-09 may have `stages:`, its stages as `Idea 2026-11-21T09:00:00.000Z; Mockups 2026-12-06T10:00:00.000Z`,

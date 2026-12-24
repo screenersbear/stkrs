@@ -80,8 +80,13 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   open note shows the answer under "Where it went", with an old note's `became_note:` (the retired "Where is it now?"
   box) as written. Notes checked off with the old Done button (`moved_on:`) count as archived. Options shows how many
   are put away and opens the archive on the wall, until Back to the wall. Restore brings any of them back.
+- **The Bin** (2026-12-24, `ui/logic/bin.mjs`). A delete takes the note off the wall with a `binned:` line in its own file; the
+  line at the bottom has Undo, and the Bin in Options puts it back for 30 days. Then it goes for good.
+- **Words are never lost** (2026-12-24). The green box's draft keeps every letter and picked files; a title too long goes on in
+  the note; an update not sent waits with its page; Command-Z works on a page (`ui/logic/undo-list.mjs`). A save that
+  fails is held in the page's storage and tried again (`ui/data/held-saves.js`), and the sync line says so.
 - **Asking first.** Anything that needs a yes asks in a popup in the middle of the screen (Page, Archive, a photo's caption). Bin turns to
-  Sure? on the first press and throws the note away on the second, with no line at the bottom.
+  Sure? on the first press and moves the note to the Bin on the second.
 - **Sharing** (Share on an open note). A page with a log first asks "What should go?": Page + log, Just the page or
   Just the log; a note with no log goes straight to how. Then PDF, Card (a picture, a set of them when it doesn't fit)
   or Link (the note packed into the address of `read.html`, a read-only copy). The log is headed LOG in the PDF and

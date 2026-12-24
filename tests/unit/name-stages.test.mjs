@@ -39,7 +39,7 @@ describe('deleteStageAsk', () => {
     expect(deleteStageAsk(P, [note('aaaa', 0), note('bbbb', 0)], 0)).toEqual({ title: 'Delete this stage?', words: 'Why holds 2 stickers.', yes: '', no: 'Cancel', picks: [
       { id: 'keep', label: 'Keep them in the project', words: 'They go to Look.' },
       { id: 'wall', label: 'Move them to the main wall', words: 'Out of the project, as they are.' },
-      { id: 'all', label: 'Delete them', words: 'They go for good, from this device and your notes folder.' }] });
+      { id: 'all', label: 'Delete them', words: 'They go to the Bin for 30 days, then for good.' }] });
   });
   const logged = { ...P, text: addUpdate('', { words: 'hello', stage: P.stages[1] }, new Date(MADE), 0) };
   it('stickers and updates: the updates stay in the project', () => {

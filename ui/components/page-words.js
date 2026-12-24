@@ -3,6 +3,7 @@
 // still the page's plain markdown (ui/logic/page-lines.mjs does the reading and writing), so ui/pages/scrap.js keeps
 // it exactly as before. Return carries a list on; the writing tools work on the lines the caret touches.
 import { editorHtml, enterLines, backLine, lineOf, pasteLines, runsText, shownLength, tickLine, toolLines, withShortcut } from '../logic/page-lines.mjs';
+import { noted, redone, startUndo, undoKey, undone } from '../logic/undo-list.mjs';
 
 const BLOCK = /^(DIV|P|LI|UL|OL|H[1-6]|BLOCKQUOTE|PRE)$/;
 const TICK_WIDTH = 34; // the ring's room at the left of a checkbox line: a press there ticks it
@@ -32,12 +33,14 @@ const mdOf = (line) => (line.dataset.mark ?? '') + readLines(line).map((l) => ru
 class PageWords extends HTMLElement {
   get value() { return readLines(this).map((l) => l.mark + runsText(l.runs)).join('\n'); }
 
-  set value(text) { this.innerHTML = editorHtml(text); this.showEmpty(); }
+  set value(text) { this.innerHTML = editorHtml(text); this.showEmpty(); this.steps = startUndo(this.value); }
 
   connectedCallback() {
     if (this.wired) return;
     this.wired = true;
     this.showEmpty();
+    this.steps = startUndo(this.value); // what Command-Z goes back through (ui/logic/undo-list.mjs)
+    this.addEventListener('beforeinput', (e) => { if (/^history/.test(e.inputType)) { e.preventDefault(); this.goBack(e.inputType === 'historyRedo'); } });
     this.addEventListener('keydown', (e) => this.onKey(e));
     this.addEventListener('input', () => this.onInput());
     this.addEventListener('paste', (e) => this.onPaste(e));
@@ -101,13 +104,32 @@ class PageWords extends HTMLElement {
     [...made.childNodes].forEach((n) => this.insertBefore(n, after));
     this.place(index + line, at);
     this.showEmpty();
-    if (tell) this.dispatchEvent(new Event('input', { bubbles: true }));
+    if (tell) this.changed();
+  }
+
+  // A change that stands alone for undo: a paste, a Return, a tick, a writing tool.
+  changed() {
+    this.alone = true;
+    this.dispatchEvent(new Event('input', { bubbles: true }));
+    this.alone = false;
+  }
+
+  seen() { const c = this.caret(); return { value: this.value, caret: c ? [c.index, c.at] : null }; }
+
+  // One step back (or forward again), told like any change so it is kept.
+  goBack(forward) {
+    const next = (forward ? redone : undone)(this.steps);
+    if (next === this.steps) return;
+    this.steps = next;
+    this.innerHTML = editorHtml(next.now.value);
+    if (next.now.caret) this.place(...next.now.caret); else this.place(this.childNodes.length - 1, Infinity);
+    this.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   // The caret's line split at the caret (anything picked goes first): its markdown before and after.
   split() {
     const picked = getSelection().rangeCount && !getSelection().getRangeAt(0).collapsed;
-    if (picked) document.execCommand('delete');
+    if (picked) { this.midway = true; document.execCommand('delete'); this.midway = false; } // one step with what comes in its place
     const c = this.caret();
     if (!c) return null;
     if (c.line.nodeType !== 1) { this.tidy(); return this.split(); }
@@ -122,6 +144,8 @@ class PageWords extends HTMLElement {
 
   onKey(event) {
     if (event.isComposing) return;
+    const back = undoKey(event);
+    if (back) { event.preventDefault(); this.goBack(back === 'redo'); return; }
     if (event.key === 'Enter') {
       event.preventDefault();
       const s = this.split();
@@ -161,6 +185,11 @@ class PageWords extends HTMLElement {
   onInput() {
     this.tidy();
     this.showEmpty();
+    this.shortcut();
+    if (!this.midway) this.steps = noted(this.steps, this.seen(), { at: Date.now(), step: this.alone });
+  }
+
+  shortcut() {
     const c = this.caret();
     if (!c || c.line.nodeType !== 1) return;
     const md = withShortcut(mdOf(c.line));
@@ -193,9 +222,10 @@ class PageWords extends HTMLElement {
   useTool(tool) {
     this.focus();
     if (tool === 'bold' || tool === 'italic') {
+      this.alone = true;
       document.execCommand('styleWithCSS', false, false);
       document.execCommand(tool);
-      this.dispatchEvent(new Event('input', { bubbles: true }));
+      this.changed();
       return;
     }
     const c = this.caret() ?? { index: this.childNodes.length - 1, at: Infinity, range: null };

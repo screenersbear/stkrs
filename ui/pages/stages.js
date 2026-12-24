@@ -3,6 +3,7 @@
 // name-stages.mjs. Loaded only when pressed.
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
+import { binnedSaid } from '../components/bin-undo.js';
 import { openNow } from '../components/sheet.js';
 import { stagesOf, MOST_STAGE_NAME } from '../logic/stages.mjs';
 import { addStage, deleteStage, fixPins, renameStage, usedNames } from '../logic/stage-changes.mjs';
@@ -10,6 +11,8 @@ import { nameOf, projectsOf } from '../logic/projects.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { attachTo } from '../components/attach.js';
 
+// The project as it is now: another device may have changed it while a popup was up.
+const newest = (project, ctx) => ctx.get(project.id) ?? project;
 const iso = (ctx) => ctx.now().toISOString();
 async function saved(ctx, scrap, said) {
   try { await ctx.save(scrap); if (said) toast(said); return true; } catch (error) { toast(error.message, true); return false; }
@@ -23,8 +26,9 @@ export async function newStage(project, ctx) {
     field: { label: 'Name', placeholder: 'A name for the stage', most: MOST_STAGE_NAME, oneLine: true, need: true },
     names: names.length ? { heading: 'Names you have used', items: names } : null, yes: 'Add stage', no: 'Cancel' });
   if (!named.ok) return false;
-  const next = addStage(project, named.text, iso(ctx));
-  if (next === project) { toast('A project holds 30 stages at most.', true); return false; }
+  const now = newest(project, ctx);
+  const next = addStage(now, named.text, iso(ctx));
+  if (next === now) { toast('A project holds 30 stages at most.', true); return false; }
   return saved(ctx, next, `New stage: ${stagesOf(next).pop().name}.`);
 }
 
@@ -32,8 +36,10 @@ export async function newStage(project, ctx) {
 export async function renameStageAsk(project, i, ctx) {
   const named = await ask({ title: 'Rename this stage', field: { label: 'Name', value: stagesOf(project)[i].name, most: MOST_STAGE_NAME, oneLine: true }, yes: 'Rename', no: 'Cancel' });
   if (!named.ok) return;
-  const next = renameStage(project, i, named.text, iso(ctx));
-  if (next === project || !(await saved(ctx, next, 'Stage renamed.'))) return;
+  const now = newest(project, ctx);
+  const at = stagesOf(now).findIndex((s) => s.start === stagesOf(project)[i].start); // the same stage, wherever it is now
+  const next = renameStage(now, at, named.text, iso(ctx));
+  if (next === now || !(await saved(ctx, next, 'Stage renamed.'))) return;
   for (const note of fixPins(ctx.all(), next, iso(ctx))) await saved(ctx, note); // their files say its name
 }
 
@@ -43,15 +49,18 @@ export async function deleteStageNow(project, i, ctx) {
   const sure = await ask(deleteStageAsk(project, ctx.all(), i));
   if (!sure.ok) return false;
   if (openNow()?.docked) openNow().close(true); // a page open beside the list may be one that goes
-  const now = ctx.all().find((s) => s.id === project.id) ?? project;
-  const plan = deleteStage(now, ctx.all(), i, sure.pick || 'keep', iso(ctx));
+  const now = newest(project, ctx);
+  const at = stagesOf(now).findIndex((s) => s.start === stagesOf(project)[i].start);
+  const plan = deleteStage(now, ctx.all(), at, sure.pick || 'keep', iso(ctx));
   if (!plan) return false;
+  const was = [now, ...[...plan.save.map((s) => s.id), ...plan.remove].map((id) => ctx.get(id))];
+  const wrote = Object.fromEntries([...plan.save, plan.project].map((s) => [s.id, s]));
   try {
     for (const note of plan.save) await ctx.save(note);
     for (const id of plan.remove) await ctx.remove(id);
     await ctx.save(plan.project);
   } catch (error) { toast(error.message, true); return false; }
-  toast(`Deleted the stage ${stagesOf(now)[i].name}.`);
+  binnedSaid(ctx, was, wrote, undefined, `Deleted the stage ${stagesOf(now)[at].name}.`);
   return true;
 }
 
@@ -64,12 +73,13 @@ export async function archiveProject(project, ctx, onGone) {
     field: { heading: 'Where did it go?', label: 'Where did it go?', value: project.filedNote, placeholder: 'A link, a place, a date, or why it is put away', oneLine: true },
     file: { label: 'Add a file' }, yes: 'Archive', no: 'Not now' });
   if (!put.ok) return;
-  let next = project;
+  const pinned = newest(project, ctx).pinned;
+  let next = newest(project, ctx);
   if (put.files.length) next = await attachTo(next, put.files, ctx.store(), iso(ctx), (why) => toast(why, true));
   const done = archive(next, iso(ctx), put.text, put.picked);
   try { await ctx.save(done); } catch (error) { toast(error.message, true); return; }
   onGone();
-  toast(`Archived ${nameOf(project)}. It shows in Routes.`, false, { label: 'Undo', run: () => ctx.save(unarchive(done, iso(ctx))) });
+  toast(`Archived ${nameOf(project)}. It shows in Routes.`, false, { label: 'Undo', run: () => saved(ctx, { ...unarchive(newest(project, ctx), iso(ctx)), pinned }, 'Back on the wall.') });
 }
 
 // Restore project (its settings, from the archive): back on the wall with its stickers.

@@ -13,7 +13,6 @@ import { dotColor, dotSvg, KINDS_SHOWN, lookOfScrap, ringSvg, TINTS } from './do
 import { wordCount } from './wall-html.mjs';
 import { noteFilesHtml } from './attachments.mjs';
 import { captionFieldHtml } from './captions.mjs';
-import { MOST_TITLE } from './titles.mjs';
 import { wordsOfPage } from './page-log.mjs';
 import { logHtml, PAGE_BAR, pageTabsHtml } from './log-html.mjs';
 import { stageMoveHtml } from './stage-html.mjs';
@@ -112,7 +111,7 @@ export const toolsHtml = (words = 'words') => `<div class="write-tools" role="to
 
 // His own title, in a box at the top of the words (Starky, 2026-12-07: "an ability to edit it later"). Kept as he
 // leaves it; Return keeps it too.
-export const titleBoxHtml = (scrap) => `<textarea class="title-words" id="title-words" rows="1" maxlength="${MOST_TITLE}" placeholder="Add a title" aria-label="Title" enterkeyhint="done">${esc(scrap.title ?? '')}</textarea>`;
+export const titleBoxHtml = (scrap) => `<textarea class="title-words" id="title-words" rows="1" placeholder="Add a title" aria-label="Title" enterkeyhint="done">${esc(scrap.title ?? '')}</textarea>`;
 
 // A page has no separate read mode (Starky, 2026-12-12: "all formatting should always be visible"): it is always
 // written as it looks.
