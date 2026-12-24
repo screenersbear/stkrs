@@ -121,6 +121,9 @@ popup is waiting or picked photos are not kept yet), then runs this same Setup f
 (`~/Library/Application Support/stkrs/source`, never `~/Developer/stkrs`) and comes back as it was: closed, behind other
 apps, or in front. However long it waits, the change stays ready. If a new version does not come up, the one before goes
 back in, the menu bar says so, and the new one is tried again a day later. What it did is in `logs/update.log`.
+Right after STKRS opens, before anything is pressed or typed, a newer version goes in at once. STKRS can only update
+while it is open, so `logs/app.log` keeps each time it opened and quit, and why (Dec 23: it had closed overnight and
+nothing said when). `logs/engine.log` is kept across restarts, and says once an hour why a ready update still waits.
 A Setup run by hand from another branch lasts until that next look: STKRS follows `main`.
 
 Control-Option-N from any app brings up the jot box. Closing the window leaves STKRS in the menu bar (it opens at

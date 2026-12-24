@@ -45,3 +45,34 @@ test('words in the jot box hold it for half an hour, and are still there after t
   await page.reload();
   await expect(page.locator('#jot-title')).toHaveValue('Half a thought');
 });
+
+// Dec 23: STKRS had been closed overnight; opened again, the fix waited until he was busy in it. Now it goes in at once
+// when the page has just opened and nothing has been pressed or typed yet.
+async function openUntouched(page) {
+  const asked = [];
+  await page.clock.install();
+  await page.route('**/api/version*', async (route) => {
+    const got = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...got, update: 'a'.repeat(40) } });
+  });
+  await page.route('**/api/update', async (route) => { asked.push(Date.now()); await route.fulfill({ json: { ok: true } }); });
+  await page.addInitScript(() => { localStorage.setItem('stkrs-how-seen', '1'); });
+  await page.goto('/');
+  await expect(page.locator('#view-wall .card').first()).toBeVisible();
+  const steps = async (n) => { for (let i = 0; i < n; i += 1) { await page.clock.runFor(2000); await page.waitForTimeout(150); } };
+  return { asked, steps };
+}
+
+test('a newer version goes in right after STKRS opens, before anything is pressed', async ({ page }) => {
+  const { asked, steps } = await openUntouched(page);
+  await steps(5);
+  expect(await page.locator('.sheet').count()).toBe(0);
+  expect(asked.length).toBeGreaterThan(0);
+});
+
+test('once he has pressed something, it waits for him again', async ({ page }) => {
+  const { asked, steps } = await openUntouched(page);
+  await page.keyboard.press('Shift');
+  await steps(10);
+  expect(asked).toHaveLength(0);
+});

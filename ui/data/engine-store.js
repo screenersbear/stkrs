@@ -41,11 +41,14 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a), rel
     watch(onChange, loadQuiet) {
       clearInterval(timer);
       let loading = null;
+      let pressed = false; // pressed or typed anything since the page opened, before the watch loaded
+      for (const what of ['keydown', 'input', 'pointerdown', 'wheel', 'drop']) addEventListener(what, () => { pressed = true; }, { capture: true, passive: true, once: true });
       timer = setInterval(async () => {
-        loading = loading || Promise.resolve(loadQuiet?.()).catch(() => { loading = null; });
+        loading = loading || Promise.resolve(loadQuiet?.({ pressedBefore: () => pressed })).catch(() => { loading = null; });
         const quiet = await loading;
         try {
-          const got = await call('GET', quiet?.half() ? './api/version?half=1' : './api/version');
+          const why = quiet?.why?.() ?? ''; // why an update would wait now, for the engine's log
+          const got = await call('GET', `./api/version${quiet?.half() ? '?half=1&' : '?'}why=${encodeURIComponent(why)}`);
           syncLine = got.sync?.error || (got.sync?.lastLook ? 'Syncing with your phone.' : '');
           if (got.version !== undefined && got.version !== version) { version = got.version; onChange(); }
           // The engine is a newer STKRS than this page (the PC, updated with the window open): load the new page, when he

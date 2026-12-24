@@ -36,7 +36,7 @@ export function makeApp({ store, sync = null, mother, opener, shareOut = async (
   const routes = {
     'GET /api/hello': () => ({ ok: true, app: 'stkrs', mode: demo ? 'demo' : 'mac', machine, folder: store.dir, syncs: !!sync, mother: mother.connected() }),
     'GET /api/scraps': () => ({ ok: true, version: store.version(), scraps: store.list() }),
-    'GET /api/version': ({ half } = {}) => ({ ok: true, version: store.version(), sync: sync?.state() ?? null, update: updater?.heard(half === '1') ?? '', build }),
+    'GET /api/version': ({ half, why } = {}) => ({ ok: true, version: store.version(), sync: sync?.state() ?? null, update: updater?.heard(half === '1', why) ?? '', build }),
     'GET /api/status': () => ({ ok: true, ...status(), update: updater?.words() ?? '' }),
     'POST /api/update': () => ({ ok: updater?.go() ?? false }), // the page: he is not using STKRS now
     'POST /api/save': ({ scrap, from }) => {

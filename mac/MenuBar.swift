@@ -67,7 +67,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
     }
 
     static var quitting = false
-    @objc private func quitNow() { MenuBar.quitting = true; NSApp.terminate(nil) }
+    @objc private func quitNow() { AppLog.quitWhy = "he chose Quit in the menu bar"; MenuBar.quitting = true; NSApp.terminate(nil) }
     @objc private func showApp() { onOpen?() }
     @objc private func capture() { onCapture?() }
     @objc private func toggleCompact() { onCompact?() }

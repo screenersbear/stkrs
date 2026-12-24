@@ -32,6 +32,16 @@ export const skipped = (text, ageMs) => (Number(ageMs) < SKIP_MS ? String(text ?
 // half written the last time it spoke.
 export const mayGoAlone = ({ ready, silentMs, half }) => !!ready && !half && Number(silentMs) >= SILENT_MS;
 
+// While a version waits to go in, logs/engine.log says why once an hour (Dec 23: a fix waited all night and nothing
+// said why). waitedMs: since it was ready. sinceNoteMs: since the last such line. why: the page's reason (ui/logic/quiet.mjs).
+export const WAIT_NOTE_MS = 60 * 60_000;
+export function waitNote({ ready = '', waitedMs = 0, sinceNoteMs = 0, silentMs = 0, half = false, why = '' } = {}) {
+  if (!ready || !(waitedMs >= WAIT_NOTE_MS && sinceNoteMs >= WAIT_NOTE_MS)) return '';
+  const quiet = Number(silentMs) >= SILENT_MS;
+  const reason = quiet ? `the page has said nothing for ${Math.floor(silentMs / 60_000)} min${half ? ' and something in it was half written' : ''}` : why || 'the page has not said it may';
+  return `update: ${ready.slice(0, 7)} has waited ${Math.floor(waitedMs / 3_600_000)} h: ${reason}`;
+}
+
 // What the menu bar says about updates ('' when there is nothing to say).
 export function updateWords({ ready = '', skip = '' } = {}) {
   if (ready) return 'Update ready: it goes in when STKRS is not in use';

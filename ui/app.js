@@ -273,7 +273,7 @@ async function start() {
   addEventListener('resize', () => { if (Math.abs(innerWidth - width) > 40 && state.view === 'wall') { width = innerWidth; render(); } });
   await reload();
   ctx.clearOld(); // what has been in the Bin 30 days
-  state.store.watch(reload, () => import('./components/quiet.js').then((m) => m.watchQuiet())); // the Mac app updates itself when he is not using it
+  state.store.watch(reload, (seen) => import('./components/quiet.js').then((m) => m.watchQuiet(seen))); // the Mac app updates itself when he is not using it
   if (state.mode !== 'phone') capture.focus();
   const review = () => loadOptions().then((m) => m.weeklyReview(reviewCtx()));
   const howFirst = openHowFirstTime(); // a new device sees How it works first
