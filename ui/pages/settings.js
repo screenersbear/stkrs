@@ -4,7 +4,7 @@ import { openSheet, sheetOpen } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { macSettingsHtml, phoneSettingsHtml } from '../logic/settings-html.mjs';
 import { readPair, looksLikeKey, DATA_REPO } from '../logic/pair.mjs';
-import { forgetConfig, saveConfig } from '../data/phone-store.js';
+import { forgetConfig, saveConfig } from '../data/pairing.js';
 import { openHow } from './how.js';
 import { defaultSize } from '../logic/text-size.mjs';
 import { keepTextSize, textSize } from '../components/text-size.js';

@@ -2,7 +2,6 @@
 // folder through it; anywhere else (the phone, from GitHub Pages) it keeps scraps on the phone and syncs them with the
 // private repo. Same screens either way.
 import { makeEngineStore } from './data/engine-store.js';
-import { makePhoneStore, pairFromAddress } from './data/phone-store.js';
 import { makeWindowBar } from './components/window-bar.js';
 import { wireCapture } from './components/capture.js';
 import { toast } from './components/toast.js';
@@ -42,6 +41,7 @@ async function pickStore() {
     const hello = await store.hello().catch(() => ({}));
     if (hello.ok && hello.app === 'stkrs') return { store, mode: hello.mode, machine: hello.machine };
   }
+  const { makePhoneStore, pairFromAddress } = await import('./data/phone-store.js'); // only here: the Mac's page never needs it
   pairFromAddress();
   return { store: makePhoneStore(), mode: 'phone' };
 }

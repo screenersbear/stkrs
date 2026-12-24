@@ -18,7 +18,8 @@ vi.mock('../../ui/data/idb.js', () => {
     changeMeta: (key, fallback, fn) => change(kept.meta)(key, (value) => fn(value ?? fallback)),
   };
 });
-const { makePhoneStore, saveConfig } = await import('../../ui/data/phone-store.js');
+const { makePhoneStore } = await import('../../ui/data/phone-store.js');
+const { saveConfig } = await import('../../ui/data/pairing.js');
 const { writeScrap, readScrap } = await import('../../ui/logic/scrap-format.mjs');
 const { newScrap, edited } = await import('../../ui/logic/ids.mjs');
 
