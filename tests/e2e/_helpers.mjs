@@ -22,7 +22,6 @@ export const CLICKABLE = [
 export function watch(page, origin) {
   const problems = [];
   const ignored = (text) => cfg.ignoreConsoleErrors.some((s) => text.includes(s));
-  page.on('pageerror', (e) => problems.push(`JS crash: ${e.message}`));
   page.on('console', (m) => {
     // "Failed to load resource" is reported below with its URL, so skip the URL-less duplicate.
     if (m.type() === 'error' && !m.text().startsWith('Failed to load resource') && !ignored(m.text())) {
@@ -35,7 +34,8 @@ export function watch(page, origin) {
     }
   });
   // A reload cancels what the page was still fetching (its look every two seconds, code that loads after the wall):
-  // that is the browser leaving, not a failure. A cancelled request counts unless the page left within the second.
+  // that is the browser leaving, not a failure (Safari says "Importing a module script
+  // failed"). It counts unless the page left within the second.
   let left = 0;
   let cancelled = [];
   page.on('framenavigated', (frame) => {
@@ -44,16 +44,21 @@ export function watch(page, origin) {
     for (const one of cancelled) if (left - one.at < 1000) problems.splice(problems.indexOf(one.said), 1);
     cancelled = [];
   });
+  const leaving = (said) => {
+    const at = Date.now();
+    if (at - left < 1000) return;
+    cancelled.push({ said, at });
+    problems.push(said);
+  };
+  page.on('pageerror', (e) => {
+    const said = `JS crash: ${e.message}`;
+    if (e.message === 'Importing a module script failed.') leaving(said); else problems.push(said);
+  });
   page.on('requestfailed', (r) => {
     if (!r.url().startsWith(origin) || ignored(r.url())) return;
     const why = r.failure()?.errorText;
     const said = `request failed: ${r.url()} (${why})`;
-    const at = Date.now();
-    if (/aborted|cancelled/i.test(why ?? '')) {
-      if (at - left < 1000) return;
-      cancelled.push({ said, at });
-    }
-    problems.push(said);
+    if (/aborted|cancelled/i.test(why ?? '')) leaving(said); else problems.push(said);
   });
   // Never let an alert/confirm freeze the run. Dismiss = the "cancel" path.
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
