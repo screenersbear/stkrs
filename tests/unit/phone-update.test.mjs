@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shouldReload, versionOf } from '../../ui/logic/phone-update.mjs';
+import { boxBusy, shouldReload, versionOf } from '../../ui/logic/phone-update.mjs';
 
 describe('versionOf', () => {
   it('reads the build name', () => expect(versionOf('1715f1b2c3\n')).toBe('1715f1b2c3'));
@@ -26,5 +26,22 @@ describe('shouldReload', () => {
   it('stays for bad input', () => {
     expect(shouldReload()).toBe(false);
     expect(shouldReload({})).toBe(false);
+  });
+});
+
+describe('boxBusy', () => {
+  it('is busy with words in the open box, in the title or the body', () => {
+    expect(boxBusy({ open: true, words: ['Idea', ''] })).toBe(true);
+    expect(boxBusy({ open: true, words: ['', 'a long thought'] })).toBe(true);
+  });
+  it('is busy with photos picked, the box shut too', () => expect(boxBusy({ open: false, words: [], files: 1 })).toBe(true));
+  it('is not busy when shut, empty or only spaces', () => {
+    expect(boxBusy({ open: false, words: ['a draft'] })).toBe(false);
+    expect(boxBusy({ open: true, words: ['', '  \n'] })).toBe(false);
+    expect(boxBusy({ open: true, words: [] })).toBe(false);
+  });
+  it('is not busy for bad input', () => {
+    expect(boxBusy()).toBe(false);
+    expect(boxBusy({ open: true, words: [null, undefined] })).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import { blobToBase64 } from './bytes.js';
 // THE MAC VERSION'S STORE: the page talks to the engine on this Mac (bin/stkrs-engine.mjs), which keeps the notes
 // folder and syncs it. Every call carries the key the app was started with (?k= in the address).
 
-export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a) } = {}) {
+export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a), reload = () => location.reload() } = {}) {
   const call = async (method, path, body) => {
     const res = await fetcher(path, { method, cache: 'no-store', headers: { 'x-bw-token': key, ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined });
@@ -14,6 +14,7 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a) } = 
   let version = -1;
   let timer = null;
   let syncLine = '';
+  let build = ''; // the STKRS this page came from
   const store = {
     kind: 'mac',
     async hello() { return call('GET', './api/hello'); },
@@ -47,6 +48,10 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a) } = 
           const got = await call('GET', quiet?.half() ? './api/version?half=1' : './api/version');
           syncLine = got.sync?.error || (got.sync?.lastLook ? 'Syncing with your phone.' : '');
           if (got.version !== undefined && got.version !== version) { version = got.version; onChange(); }
+          // The engine is a newer STKRS than this page (the PC, updated with the window open): load the new page, when he
+          // is not using this one (2026-12-24: it stayed old until the window was closed).
+          build = build || got.build || '';
+          if (got.build && got.build !== build) await quiet?.offer(reload);
           if (got.update) await quiet?.offer(() => call('POST', './api/update', {}));
         } catch { syncLine = 'The engine is restarting.'; }
       }, 2000);

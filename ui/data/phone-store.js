@@ -71,35 +71,60 @@ export function makePhoneStore() {
     }
   }
 
+  // What each send still without an answer holds, by id (no text: it was answered).
+  const sentIs = (id, text) => changeMeta('sent', {}, ({ [id]: was, ...rest }) => (text === undefined ? rest : { ...rest, [id]: text }));
+
+  // A note thrown away here, taken out of the repo. True: gone. False: another device changed it since, so it stays.
+  // null: GitHub was busy with another write. sha: the version this phone knew ('' for one whose send was never answered).
+  async function takeAway(cfg, path, sha, sent) {
+    if (sha && await deleteFile(cfg, path, sha, 'Thrown away on the phone')) return true;
+    const there = await readFile(cfg, path);
+    if (!there) return true;
+    if (there.sha !== sha && there.text !== sent) return false;
+    return await deleteFile(cfg, path, there.sha, 'Thrown away on the phone') || null;
+  }
+
   async function push(cfg) {
     await pushFiles(cfg);
     const known = await getMeta('shas', {});
     const paths = await getMeta('paths', {});
     const learned = async () => { await setMeta('shas', known); await setMeta('paths', paths); };
     for (const [id, sha] of Object.entries(await getMeta('deleted', {}))) {
-      if (!await deleteFile(cfg, fileOf(paths, known, null, id), sha, 'Thrown away on the phone')) continue;
-      delete known[id]; delete paths[id];
+      const went = await takeAway(cfg, fileOf(paths, known, null, id), sha, (await getMeta('sent', {}))[id]);
+      if (went === null) continue; // GitHub was busy: next look
+      if (went) { delete known[id]; delete paths[id]; }
       await learned();
-      await changeMeta('deleted', {}, ({ [id]: done, ...rest }) => rest);
+      await sentIs(id);
+      await changeMeta('deleted', {}, ({ [id]: done, ...rest }) => rest); // changed on the Mac since: that note comes back
     }
     for (const id of await dirty()) {
       touched.delete(id);
       let scrap = await getScrap(id);
       if (!scrap) { await off('dirty', id); continue; }
       const path = fileOf(paths, known, scrap, id);
+      // Where it goes and what goes, noted before it does: if the answer is lost, the next send knows its own words there.
+      const before = (await getMeta('sent', {}))[id];
+      paths[id] = path;
+      await learned();
+      await sentIs(id, writeScrap(scrap));
       let sha = await writeFile(cfg, path, writeScrap(scrap), known[id], 'From the phone');
-      if (sha === null) { // the Mac changed it too: join the two, then send again
+      if (sha === null) {
         const there = await readFile(cfg, path);
-        const { keep, extra } = mergeCopies(scrap, there ? readScrap(there.text, id) : null, freshId);
+        // His own words from a send whose answer was lost, or a refusal only because GitHub was busy: no clash.
+        const mine = !there || there.sha === known[id] || there.text === before || there.text === writeScrap(scrap);
+        // Else the Mac changed it too: join the two, then send again.
+        const { keep, extra } = mergeCopies(scrap, mine ? null : readScrap(there.text, id), freshId);
         const sent = scrap.changed;
         scrap = keep;
         await changeScrap(id, (now) => (now?.changed === sent ? keep : undefined)); // written in or thrown away since: that stands
         if (extra) await keepHere(extra);
+        await sentIs(id, writeScrap(keep));
         sha = await writeFile(cfg, path, writeScrap(keep), there?.sha, 'From the phone (joined)');
       }
       if (!sha) continue;
-      known[id] = sha; paths[id] = path;
+      known[id] = sha;
       await learned();
+      await sentIs(id);
       if (!await getScrap(id)) await changeMeta('deleted', {}, (gone) => ({ ...gone, [id]: sha })); // thrown away while it was being sent
       if (!touched.has(id)) await off('dirty', id); // written in while it was being sent: it goes again
     }
@@ -126,7 +151,8 @@ export function makePhoneStore() {
     if (!got.changed) return false;
     const known = await getMeta('shas', {});
     const plan = planPull(got.tree, known, await dirty());
-    await setMeta('paths', plan.paths);
+    const sending = Object.keys(await getMeta('sent', {})).filter((id) => paths?.[id]); // not in the list yet, maybe: they keep their place
+    await setMeta('paths', { ...Object.fromEntries(sending.map((id) => [id, paths[id]])), ...plan.paths });
     // A few at a time, and the wall shows each batch as it lands: a fresh phone pulls a thousand notes in well under a
     // minute, and one closed halfway carries on from where it stopped.
     let shown = Date.now();
@@ -186,7 +212,7 @@ export function makePhoneStore() {
     async remove(id) {
       await dropScrap(id);
       const known = await getMeta('shas', {});
-      if (known[id]) await changeMeta('deleted', {}, (gone) => ({ ...gone, [id]: known[id] }));
+      if (known[id] || (await getMeta('sent', {}))[id]) await changeMeta('deleted', {}, (gone) => ({ ...gone, [id]: known[id] ?? '' }));
       await off('dirty', id);
       later(250);
       return true;

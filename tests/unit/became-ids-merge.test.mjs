@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BECAME, addBecame, archive, becameFrom, becameLine, shortLabel, closedAt, dropBecame, isClosed, isKnown, labelOf, unarchive } from '../../ui/logic/became.mjs';
 import { edited, newId, newScrap } from '../../ui/logic/ids.mjs';
-import { joinSave, mergeCopies } from '../../ui/logic/merge.mjs';
+import { joinSave, mergeCopies, oneOfTwo } from '../../ui/logic/merge.mjs';
 import { isId, tidy } from '../../ui/logic/scrap-format.mjs';
 
 const T = '2026-12-02T15:00:00.000Z';
@@ -158,4 +158,24 @@ describe('joinSave: a save from a note left open', () => {
   it('keeps his save even when the other device’s clock is ahead', () => {
     expect(joinSave(mine, { ...came, changed: '2027-01-01T00:00:00.000Z' }, open.changed, id).keep).toBe(mine);
   });
+});
+
+describe('oneOfTwo', () => {
+  const copy = (text, changed) => ({ ...newScrap(text, { date: new Date('2026-12-02T14:00:00Z') }), changed });
+  const make = () => '20261202-140000-made';
+  it('keeps the newest and saves words only the older one has', () => {
+    const [a, b] = [copy('old words', '2026-12-02T14:00:00.000Z'), copy('new words', '2026-12-02T15:00:00.000Z')];
+    const { keep, extras } = oneOfTwo([a, b], make);
+    expect(keep).toBe(b);
+    expect(extras).toHaveLength(1);
+    expect(extras[0].id).toBe(make());
+    expect(extras[0].text).toContain('old words');
+    expect(oneOfTwo([b, a], make).keep).toBe(b);
+  });
+  it('needs no copy when the newest has the same words and more', () => expect(oneOfTwo([copy('lab', '1'), copy('call the lab', '2')], make).extras).toEqual([]));
+  it('keeps the first when both were changed at the same time', () => {
+    const [a, b] = [copy('same', '1'), copy('same', '1')];
+    expect(oneOfTwo([a, b], make)).toEqual({ keep: a, extras: [] });
+  });
+  it('gives nothing for none', () => expect(oneOfTwo([], make)).toEqual({ keep: null, extras: [] }));
 });

@@ -56,3 +56,15 @@ test('words whose save fails come back to the jot box, and stay a draft', async 
   await expect(page.locator('#jot-title')).toHaveValue('');
   expect(await page.evaluate(() => localStorage.getItem('stkrs-draft'))).toBe(null);
 });
+
+test('every word typed is in the draft, before the box is shut', async ({ page }) => {
+  await page.goto('/');
+  await started(page);
+  await page.locator('#jot-title').click();
+  await page.locator('#jot-title').fill('Made-up: half an idea');
+  await page.locator('#capture-text').fill('and a long thought');
+  await page.reload();
+  await started(page);
+  await expect(page.locator('#jot-title')).toHaveValue('Made-up: half an idea');
+  await expect(page.locator('#capture-text')).toHaveValue('and a long thought');
+});

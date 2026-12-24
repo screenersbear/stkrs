@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { FOLDER, idOfPath, isId, readScrap, tidy, writeScrap } from '../ui/logic/scrap-format.mjs';
 import { fileNameFor } from '../ui/logic/file-names.mjs';
 import { FILES, isFileName } from '../ui/logic/attachments.mjs';
+import { oneOfTwo } from '../ui/logic/merge.mjs';
+import { newId } from '../ui/logic/ids.mjs';
 
 // A note's photos and files, in <folder>/stkrs/files/ (ui/logic/attachments.mjs). Only stored names are taken, so no
 // path can reach outside that folder.
@@ -44,20 +46,41 @@ export function makeFolderStore(dir) {
   let version = 0;
   let stamp = '';
 
+  const readOne = (name, id) => { try { return readScrap(readFileSync(join(folder, name), 'utf8'), id); } catch { return null; } };
+
+  // The scrap files, one for each note. A note in two files (a first send whose answer was lost, sent again under other
+  // first words, before 2026-12-24) had them taking turns, and the page drew again every two seconds: the newest stays,
+  // words only the older one has become a note of their own, and its file goes. One that can't be read is left alone.
+  function oneEach(all) {
+    const byId = new Map();
+    for (const name of [...all].sort()) {
+      const id = idOfPath(`${FOLDER}/${name}`);
+      if (id) byId.set(id, [...(byId.get(id) ?? []), name]);
+    }
+    for (const [id, two] of byId) {
+      if (two.length < 2) continue;
+      const read = two.map((name) => ({ name, scrap: readOne(name, id) })).filter((f) => f.scrap);
+      const { keep, extras } = oneOfTwo(read.map((f) => f.scrap), () => newId(new Date()));
+      byId.set(id, [(read.find((f) => f.scrap === keep) ?? { name: two[0] }).name]);
+      for (const extra of extras) { writeFileSync(join(folder, fileNameFor(extra)), writeScrap(extra)); byId.set(extra.id, [fileNameFor(extra)]); }
+      for (const f of read) if (f.scrap !== keep) rmSync(join(folder, f.name), { force: true });
+    }
+    return [...byId.values()].flat();
+  }
+
   // Reads what changed since the last look. Gives true when anything did.
   function rescan() {
     const seen = new Set();
     let changed = false;
-    for (const name of readdirSync(folder)) {
+    for (const name of oneEach(readdirSync(folder))) {
       const id = idOfPath(`${FOLDER}/${name}`);
-      if (!id) continue;
       seen.add(id);
+      const same = names.get(id) === name;
       names.set(id, name);
       let mtime = 0;
       try { mtime = statSync(join(folder, name)).mtimeMs; } catch { continue; }
-      if (cache.get(id)?.mtime === mtime) continue;
-      let scrap = null;
-      try { scrap = readScrap(readFileSync(join(folder, name), 'utf8'), id); } catch { scrap = null; }
+      if (same && cache.get(id)?.mtime === mtime) continue;
+      const scrap = readOne(name, id);
       if (scrap) { cache.set(id, { mtime, scrap: { ...scrap, id } }); changed = true; }
     }
     for (const id of [...cache.keys()]) if (!seen.has(id)) { cache.delete(id); names.delete(id); changed = true; }

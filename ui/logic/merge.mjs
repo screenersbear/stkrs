@@ -23,3 +23,11 @@ export function joinSave(mine, stored, from, makeId) {
   if (!came || !stored.text.trim() || stored.text === mine.text) return { keep: mine, extra: null };
   return { keep: mine, extra: otherCopy(stored, makeId()) };
 }
+
+// ONE NOTE FOUND IN TWO FILES (or more). copies: each file's scrap. Gives { keep, extras }: the newest, and a scrap of
+// its own for each older copy with words the newest doesn't have (one that only has fewer of the same words needs none).
+export function oneOfTwo(copies, makeId) {
+  const [keep = null, ...older] = [...copies].sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : 0));
+  const extras = older.filter((one) => !keep.text.includes(one.text.trim())).map((one) => otherCopy(one, makeId()));
+  return { keep, extras };
+}

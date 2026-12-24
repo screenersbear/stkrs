@@ -16,7 +16,8 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { git } from '../engine/io/run.mjs';
-import { followed, keeperFiles, KEEPER_PORT, LOG_MOST, needsUpdate, readyUrl, restartAfterMs, staleLock, UPDATE_EVERY_MS } from '../engine/logic/keeper.mjs';
+import { clearLock } from '../engine/io/git.mjs';
+import { followed, keeperFiles, KEEPER_PORT, LOG_MOST, needsUpdate, readyUrl, restartAfterMs, UPDATE_EVERY_MS } from '../engine/logic/keeper.mjs';
 import { notesFolder } from '../engine/logic/folders.mjs';
 import { supportOf } from '../engine/logic/platform.mjs';
 
@@ -46,18 +47,15 @@ if (!/^[a-f0-9]{32,}$/.test(key)) { key = randomBytes(24).toString('hex'); write
 
 // A lock left by a git that was stopped part way (the PC shut down mid-sync) would stop every sync after it: taken away
 // before each start of the engine and every few minutes, once it is old enough to belong to no running git.
-const lock = join(notesFolder(homedir(), existsSync), '.git', 'index.lock');
-function clearLock() {
-  try { if (staleLock(Date.now() - statSync(lock).mtimeMs)) { rmSync(lock); log('took away a git lock left from before'); } } catch { /* none */ }
-}
-setInterval(clearLock, 3 * 60_000);
+const tidyLock = () => { if (clearLock(notesFolder(homedir(), existsSync))) log('took away a git lock left from before'); };
+setInterval(tidyLock, 3 * 60_000);
 
 // 2 and 3. The engine, kept running.
 let engine = null;
 let stopping = false;
 let fails = 0;
 function startEngine() {
-  clearLock();
+  tidyLock();
   const began = Date.now();
   engine = spawn(process.execPath, [join(code, 'bin', 'stkrs-engine.mjs'), '--port', '4386', '--token', key, '--keeper', String(process.pid)], { cwd: code, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   let rest = '';
