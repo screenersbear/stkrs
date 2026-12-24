@@ -1,5 +1,6 @@
 // The exact markup of every screen part, pinned. A change to any of it shows up here as a diff to look at and accept
 // on purpose (npx vitest run -u), so no word, class or icon changes by accident. Made-up scraps only.
+import './_clock.mjs';
 import { describe, expect, it } from 'vitest';
 import { wallHtml } from '../../ui/logic/wall-html.mjs';
 import { ringsHtml, shelfRowsHtml } from '../../ui/logic/rings.mjs';

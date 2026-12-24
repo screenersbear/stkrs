@@ -166,7 +166,7 @@ export async function jotTitled(page, title, words, { asPage = false } = {}) {
 export const LINE_START = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home';
 
 /** The open note is up: its code loads just after the wall, so the first one can come a moment after the press. */
-const noteUp = (page, root, act = 'more') => page.locator(`${root} .acts, ${root} [data-act="${act}"]`).first().waitFor({ state: 'attached' });
+export const noteUp = (page, root, act = 'more') => page.locator(`${root} .acts, ${root} [data-act="${act}"]`).first().waitFor({ state: 'attached' });
 
 /** Press one of an open note's buttons. Page, Archive (Restore), Bin and Color sit behind More since 2026-12-16 (his
  *  pick "Four buttons + More"): More opens first when the button is not showing. root: the open note. */

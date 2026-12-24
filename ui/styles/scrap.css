@@ -67,7 +67,7 @@ html.mac .sheet-head { min-height: 56px; padding-top: 10px; }
 
 .scrap-title { margin: 40px var(--gut) 14px; font: 600 calc(26px + var(--plus))/calc(31px + var(--plus)) var(--sans); overflow-wrap: anywhere; }
 html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); line-height: 27px; }
-.words { display: block; width: calc(100% - 2 * var(--gut)); margin: 18px var(--gut) 0; min-height: 30vh; border: 0; resize: vertical; background: transparent; font: 400 calc(19px + var(--plus))/calc(29px + var(--plus)) var(--sans); padding: 0; }
+.words { display: block; width: calc(100% - 2 * var(--gut)); margin: 18px var(--gut) 0; min-height: 30vh; border: 0; resize: none; background: transparent; font: 400 calc(19px + var(--plus))/calc(29px + var(--plus)) var(--sans); padding: 0; }
 .words:focus { outline: none; }
 
 .checklist { list-style: none; margin: 0; padding: 0; }
@@ -95,10 +95,10 @@ html.mac .scrap-title { margin-top: 34px; font-size: calc(22px + var(--plus)); l
 .stop:first-child::before { left: 50%; }
 .stop:last-child::before { right: 50%; }
 /* On the phone, four to a line, so each line of rings starts and ends on a ring. */
-html.phone .path { display: grid; grid-template-columns: repeat(4, 62px); }
+html.phone .path { display: grid; grid-template-columns: repeat(4, minmax(62px, calc(62px + 6 * var(--plus)))); }
 html.phone .stop:nth-child(4n + 1)::before { left: 50%; }
 html.phone .stop:nth-child(4n)::before { right: 50%; }
-.stop { position: relative; flex: none; width: 62px; min-height: 70px; padding: 12px 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font: 500 calc(11.5px + var(--plus))/calc(14px + var(--plus)) var(--sans); color: var(--grey); text-align: center; }
+.stop { position: relative; flex: none; width: calc(62px + 5 * var(--plus)); min-height: 70px; padding: 12px 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font: 500 calc(11.5px + var(--plus))/calc(14px + var(--plus)) var(--sans); color: var(--grey); text-align: center; }
 .stop .pad { position: relative; background: var(--paper); padding: 0 5px; }
 .stop.this, .stop[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
 @media (hover: hover) { .stop:hover:not(.this) { color: var(--ink); } } /* a touch never leaves it dark (20) */
@@ -120,8 +120,8 @@ html.mac .sheet.note:not(.docked):not(.wide) > .tint-panel { padding-left: calc(
 .acts { flex: none; display: flex; justify-content: space-between; padding: 12px var(--gut) 20px; background: var(--paper); }
 .act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .act .sh { color: var(--ink); }
-/* Seven buttons with Attach (2026-12-06): in a narrow Mac window they sit in two rows of four, so no word runs into the next. */
-@media (max-width: 520px) { .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; justify-items: center; } }
+/* In a narrow Mac window (the Small window) they share one row, with small words, as on the phone. */
+@media (max-width: 520px) { .acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding-left: 12px; padding-right: 12px; } html.mac .act .sh { font-size: 8.5px; letter-spacing: .04em; } }
 /* On the Mac and the PC the row is as short as the phone's (Starky, 2026-12-21: "this is taking up too much space. it can
    be more economical"). An iPad keeps the big rings, for a finger. */
 @media (hover: hover) and (pointer: fine) {
@@ -137,14 +137,19 @@ html.phone .acts { display: grid; grid-template-columns: none; grid-auto-flow: c
 html.phone .act { gap: 4px; }
 html.phone .acts .ring-btn { width: 36px; height: 36px; border-width: 1.25px; }
 html.phone .acts .ring-btn svg { width: 18px; height: 18px; }
-html.phone .act .sh { font-size: 8.5px; line-height: 11px; letter-spacing: .04em; }
-html.mac .stop { width: 52px; font-size: calc(10.5px + var(--plus)); }
+html.phone .act .sh { font-size: calc(8px + var(--plus) * .25); line-height: 11px; letter-spacing: .04em; }
+html.mac .stop { width: calc(52px + 6 * var(--plus)); font-size: calc(10.5px + var(--plus)); }
+html.phone .stop { width: auto; font-size: calc(11.5px + var(--plus) * .6); overflow-wrap: anywhere; } /* bigger words get wider rings, and never run into the next */
 
 /* A page being written: the plain writing tools as quiet capitals over the words; the words grow as he writes. */
 .write-tools { display: flex; flex-wrap: wrap; gap: 4px; margin: 26px var(--gut) 0; }
 .write-tool { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink); } /* one icon each (Starky, 2026-12-21) */
 @media (hover: hover) { .write-tool:hover { color: var(--ink); background: var(--band); } } /* a switch-like tool: never underlined (19) */
 .write-tools + .words { margin-top: 10px; overflow: hidden; resize: none; }
+/* Taken from ... (Starky, 2026-12-24), and where an archived note went: small lines with a note's own margins. */
+.taken-from, .filed { margin: 12px var(--gut) 0; font-size: calc(13px + var(--plus) / 2); line-height: 1.45; color: var(--grey); }
+.filed p { margin: 4px 0 0; color: var(--ink); overflow-wrap: anywhere; }
+.b-text { display: inline; min-height: 0; padding: 12px 0; color: var(--ink); font: inherit; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 /* His own title at the top of the words (ui/logic/titles.mjs): set like the note's title, no border, an ink line while
    he types, "Add a title" in grey when there is none. */
 .title-words { display: block; width: calc(100% - 2 * var(--gut)); margin: 10px var(--gut) 4px; min-height: 44px; padding: 6px 0; border: 0; border-bottom: 1px solid transparent; background: none; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: 600 calc(24px + var(--plus))/calc(30px + var(--plus)) var(--sans); color: var(--ink); }

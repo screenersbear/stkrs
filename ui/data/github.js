@@ -5,22 +5,33 @@ import { pathInUrl } from '../logic/file-names.mjs';
 
 const API = 'https://api.github.com';
 
+// kind: offline; key or repo (pair again); wait (GitHub asked for a pause, of `wait` seconds); server or slow (this one
+// call went wrong, the next may not).
 export class SyncError extends Error {
-  constructor(message, kind) { super(message); this.kind = kind; } // offline, key, repo, server
+  constructor(message, kind, wait = 0) { super(message); this.kind = kind; this.wait = wait; }
 }
+const PATIENCE = 30_000; // ms before a call that never answers is given up; a photo or a file on its way gets longer
+const LONG = 180_000;
+const SMALL = 60_000; // letters a browser still sends for a page being put away (keepalive)
 
 async function call(cfg, path, { headers = {}, ...opts } = {}) {
+  const stop = typeof AbortController === 'function' ? new AbortController() : null;
+  const big = (opts.body?.length ?? 0) > SMALL || headers.Accept === 'application/vnd.github.raw';
+  const timer = setTimeout(() => stop?.abort(), big ? LONG : PATIENCE);
+  const leaving = !big && !!opts.body && document.visibilityState === 'hidden'; // STKRS was just put away: it still goes
   try {
-    return await fetch(`${API}${path}`, { cache: 'no-store', ...opts,
+    return await fetch(`${API}${path}`, { cache: 'no-store', ...opts, ...(leaving ? { keepalive: true } : {}), ...(stop ? { signal: stop.signal } : {}),
       headers: { Authorization: `Bearer ${cfg.key}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...headers } });
   } catch {
-    throw new SyncError("Offline. Scraps wait on this phone and send when you're back.", 'offline');
-  }
+    if (stop?.signal.aborted) throw new SyncError('GitHub is slow to answer. Your notes wait here and go by themselves.', 'slow');
+    throw new SyncError("Offline. Notes wait on this device and send when you're back.", 'offline');
+  } finally { clearTimeout(timer); }
 }
 
 function explain(res) {
   if (res.status === 401) return new SyncError('GitHub turned the phone key down. Pair again from STKRS on your Mac.', 'key');
-  if (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0') return new SyncError('GitHub asked for a pause. Sync carries on in a few minutes.', 'server');
+  const after = Number(res.headers.get('retry-after')) || 0;
+  if (res.status === 429 || (res.status === 403 && (after || res.headers.get('x-ratelimit-remaining') === '0'))) return new SyncError('GitHub asked for a pause. Sync carries on in a few minutes.', 'wait', after || 120);
   if (res.status === 403 || res.status === 404) return new SyncError("The phone key can't reach your notes repo. Pair again from your Mac.", 'repo');
   return new SyncError(`GitHub answered with an error (${res.status}). It tries again by itself.`, 'server');
 }
@@ -34,7 +45,7 @@ export function toBase64(text) {
 export const fromBase64 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
 
 // Every file in the repo: { changed: false } when nothing moved since etag (that answer costs nothing), else
-// { changed: true, etag, tree }.
+// { changed: true, etag, tree, partial }. partial: GitHub cut the list short, so a note not on it may still be there.
 export async function readTree(cfg, etag = '') {
   const res = await call(cfg, `/repos/${cfg.repo}/git/trees/main?recursive=1`, { headers: etag ? { 'If-None-Match': etag } : {} });
   if (res.status === 304) return { changed: false };
@@ -45,7 +56,7 @@ export async function readTree(cfg, etag = '') {
   }
   if (!res.ok) throw explain(res);
   const got = await res.json();
-  return { changed: true, etag: res.headers.get('etag') ?? '', tree: got.tree ?? [] };
+  return { changed: true, etag: got.truncated ? '' : res.headers.get('etag') ?? '', tree: got.tree ?? [], partial: !!got.truncated };
 }
 
 export async function readBlob(cfg, sha) {

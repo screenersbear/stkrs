@@ -27,18 +27,18 @@ describe('trailOf', () => {
     expect(labels(trailOf(two[1], two))).toEqual(['noise:MCHN', '[Shoot]']);
     expect(trailOf(two[1], two).ring).toBe(true);
   });
-  it('a four-page thread from each page; a phase only marked shows on its page, with no link', () => {
+  it('a four-page thread from each page; a phase only marked shows on its page and on the ones after it, with no link', () => {
     expect(labels(trailOf(idea, all))).toEqual(['[noise:MCHN]', 'Shoot', 'Video', 'Newsletter']);
     expect(labels(trailOf(shoot, all))).toEqual(['noise:MCHN', '[Shoot]', '(Post)', 'Video', 'Newsletter']);
-    expect(labels(trailOf(video, all))).toEqual(['noise:MCHN', 'Shoot', '[Video]', 'Newsletter']);
-    expect(labels(trailOf(news, all))).toEqual(['noise:MCHN', 'Shoot', 'Video', '[Newsletter]']);
+    expect(labels(trailOf(video, all))).toEqual(['noise:MCHN', 'Shoot', 'Post', '[Video]', 'Newsletter']);
+    expect(labels(trailOf(news, all))).toEqual(['noise:MCHN', 'Shoot', 'Post', 'Video', '[Newsletter]']);
     expect(trailOf(shoot, all).stops[2]).toMatchObject({ mark: true, live: false, id: '' });
   });
   it('a renamed first page: its dot follows', () => expect(trailOf({ ...shoot, becamePages: [], became: [] }, [{ ...idea, title: 'Made-up new name' }])).toMatchObject({ stops: [{ label: 'Made-up new name' }, { me: true }] }));
   it('archived in the middle: a plain name; binned: "Gone"', () => {
     const last = { ...video, becamePages: [], became: [] };
     const put = [idea, { ...shoot, archived: T(5) }, last];
-    expect(trailOf(last, put).stops.map((s) => [s.label, s.live])).toEqual([['noise:MCHN', true], ['Shoot', false], ['Video', true]]);
+    expect(trailOf(last, put).stops.map((s) => [s.label, s.live])).toEqual([['noise:MCHN', true], ['Shoot', false], ['Post', false], ['Video', true]]);
     expect(trailOf(last, [idea, last]).stops.map((s) => s.label)).toEqual(['Gone', 'Video']); // its parent binned
     expect(trailOf(idea, [idea]).stops.map((s) => [s.label, s.live])).toEqual([['noise:MCHN', true], ['Shoot', false]]); // its child binned: named by its phase
     expect(trailOf({ ...idea, became: [] }, []).stops.map((s) => s.label)).toEqual(['noise:MCHN', 'Gone']); // no phase to name it by

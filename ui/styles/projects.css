@@ -5,13 +5,14 @@
    wall is its own light color (--project-wall, ui/pages/projects.js); the band at the top stays faux white. */
 .folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 14px; margin: 0 var(--gut); padding-top: 22px; align-items: start; }
 .folders:has(.folder:not(.folder-new)) { align-items: stretch; }
+.all-projects { margin: 14px var(--gut) 0; }
 html.phone .folders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 10px; padding-top: 18px; }
 .folder { position: relative; display: block; min-height: 120px; padding: 16px 14px 12px; border: 1px solid var(--ink); border-radius: 0 10px 10px 10px; background: var(--folder, var(--white)); color: var(--ink); text-align: left; }
 .folder::before { content: ""; position: absolute; left: -1px; top: -19px; width: 92px; height: 18px; border: 1px solid var(--ink); border-bottom: 0; border-radius: 7px 9px 0 0; background: inherit; }
 /* The words, set like a label on a real folder (Starky, 2026-12-13): "Project" sits small on the tab, the name is the
    one loud thing, the stage is a quiet line under it, and the count rests on a hairline at the foot. Rows of folders
    keep a clear gap so one folder's tab never touches the folder above. */
-.folder-cap { position: absolute; left: 11px; top: -14px; z-index: 1; margin: 0; font: 700 calc(9.5px + var(--plus) / 2)/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; opacity: .75; pointer-events: none; }
+.folder-cap { position: absolute; left: 11px; top: -14px; z-index: 1; margin: 0; font: 700 calc(9.5px + var(--plus) / 2)/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; opacity: .92; pointer-events: none; }
 .folder-name { margin: 0; font: 800 calc(24px + var(--plus))/1.08 var(--sans); letter-spacing: -.015em; overflow-wrap: break-word; text-wrap: balance; }
 .folder-name .card-open { -webkit-line-clamp: 2; }
 .folder-words { margin: 8px 0 0; font: 400 calc(14.5px + var(--plus))/1.4 var(--sans); opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -73,3 +74,5 @@ html[data-project] .view.wall, html.phone[data-project] main { background: var(-
 .set-acts > .b-second { flex: 1 1 160px; }
 html.phone .project-back { align-items: end; padding: 0; }
 html.phone .project-back .project-set { width: 100%; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: calc(16px + var(--safe-bottom)); }
+/* Among a search's cards a folder leaves room for its tab, so it never covers the card above. */
+.card-col .folder { margin-top: 24px; }

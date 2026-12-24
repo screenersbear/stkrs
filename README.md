@@ -2,71 +2,71 @@
 
 (Its first name was Bandwagon; since 2 December 2026 it is STKRS everywhere.)
 
-One place for loose thoughts. Every scrap is a dot (a line, points, a checklist, a page) and can grow into a full page. It sorts
+One place for loose thoughts. Every note is a dot (a line, points, a checklist, a page) and can grow into a full page. It sorts
 itself onto a shelf, remembers what it turned into (a shoot, a video, a newsletter, a client job), and gets checked off
 once it has moved on. It replaces Google Keep and OneNote for loose ideas.
 
 - **The dots.** The color is the shelf (Clients & calls crimson, Shoots & looks tangerine, Video cobalt, Writing green,
   Apps ink, Lists & errands mango, Ideas teal). The cut is the kind: a line is a full dot, points a ring with a dot in it,
-  a checklist a half dot, a page a thick ring. A pinned scrap has one ink hairline through it. The shelf's name is always written beside it too.
+  a checklist a half dot, a page a thick ring. A pinned note has one ink hairline through it. The shelf's name is always written beside it too.
 - **The wall.** On top, one ring per shelf, each filled to a set level in a wave, for the look (press one to
   see only that shelf). Then the green jot bar ("What's loose?", Return keeps it and sorts it; turn on Checklist beside it
   and every line, the first too, gets a ring and becomes a thing to tick (Backspace never takes a ring; on an empty line it goes back up), Command-Return keeps it; bullets make points),
-  then his projects as folders in their own row (New project always ends it), then "Loose · last 2 weeks" as whole
+  then his projects as folders in their own row (New project always ends it; with more than five, the four newest and a button for the rest), then "Loose · last 2 weeks" as whole
   cards washed in their shelf color (pinned first, then the most recently changed; the pin in each card's corner pins or unpins it without opening it), packed into columns like Keep,
-  then "Earlier" as one-line rows, and the key to the dots. A long checklist that is nearly done (10 or more items, 90%
+  then "Earlier" as one-line rows (by month once there are more than 24; the newest open), and the key to the dots. A long checklist that is nearly done (10 or more items, 90%
   ticked) is one line with a thin bar. Picking a shelf names it big above its notes, with All shelves to clear it.
   Nothing is dragged (Starky, 2026-12-08). A checklist ticks in the open note. On the Mac: the rings, the shelves and a halftone on the left (a shelf shows only its
-  cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green.
-- **Titles.** After the plus a popup asks for a title (his pick, 2026-12-07); Return with the box empty, No title or
-  Escape keep it without one. The title is kept in the header (`title:`, `ui/logic/titles.mjs`), his words stay below as
+  cards), the cards on the right with their number and day, and a note opens over them. Search matches sit on the green, archived notes under their own heading.
+- **Titles.** The green box asks for the title first, then the body; the title may stay empty. The title is kept in the header (`title:`, `ui/logic/titles.mjs`), his words stay below as
   he wrote them, and the open note has a box at the top to change it. Untitled notes are called by their first line.
-- **A page's log.** A new page is just writing (handoff 22): no log, no tabs, no update bar until the Update ring (always in its row) in its
-  row starts one, or it gets its first update (or a phase kept here). Then, beside a page's writing on the Mac (under it on the phone): dated updates, newest first, each with
+- **A page's log.** Every page has one (Starky, 2026-12-24: "Always"): beside its writing on the Mac, behind the Log tab on
+  the phone and in a notebook. Update in its row goes straight to it. Dated updates, newest first, each with
   words, photos and files (`ui/logic/page-log.mjs`, kept under `## Log` at the end of the page as `### 2026-12-07 09:12
   (-05:00)` headings, so any notes app reads it). Return keeps one, Shift-Return makes a new line; an update's words can
   be changed in place and Remove takes two presses. Page (turning a note into a page) writes "Started as a line" (or a checklist, points) and a picked phase writes "Next
   phase" (marked `· STKRS`, not counted). The card says "Page · 4 updates"; its small ring plus adds one from the wall.
 - **Take it to a new note or page** (handoff 24, `ui/logic/take.mjs`). Highlighted words in an open note or page show a
   small plus; it asks "Take this to a new" Note or Page and keeps a new one with those words where the old one lives
-  (same project, or the main wall). The old one keeps its words; nothing links them. The line after offers Open and Undo.
+  (same project, or the main wall). The old one keeps its words, and the new one has a small link back (`taken_from:`). The line after offers Open and Undo.
 - **Typing space first** (handoff 28, `ui/styles/typing.css`). On the Mac a page's buttons are small rings on its top
   line and the writing keeps a 720px line width; in a project's notebook the Pages list and the Stages column each hide
   with their own ring (kept per project). On the phone a page keeps only back, its name and Done while typing.
 - **Phone project updates** (handoff 27). Inside a project the phone's green box has Update after Checklist and Page:
   no title, Save keeps a project update in the stage he is on (a diamond in Stages). The Stages screen's bar opens it.
-- **Projects.** A project holds stickers that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it
+- **Projects.** A project holds notes that belong together (handoff 8A, `ui/logic/projects.mjs`). On the main wall it
   is a folder in the Projects row (handoff 9A), filled with a deeper step of its wall color: "Project", its name, its
-  description (or the start of its first note), "5 stickers · 2 pages" and, on the Mac, a dot per sticker; the most
-  recently changed project first. Its stickers leave the main wall and keep their shelf, kind, pin and order. Opening
+  description (or the start of its first note), "5 notes · 2 pages" and, on the Mac, a dot per note; the most
+  recently changed project first. Its notes leave the main wall and keep their shelf, kind, pin and order. Opening
   it shows the same wall on the project's light color, with a back button, its name and its settings (name,
-  description, Mint, Butter, Mist, Peach or Lilac, and "Put its stickers back on the main wall"); the jot bar reads
+  description, Mint, Butter, Mist, Peach or Lilac, and Archive, Move and Delete project); the jot bar reads
   "Add to this project". Made by the ring plus at the end of the row (it asks for a name, then its stages, and
   opens the empty project), or from a note or page by its Project ring (handoff 22; where Move was since handoff 23, Move is under More): the popup asks for the project's name first, then it makes the project, writes "Made into a project" in a page's
   log, and opens it, with Undo. The note stays where it was (handoff 26): the project starts with a luggage tag, "Where it
   started", that opens it (`started_from:` / `started_name:`), and the note says "Became a project" (`became_project:`).
   Projects made the older way (the note moved in, a row "<name> · now its own project" left behind) are turned into
   this by `node bin/where-it-started.mjs [--notes ~/Documents/STKRS] [--yes]`. In the files: the project is its own note file
-  (`kind: project`, its title the name, its words the description, `wall_color:`), and each sticker in it says
+  (`kind: project`, its title the name, its words the description, `wall_color:`), and each note in it says
   `project: <its id>`. A note whose project is gone shows on the main wall again.
   A project can sit inside another (`ui/logic/nest.mjs`), as deep as he likes: its folder shows on that project's wall,
   its own file has the same `project:` line, and Back goes up one.
-- **The notebook.** Inside a project, the Wall / Notebook switch at the top shows it as stickers or as a notebook: its
-  pinned pages first under "Pinned", then its pages (words, updates, date), then the stickers that are not pages yet. Each project remembers its view. On
+- **The notebook.** Inside a project, the Wall / Notebook switch at the top shows it as a wall or as a notebook: its
+  pinned pages first under "Pinned", then its pages (words, updates, date), then the notes that are not pages yet. Each project remembers its view. On
   the Mac the page opens beside the list and New page starts one; on the phone the jot bar starts a page.
 - **Stages.** A project's stages are named places, planned when it starts ("Name its stages": one, all, or Skip) or added
   later (item 29). What is added lands in the stage he is on and stays there until it is moved, so he can go back and
   forth without anything changing. The stage line in the project's head shows "Stage 2 of 4", its name and a dot per
   stage; the Stages panel (the Mac: down the right; the phone: the Stages tab) is a switch between them, with Rename,
   Delete and New stage, over the log of the stage he is on; All stages shows the whole project in one run. Which stage
-  he is on is kept per device. A page keeps its own log. Archive project, in its settings, puts it away whole, with Undo.
+  he is on is kept per device. A page keeps its own log. Archive project, in its settings, puts it away whole, with Undo, and offers the
+  note it started from too.
 - **The shelf at the top** of an open note is a button: it opens Move, the shelves to put the note on.
-- **A scrap.** One quiet line at the top: a small dot (press it to change the kind) and what it is, where it came
-  from and when. "Next phase" folded to one small line that opens a path of rings. Picking one asks: Keep it here (the
+- **An open note.** One quiet line at the top: a small dot (press it to change the kind) and what it is, where it came
+  from and when. "Next phase" folded to one small line that opens a path of rings. Picking one asks, on small notes and pages alike (Starky, 2026-12-24: "Offer both on every page"): Keep it here (the
   idea stays one piece; a small note becomes a page in place and its log reads in parts, one per phase) or Give the
-  shoot its own page (a page of its own joined to this one). A page
-  shows its path as one line of dots instead: the pages of its thread, this page, and the "Next phase" ring; the log shows the whole thread, and in a project the new page offers
-  to start a stage of that name), the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
+  shoot its own page (a page of its own joined to this one). In a project with a stage of that name STKRS offers to move the
+  page there; a page of its own may also start that stage. A page shows its path as one line of dots instead: the pages
+  of its thread, this page, and the "Next phase" ring; the log shows the whole thread. Then the words (a checklist's items are dots to tick, the done ones folded under them), and the ring
   buttons: Pin, Page (turns the note into a page where it is; none on a page), Attach, Move, Archive (Restore when archived), Bin (press twice). There is no
   Done button since 2026-12-07: Archive is the one way to close.
 - **Photos and files.** The paperclip on the jot bar, or Attach in an open note, adds a photo or any file (20 MB at
@@ -79,7 +79,7 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   "Where did it go?" (one line, written to `filed_note:`) and "Add a file" (kept like any attachment, `files:`). The
   open note shows the answer under "Where it went", with an old note's `became_note:` (the retired "Where is it now?"
   box) as written. Notes checked off with the old Done button (`moved_on:`) count as archived. Options shows how many
-  are put away and opens the archive on the wall, until Back to the wall. Restore brings any of them back.
+  are in the archive and opens it on the wall, until Back to the wall. Restore brings any of them back.
 - **The Bin** (2026-12-24, `ui/logic/bin.mjs`). A delete takes the note off the wall with a `binned:` line in its own file; the
   line at the bottom has Undo, and the Bin in Options puts it back for 30 days. Then it goes for good.
 - **Words are never lost** (2026-12-24). The green box's draft keeps every letter and picked files; a title too long goes on in
@@ -91,12 +91,18 @@ once it has moved on. It replaces Google Keep and OneNote for loose ideas.
   Just the log; a note with no log goes straight to how. Then PDF, Card (a picture, a set of them when it doesn't fit)
   or Link (the note packed into the address of `read.html`, a read-only copy). The log is headed LOG in the PDF and
   "Log" on the cards; a file named for just the log ends in "log" (`ui/logic/share-note.mjs`, `share-html.mjs`).
-- **Routes.** Each shelf's archived dots (with the ones checked off before), one line from each shelf to each ring its notes went to, and the latest few.
-- **Sorting.** Plain word rules (`ui/logic/sort.mjs`), no AI. A shelf picked by you or by Mother is never moved again.
+- **Routes.** Each shelf's archived dots (with the ones checked off before), one line from each shelf to each ring its notes went to, and the latest few. Archived projects have a row of their own.
+- **Sorting.** Plain word rules (`ui/logic/sort.mjs`, the words in English and Spanish in `ui/logic/shelf-words.mjs`), no
+  AI. The title and the first line count double. A shelf picked by you or by Mother is never moved again, and a word in two
+  or more notes you moved to one shelf (and in none you moved elsewhere) counts for that shelf from then on.
+- **The weekly review** (`ui/logic/review.mjs`). Once a week, and in Options: notes untouched for two weeks and projects
+  untouched for a month, the twenty oldest at a time, one by one or in a list.
+- **Finding.** Search takes in the wall, every project and the archive, and says where each note is. The first 60 show,
+  the rest behind Show more.
 
 ## Where the notes live (and where they never go)
 
-Every scrap is a plain markdown file in `~/Documents/STKRS/stkrs/scraps/`, the `stkrs` folder of his **private** sync
+Every note is a plain markdown file in `~/Documents/STKRS/stkrs/scraps/`, the `stkrs` folder of his **private** sync
 repo `screenersbear/rounds-data` (one repo for all his apps' syncing, Starky 2026-12-03). This repo (`stkrs`) is public and holds **code only**. No note is ever
 committed here, and the reference pictures stay in Drive. How the phone and the Mac stay in step: [docs/SYNC.md](docs/SYNC.md).
 
@@ -109,7 +115,7 @@ and never changes, even when its words do. Nothing in the folder belongs to any 
 
 Double-click `Setup.command` once. It:
 
-1. Makes `~/Documents/STKRS` a private copy of the `stkrs` folder of `rounds-data` (any scraps already there are copied in,
+1. Makes `~/Documents/STKRS` a private copy of the `stkrs` folder of `rounds-data` (any notes already there are copied in,
    and an older notes folder is kept beside it untouched).
 2. Copies the engine and the screens to `~/Library/Application Support/stkrs/app` (moving any folders still under the first name, Bandwagon).
 3. Builds `/Applications/STKRS.app` (and takes away the old `Bandwagon.app`), only when the Swift shell changed, signed with this Mac's own certificate.

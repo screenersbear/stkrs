@@ -32,7 +32,7 @@ async function qrSvg(link) {
 export async function openSettings(ctx) {
   const mac = ctx.mode !== 'phone';
   const hello = mac ? await ctx.store.hello() : {};
-  const state = { folder: hello.folder ?? '', mother: !!hello.mother, line: ctx.store.status(), pairLink: '', pairError: '', qr: '' };
+  const state = { machine: hello.machine ?? 'mac', folder: hello.folder ?? '', mother: !!hello.mother, line: ctx.store.status(), pairLink: '', pairError: '', qr: '' };
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const { settingsPart } = await import('./review.js'); // the weekly review's part, loaded with Options
   const review = () => settingsPart(ctx.scraps());
@@ -60,7 +60,7 @@ export async function openSettings(ctx) {
       if (!found) return toast('That is not a STKRS link. Copy it again from your Mac.', true);
       saveConfig(found);
       paint();
-      toast('Paired. Your scraps go to your Mac from now on.');
+      toast('Paired. Your notes go to your Mac from now on.');
       ctx.store.lookNow();
     }
   });
@@ -83,7 +83,7 @@ export async function openSettings(ctx) {
       return;
     }
     if (act === 'sync') { toast('Syncing…'); await ctx.store.lookNow(); paint(); return toast(ctx.store.status()); }
-    if (act === 'forget') { forgetConfig(); paint(); return toast('Unpaired. Scraps stay on this phone until you pair it again.'); }
+    if (act === 'forget') { forgetConfig(); paint(); return toast('Unpaired. Notes stay on this device until you pair it again.'); }
   });
   return sheet;
 }

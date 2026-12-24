@@ -105,7 +105,7 @@ test('the card update line shows all its words and stays through a redraw', asyn
   await expect(page.locator('.sheet .log-entry:not(.app) .log-text').first()).toHaveValue(/nailed it twice$/);
 });
 
-test('Page starts the log with what the note was; then a phase offers only its own page, and Cancel marks nothing', async ({ page }) => {
+test('Page starts the log with what the note was; then a phase offers to stay or its own page, and Cancel marks nothing', async ({ page }) => {
   await page.goto('/');
   await started(page);
   await jot(page, 'Made-up mood board idea');
@@ -122,9 +122,9 @@ test('Page starts the log with what the note was; then a phase offers only its o
   await expect(page.locator('.sheet .page-log > .sh')).toHaveText('Log · 0 updates');
   await page.locator('.sheet [data-act="phase"]').click(); // Next phase is folded to one line until pressed
   await page.locator('.sheet [data-became="newsletter"]').click();
-  // Now a page: a phase offers only its own new page (handoff 25), and Cancel leaves it unmarked.
-  await expect(page.locator('.sheet .phase-ask-words')).toHaveText('A separate new page for the newsletter, joined to this one.');
-  await expect(page.locator('.sheet [data-phase-keep]')).toHaveCount(0);
+  // A page is offered both (Starky, 2026-12-24), and Cancel leaves it unmarked.
+  await expect(page.locator('.sheet .phase-ask-words')).toContainText('Keep it in this page?');
+  await expect(page.locator('.sheet .phase-choices button')).toHaveText(['Keep it here', 'Give the newsletter its own page', 'Cancel']);
   await page.locator('.sheet [data-phase-cancel]').click();
   await expect(page.locator('.sheet .phase-ask')).toHaveCount(0);
   await expect(page.locator('.sheet .trail .tstop.now')).toHaveCount(0);

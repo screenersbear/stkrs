@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { load } from 'js-yaml';
 import { MOST, fileNameFor, pathFor, pathInUrl, renamesFor, wordsForName } from '../../ui/logic/file-names.mjs';
 import { KINDS, idOfPath, readScrap, tidy, unquoted, writeScrap, yamlValue } from '../../ui/logic/scrap-format.mjs';
-import { wordsForKind } from '../../ui/logic/words.mjs';
+import { wordsForKind } from '../../ui/logic/change-kind.mjs';
 
 const ID = '20261205-100002-abcd';
 const frontOf = (text) => load(/^---\n([\s\S]*?)\n---\n/.exec(text)[1]);
@@ -12,6 +12,7 @@ const frontOf = (text) => load(/^---\n([\s\S]*?)\n---\n/.exec(text)[1]);
 describe('file names he can read', () => {
   it('the first words, then the id', () => {
     expect(fileNameFor({ id: ID, text: 'Summoning sickness\n- an app' })).toBe(`Summoning sickness ${ID}.md`);
+    expect(fileNameFor({ id: ID, title: 'Invoice for Kettle', text: '1850, net 30' })).toBe(`Invoice for Kettle ${ID}.md`); // his title first (2026-12-24)
     expect(pathFor({ id: ID, text: '# Manifesto\nwords' })).toBe(`stkrs/scraps/Manifesto ${ID}.md`);
     expect(fileNameFor({ id: ID, text: '- [ ] milk\n- [ ] eggs' })).toBe(`milk ${ID}.md`);
   });

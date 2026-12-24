@@ -108,36 +108,36 @@ describe('deleting a project with projects in it', () => {
     expect(scatter(undefined, studio.id, NOW)).toEqual([]);
   });
   it('says what is inside', () => {
-    expect(insideWords([n1])).toBe('1 sticker');
-    expect(insideWords([n1, n2, pier])).toBe('2 stickers and 1 project');
+    expect(insideWords([n1])).toBe('1 note');
+    expect(insideWords([n1, n2, pier])).toBe('2 notes and 1 project');
     expect(insideWords([pier, zine])).toBe('2 projects');
     expect(insideWords([])).toBe('');
     expect(insideWords(undefined)).toBe('');
   });
   it('asks with the counts: what is right in it to keep, everything to delete', () => {
     const asked = deleteAsk(studio, ALL);
-    expect(asked.picks.map((p) => p.label)).toEqual(['Keep its 1 sticker and 1 project', 'Delete its 3 stickers and 2 projects too']);
+    expect(asked.picks.map((p) => p.label)).toEqual(['Keep its 1 note and 1 project', 'Delete its 3 notes and 2 projects too']);
     expect(asked.picks[0].words).toBe('They go back on the main wall, as they are.');
     const inner = deleteAsk(shoots, ALL);
-    expect(inner.picks[0]).toEqual({ id: 'keep', label: 'Keep its 1 sticker and 1 project', words: 'They go up into Studio, as they are.' });
+    expect(inner.picks[0]).toEqual({ id: 'keep', label: 'Keep its 1 note and 1 project', words: 'They go up into Studio, as they are.' });
     const only = deleteAsk(shoots, [studio, shoots, pier]);
     expect(only.picks.map((p) => p.label)).toEqual(['Keep its project', 'Delete its project too']);
     expect(only.picks[0].words).toBe('It goes up into Studio, as it is.');
     expect(deleteAsk(zine, ALL).yes).toBe('Delete project');
   });
   it('asks once more with everything counted', () => {
-    expect(deleteAllAsk(studio, ALL)).toMatchObject({ title: 'Delete all 3 stickers and 2 projects too?', yes: 'Delete all 5' });
+    expect(deleteAllAsk(studio, ALL)).toMatchObject({ title: 'Delete all 3 notes and 2 projects too?', yes: 'Delete all 5' });
     expect(deleteAllAsk(shoots, [studio, shoots, pier])).toMatchObject({ title: 'Delete its project too?', yes: 'Delete it' });
   });
 });
 
 describe('drawn', () => {
   it('the folder and the held folder count the projects on its wall, not archived ones', () => {
-    expect(folderCount([n1], 2)).toBe('1 sticker · 2\u00a0projects');
-    expect(projectCardHtml(studio, ALL)).toContain('<span>1 sticker · 1\u00a0project</span>');
-    expect(projectCardHtml(studio, ALL)).toContain('aria-label="Project: Studio, 1 sticker · 1\u00a0project"');
+    expect(folderCount([n1], 2)).toBe('1 note · 2\u00a0projects');
+    expect(projectCardHtml(studio, ALL)).toContain('<span>1 note · 1\u00a0project</span>');
+    expect(projectCardHtml(studio, ALL)).toContain('aria-label="Project: Studio, 1 note · 1\u00a0project"');
     const put = [studio, { ...shoots, archived: NOW }, n1];
-    expect(projectCardHtml(studio, put)).toContain('<span>1 sticker</span>');
+    expect(projectCardHtml(studio, put)).toContain('<span>1 note</span>');
     expect(holdMenuHtml(studio, ALL)).toContain('1 on its wall · 1 project<');
     expect(holdMenuHtml(studio, [...ALL, project('more', 'More', 'stud')])).toContain('1 on its wall · 2 projects<');
     expect(holdMenuHtml(studio, put)).toContain('1 on its wall<');
@@ -155,7 +155,7 @@ describe('drawn', () => {
     expect(html).toContain('<span>Pier <span class="dim">in Shoots</span></span>');
     expect(html).toContain('<span>Studio</span>');
   });
-  it("a project's wall: its projects as folders over its stickers, only those right inside", () => {
+  it("a project's wall: its projects as folders over its notes, only those right inside", () => {
     const html = wallHtml([n1], { project: studio, all: ALL, now: Date.parse(NOW) });
     expect(html.match(/class="card folder"/g)).toHaveLength(1);
     expect(html).toContain('>Shoots</button>');
@@ -171,7 +171,7 @@ describe('drawn', () => {
   });
   it('projects in it but no stickers: it does not say it is empty', () => {
     const html = wallHtml([], { project: studio, all: [studio, shoots] });
-    expect(html).toContain('No stickers here yet. Type above to add one.');
+    expect(html).toContain('No notes here yet. Type above to add one.');
     expect(html).not.toContain('Nothing in this project yet.');
     expect(wallHtml([], { project: studio, all: [studio, { ...shoots, archived: NOW }] })).toContain('Type above to add to it, or use Move in a note.');
   });

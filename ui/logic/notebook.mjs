@@ -6,11 +6,11 @@
 import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { onWall } from './scrap-format.mjs';
-import { shownTitle } from './words.mjs';
+import { rowName } from './words.mjs';
 import { updateCount, wordsOfPage } from './page-log.mjs';
 import { byNewest } from './wall-sections.mjs';
 import { shortDate } from './row-html.mjs';
-import { projectWallOf } from './projects.mjs';
+import { nameOf, projectWallOf, subProjectsOf } from './projects.mjs';
 import { tagHtml } from './stage-html.mjs';
 import { dayOf } from './stages.mjs';
 
@@ -57,6 +57,16 @@ export function toggledSidebar(saved, which) {
   return Object.keys(now).filter((k) => now[k]).join(' ');
 }
 
+// A sidebar ring pressed. Asking for Stages where the window has no room for them beside the Pages list puts the list away
+// instead (2026-12-24: at 1100 wide the ring did nothing). showing: { pages, stages }, what he sees now. Gives { saved,
+// room }: room false when even that is not enough.
+export function pressedSidebar(saved, which, showing, width, sideHidden = false) {
+  if (which !== 'stages' || showing?.stages) return { saved: toggledSidebar(saved, which), room: true };
+  const now = sidebarsOf(saved);
+  if (!stagesFit(width, sideHidden, now.pages)) now.pages = true;
+  return { saved: now.pages ? 'pages' : '', room: stagesFit(width, sideHidden, now.pages) };
+}
+
 // The view he left a project in, read from where the page keeps it per device ('wall' unless it is 'notebook').
 export const viewKey = (id) => `stkrs-project-view-${id}`;
 export const viewOf = (saved) => (saved === 'notebook' ? 'notebook' : 'wall');
@@ -71,10 +81,11 @@ export function viewSwitchHtml(view, { log = false } = {}) {
 }
 
 // The list: (on the Mac) a New page row on top, the pages, then the stickers. open: the page shown beside it now.
-// dock: a page opens beside it, so the list has its ring to hide it (handoff 28).
-export function notebookHtml(scraps, id, { open, mac = false, dock = false } = {}) {
+// dock: a page opens beside it, so the list has its ring to hide it (handoff 28). scraps: the ones to list; all: every
+// note, to find where the project started.
+export function notebookHtml(scraps, id, { open, mac = false, dock = false, all = scraps } = {}) {
   const { pinned, pages, stickers } = notebookOf(scraps, id);
-  const title = (s) => esc(shownTitle({ ...s, text: wordsOfPage(s.text) }) || 'Empty page'); // a page's writing, never its log
+  const title = (s) => esc(rowName({ ...s, text: wordsOfPage(s.text) }) || 'Empty page'); // a page's writing, never its log
   const link = (s) => `<li><button type="button" class="nb-sticker nb-link" data-open="${esc(s.id)}"><span>${title(s)}</span><span class="nb-meta">Open</span></button></li>`;
   const page = (s) => (s.nowProject ? link(s) : `<li><button type="button" class="nb-page${s.id === open ? ' open' : ''}" data-open="${esc(s.id)}"${s.id === open ? ' aria-current="true"' : ''}><b>${title(s)}</b><span class="nb-meta">${esc(pageMeta(s))}</span></button></li>`);
   const sticker = (s) => `<li><button type="button" class="nb-sticker" data-open="${esc(s.id)}"><span>${title(s)}</span><span class="nb-meta">${esc(shortDate(s))}</span></button></li>`;
@@ -83,9 +94,12 @@ export function notebookHtml(scraps, id, { open, mac = false, dock = false } = {
   const start = mac ? 'Press New page to start one' : 'Type above to start one';
   const list = (some) => `<ul class="nb-list">${some.map(page).join('')}</ul>`;
   const pinnedPart = pinned.length ? `<h3 class="sh">Pinned</h3>${list(pinned)}` : '';
-  const pagesPart = pages.length ? `<h3 class="sh">Pages</h3>${list(pages)}` : pinned.length ? '' : `<h3 class="sh">Pages</h3><p class="nb-empty">No pages yet. ${start}, or open a sticker and press Page.</p>`;
-  const stickersPart = stickers.length ? `<h3 class="sh">Stickers · not pages yet</h3><ul class="nb-list">${stickers.map(sticker).join('')}</ul>` : '';
-  return `<nav class="nb-index" aria-label="The project's pages">${hide}${startedHtml(scraps?.find((p) => p.id === id), scraps)}${add}${pinnedPart}${pagesPart}${stickersPart}</nav>`;
+  const pagesPart = pages.length ? `<h3 class="sh">Pages</h3>${list(pages)}` : pinned.length ? '' : `<h3 class="sh">Pages</h3><p class="nb-empty">No pages yet. ${start}, or open a note and press Page.</p>`;
+  const stickersPart = stickers.length ? `<h3 class="sh">Notes · not pages yet</h3><ul class="nb-list">${stickers.map(sticker).join('')}</ul>` : '';
+  // The projects inside it (2026-12-24: only its wall showed them).
+  const inside = subProjectsOf(all, id).filter(onWall);
+  const insidePart = inside.length ? `<h3 class="sh">Projects inside</h3><ul class="nb-list">${inside.map((p) => `<li><button type="button" class="nb-sticker nb-link" data-open="${esc(p.id)}"><span>${esc(nameOf(p))}</span><span class="nb-meta">Open</span></button></li>`).join('')}</ul>` : '';
+  return `<nav class="nb-index" aria-label="The project's pages">${hide}${startedHtml(all?.find((p) => p.id === id), all)}${add}${pinnedPart}${pagesPart}${stickersPart}${insidePart}</nav>`;
 }
 
 // Where it started (handoff 26, a luggage tag since 29): a project made from a note links back to it; the note links on.
@@ -93,7 +107,7 @@ const byId = (scraps, id) => (id ? (scraps ?? []).find((s) => s.id === id) : und
 export function startedOf(project, scraps) {
   if (!project?.startedFrom) return null;
   const note = byId(scraps, project.startedFrom);
-  return { id: project.startedFrom, name: note ? shownTitle({ ...note, text: wordsOfPage(note.text) }) || 'Empty page' : project.startedName || 'a note', link: !!note && onWall(note) };
+  return { id: project.startedFrom, name: note ? rowName({ ...note, text: wordsOfPage(note.text) }) || 'Empty page' : project.startedName || 'a note', link: !!note && onWall(note) };
 }
 const KIND = { page: 'Page', list: 'Checklist', points: 'Points' };
 export function startedHtml(project, scraps) {
@@ -101,14 +115,11 @@ export function startedHtml(project, scraps) {
   if (!s) return '';
   const note = byId(scraps, s.id);
   const inside = byId(scraps, note?.project);
-  const meta = note ? `${KIND[note.kind] ?? 'Note'} · ${inside ? `in ${inside.title || 'a project'}` : 'on the main wall'} · ${dayOf(note.made)}` : '';
+  const meta = note ? `${KIND[note.kind] ?? 'Note'} · ${!onWall(note) ? 'in the archive' : inside ? `in ${inside.title || 'a project'}` : 'on the main wall'} · ${dayOf(note.made)}` : '';
   return tagHtml({ caption: 'Where it started', name: s.name, meta, attrs: s.link ? `data-open="${esc(s.id)}"` : '', kind: 'started' });
 }
-export function becameProjectOf(note, scraps) {
-  const p = byId(scraps, note?.becameProject);
-  return p?.kind === 'project' ? p : null;
-}
+// Every project made from the note, oldest first (2026-12-24: a second one hid the link to the first).
+export const becameProjectsOf = (note, scraps) => (note ? (scraps ?? []).filter((p) => p.kind === 'project' && (p.id === note.becameProject || p.startedFrom === note.id)).sort((a, b) => a.made.localeCompare(b.made)) : []);
 export function becameProjectHtml(note, scraps) {
-  const p = becameProjectOf(note, scraps);
-  return p ? tagHtml({ caption: 'Became a project', name: p.title || 'A project', meta: `Project · since ${dayOf(p.made)}`, attrs: 'data-act="to-project"', kind: 'became-project' }) : '';
+  return becameProjectsOf(note, scraps).map((p) => tagHtml({ caption: 'Became a project', name: p.title || 'A project', meta: `Project · since ${dayOf(p.made)}`, attrs: `data-act="to-project" data-to="${esc(p.id)}"`, kind: 'became-project' })).join('');
 }

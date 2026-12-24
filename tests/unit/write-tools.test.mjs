@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TOOLS, applyTool } from '../../ui/logic/write-tools.mjs';
+import { TOOLS, applyTool, toolKey } from '../../ui/logic/write-tools.mjs';
 
 const run = (tool, marked) => {
   // marked: the text with { and } where the choice starts and ends (or one | for a cursor).
@@ -57,5 +57,21 @@ describe('the writing tools', () => {
     expect(applyTool('bold', 'abc', -5, 99)).toEqual({ value: '**abc**', start: 2, end: 5 });
     expect(applyTool('bold', 'abc', 2, 1)).toEqual({ value: 'ab****c', start: 4, end: 4 });
     expect(applyTool('bullet', undefined, 'x', 'y')).toEqual({ value: '- ', start: 2, end: 2 });
+  });
+});
+
+describe('toolKey', () => {
+  it('Command or Control with Shift: H, 7 and L', () => {
+    expect(toolKey({ code: 'KeyH', metaKey: true, shiftKey: true })).toBe('heading');
+    expect(toolKey({ code: 'Digit7', ctrlKey: true, shiftKey: true })).toBe('bullet');
+    expect(toolKey({ code: 'KeyL', metaKey: true, shiftKey: true })).toBe('checkbox');
+  });
+  it('nothing for another key, or without all of them', () => {
+    expect(toolKey({ code: 'KeyH', metaKey: true })).toBe('');
+    expect(toolKey({ code: 'KeyH', shiftKey: true })).toBe('');
+    expect(toolKey({ code: 'KeyH', metaKey: true, shiftKey: true, altKey: true })).toBe('');
+    expect(toolKey({ code: 'KeyQ', metaKey: true, shiftKey: true })).toBe('');
+    expect(toolKey({ metaKey: true, shiftKey: true })).toBe('');
+    expect(toolKey()).toBe('');
   });
 });

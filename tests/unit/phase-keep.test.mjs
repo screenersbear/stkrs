@@ -1,9 +1,10 @@
 // KEEP IT HERE (handoff 20): a Next phase keeps the idea in one note. A small note becomes a page in place, its log
 // gains a dated part per phase, the card says what it is now, and taking a phase off folds its part back. Made-up
 // notes only.
+import './_clock.mjs';
 import { describe, expect, it } from 'vitest';
-import { keepHere, keptHere, phaseParts, phasesNow, takeOff } from '../../ui/logic/thread.mjs';
-import { phaseLogHtml } from '../../ui/logic/thread-html.mjs';
+import { keepHere, keptHere, phaseParts, phasesNow, takeOff, withPhaseLines } from '../../ui/logic/thread.mjs';
+import { phaseLogHtml, threadLogHtml } from '../../ui/logic/thread-html.mjs';
 import { addUpdate, entriesOf, updateCount, wordsOfPage } from '../../ui/logic/page-log.mjs';
 import { footOf, cardHtml } from '../../ui/logic/card-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -156,4 +157,35 @@ describe('phaseLogHtml', () => {
     expect(html).not.toContain('Nothing in this part yet.');
   });
   it('nothing kept here: nothing drawn', () => expect(phaseLogHtml(line, [line])).toBe(''));
+});
+
+describe('withPhaseLines: an update lands in the phase it is written in (2026-12-24)', () => {
+  const at = (d) => new Date(Date.UTC(2026, 11, d, 9));
+  const old = tidy({ id: '20261201-090000-mark', kind: 'page', made: at(1).toISOString(), changed: at(5).toISOString(), became: ['newsletter', 'post'], text: addUpdate('Words', { words: 'before' }, at(2), 0) });
+  it('a phase with no line gets one first, once', () => {
+    const ready = withPhaseLines(old, [old], at(9), 0);
+    expect(entriesOf(ready.text).map((e) => e.text)).toEqual(['Next phase: a post', 'Next phase: a newsletter', 'before']);
+    expect(withPhaseLines(ready, [ready], at(10), 0)).toBe(ready);
+    const written = { ...ready, text: addUpdate(ready.text, { words: 'now' }, at(9), 0) };
+    const [now, , first] = phaseParts(written, [written]);
+    expect(now.entries.map((x) => x.e.text)).toEqual(['now']);
+    expect(first.entries.map((x) => x.e.text)).toEqual(['before']);
+  });
+  it('nothing missing, not a page, or nothing: as it was', () => {
+    const plain = { ...old, became: [] };
+    expect(withPhaseLines(plain, [plain], at(9), 0)).toBe(plain);
+    const note = { ...old, kind: 'note' };
+    expect(withPhaseLines(note, [note], at(9), 0)).toBe(note);
+    expect(withPhaseLines(undefined, [], at(9), 0)).toBe(undefined);
+  });
+});
+
+it('a page in a thread shows the phases kept in it, in its part of the log', () => {
+  const at = (d) => new Date(Date.UTC(2026, 11, d, 9));
+  const first = tidy({ id: '20261201-090000-frst', kind: 'page', made: at(1).toISOString(), title: 'Noche', becamePages: ['20261202-090000-kid1'], became: ['shoot'], text: 'x' });
+  const kid = keepHere(tidy({ id: '20261202-090000-kid1', kind: 'page', made: at(2).toISOString(), title: 'Noche [shoot]', cameFrom: first.id, cameAs: 'shoot', text: 'y' }), 'video', { date: at(3), offset: 0 });
+  const log = threadLogHtml(kid, [first, kid]);
+  expect(log).toContain('Shoot · this page');
+  expect(log).toContain('<p class="pp-name">Video</p>');
+  expect(log.match(/class="log-add"/g)).toHaveLength(1);
 });

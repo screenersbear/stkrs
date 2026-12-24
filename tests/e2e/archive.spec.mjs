@@ -15,7 +15,7 @@ test('archive a note, find it in the archive from Options, and restore it', asyn
   await expect(card).toHaveCount(0);
 
   await page.locator('#settings-btn').click();
-  await expect(page.locator('.sheet')).toContainText('3 notes put away, kept in your files.'); // with the two made-up notes checked off before
+  await expect(page.locator('.sheet')).toContainText('3 notes in the archive, kept in your files.'); // with the two made-up notes checked off before
   await press(page, 'archive');
   await expect(page.locator('#view-wall .wall-note')).toContainText('The archive');
   await expect(page.locator('#view-wall .card')).toHaveCount(3);

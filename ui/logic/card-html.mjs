@@ -14,6 +14,7 @@ import { captionOf } from './captions.mjs';
 import { updateCount, wordsOfPage } from './page-log.mjs';
 import { cardLogButtonHtml } from './log-html.mjs';
 import { icon } from './icons.mjs';
+import { dayWords } from './day.mjs';
 
 export const MOST_ITEMS = 6; // a checklist or points show this many, then "and 9 more" (12 until 2026-12-06: long cards ran on)
 export const MOST_LINES = 5; // a page or a line shows this many lines of words
@@ -97,10 +98,9 @@ export function numbersOf(scraps) {
 }
 
 // The Mac's small mono label at a card's bottom right: "No. 004 · 5 Dec" (its number and the day it was made).
-export function labelOfCard(scrap, no) {
-  const t = Date.parse(scrap.made);
-  const day = Number.isNaN(t) ? '' : ` · ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
-  return `No. ${String(Math.max(0, Math.floor(Number(no) || 0))).padStart(3, '0')}${day}`;
+export function labelOfCard(scrap, no, now = Date.now()) {
+  const day = dayWords(scrap.made, { now });
+  return `No. ${String(Math.max(0, Math.floor(Number(no) || 0))).padStart(3, '0')}${day ? ` · ${day}` : ''}`;
 }
 
 // The foot: the grey words at the left, the Mac's label at the right. A foot with only the label is hidden on the phone.
@@ -125,10 +125,11 @@ export const cardPinHtml = (scrap, title) => `<button type="button" class="ring-
 // no: its running number (the Mac shows the label; the phone hides it, where it would wrap). query: search words.
 // grown: the id of the page this note grew, for the folded corner. thread: "became a shoot" / "from the idea" for a page
 // in a thread (handoff 12, ui/logic/thread.mjs threadFeet), added to its foot. phase: what it is now, kept here (20).
-export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = '', thread = '', phase = '' } = {}) {
-  const title = shownTitle(scrap) || 'Empty scrap';
+// where: the project it is in, on a search's cards. project: whether a project made from it is there.
+export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = '', thread = '', phase = '', where = '', project = !!scrap.becameProject } = {}) {
+  const title = shownTitle(scrap) || 'Empty note';
   const look = lookOfScrap(scrap);
-  const foot = [footOf(scrap, now, phase), thread, scrap.becameProject && 'became a project'].filter(Boolean).join(' · ');
+  const foot = [where, footOf(scrap, now, phase), thread, project && 'became a project'].filter(Boolean).join(' · ');
   const shelf = scrap.shelf || 'Ideas';
   const size = typeSizeOf(scrap); // a short plain note is set big (ui/logic/note-type.mjs)
   const sized = size ? ` data-want="${size}" data-size="${size}"` : '';
@@ -139,7 +140,7 @@ export function cardHtml(scrap, now = Date.now(), { no = 0, query = '', grown = 
   return `<article class="card" data-id="${esc(scrap.id)}" data-shelf="${esc(shelf)}" style="${cardStyle(scrap)}"${grew}${grown ? ' data-grown="true"' : ''}>`
     + `${grownMarkHtml(scrap, grown)}<p class="card-top">${dotSvg(look, 14)}<span>${esc(shelf)}</span>${hers ? '<span class="card-by">by Mother</span>' : ''}${cardPinHtml(scrap, title)}</p>`
     + `<h3 class="card-title"${sized}><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
-    + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no) : '')}${cardLogButtonHtml(scrap)}</article>`;
+    + `${cardFilesHtml(scrap, (name) => captionOf(scrap, name))}${contentsOf(scrap, query)}${footHtml(foot, no ? labelOfCard(scrap, no, now) : '')}${cardLogButtonHtml(scrap)}</article>`;
 }
 
 // How many columns of cards: 2 on a phone; on the Mac 3, more as the window widens (one per 260px), 2 when narrow.

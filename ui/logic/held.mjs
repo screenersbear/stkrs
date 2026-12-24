@@ -1,16 +1,17 @@
 // SAVES THAT HAVE NOT LANDED (2026-12-24: words typed in an open note were gone when the engine was away). Each is held
-// with the time of the copy it started from (`from`, ui/pages/open-copy.js) until the store has taken it. Pure;
-// ui/data/held-saves.js does the sending. A held list is { [id]: { scrap, from } }.
+// with the copy it started from (`base`, and its time, `from`: ui/pages/open-copy.js) until the store has taken it. Pure;
+// ui/data/held-saves.js does the sending. A held list is { [id]: { scrap, from, base } }.
 export const HELD_KEY = 'stkrs-held';
 
 // The list with this version of the note to send. One still waiting keeps the copy it all started from.
-export const holding = (held, scrap, from = '') => ({ ...held, [scrap.id]: { scrap, from: held[scrap.id]?.from ?? from } });
+export const holding = (held, scrap, from = '', base = null) => ({ ...held, [scrap.id]: { from, base, ...held[scrap.id], scrap } });
 
-// After `sent` was taken, as `saved`: gone from the list, or, written in meanwhile, still to send, starting from `saved`.
-export function landed(held, sent, saved) {
+// After `sent` was taken: gone from the list, or, written in meanwhile, still to send, starting from `sent` (the store may
+// have joined it with another device's version, which the words here do not have yet).
+export function landed(held, sent) {
   const { [sent.id]: now, ...rest } = held;
   if (!now || now.scrap === sent) return rest;
-  return { ...rest, [sent.id]: { scrap: now.scrap, from: saved.changed } };
+  return { ...rest, [sent.id]: { scrap: now.scrap, from: sent.changed, base: sent } };
 }
 export const without = (held, id) => { const { [id]: gone, ...rest } = held; return rest; };
 

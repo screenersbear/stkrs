@@ -4,9 +4,9 @@
 // is redrawn, the page column is kept, so the page being written stays as it is.
 // Typing space first (handoff 28): on the Mac the Pages list and the Stages column each hide with the small sidebar
 // ring at their top; hidden, the same ring waits at that end of the page's top line. Kept per project on this device.
-// ctx: { scraps, project, open (the page shown now), mac, dock (a page opens in the right column: not in the Small
+// ctx: { scraps (the ones to list), all (every note), project, open (the page shown now), mac, dock (a page opens in the right column: not in the Small
 // window), onOpen(id), onNewPage() }
-import { notebookHtml, sidebarsKey, sidebarsOf, stagesFit, toggledSidebar } from '../logic/notebook.mjs';
+import { notebookHtml, sidebarsKey, pressedSidebar, sidebarsOf, stagesFit } from '../logic/notebook.mjs';
 import { icon } from '../logic/icons.mjs';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
@@ -37,9 +37,11 @@ export function showSidebars(id, on) {
 
 // A sidebar ring pressed: that sidebar hides, or comes back.
 export function toggleSidebar(id, which) {
-  try { localStorage.setItem(sidebarsKey(id), toggledSidebar(saved(id), which)); } catch { /* only a convenience */ }
+  const got = pressedSidebar(saved(id), which, { stages: !root.hasAttribute('data-stages-off') }, innerWidth, root.hasAttribute('data-side-hidden'));
+  if (!got.room) return toast('No room for Stages here. Make the window wider, or hide the shelves.');
+  try { localStorage.setItem(sidebarsKey(id), got.saved); } catch { /* only a convenience */ }
   showSidebars(id, true);
-  dispatchEvent(new Event('resize')); // the open page's boxes fit the new width
+  return dispatchEvent(new Event('resize')); // the open page's boxes fit the new width
 }
 
 export function renderNotebook(el, ctx) {
@@ -51,7 +53,7 @@ export function renderNotebook(el, ctx) {
   }
   book.classList.toggle('mac', !!ctx.mac);
   book.classList.toggle('dock', !!ctx.dock);
-  book.querySelector('.nb-side').innerHTML = notebookHtml(ctx.scraps, ctx.project.id, { open: ctx.open, mac: ctx.mac, dock: ctx.mac && ctx.dock });
+  book.querySelector('.nb-side').innerHTML = notebookHtml(ctx.scraps, ctx.project.id, { open: ctx.open, mac: ctx.mac, dock: ctx.mac && ctx.dock, all: ctx.all });
   showSidebars(ctx.project.id, !!(ctx.mac && ctx.dock));
   el.onclick = (event) => {
     const side = event.target.closest('[data-side]');

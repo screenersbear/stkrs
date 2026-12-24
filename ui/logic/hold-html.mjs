@@ -12,6 +12,8 @@ import { onWall } from './scrap-format.mjs';
 import { isClosed } from './became.mjs';
 import { ownUpdates } from './bin.mjs';
 
+const KIND = { note: 'Note', points: 'Points', list: 'Checklist', page: 'Page' }; // what it says over the held card's name
+
 export const HOLD_MS = 500; // how long a press is held before the options open
 export const HOLD_SLOP = 10; // how far the finger may wander (px) before it counts as a scroll, not a hold
 const MOST_NAME = 60; // letters of the note's name at the top of its options
@@ -50,7 +52,7 @@ export function deleteAsk(scrap, scraps = []) {
     const inside = [...projectWallOf(scraps, scrap.id), ...subProjectsOf(scraps, scrap.id)];
     const n = inside.length;
     const up = parentsOf(scrap, scraps)[0];
-    const its = (list) => `its ${insideWords(list).replace(/^1 (?!.* and )/, '')}`; // "its sticker", "its 3 stickers"
+    const its = (list) => `its ${insideWords(list).replace(/^1 (?!.* and )/, '')}`; // "its note", "its 3 notes"
     const title = `Delete ${nameOf(scrap)}?`;
     if (!n) return { title, words: 'The folder goes to the Bin for 30 days, with its stages and its log. Nothing is in it.', yes: 'Delete project' };
     return { title, words: 'The folder goes to the Bin for 30 days, with its stages and its log. What happens to what is in it?', yes: '', picks: [
@@ -65,7 +67,7 @@ export function deleteAllAsk(project, scraps = []) {
   const inside = allInside(scraps, project?.id);
   const n = inside.length;
   const words = insideWords(inside);
-  return { title: n === 1 ? `Delete its ${words.slice(2)} too?` : `Delete all ${words || '0 stickers'} too?`,
+  return { title: n === 1 ? `Delete its ${words.slice(2)} too?` : `Delete all ${words || '0 notes'} too?`,
     words: `Every note and page in ${nameOf(project)} goes to the Bin with it. You can put them back for 30 days.`, yes: n === 1 ? 'Delete it' : `Delete all ${n}` };
 }
 
@@ -79,7 +81,7 @@ export function holdMenuHtml(scrap, scraps = []) {
   const subs = project ? subProjectsOf(scraps, scrap.id).filter(onWall).length : 0;
   const count = project ? `<p class="hold-count">${stickersOf(scraps, scrap.id).length} on its wall${subs ? ` · ${subs} project${subs === 1 ? '' : 's'}` : ''}</p>` : '';
   return `<div class="ask hold-menu" role="dialog" aria-modal="true" aria-labelledby="hold-title">`
-    + `<p class="ask-sh hold-cap">${project ? 'Project' : 'Sticker'}</p><h2 class="ask-title" id="hold-title">${esc(heldName(scrap))}</h2>${count}`
+    + `<p class="ask-sh hold-cap">${project ? 'Project' : KIND[scrap.kind]}</p><h2 class="ask-title" id="hold-title">${esc(heldName(scrap))}</h2>${count}`
     + `<h3 class="ask-sh" id="hold-colors">Color</h3><div class="swatches" role="group" aria-labelledby="hold-colors">${heldColors(scrap).map(swatch).join('')}</div>`
     + `<div class="hold-acts">${button('open', 'Open')}${project ? button('rename', 'Rename') : ''}${button('move', 'Move')}${pin}${put}${button('delete', 'Delete')}</div>`
     + '<div class="ask-buttons"><button type="button" class="b-second" data-hold="no">Not now</button></div></div>';

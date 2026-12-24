@@ -39,7 +39,7 @@ test('Start a project from a note; typing inside adds to it; the main wall shows
   await expect(card(page, 'Renew studio insurance')).toHaveCount(1);
   await expect(page.locator('#view-wall .card:not(.folder)', { hasText: 'What if the hub had a lounge' })).toHaveCount(0); // it left the main wall
   await expect(projectCard(page).locator('.folder-name')).toHaveText('What if the hub had a lounge where old ideas sit until they are ready');
-  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('1 sticker');
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('1 note');
   await projectCard(page).locator('.card-open').click();
   await expect(page.locator('#project-head')).toBeVisible();
   await expect(page.locator('#project-head .project-name b')).toHaveText(/^What if the hub/);
@@ -47,9 +47,9 @@ test('Start a project from a note; typing inside adds to it; the main wall shows
   await jot(page, 'Made-up: a sofa for old ideas');
   await expect(page.locator('#toast')).toContainText('Kept, in What if the hub');
   await expect(page.locator('#view-wall .card')).toHaveCount(2);
-  await expect(page.locator('#view-wall .stage-head .sh')).toHaveText('2 stickers in this stage');
+  await expect(page.locator('#view-wall .stage-head .sh')).toHaveText('2 notes in this stage');
   await page.reload();
-  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('2 stickers'); // kept, and back on the main wall
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('2 notes'); // kept, and back on the main wall
   await expect(card(page, 'a sofa for old ideas')).toHaveCount(0);
   await projectCard(page).locator('.card-open').click();
   await page.locator('[data-proj="back"]').click();
@@ -62,7 +62,7 @@ test('Move puts a note in a project and back on the main wall; search finds note
   await page.goto('/');
   await moveInto(page, 'What if the hub had a lounge', 'new');
   await moveInto(page, 'Renew studio insurance'); // the first project in the list
-  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('2 stickers');
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('2 notes');
   await page.locator('#search-btn').click();
   await page.locator('#find-text').fill('insurance');
   await expect(card(page, 'Renew studio insurance')).toHaveCount(1); // a search looks inside projects too
@@ -72,7 +72,7 @@ test('Move puts a note in a project and back on the main wall; search finds note
   await expect(page.locator('#toast')).toContainText('Back on the main wall.');
   await page.locator('[data-proj="back"]').click();
   await expect(card(page, 'Renew studio insurance')).toHaveCount(1);
-  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('1 sticker');
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('1 note');
 });
 
 test('the New project folder ends the row, asks only for a name and opens the empty project', async ({ page }) => {
@@ -88,13 +88,13 @@ test('the New project folder ends the row, asks only for a name and opens the em
   await expect(page.locator('#view-wall .stage-head')).toHaveText('Nothing in this stage yet');
   await expect(page.locator('#view-wall .wall-empty')).toContainText('Type above to add to it');
   await page.locator('[data-proj="back"]').click();
-  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('0 stickers');
+  await expect(projectCard(page).locator('.folder-foot > span').first()).toHaveText('0 notes');
   await expect(folders.last()).toHaveClass(/folder-new/); // it always ends the row
   await page.locator('#settings-btn').click();
   await expect(page.locator('.sheet [data-act="new-project"]')).toHaveCount(0); // no longer in Options
 });
 
-test('Settings: name, description and wall color; Delete project asks first and can keep every sticker', async ({ page }) => {
+test('Settings: name, description and wall color; Delete project asks first and can keep every note', async ({ page }) => {
   await page.goto('/');
   await moveInto(page, 'What if the hub had a lounge', 'new');
   await projectCard(page).locator('.card-open').click();
@@ -125,15 +125,15 @@ test('Settings: name, description and wall color; Delete project asks first and 
   await expect(card(page, 'What if the hub had a lounge')).toHaveCount(1);
 });
 
-test('Delete project can throw its stickers away too, after asking a second time', async ({ page }) => {
+test('Delete project can throw its notes away too, after asking a second time', async ({ page }) => {
   await page.goto('/');
-  await jot(page, 'Made-up throwaway sticker');
-  await moveInto(page, 'Made-up throwaway sticker', 'new');
+  await jot(page, 'Made-up throwaway note');
+  await moveInto(page, 'Made-up throwaway note', 'new');
   await projectCard(page).locator('.card-open').click();
   await page.locator('[data-proj="settings"]').click();
   await page.locator('[data-set="delete"]').click();
   await page.locator('.ask [data-ask-pick="all"]').click();
-  await expect(page.locator('.ask-title')).toHaveText('Delete its sticker too?');
+  await expect(page.locator('.ask-title')).toHaveText('Delete its note too?');
   await page.locator('.ask [data-ask="no"]').click(); // the second Not now keeps everything
   await expect(page.locator('#project-head')).toBeVisible();
   await page.locator('[data-proj="settings"]').click();
@@ -142,7 +142,7 @@ test('Delete project can throw its stickers away too, after asking a second time
   await page.locator('.ask [data-ask="yes"]').click();
   await expect(page.locator('#project-head')).toBeHidden();
   await expect(projectCard(page)).toHaveCount(0);
-  await expect(card(page, 'Made-up throwaway sticker')).toHaveCount(0);
+  await expect(card(page, 'Made-up throwaway note')).toHaveCount(0);
 });
 
 test('pressing the project name in its head renames it', async ({ page }) => {

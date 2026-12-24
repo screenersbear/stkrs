@@ -3,6 +3,7 @@
 // name and its settings in the band, and the jot bar reading "Add to this project". Making one: the New project folder
 // at the end of the main wall's Projects row, or the Project ring on a note (ui/pages/page-acts.js). Nothing is dragged (handoff 9A).
 // ctx: { all() -> every scrap, save(scrap), remove(id), now() -> Date, from: 'phone' or 'mac', render() }
+import { holdFocus } from '../components/hold-focus.js';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { inProject, isProject, nameOf, newProject, wallColorOf, withSettings } from '../logic/projects.mjs';
@@ -94,7 +95,7 @@ async function saveAll(list, ctx) {
 // inside: the project whose wall it was pressed on, or null (the main wall); the new one starts in it.
 export async function makeProject(ctx, onOpen, inside = null) {
   const named = await ask({ title: 'New project', words: `Its name first${inside ? `; it goes inside ${nameOf(inside)}` : ''}. Then its stages, if you want to plan them.`,
-    field: { label: 'Name', placeholder: 'A name for the project', most: MOST_TITLE, oneLine: true }, yes: 'Next', no: 'Not now' });
+    field: { label: 'Name', placeholder: 'A name for the project', most: MOST_TITLE, oneLine: true, need: true }, yes: 'Next', no: 'Not now' });
   if (!named.ok || !named.text) return;
   const project = newProject(named.text, { date: ctx.now(), from: ctx.from, project: inside?.id });
   if (!(await saveAll([project], ctx))) return;
@@ -122,10 +123,11 @@ export function openProjectSettings(project, ctx, onGone, how = {}) {
   back.className = 'ask-back project-back';
   back.innerHTML = projectSettingsHtml(project);
   document.body.append(back);
+  const letGo = holdFocus(back);
   const panel = back.querySelector('.project-set');
   let wall = wallColorOf(project).id;
   const shown = { name: panel.querySelector('#set-name').value, description: panel.querySelector('#set-words').value, wallColor: wall };
-  const close = () => { document.removeEventListener('keydown', onKey, true); back.remove(); };
+  const close = () => { document.removeEventListener('keydown', onKey, true); back.remove(); letGo(); };
   function onKey(event) {
     if (event.key === 'Escape') { event.stopImmediatePropagation(); close(); }
     if (event.key === 'Enter' && event.target.id === 'set-name') { event.preventDefault(); save(); }

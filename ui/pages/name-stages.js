@@ -1,5 +1,6 @@
 // NAME ITS STAGES, PRESSED (item 29; ui/logic/name-stages.mjs draws it). Loaded once a project is made. It opens over the
 // new project, which is saved already with one stage, "Started", so closing the app here loses nothing.
+import { holdFocus } from '../components/hold-focus.js';
 import { nameStagesHtml, namesToOffer, offeredHtml, stageLineField } from '../logic/name-stages.mjs';
 import { MOST_STAGES } from '../logic/stages.mjs';
 import { plannedStages, usedNames } from '../logic/stage-changes.mjs';
@@ -13,6 +14,7 @@ function askNames(used) {
     back.className = 'ask-back project-back';
     back.innerHTML = nameStagesHtml(used);
     document.body.append(back);
+    const letGo = holdFocus(back);
     const list = back.querySelector('.ns-lines');
     const fields = () => [...list.querySelectorAll('input')];
     let at = fields()[0]; // the line he is on: a name he has used goes there
@@ -21,9 +23,13 @@ function askNames(used) {
       if (fields().length < MOST_STAGES) list.insertAdjacentHTML('beforeend', stageLineField(fields().length + 1));
       fields().pop().focus();
     };
-    const done = (names) => { document.removeEventListener('keydown', onKey, true); back.remove(); answer(names); };
+    const done = (names) => { document.removeEventListener('keydown', onKey, true); back.remove(); letGo(); answer(names); };
     function onKey(event) { // caught before anything under it
-      if (event.key === 'Escape') { event.stopImmediatePropagation(); event.preventDefault(); done(null); }
+      if (event.key === 'Escape') { // the names he typed are kept (2026-12-24: they went with the project, without a word)
+        event.stopImmediatePropagation(); event.preventDefault();
+        const named = fields().map((f) => f.value).filter((v) => v.trim());
+        return done(named.length ? named : null);
+      }
       if (event.key !== 'Enter' || event.isComposing || !event.target.matches?.('.ns-lines input')) return;
       event.preventDefault();
       const next = fields()[fields().indexOf(event.target) + 1];

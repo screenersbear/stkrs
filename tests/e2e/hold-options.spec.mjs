@@ -14,7 +14,7 @@ const cardOf = (page, words) => page.locator('#view-wall .card:not(.folder)', { 
 
 for (const where of ['/', '/?phone']) {
   const mac = where === '/';
-  test(`${mac ? 'Mac' : 'Phone'}: holding a sticker picks it out and its options change its color, archive it and delete it`, async ({ page, baseURL }) => {
+  test(`${mac ? 'Mac' : 'Phone'}: holding a note picks it out and its options change its color, archive it and delete it`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await jot(page, 'Made-up hold one');
@@ -67,7 +67,7 @@ for (const where of ['/', '/?phone']) {
     expect(problems).toEqual([]);
   });
 
-  test(`${mac ? 'Mac' : 'Phone'}: holding a folder recolors it, renames it, and Delete can keep its stickers on the main wall`, async ({ page, baseURL }) => {
+  test(`${mac ? 'Mac' : 'Phone'}: holding a folder recolors it, renames it, and Delete can keep its notes on the main wall`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await page.locator('#view-wall [data-new-project]').click();
@@ -136,7 +136,7 @@ test('Phone: letting go of a held finger presses nothing in the options, and a t
 // MOVE FROM THE WALL (Starky, 2026-12-21: "right clicking a sticker should give the option to move it as well").
 for (const where of ['/', '/?phone']) {
   const mac = where === '/';
-  test(`${mac ? 'Mac' : 'Phone'}: Move in a sticker's options shows its Move choices, and the note closes once it is moved`, async ({ page, baseURL }) => {
+  test(`${mac ? 'Mac' : 'Phone'}: Move in a note's options shows its Move choices, and the note closes once it is moved`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await jot(page, 'Made-up move me');

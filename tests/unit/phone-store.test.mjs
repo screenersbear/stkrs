@@ -1,6 +1,6 @@
 // The phone's sync while he keeps writing (2026-12-24: what was saved during a send never left the phone). GitHub and
 // the phone's storage are stand-ins kept in memory; each test does something in the middle of a call to GitHub.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const kept = vi.hoisted(() => ({ scraps: new Map(), meta: new Map() }));
 vi.mock('../../ui/data/idb.js', () => {
@@ -18,12 +18,13 @@ vi.mock('../../ui/data/idb.js', () => {
     changeMeta: (key, fallback, fn) => change(kept.meta)(key, (value) => fn(value ?? fallback)),
   };
 });
-const { makePhoneStore } = await import('../../ui/data/phone-store.js');
-const { saveConfig } = await import('../../ui/data/pairing.js');
+const { makePhoneStore, pairFromAddress } = await import('../../ui/data/phone-store.js');
+const { pairLink } = await import('../../ui/logic/pair.mjs');
+const { readConfig, saveConfig } = await import('../../ui/data/pairing.js');
 const { writeScrap, readScrap } = await import('../../ui/logic/scrap-format.mjs');
 const { newScrap, edited } = await import('../../ui/logic/ids.mjs');
 
-const repo = { files: new Map(), etag: 0, during: null, lost: null }; // during(method, path): what happens while GitHub is answering; lost(method): the write lands and its answer never comes
+const repo = { files: new Map(), old: [], etag: 0, during: null, lost: null }; // during(method, path): what happens while GitHub is answering; lost(method): the write lands and its answer never comes
 const shaOf = (body) => { let h = 7; for (const c of body) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `sha${h}`; };
 const b64 = (text) => Buffer.from(text).toString('base64');
 const answer = (status, body = {}, headers = {}) => new Response(status === 304 ? null : JSON.stringify(body), { status, headers });
@@ -33,15 +34,16 @@ async function github(url, { method = 'GET', headers = {}, body } = {}) {
   if (forced) return answer(forced);
   if (path.startsWith('/git/trees')) {
     if (headers['If-None-Match'] === `e${repo.etag}`) return answer(304);
-    return answer(200, { tree: [...repo.files].map(([p, c]) => ({ path: p, sha: shaOf(c), type: 'blob' })) }, { etag: `e${repo.etag}` });
+    return answer(200, { truncated: !!repo.short, tree: [...repo.files].filter(([p]) => p !== repo.short).map(([p, c]) => ({ path: p, sha: shaOf(c), type: 'blob' })) }, { etag: `e${repo.etag}` });
   }
-  if (path.startsWith('/git/blobs/')) return answer(200, { content: [...repo.files.values()].find((c) => shaOf(c) === path.slice(11)) });
+  if (path.startsWith('/git/blobs/')) return answer(200, { content: [...repo.files.values(), ...repo.old].find((c) => shaOf(c) === path.slice(11)) });
   const file = path.replace('/contents/', '');
   const now = repo.files.get(file);
   const sent = body ? JSON.parse(body) : {};
   if (method === 'GET') return now ? answer(200, { sha: shaOf(now), content: now }) : answer(404);
   if (now && !sent.sha) return answer(422);
   if (now && sent.sha !== shaOf(now)) return answer(409);
+  if (now) repo.old.push(now); // GitHub still has it by its sha
   if (method === 'PUT') repo.files.set(file, sent.content); else repo.files.delete(file);
   repo.etag += 1;
   if (repo.lost?.(method)) { repo.lost = null; throw new TypeError('Failed to fetch'); }
@@ -57,14 +59,20 @@ const once = (test, run) => { repo.during = async (method, path) => { if (!test(
 let store;
 beforeEach(() => {
   kept.scraps.clear(); kept.meta.clear();
-  Object.assign(repo, { files: new Map(), etag: 0, during: null, lost: null });
+  Object.assign(repo, { files: new Map(), old: [], etag: 0, during: null, lost: null, short: '' });
   vi.stubGlobal('fetch', github);
   vi.stubGlobal('localStorage', (() => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; })());
   saveConfig({ key: `github_pat_${'a'.repeat(60)}`, repo: 'screenersbear/rounds-data' });
   Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); // its own timer rests: each look here is asked for
   store = makePhoneStore();
 });
-const settle = async () => { for (let i = 0; i < 3; i += 1) await store.lookNow(); };
+const settle = async () => { for (let i = 0; i < 3; i += 1) { await store.lookNow(); await new Promise((done) => setTimeout(done, 40)); } }; // its own sends get to finish too
+// The store looks by itself for as long as the app is open. Each test's own store is stopped once it is idle, so it never
+// joins in the next test's notes.
+const timers = new Set();
+const realTimeout = globalThis.setTimeout;
+beforeEach(() => vi.stubGlobal('setTimeout', (...a) => { const t = realTimeout(...a); timers.add(t); return t; }));
+afterEach(async () => { repo.during = null; await new Promise((done) => realTimeout(done, 60)); timers.forEach(clearTimeout); timers.clear(); });
 
 describe('saved on the phone while a send is running', () => {
   const isPut = (method) => method === 'PUT';
@@ -261,5 +269,87 @@ describe('a note thrown away on the phone', () => {
     await settle();
     expect(inRepo()).toEqual([]);
     expect(onPhone()).toEqual([]);
+  });
+});
+
+describe('trouble with one thing, or with GitHub (2026-12-24)', () => {
+  const asPut = (body) => (m, p) => (m === 'PUT' && p.includes(body) ? 500 : undefined);
+  it('one note GitHub will not take rests, and the others go', async () => {
+    await store.save(note('stuck'));
+    repo.during = asPut('stuck');
+    await store.save(note('fine'));
+    await settle();
+    expect(inRepo()).toEqual(['fine']);
+    expect(store.status()).toMatch(/error \(500\)/);
+    expect(store.trouble()).toBe(''); // not for a minute yet
+  });
+  it('GitHub down altogether ends the round after three', async () => {
+    for (const n of [1, 2, 3, 4]) await store.save(note(`n${n}`));
+    let puts = 0;
+    repo.during = (m) => { if (m === 'PUT') puts += 1; return m === 'PUT' ? 500 : undefined; };
+    await store.lookNow();
+    expect(puts).toBe(3);
+  });
+  it('a pause GitHub asked for is kept', async () => {
+    await store.save(note('soon'));
+    let calls = 0;
+    repo.during = () => { calls += 1; return 429; };
+    await settle();
+    expect(calls).toBe(1);
+    expect(store.status()).toMatch(/pause/);
+  });
+  it('a key turned down is said on the wall at once', async () => {
+    const said = vi.fn();
+    store.watch(said);
+    repo.during = () => 401;
+    await settle();
+    expect(store.trouble()).toMatch(/Pair again/);
+    expect(said).toHaveBeenCalled();
+  });
+  it('a list GitHub cut short takes no note away', async () => {
+    await store.save(note('kept'));
+    await settle();
+    const [path] = [...repo.files.keys()];
+    repo.short = path;
+    repo.etag += 1;
+    await settle();
+    expect(onPhone()).toEqual(['kept']);
+    expect(kept.meta.get('paths')).toEqual(Object.fromEntries([...kept.scraps.keys()].map((id) => [id, path]))); // and its next send goes to the same file
+  });
+});
+
+describe('both devices changed one note since they last met (2026-12-24)', () => {
+  it('a title here and more words there: one note with both', async () => {
+    const one = await store.save(note('pier'));
+    await settle();
+    const [[path, was]] = [...repo.files];
+    repo.old.push(was);
+    repo.files.set(path, b64(writeScrap({ ...one, text: 'pier\nat dusk', changed: at().toISOString() })));
+    repo.etag += 1;
+    await store.save({ ...one, title: 'The pier', changed: at().toISOString() });
+    await settle();
+    expect([...kept.scraps.values()]).toHaveLength(1);
+    expect([...kept.scraps.values()][0]).toMatchObject({ title: 'The pier', text: 'pier\nat dusk' });
+    expect(inRepo()).toEqual(['pier\nat dusk']);
+  });
+});
+
+describe('a pairing link on a paired phone', () => {
+  const key = (c) => `github_pat_${c.repeat(60)}`;
+  const at = (k, repoName = 'screenersbear/rounds-data') => ({ hash: new URL(pairLink({ key: k, repo: repoName, site: 'https://x.test/' })).hash, pathname: '/', search: '' });
+  const hist = { replaceState: vi.fn() };
+  beforeEach(() => vi.stubGlobal('matchMedia', () => ({ matches: true })));
+  it('asks before another key, and takes it once he says so', () => {
+    expect(pairFromAddress(at(key('b')), hist)).toBe('ask');
+    expect(readConfig().key).toBe(key('a'));
+    expect(pairFromAddress(at(key('b')), hist, true)).toBe('paired');
+    expect(readConfig().key).toBe(key('b'));
+    expect(hist.replaceState).toHaveBeenCalled();
+  });
+  it('says nothing for the same key or no link, and turns another repo down', () => {
+    expect(pairFromAddress(at(key('a')), hist)).toBe('');
+    expect(pairFromAddress({ hash: '' }, hist)).toBe('');
+    expect(pairFromAddress(at(key('c'), 'someone/else'), hist)).toBe('other');
+    expect(readConfig().key).toBe(key('a'));
   });
 });

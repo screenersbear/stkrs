@@ -29,6 +29,29 @@ export function addItemAfter(text, index) {
   return { text: all.join('\n'), index: at };
 }
 
+// Return in the middle of an item: what is after the caret goes on a new item under it (2026-12-24: it added an empty
+// one). before, after: the item's words on each side of the caret. { text, index: the new item's line }.
+export function splitItem(text, index, before, after) {
+  const next = addItemAfter(setItemText(text, index, before), index);
+  return { text: setItemText(next.text, next.index, after), index: next.index };
+}
+
+// A list pasted into an item, or into Add an item (index -1): its first line where he pasted, each other line an item of
+// its own under it (2026-12-24: three lines made one item). before, after: the item's words around the caret; what was
+// after it stays after the last. Fewer than two lines: null, a plain paste. { text, index: the last one's line }.
+export function pasteItems(text, index, before, pasted, after = '') {
+  const got = String(pasted ?? '').split(/\r?\n|\r/).map((l) => l.replace(/^\s*(?:[-*•○]\s+)?(?:\[[ xX]\]\s?)?/, '').trim()).filter(Boolean);
+  if (got.length < 2) return null;
+  got[0] = `${before}${got[0]}`;
+  got[got.length - 1] += after;
+  let at = index < 0 ? appendItem(text, got[0]) : { text: setItemText(text, index, got[0]), index };
+  for (const words of got.slice(1)) {
+    const next = addItemAfter(at.text, at.index);
+    at = { text: setItemText(next.text, next.index, words), index: next.index };
+  }
+  return at;
+}
+
 // A new empty item right above the item on line `index`, which moves down one (Starky, 2026-12-09: Return with the
 // caret before its first letter). It takes that item's indent. { text, index: the new item's line, or -1 }.
 export function addItemBefore(text, index) {

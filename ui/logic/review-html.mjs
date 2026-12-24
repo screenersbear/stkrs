@@ -4,7 +4,8 @@ import { escapeHtml as esc } from './markdown.mjs';
 import { icon } from './icons.mjs';
 import { cardStyle, dotSvg, INK, lookOfScrap, ringSvg } from './dots.mjs';
 import { shownTitle } from './words.mjs';
-import { ageWords, leftOf, restOf } from './review.mjs';
+import { isProject } from './projects.mjs';
+import { ageWords, BATCH, leftOf, restOf } from './review.mjs';
 
 const left = (n) => `${n} ${n === 1 ? 'note' : 'notes'} left`;
 
@@ -19,7 +20,8 @@ const switchHtml = (mode) => `<div class="review-switch" role="group" aria-label
 // How long it has sat, or that he pinned it just now.
 const sat = (scrap, what, now) => (what === 'pinned' ? 'Pinned' : esc(ageWords(scrap, now)));
 
-const shelfLine = (scrap, what, now) => `<p class="review-meta">${dotSvg(lookOfScrap(scrap), 14)}<span>${esc(scrap.shelf || 'Ideas')} · ${sat(scrap, what, now)}</span></p>`;
+const placeOf = (scrap) => (isProject(scrap) ? 'Project' : esc(scrap.shelf || 'Ideas'));
+const shelfLine = (scrap, what, now) => `<p class="review-meta">${dotSvg(lookOfScrap(scrap), 14)}<span>${placeOf(scrap)} · ${sat(scrap, what, now)}</span></p>`;
 
 // What he did with it ('archived', 'pinned' or 'kept'), and the way to undo that.
 const doneHtml = (id, what) => (what === 'archived'
@@ -38,12 +40,13 @@ export function oneHtml(review, notes, now) {
   if (!scrap) return `${count}<p class="review-done review-empty"><b>${review.done[id] === 'deleted' ? 'Deleted.' : 'This note is gone.'}</b></p>${navHtml(review, '')}`;
   const what = review.done[id];
   const rest = restOf(scrap.text, 400);
+  // A project is archived whole or kept; deleting one asks what becomes of its notes, in its own settings.
+  const [pin, bin] = isProject(scrap) ? ['', ''] : ['<button type="button" class="b-second" data-review="pin">Pin it</button>', '<button type="button" class="b-second" data-review="delete">Delete</button>'];
   const acts = what ? doneHtml(id, what)
-    : '<div class="b-row"><button type="button" class="b-main" data-review="archive">Archive</button><button type="button" class="b-second" data-review="pin">Pin it</button><button type="button" class="b-second" data-review="keep">Keep it</button>'
-      + '<button type="button" class="b-second" data-review="delete">Delete</button></div>';
+    : `<div class="b-row"><button type="button" class="b-main" data-review="archive">Archive</button>${pin}<button type="button" class="b-second" data-review="keep">Keep it</button>${bin}</div>`;
   return count
-    + `<article class="review-note" style="${cardStyle(scrap)}">${shelfLine(scrap, what, now)}<h2>${esc(shownTitle(scrap) || 'Empty scrap')}</h2>${rest ? `<p>${esc(rest)}</p>` : ''}</article>`
-    + acts + navHtml(review, `<button type="button" class="b-second" data-review-open="${esc(id)}">Open the note</button>`);
+    + `<article class="review-note" style="${cardStyle(scrap)}">${shelfLine(scrap, what, now)}<h2>${esc(shownTitle(scrap) || 'Empty note')}</h2>${rest ? `<p>${esc(rest)}</p>` : ''}</article>`
+    + acts + navHtml(review, `<button type="button" class="b-second" data-review-open="${esc(id)}">Open the ${isProject(scrap) ? 'project' : 'note'}</button>`);
 }
 
 // Every note in a list: a ring to tick each one, Open, and Archive for the ticked ones together.
@@ -52,10 +55,10 @@ export function listHtml(review, notes, now) {
     const scrap = notes[id];
     const what = review.done[id];
     const on = review.picked.includes(id);
-    const title = esc(shownTitle(scrap) || 'Empty scrap');
+    const title = esc(shownTitle(scrap) || 'Empty note');
     const tick = what === 'archived'
       ? `<span class="review-tick off">${ringSvg(20, INK, 1)}<span><b>${title}</b><span>Archived</span></span></span>`
-      : `<button type="button" class="review-tick" data-tick="${esc(id)}" aria-pressed="${on}">${on ? dotSvg({ color: INK, cut: 'full' }, 20) : ringSvg(20, INK, 1.5)}<span><b>${title}</b><span>${esc(scrap.shelf || 'Ideas')} · ${sat(scrap, what, now)}</span></span></button>`;
+      : `<button type="button" class="review-tick" data-tick="${esc(id)}" aria-pressed="${on}">${on ? dotSvg({ color: INK, cut: 'full' }, 20) : ringSvg(20, INK, 1.5)}<span><b>${title}</b><span>${placeOf(scrap)} · ${sat(scrap, what, now)}</span></span></button>`;
     const side = what === 'archived' ? `<button type="button" class="b-second" data-review-back="${esc(id)}">Bring it back</button>`
       : `<button type="button" class="b-second" data-review-open="${esc(id)}">Open</button>`;
     return `<li class="review-row" style="${cardStyle(scrap)}">${tick}${side}</li>`;
@@ -69,7 +72,7 @@ export function listHtml(review, notes, now) {
 // The whole sheet. notes: { id: scrap } for the review's notes still there.
 export function reviewHtml(review, notes, now = Date.now()) {
   const none = !review.ids.length;
-  const body = none ? '<p class="dim review-empty">No old notes to look at. Everything on the wall was touched in the last two weeks, or kept in a review lately.</p>'
+  const body = none ? '<p class="dim review-empty">No old notes to look at. Everything on the wall was touched lately, or kept in a review lately.</p>'
     : review.mode === 'list' ? listHtml(review, notes, now) : oneHtml(review, notes, now);
   return `${head}<div class="sheet-body review">${none ? '' : switchHtml(review.mode)}${body}`
     + '<p class="dim review-foot">Archive keeps a note in your files; Restore in the archive brings it back. Delete puts it in the Bin for 30 days. A note you open comes back here when you close it; the back arrow steps out to the wall and the review waits for you.</p>'
@@ -85,7 +88,7 @@ export function reviewSettingsHtml({ waiting = 0, last = '' } = {}) {
   const n = Math.max(0, Math.floor(Number(waiting) || 0));
   const t = Date.parse(last);
   const when = Number.isNaN(t) ? '' : ` Last asked ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}.`;
-  return '<h3 class="sh">Weekly review</h3><p class="dim">Once a week STKRS asks you to look through notes untouched for two weeks and archive what is done, one by one or in bulk.'
-    + ` ${n ? `${n} ${n === 1 ? 'note is' : 'notes are'} waiting now.` : 'Nothing is waiting now.'}${when}</p>`
+  return '<h3 class="sh">Weekly review</h3><p class="dim">Once a week STKRS asks you to look through notes untouched for two weeks and projects untouched for a month, and archive what is done, one by one or in bulk.'
+    + ` ${n ? `${n} ${n === 1 ? 'note is' : 'notes are'} waiting now${n > BATCH ? `, the ${BATCH} oldest first` : ''}.` : 'Nothing is waiting now.'}${when}</p>`
     + '<button type="button" class="b-second" data-act="review">Review old notes now</button>';
 }

@@ -54,14 +54,15 @@ if (demo) {
 }
 // The code as it was when this engine started (the PC's is a git clone; the Mac's restarts as a whole, window and all).
 const build = demo ? '' : (await gitIn(root, ['rev-parse', 'HEAD'])).out.trim();
-app = makeApp({ ...parts, updater, demo, log, build, machine: demo ? (flag('machine', 'mac') === 'pc' ? 'pc' : 'mac') : machineOf(process.platform) });
+const machine = demo ? (flag('machine', 'mac') === 'pc' ? 'pc' : 'mac') : machineOf(process.platform);
+app = makeApp({ ...parts, updater, demo, log, build, machine });
 let routesFor;
 if (demo) { // a fresh made-up world for each browser (see engine/server.mjs)
   const { makeDemo } = await import('../engine/demo.mjs');
   const worlds = new Map();
   routesFor = (id) => {
     if (!id) return app.routes;
-    if (!worlds.has(id)) { if (worlds.size > 500) worlds.clear(); worlds.set(id, makeApp({ ...makeDemo(), demo, log }).routes); }
+    if (!worlds.has(id)) { if (worlds.size > 500) worlds.clear(); worlds.set(id, makeApp({ ...makeDemo(), demo, log, machine }).routes); }
     return worlds.get(id);
   };
 }

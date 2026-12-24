@@ -5,6 +5,8 @@ import { openSheet, sheetOpen } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { binnedSaid } from '../components/bin-undo.js';
 import { ask } from '../components/ask.js';
+import { isProject } from '../logic/projects.mjs';
+import { projectTouched } from '../logic/wall-sections.mjs';
 import { archive, isClosed, REVIEW_LAST_KEY, unarchive } from '../logic/became.mjs';
 import { allPicked, KEPT_KEY, keptFrom, marked, oldNotes, onToNext, promptOptions, startReview, stepped, synced, toggled, withKept } from '../logic/review.mjs';
 import { reviewBarHtml, reviewHtml, reviewSettingsHtml } from '../logic/review-html.mjs';
@@ -37,7 +39,8 @@ export function openReview(ctx, mode) {
   if (!review) review = startReview(oldNotes(ctx.all(), now, kept(now)).map((s) => s.id), mode);
   else if (mode) review = { ...review, mode };
   showBar(ctx, false);
-  const notes = () => Object.fromEntries(review.ids.map((id) => [id, ctx.get(id)]).filter(([, s]) => s));
+  const notes = () => Object.fromEntries(review.ids.map((id) => [id, ctx.get(id)]).filter(([, s]) => s)
+    .map(([id, s]) => [id, isProject(s) ? { ...s, touched: projectTouched(s, ctx.all()) } : s]));
   review = synced(review, notes(), isClosed); // what he did in a note he opened from here counts
   sheet = openSheet({ html: reviewHtml(review, notes(), now), label: 'Weekly review', onClose: () => { sheet = null; if (review) showBar(ctx, true); } });
   const el = sheet.el;

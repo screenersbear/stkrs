@@ -49,6 +49,13 @@ export const allInside = (scraps, id) => [...projectWallOf(scraps, id), ...subPr
 export function projectsOf(scraps) {
   return (scraps ?? []).filter((s) => isProject(s) && [s, ...parentsOf(s, scraps)].every(onWall)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 }
+// The projects Move offers a note: his, and the one it is in even when that one is archived (2026-12-24: a note in an
+// archived project could not be moved out).
+export function projectsFor(note, scraps) {
+  const all = projectsOf(scraps);
+  const own = (scraps ?? []).find((p) => p.id === note?.project && isProject(p));
+  return own && !all.includes(own) ? [own, ...all] : all;
+}
 export const nameOf = (project) => project?.title || 'A project';
 
 // The project a press on this opens: a project itself, or the row a page left behind when it became its own project

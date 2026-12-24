@@ -11,6 +11,13 @@ export const TOOLS = Object.freeze([
   { id: 'italic', name: 'Italic' },
 ]);
 
+// The keys for the line tools, as in Apple Notes (2026-12-24): Command (Control on the PC), Shift and H, 7 or L. '' for
+// any other key.
+const KEYS = { KeyH: 'heading', Digit7: 'bullet', KeyL: 'checkbox' };
+export function toolKey({ code = '', metaKey = false, ctrlKey = false, shiftKey = false, altKey = false } = {}) {
+  return (metaKey || ctrlKey) && shiftKey && !altKey ? KEYS[code] ?? '' : '';
+}
+
 const LINE = {
   heading: { mark: '## ', has: /^#{1,3}\s+/ },
   bullet: { mark: '- ', has: /^[-*]\s+(?!\[[ xX]\])/ },

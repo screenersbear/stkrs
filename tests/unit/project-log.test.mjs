@@ -30,8 +30,8 @@ describe('a project\'s description beside its log', () => {
   });
   it('a project with only a log still borrows its first note\'s words, never the log', () => {
     const p = project({ text: logged('') });
-    const first = { id: 'n1', kind: 'note', project: p.id, title: '', text: 'Made-up first sticker', made: T(2).toISOString(), changed: T(2).toISOString(), movedOn: '', archived: '' };
-    expect(descriptionOf(p, [p, first])).toBe('Made-up first sticker');
+    const first = { id: 'n1', kind: 'note', project: p.id, title: '', text: 'Made-up first note', made: T(2).toISOString(), changed: T(2).toISOString(), movedOn: '', archived: '' };
+    expect(descriptionOf(p, [p, first])).toBe('Made-up first note');
     expect(ownDescription(project({ text: undefined }))).toBe('');
   });
   it('settings change the description and keep the log', () => {
@@ -98,9 +98,8 @@ describe('Writing / Log tabs on a page', () => {
     expect(html.indexOf('page-tabs')).toBeLessThan(html.indexOf('page-cols'));
     expect(html).toContain('<div class="page-cols on-log">');
     expect(scrapHtml(page(logged('Words')))).toContain('<div class="page-cols">');
-    // No updates yet: just the writing, no tabs (handoff 22).
-    expect(scrapHtml(page('Words'), { tab: 'log' })).toContain('<div class="page-cols no-log"><div class="page-main">');
-    expect(scrapHtml(page('Words'))).not.toContain('page-tabs');
+    expect(scrapHtml(page('Words'), { tab: 'log' })).toContain('<div class="page-cols on-log">'); // no updates yet: the same (2026-12-24)
+    expect(scrapHtml(page('Words'))).toContain('page-tabs');
     expect(scrapHtml({ ...page('Words'), kind: 'note' })).not.toContain('page-tabs');
   });
 });

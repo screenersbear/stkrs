@@ -11,16 +11,16 @@ const folders = (page) => page.locator('#view-wall .folder:not(.folder-new)');
 for (const where of ['/', '/?phone']) {
   const look = where === '/' ? 'Mac' : 'Phone';
 
-  test(`${look}: a new page shows no log until Update starts one; then it stays`, async ({ page, baseURL }) => {
+  test(`${look}: a new page has its Log from the start, and Update puts the cursor in it`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await started(page);
     await jotTitled(page, 'Made-up bare page', 'Just some writing here', { asPage: true });
     await card(page, 'Made-up bare page').locator('.card-open').click();
     const sheet = page.locator('.sheet');
-    await expect(sheet.locator('.page-cols.no-log')).toHaveCount(1);
-    await expect(sheet.locator('.page-tabs')).toHaveCount(0);
-    await expect(page.locator('.page-log, .log-add')).toHaveCount(0);
+    // Always there (Starky, 2026-12-24): a tab on the phone, beside the writing on the Mac.
+    if (look === 'Phone') await expect(sheet.locator('.page-tabs .nb-tab')).toHaveText(['Writing', 'Log']);
+    await expect(sheet.locator('.page-log')).toHaveCount(1);
     await expect(sheet.locator('.acts [data-act]')).toHaveCount(6); // Pin, Attach, Update, Project, Share, More
     await expect(sheet.locator('.act:has([data-act="update"]) .sh')).toHaveText('Update');
     await sheet.locator('[data-act="update"]').click();
@@ -33,7 +33,6 @@ for (const where of ['/', '/?phone']) {
     await expect(card(page, 'Made-up bare page').locator('.card-foot > span').first()).toHaveText('Page · 1 update');
     await page.reload();
     await card(page, 'Made-up bare page').locator('.card-open').click();
-    await expect(sheet.locator('.page-cols.no-log')).toHaveCount(0);
     await expect(sheet.locator('.page-log')).toHaveCount(1);
     if (look === 'Phone') await expect(sheet.locator('.page-tabs [data-page-tab="log"]')).toHaveText('Log · 1');
     // Update stays (Starky, 2026-12-21) and opens the log with the cursor in its bar.

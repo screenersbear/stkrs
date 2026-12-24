@@ -3,7 +3,7 @@
 import { filesTitle } from './attachments.mjs';
 
 const ITEM = /^\s*[-*]\s+\[( |x|X)\]\s?(.*)$/;
-const BULLET = /^\s*[-*]\s+(.*)$/;
+const BULLET = /^\s*[-*•]\s+(.*)$/; // "•" too: what other apps put on the clipboard
 
 // The first line with words, without markdown marks, at most `most` letters.
 export function titleOf(text, most = 80) {
@@ -20,6 +20,16 @@ export function shownTitle(scrap) {
   const first = text.trimStart().split('\n')[0];
   if (scrap?.kind === 'list' && ITEM.test(first)) return 'Checklist';
   return titleOf(text) || filesTitle(scrap); // a note of only photos is called Photo
+}
+
+// Its name on a line of its own (a row, a list), where its items don't show under it: a checklist with no title is
+// called by the first things on it, "Milk, eggs, tape" (2026-12-24: a wall of rows all called "Checklist").
+export function rowName(scrap) {
+  const name = shownTitle(scrap);
+  if (scrap?.title || name !== 'Checklist') return name;
+  const { todo, done } = splitItems(scrap.text);
+  const first = [...todo, ...done].map((i) => i.text.split('\n')[0]).filter(Boolean).slice(0, 3).join(', ');
+  return first ? titleOf(first) : name;
 }
 
 // [{ index (its line), done, text }] for every checkbox line.
@@ -46,10 +56,11 @@ export function itemsOf(text) {
 //   a page       long: more than 12 lines with words, or 900 letters
 //   a line       anything else
 // A scrap he grew into a page stays a page; one he made a checklist or points stays so while it has a box or a bullet
-// left (keep: its kind until now).
+// left (keep: its kind until now). picked: he picked that kind himself.
 const share = (part, all) => part >= 2 && part / all >= 0.6;
-export function kindOf(text, keep = '') {
+export function kindOf(text, keep = '', picked = false) {
   if (keep === 'page' || keep === 'project') return keep; // a project's file stays a project, whatever its words
+  if (picked && keep === 'note') return keep; // he made it plain words by hand (change-kind.mjs)
   if (keep === 'list' && itemsOf(text).length) return 'list';
   if (keep === 'points' && pointsOf(text).length) return 'points';
   const lines = String(text ?? '').split('\n').filter((l) => l.trim());
@@ -72,23 +83,12 @@ export function pointsOf(text) {
 
 // Plain bullets ("- milk") become checkboxes ("- [ ] milk"), so a typed list can be ticked.
 export function asChecklist(text) {
-  return String(text ?? '').split('\n').map((line) => (ITEM.test(line) ? line : line.replace(/^(\s*)[-*]\s+(.*)$/, '$1- [ ] $2'))).join('\n');
+  return String(text ?? '').split('\n').map((line) => (ITEM.test(line) ? line : line.replace(/^(\s*)[-*•]\s+(.*)$/, '$1- [ ] $2'))).join('\n');
 }
 
 // Checkboxes ("- [x] milk") become plain bullets ("- milk"): a checklist turned into points. The words stay.
 export function asPoints(text) {
   return String(text ?? '').split('\n').map((line) => line.replace(/^(\s*)[-*]\s+\[( |x|X)\]\s?/, '$1- ')).join('\n');
-}
-
-// The words when he changes a note's kind by hand: points to a checklist gets empty ticks, a checklist to points
-// drops them, and the words never change. Words with no bullets yet keep the first line as the title and make every
-// other line one item. A line or a page keeps the words exactly.
-export function wordsForKind(text, kind) {
-  const words = String(text ?? '');
-  const marked = itemsOf(words).length + pointsOf(words).length > 0;
-  if (kind === 'list') return marked ? asChecklist(words) : jotAsList(words);
-  if (kind === 'points') return asPoints(marked ? words : jotAsList(words));
-  return words;
 }
 
 // The jot line's words when he turns Checklist on. Ringed from the first line (the jot bar, since 2026-12-06): every

@@ -34,6 +34,7 @@ html.phone .view.wall:has(> .halftone) { padding-bottom: 0; }
 .jot:not(.open) .jot-box, .jot:not(.open) .jot-attach, .jot:not(.open) .jot-kinds,
  .jot:not(.open) .jot-cap, .jot:not(.open) .jot-picked { display: none; }
 .jot-head textarea { overflow: hidden; }
+.jot[data-draft]:not(.open) .jot-head::before { content: "Draft, not kept yet"; font: 700 calc(10.5px + var(--plus) / 2)/1.2 var(--sans); letter-spacing: .06em; }
 html.phone .jot { padding-left: 14px; }
 :root .jot.open { gap: 0 4px; } /* over the bar's own gap */
 .jot.open { display: grid; grid-template-columns: auto 1fr auto auto auto; grid-template-rows: auto auto auto minmax(0, 1fr); align-items: center;
@@ -69,6 +70,12 @@ html:not(.phone) .jot.open { position: absolute; z-index: 25; left: var(--gut); 
   html.phone .jot.open .jot-save { padding: 0 12px; }
 }
 @media (max-width: 340px) { html.phone .jot-kinds svg { display: none; } }
+@media (max-width: 440px) { /* the Small window: Save ran off its right edge */
+  html:not(.phone) .jot.open { padding-left: 10px; padding-right: 10px; }
+  html:not(.phone) .jot-kinds button { padding: 0 5px; letter-spacing: .04em; }
+  html:not(.phone) .jot-kinds svg { display: none; }
+  html:not(.phone) .jot.open .jot-save { padding: 0 12px; }
+}
 /* Update (handoff 27): a fourth switch, inside a project on the phone only. On, the title line goes; the caption says
    where it lands. */
 .jot-update { display: none !important; }
@@ -81,16 +88,16 @@ html.phone[data-project] .jot-kinds button { padding: 0 5px; gap: 4px; letter-sp
 .jot.open[data-kind="update"] .jot-head { padding-bottom: 0; }
 .jot.open .jot-head { grid-area: 2 / 1 / 3 / 6; position: relative; margin-top: 10px; padding: 12px 16px 13px; border-radius: 10px 10px 0 0; background: var(--chartreuse); }
 .jot.open .jot-head::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: var(--ink); }
-.jot.open .jot-cap { font: 700 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
-.jot.open .jot-head textarea { min-height: 0; padding: 0; font: 600 calc(22px + var(--plus) / 2)/calc(27px + var(--plus) / 2) var(--sans); }
+.jot.open .jot-cap { font: 700 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .85; margin-bottom: 4px; }
+.jot.open .jot-head textarea { flex: none; min-height: 0; padding: 0; font: 600 calc(22px + var(--plus) / 2)/calc(27px + var(--plus) / 2) var(--sans); }
 .jot.open .jot-head textarea { max-height: 32vh; overflow-y: auto; } /* a paragraph pasted as the title */
-.jot.open .jot-head textarea::placeholder { opacity: .45; }
+.jot.open .jot-head textarea::placeholder { opacity: .72; }
 .jot .write-tools { display: none; }
 .jot.open[data-kind="page"] .write-tools { display: flex; flex-wrap: nowrap; grid-area: 3 / 1 / 4 / 6; margin: 0; padding: 6px 10px 0; background: var(--chartreuse); }
 .jot.open .jot-box { grid-area: 4 / 1 / 5 / 6; align-self: stretch; min-height: 0; background: var(--chartreuse); padding: 14px 16px 64px; }
 .jot.open .jot-box { border-radius: 0 0 10px 10px; }
 .jot.open .jot-box textarea { height: 100%; max-height: none; min-height: 0; padding: 0; overflow: auto; font: 500 calc(16px + var(--plus) / 2)/calc(25px + var(--plus) / 2) var(--sans); }
-.jot.open .jot-box textarea::placeholder { opacity: .6; }
+.jot.open .jot-box textarea::placeholder { opacity: .74; }
 .jot.open .jot-attach { position: absolute; right: 26px; bottom: calc(var(--jot-foot, 0px) + 10px); width: 44px; height: 44px; border: 1.3px solid var(--ink); border-radius: 50%; }
 html:not(.phone) .jot.open .jot-attach { right: 28px; bottom: 26px; }
 .jot.open .jot-picked { position: absolute; left: 26px; right: 80px; bottom: calc(var(--jot-foot, 0px) + 14px); margin: 0; flex-wrap: nowrap; overflow-x: auto; }

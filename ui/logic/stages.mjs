@@ -9,14 +9,14 @@
 import { entriesOf, timeOf, wordsOfPage } from './page-log.mjs';
 import { projectWallOf } from './projects.mjs';
 import { onWall } from './scrap-format.mjs';
-import { shownTitle } from './words.mjs';
+import { rowName } from './words.mjs';
+import { dayWords } from './day.mjs';
 import { tidyStages } from './stage-line.mjs';
 
 export { MOST_STAGES, MOST_STAGE_NAME, tidyStageName, tidyStages, stagesLine, stagesFrom } from './stage-line.mjs';
 
 export const FIRST_STAGE = 'Started'; // a project whose stages he has not named has this one
 export const NAMED_SINCE = Date.parse('2026-12-23T00:00:00.000Z'); // item 29: a page's updates go with the page since
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // The project's stages: his, or with none, one "Started" from the day the project began.
 export function stagesOf(project) {
@@ -35,13 +35,13 @@ export function stageAt(stages, when) {
   return at;
 }
 
-// "6 Dec"
-export const dayOf = (iso) => { const d = new Date(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+// "6 Dec", with the year when it isn't this one.
+export const dayOf = (iso) => dayWords(iso);
 
 // What was added to the project, each with its moment: notes and pages by when they were made (never before the
 // project began), and each update kept on a page.
 // A note's line: its title or first line (a page's from its writing, never its log).
-const lineOf = (s) => shownTitle({ ...s, text: wordsOfPage(s.text) });
+const lineOf = (s) => rowName({ ...s, text: wordsOfPage(s.text) });
 
 export function thingsOf(scraps, project) {
   const begun = Date.parse(project.made);

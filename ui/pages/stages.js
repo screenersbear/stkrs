@@ -8,6 +8,8 @@ import { openNow } from '../components/sheet.js';
 import { stagesOf, MOST_STAGE_NAME } from '../logic/stages.mjs';
 import { addStage, deleteStage, fixPins, renameStage, usedNames } from '../logic/stage-changes.mjs';
 import { nameOf, projectsOf } from '../logic/projects.mjs';
+import { onWall } from '../logic/scrap-format.mjs';
+import { rowName } from '../logic/words.mjs';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { attachTo } from '../components/attach.js';
 
@@ -34,7 +36,7 @@ export async function newStage(project, ctx) {
 
 // Rename stage i: the popup with its name in the box. A blank name leaves it as it was.
 export async function renameStageAsk(project, i, ctx) {
-  const named = await ask({ title: 'Rename this stage', field: { label: 'Name', value: stagesOf(project)[i].name, most: MOST_STAGE_NAME, oneLine: true }, yes: 'Rename', no: 'Cancel' });
+  const named = await ask({ title: 'Rename this stage', field: { label: 'Name', value: stagesOf(project)[i].name, most: MOST_STAGE_NAME, oneLine: true, need: true }, yes: 'Rename', no: 'Cancel' });
   if (!named.ok) return;
   const now = newest(project, ctx);
   const at = stagesOf(now).findIndex((s) => s.start === stagesOf(project)[i].start); // the same stage, wherever it is now
@@ -68,18 +70,31 @@ export async function deleteStageNow(project, i, ctx) {
 // together and keep the whole path; Routes shows the project by what it became. Undo brings it back.
 export async function archiveProject(project, ctx, onGone) {
   const items = BECAME.map((b) => ({ id: b.id, label: shortLabel(b.id), on: project.became.includes(b.id) }));
-  const put = await ask({ title: 'Archive this project?', words: 'Its folder and its stickers leave the wall together, with every stage.',
+  const put = await ask({ title: 'Archive this project?', words: 'Its folder and its notes leave the wall together, with every stage.',
     choices: { heading: 'What did it become?', items },
-    field: { heading: 'Where did it go?', label: 'Where did it go?', value: project.filedNote, placeholder: 'A link, a place, a date, or why it is put away', oneLine: true },
+    field: { heading: 'Where did it go?', label: 'Where did it go?', value: project.filedNote, placeholder: 'A link, a place or a date', oneLine: true },
     file: { label: 'Add a file' }, yes: 'Archive', no: 'Not now' });
   if (!put.ok) return;
+  const first = await startedWith(project, ctx);
   const pinned = newest(project, ctx).pinned;
   let next = newest(project, ctx);
   if (put.files.length) next = await attachTo(next, put.files, ctx.store(), iso(ctx), (why) => toast(why, true));
   const done = archive(next, iso(ctx), put.text, put.picked);
-  try { await ctx.save(done); } catch (error) { toast(error.message, true); return; }
+  try { await ctx.save(done); if (first) await ctx.save(archive(first, iso(ctx))); } catch (error) { toast(error.message, true); return; }
   onGone();
-  toast(`Archived ${nameOf(project)}. It shows in Routes.`, false, { label: 'Undo', run: () => saved(ctx, { ...unarchive(newest(project, ctx), iso(ctx)), pinned }, 'Back on the wall.') });
+  toast(`Archived ${nameOf(project)}. It shows in Routes.`, false, { label: 'Undo', run: async () => {
+    if (first) await ctx.save({ ...unarchive(newest(first, ctx), iso(ctx)), pinned: first.pinned });
+    return saved(ctx, { ...unarchive(newest(project, ctx), iso(ctx)), pinned }, 'Back on the wall.');
+  } });
+}
+
+// The note the project started from, when it is still on the wall and he says it goes too (2026-12-24: it stayed behind,
+// loose, once the project was finished). Gives the note, or null.
+async function startedWith(project, ctx) {
+  const note = project.startedFrom && ctx.get(project.startedFrom);
+  if (!note || !onWall(note)) return null;
+  const also = await ask({ title: 'Archive the note it started from too?', words: `“${rowName(note)}” is still on the wall.`, yes: 'Archive it too', no: 'Leave it' });
+  return also.ok ? newest(note, ctx) : null;
 }
 
 // Restore project (its settings, from the archive): back on the wall with its stickers.

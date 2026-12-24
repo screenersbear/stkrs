@@ -12,8 +12,11 @@ served from a public repo and the notes stay private.
   read it. It is the meeting point.
 - **The phone** (GitHub Pages, `ui/data/phone-store.js` + `ui/data/github.js`). A scrap is saved on the phone first
   (IndexedDB: instant, works offline), then sent to the notes repo through GitHub's contents API a quarter second
-  later. While the app is open it looks for the Mac's changes every 4 seconds, easing to 30 when nothing moves; a look
-  that finds nothing new is answered "not modified" (an ETag), which costs nothing against GitHub's limits.
+  later. While the app is open it looks for the Mac's changes every 4 seconds, easing to 15 when nothing moves; a look
+  that finds nothing new is answered "not modified" (an ETag), which costs nothing against GitHub's limits. Put away, it
+  sends what still waits. One note or photo GitHub will not take rests (30 seconds, then longer) while the others go; a
+  call without an answer is given up after half a minute (three for a file). When the key was turned down, or something
+  has waited for over a minute while online, a line on the wall says so (`troubleLine`, `ui/logic/sync-plan.mjs`).
 - **The Mac** (`engine/sync.mjs`). `~/Documents/STKRS` is a git copy of only the `stkrs` folder of that repo (a sparse,
   partial clone: the other apps' files and photos are never downloaded). Every 4 seconds (easing to
   8) the engine asks GitHub whether `main` moved (`git ls-remote`, tiny), pulls when it did, and commits and pushes
@@ -46,12 +49,21 @@ The phone needs a key that can reach only the notes repo:
 3. The phone scans the code (or opens the link). The key travels in the link's `#` part, which browsers never send to
    any server, and is kept in the phone's own storage. On the Home Screen app the link is wiped from the address.
 
+A phone that is paired already asks before it takes a link with another key, and turns down one for another repo
+(`ui/components/pair-ask.js`).
+
 The key opens only that one private repo. If the phone is lost, delete the key on GitHub and pair again.
 
 ## When both sides changed the same scrap
 
-The newer change wins, and the older words come back as a new scrap of their own ("The other copy said..."), so no
-words are ever lost (`ui/logic/merge.mjs`). Scraps have unique time-based ids, so two new scraps never collide.
+The two are joined piece by piece (`ui/logic/merge.mjs`), looking at the version both started from (git's merge base on a
+computer, the last sha the phone knew on the phone). A title given on one side and a shelf on the other both stand; so do
+lines changed in different places, ticks on different things, a page's updates, photos and stages (`merge-words.mjs`).
+Where both changed the very same thing, the newer wins; when that is the words, the older ones come back as a note of
+their own with "(other copy)" after its title, so no words are ever lost. A note deleted on one side and written in on
+the other stays. Notes have unique time-based ids, so two new ones never collide.
+
+A join cut off part way (the computer slept, STKRS closed) is finished or undone before anything else is sent.
 
 Every save says which copy it started from (`ui/data/notes.js`), also from a popup or the wall, so a newer copy that came
 in meanwhile is never written over without being kept. A delete is a change too: the note's file gets a `binned:` line

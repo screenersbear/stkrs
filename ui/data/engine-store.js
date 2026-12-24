@@ -19,7 +19,7 @@ export function makeEngineStore({ key = '', fetcher = (...a) => fetch(...a), rel
     kind: 'mac',
     async hello() { return call('GET', './api/hello'); },
     async list() { const got = await call('GET', './api/scraps'); version = got.version ?? version; return got.scraps ?? []; },
-    async save(scrap, from) { const got = await call('POST', './api/save', { scrap, from }); version = got.version ?? version; if (!got.ok) throw new Error(got.error); return got.scrap; },
+    async save(scrap, from, base) { const got = await call('POST', './api/save', { scrap, from, base }); version = got.version ?? version; if (!got.ok) throw new Error(got.error); return got.scrap; },
     async remove(id) { const got = await call('POST', './api/remove', { id }); version = got.version ?? version; return got.ok; },
     // A photo or file for a note, kept by the engine in stkrs/files/ (it syncs with the notes).
     async putFile(name, blob) {

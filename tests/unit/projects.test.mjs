@@ -1,7 +1,7 @@
 // PROJECTS (handoff item 8A): a project is its own file (kind: project); a sticker in one says so in its header.
 // Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { WALL_COLORS, WALL_IDS, MOST_DESCRIPTION, isProject, wallColorOf, projectsOf, nameOf, mainWallOf, projectWallOf, stickersOf,
+import { WALL_COLORS, WALL_IDS, MOST_DESCRIPTION, isProject, wallColorOf, projectsFor, projectsOf, nameOf, mainWallOf, projectWallOf, stickersOf,
   descriptionOf, newProject, inProject, scatter, withSettings, FOLDER_MIX } from '../../ui/logic/projects.mjs';
 import { readScrap, writeScrap, tidy } from '../../ui/logic/scrap-format.mjs';
 import { fileNameFor } from '../../ui/logic/file-names.mjs';
@@ -64,12 +64,12 @@ describe('which wall a note is on', () => {
     expect(mainWallOf([A, C]).map((s) => s.id)).toEqual([A.id, C.id]);
     expect(mainWallOf(undefined)).toEqual([]);
   });
-  it('an archived project keeps its stickers with it: they stay off the main wall', () => {
+  it('an archived project keeps its notes with it: they stay off the main wall', () => {
     const shut = { ...project(), archived: NOW };
     expect(mainWallOf([shut, A, B, C]).map((s) => s.id)).toEqual([P, C.id]);
     expect(projectsOf([shut, C])).toEqual([]);
   });
-  it("a project's wall: its stickers, archived ones too; nothing for no id", () => {
+  it("a project's wall: its notes, archived ones too; nothing for no id", () => {
     const gone = { ...A, archived: NOW };
     expect(projectWallOf([project(), gone, B, C], P).map((s) => s.id)).toEqual([A.id, B.id]);
     expect(stickersOf([project(), gone, B, C], P).map((s) => s.id)).toEqual([B.id]);
@@ -115,7 +115,7 @@ describe('in and out of a project', () => {
     expect(inProject(project(), P, NOW).project).toBe('');
     expect(inProject(null, P, NOW)).toBe(null);
   });
-  it('putting the stickers back takes every one out, archived too', () => {
+  it('putting the notes back takes every one out, archived too', () => {
     expect(scatter([...ALL, { ...A, id: '20261201-100000-arch', archived: NOW }], P, NOW).map((s) => s.project)).toEqual(['', '', '']);
     expect(scatter(ALL, 'none', NOW)).toEqual([]);
   });
@@ -138,7 +138,7 @@ describe('withSettings', () => {
 });
 
 describe('in the files', () => {
-  it("a sticker's file says which project it is in, and reads back the same", () => {
+  it("a note's file says which project it is in, and reads back the same", () => {
     const text = writeScrap(A);
     expect(text).toContain(`\ngrew_from:\nproject: ${P}\nfiles:\n`);
     expect(text).not.toContain('wall_color');
@@ -177,4 +177,14 @@ describe('in the files', () => {
     expect(numbersOf(ALL).get(A.id)).toBe(1);
     expect(ringsOf([project({ shelf: 'Ideas' })]).find((r) => r.shelf === 'Ideas').count).toBe(0);
   });
+});
+
+it('projectsFor: Move offers his projects, and the one the note is in even when it is archived (2026-12-24)', () => {
+  const p = (id, title, more = {}) => tidy({ id: `20261201-0900${id}-proj`, kind: 'project', title, ...more });
+  const [live, put] = [p('01', 'Zine'), p('02', 'Old', { archived: '2026-12-20T09:00:00.000Z' })];
+  const note = tidy({ id: '20261202-090000-note', project: put.id });
+  expect(projectsFor(note, [live, put, note]).map((one) => one.title)).toEqual(['Old', 'Zine']);
+  expect(projectsFor({ ...note, project: live.id }, [live, put]).map((one) => one.title)).toEqual(['Zine']);
+  expect(projectsFor(note, [live])).toEqual([live]);
+  expect(projectsFor(null, undefined)).toEqual([]);
 });

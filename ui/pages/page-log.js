@@ -2,7 +2,7 @@
 // "Add an update": type and press Return (Shift-Return for a new line) or the plus; the clip adds photos or files.
 // An update's words keep as he leaves its box (the app's own lines too); its date never changes. The x asks in the
 // popup in the middle of the screen before the update goes (his rule: anything that needs a yes asks there).
-// ctx: { get() -> the page now, keep(next, said) -> saves and draws again, quiet(next, said) -> saves without drawing,
+// ctx: { get() -> the page now, ready(page) -> the page an update can go on (scrap.js), keep(next, said) -> saves and draws again, quiet(next, said) -> saves without drawing,
 // flush() -> keeps what is being typed in the writing, store(), now() -> Date, say(why), stage() -> the stage a project's own update is in (29) }
 import { addUpdate, dropUpdate, editUpdate, logFiles } from '../logic/page-log.mjs';
 import { chipsHtml } from '../logic/ask-html.mjs';
@@ -34,7 +34,7 @@ export function wireLog(root, ctx) {
     const words = field.value;
     if (!words.trim() && !picked.length) { field.focus(); return; }
     await ctx.flush();
-    const page = ctx.get();
+    const page = ctx.ready ? ctx.ready(ctx.get()) : ctx.get(); // a phase with no line in the log gets one first
     const files = picked.length ? await storeFiles(page, picked, ctx.store(), ctx.say, logFiles(page.text)) : [];
     picked = [];
     const text = addUpdate(page.text, { words, files, stage: ctx.stage?.() }, ctx.now());

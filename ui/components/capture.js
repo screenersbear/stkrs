@@ -146,7 +146,7 @@ export function wireCapture({ form, onKeep, pageTools }) {
     where = caption;
     if (isUpdate()) setKind(where ? 'update' : 'note');
   };
-  return { focus: () => title.focus(), setHint };
+  return { focus: () => title.focus(), open: () => { composer.open(); title.focus(); }, setHint };
 }
 
 // Opening and closing the box, and the X's draft.
@@ -185,6 +185,8 @@ function wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFi
     document.addEventListener('click', swallow, { capture: true, once: true });
     setTimeout(() => document.removeEventListener('click', swallow, true), 600); // a press that never became a click
   };
+  // Words waiting in the bar at rest say so (2026-12-24: a draft looked like the empty bar's hint).
+  const waiting = () => form.toggleAttribute('data-draft', !nothingIn({ title: title.value, body: box.value }) || hasFiles());
   const open = () => {
     if (isOpen()) return;
     fit();
@@ -204,6 +206,7 @@ function wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFi
   };
   const close = () => {
     form.classList.remove('open');
+    waiting();
     delete root.dataset.composing;
     band.style.minHeight = '';
     view?.removeEventListener('resize', fit);
@@ -244,11 +247,13 @@ function wireBox({ form, title, box, keep, isList, isPage, setKind, slide, hasFi
     tall();
   });
   box.addEventListener('focus', open);
+  title.addEventListener('blur', () => waiting());
   const draft = draftFrom(storedDraft());
   if (draft) {
     title.value = draft.title;
     box.value = draft.body;
     setKind(draft.list ? 'list' : draft.page ? 'page' : 'note');
   }
+  waiting();
   return { isOpen, open, close };
 }

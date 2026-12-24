@@ -14,3 +14,5 @@
 .route-row { gap: 0; }
 .route-row .link { width: 24px; height: 1px; background: var(--ink); flex: none; }
 .route-row .t { padding-left: 14px; }
+/* The names lie over the lines on a paper edge, so a line never runs through a word. */
+.route-map .end-name, .route-map .shelf-name { paint-order: stroke; stroke: var(--paper); stroke-width: 6px; stroke-linejoin: round; }

@@ -2,7 +2,7 @@
 // caption. Accents and capitals don't matter.
 import { captionWords } from './captions.mjs';
 
-const fold = (text) => String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+export const fold = (text) => String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export const wordsOf = (query) => fold(query).split(/\s+/).filter(Boolean);
 

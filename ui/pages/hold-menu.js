@@ -1,6 +1,7 @@
 // A card's options after a press and hold on the wall (Starky, 2026-12-16; ui/logic/hold-html.mjs draws them). Loaded
 // only on the first hold, so the wall opens as fast as before. The card stays picked out (`.held`) while they are open.
 // ctx: { get(id), all(), save(scrap), remove(id), store(), now() -> Date, open(id), move(id) }
+import { holdFocus } from '../components/hold-focus.js';
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { deleteAsk, holdMenuHtml } from '../logic/hold-html.mjs';
@@ -29,9 +30,11 @@ export function openHoldMenu(card, ctx) {
   back.innerHTML = holdMenuHtml(scrap, ctx.all());
   document.body.append(back);
   shown = back;
+  const letGo = holdFocus(back);
   const close = () => {
     document.removeEventListener('keydown', onKey, true);
     back.remove();
+    letGo();
     card.classList.remove('held');
     shown = null;
   };

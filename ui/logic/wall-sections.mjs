@@ -43,6 +43,18 @@ export function sectionsOf(scraps, now = Date.now()) {
   return { recent: list.filter((s) => s.pinned || isRecent(s, now)), earlier: list.filter((s) => !s.pinned && !isRecent(s, now)) };
 }
 
+// Older notes by the month they were last touched, newest first: [{ key: '2026-10', scraps }].
+export function monthsOf(scraps) {
+  const months = new Map();
+  for (const scrap of scraps ?? []) {
+    const day = new Date(lastTouched(scrap));
+    const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}`;
+    if (!months.has(key)) months.set(key, []);
+    months.get(key).push(scrap);
+  }
+  return [...months].map(([key, list]) => ({ key, scraps: list }));
+}
+
 // When a project last changed: its own file or anything inside it, all the way down.
 export function projectTouched(project, scraps) {
   return Math.max(lastTouched(project), ...allInside(scraps, project?.id).map(lastTouched));

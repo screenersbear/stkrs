@@ -27,7 +27,7 @@ for (const where of ['/', '/?phone']) {
     await expect(card(page, 'pier at dusk')).toHaveCount(1);
     await back(page);
     await expect(title(page)).toHaveText('Made-up studio');
-    await expect(folder(page, 'Made-up shoots').locator('.folder-foot > span').first()).toHaveText('1 sticker');
+    await expect(folder(page, 'Made-up shoots').locator('.folder-foot > span').first()).toHaveText('1 note');
     await expect(card(page, 'pier at dusk')).toHaveCount(0);
     if (on === 'Mac') { // the phone's project head takes the search button's place
       await page.locator('#search-btn').click();
@@ -38,7 +38,7 @@ for (const where of ['/', '/?phone']) {
     await back(page);
     await expect(page.locator('#project-head')).toBeHidden();
     await expect(folder(page, 'Made-up shoots')).toHaveCount(0); // only inside the studio
-    await expect(folder(page, 'Made-up studio').locator('.folder-foot > span').first()).toHaveText('0 stickers · 1 project');
+    await expect(folder(page, 'Made-up studio').locator('.folder-foot > span').first()).toHaveText('0 notes · 1 project');
     await page.reload();
     await folder(page, 'Made-up studio').locator('.card-open').click(); // kept
     await expect(folder(page, 'Made-up shoots')).toHaveCount(1);

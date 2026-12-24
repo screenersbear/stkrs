@@ -26,8 +26,18 @@ describe('ids and paths', () => {
 describe('tidy', () => {
   it('fills every field', () => {
     const s = tidy({ id: ID });
-    expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', title: '', shelf: '', sortedBy: 'app',
-      pinned: false, movedOn: '', archived: '', binned: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', cameFrom: '', cameAs: '', becamePages: [], project: '', nowProject: '', becameProject: '', startedFrom: '', startedName: '', stage: null, wallColor: '', stages: [], files: [], tint: '', captions: {}, sticker: '', color: '', edge: '', text: '' });
+    expect(s).toEqual({ id: ID, made: '1970-01-01T00:00:00.000Z', changed: '1970-01-01T00:00:00.000Z', kind: 'note', kindBy: '', title: '', shelf: '', sortedBy: 'app',
+      pinned: false, movedOn: '', archived: '', binned: '', became: [], becameNote: '', filedNote: '', from: 'mac', place: null, grewFrom: '', cameFrom: '', cameAs: '', becamePages: [], project: '', nowProject: '', becameProject: '', takenFrom: '', startedFrom: '', startedName: '', stage: null, wallColor: '', stages: [], files: [], tint: '', captions: {}, sticker: '', color: '', edge: '', text: '' });
+  });
+  it('a kind he picked, and where its words were taken from: written only when they say something', () => {
+    const P = '20261221-090000-proj';
+    const file = writeScrap({ id: ID, text: 'x', kindBy: 'you', takenFrom: P });
+    expect(file).toContain('\nkind_by: you\n');
+    expect(file).toContain(`\ntaken_from: ${P}\n`);
+    expect(readScrap(file)).toMatchObject({ kindBy: 'you', takenFrom: P });
+    expect(writeScrap({ id: ID, text: 'x' })).not.toMatch(/kind_by|taken_from/);
+    expect(tidy({ id: ID, kindBy: 'Mother', takenFrom: ID })).toMatchObject({ kindBy: '', takenFrom: '' });
+    expect(tidy({ id: ID, kind: 'project', takenFrom: P }).takenFrom).toBe('');
   });
   it('where it started (handoff 26): became_project on a note, started_from and started_name on a project, through the file', () => {
     const P = '20261221-090000-proj';

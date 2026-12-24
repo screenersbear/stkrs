@@ -3,14 +3,13 @@
 // none). The Project ring (where Move was, handoff 23) makes the note its own project (ui/logic/own-project.mjs):
 // asked first, then saved, the new project opened, and a line with Undo that puts everything back. The note stays put
 // (handoff 26); "Became a project" under its title opens the project.
-// deps: { scrap, view, ctx, paint, sheet } from ui/pages/scrap.js.
+// deps: { scrap, view, ctx, paint, sheet, to (the project to open) } from ui/pages/scrap.js.
 import { ask } from '../components/ask.js';
 import { toast } from '../components/toast.js';
 import { notOwn, ownAsk, ownProject, ownSaid } from '../logic/own-project.mjs';
 
 // Update: the log shows (the Log tab on the phone and in the Mac's notebook), the cursor in its bar.
 function startLog({ view, paint, sheet }) {
-  view.logOn = true;
   view.tab = 'log';
   paint();
   sheet.el.querySelector('#log-words')?.focus();
@@ -53,9 +52,9 @@ async function makeOwn({ scrap, ctx, sheet }) {
 }
 
 // "Became a project" pressed: the note closes and the project opens.
-function toProject({ scrap, ctx, sheet }) {
+function toProject({ ctx, sheet, to }) {
   sheet.close();
-  ctx.open(scrap.becameProject);
+  ctx.open(to);
 }
 
 // act: 'update', 'project' (the ring) or 'to-project' (the line under the title).

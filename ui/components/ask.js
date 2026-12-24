@@ -4,6 +4,7 @@
 // the big choice he pressed (ok too).
 // Escape, Not now or a press beside it answer no. It sits over everything, the open note too.
 import { askHtml, chipsHtml } from '../logic/ask-html.mjs';
+import { holdFocus } from './hold-focus.js';
 
 // onShow(el) runs once the popup is on screen (to put a photo in it).
 export function ask(options, { onShow } = {}) {
@@ -18,13 +19,17 @@ export function ask(options, { onShow } = {}) {
     const chips = back.querySelector('.ask-chips');
     let files = [];
     const showChips = () => { chips.innerHTML = chipsHtml(files.map((f) => f.name)); };
-    const before = document.activeElement;
+    const letGo = holdFocus(back);
+    const needed = () => { // says what is missing (2026-12-24: the button did nothing, without a word)
+      if (!back.querySelector('.field-error')) box.insertAdjacentHTML('afterend', '<p class="field-error" role="alert">Type a name first.</p>');
+      box.focus();
+    };
     const done = (ok, pick = '') => {
-      if (ok && box?.dataset.need !== undefined && !box.value.trim()) return box.focus(); // it asks for a name: not without one
+      if (ok && box?.dataset.need !== undefined && !box.value.trim()) return needed(); // it asks for a name: not without one
       document.removeEventListener('keydown', onKey, true);
       const picked = [...back.querySelectorAll('[data-choice][aria-pressed="true"]')].map((el) => el.dataset.choice);
       back.remove();
-      before?.focus?.({ preventScroll: true });
+      letGo();
       return answer({ ok, text: box ? box.value.trim() : '', picked, files, pick });
     };
     // Caught before the open note sees it, so Escape closes only the popup.

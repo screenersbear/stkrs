@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asChecklist, itemsOf, jotAsList, kindOf, splitItems, shownTitle, tally, titleOf, toggleItem } from '../../ui/logic/words.mjs';
+import { asChecklist, itemsOf, jotAsList, kindOf, rowName, splitItems, shownTitle, tally, titleOf, toggleItem } from '../../ui/logic/words.mjs';
 import { restOf } from '../../ui/logic/review.mjs';
 
 describe('titleOf', () => {
@@ -203,26 +203,6 @@ describe('points and changing kind', () => {
     expect(asPoints('')).toBe('');
     expect(asPoints(undefined)).toBe('');
   });
-  it('wordsForKind: points and a checklist swap marks, the words stay', async () => {
-    const { wordsForKind } = await import('../../ui/logic/words.mjs');
-    expect(wordsForKind('Looks\n- red\n- blue', 'list')).toBe('Looks\n- [ ] red\n- [ ] blue');
-    expect(wordsForKind('Looks\n- [x] red\n- [ ] blue', 'points')).toBe('Looks\n- red\n- blue');
-    expect(wordsForKind('Looks\n- red', 'points')).toBe('Looks\n- red');
-  });
-  it('wordsForKind: words with no marks keep the title and make each other line one', async () => {
-    const { wordsForKind } = await import('../../ui/logic/words.mjs');
-    expect(wordsForKind('Errands\nmilk\neggs', 'list')).toBe('Errands\n- [ ] milk\n- [ ] eggs');
-    expect(wordsForKind('Ideas\nfog\nneon', 'points')).toBe('Ideas\n- fog\n- neon');
-    expect(wordsForKind('one', 'list')).toBe('- [ ] one');
-    expect(wordsForKind('', 'points')).toBe('');
-  });
-  it('wordsForKind: a line or a page keeps the words exactly', async () => {
-    const { wordsForKind } = await import('../../ui/logic/words.mjs');
-    expect(wordsForKind('- [ ] a\n- b', 'note')).toBe('- [ ] a\n- b');
-    expect(wordsForKind('long words', 'page')).toBe('long words');
-    expect(wordsForKind(null, 'note')).toBe('');
-    expect(wordsForKind('x', 'poster')).toBe('x');
-  });
 });
 
 describe('splitItems: what is left and what is done', () => {
@@ -268,5 +248,19 @@ describe('shownTitle: the title a card or a note shows', () => {
     expect(shownTitle({ kind: 'list' })).toBe('');
     expect(shownTitle(null)).toBe('');
     expect(shownTitle(undefined)).toBe('');
+  });
+});
+
+describe('rowName: a note named on one line', () => {
+  it('a checklist with no title is called by the first things on it, what is left first', () => {
+    expect(rowName({ kind: 'list', text: '- [x] milk\n- [ ] eggs\n- [ ] tape\n  the wide one\n- [ ] foil' })).toBe('eggs, tape, foil');
+    expect(rowName({ kind: 'list', text: '- [x] milk' })).toBe('milk');
+  });
+  it('a title, a first line, or a list with nothing on it stays as it is', () => {
+    expect(rowName({ kind: 'list', title: 'Checklist', text: '- [ ] milk' })).toBe('Checklist');
+    expect(rowName({ kind: 'list', text: 'Trip\n- [ ] milk' })).toBe('Trip');
+    expect(rowName({ kind: 'list', text: '- [ ] ' })).toBe('Checklist');
+    expect(rowName({ kind: 'note', text: 'a line' })).toBe('a line');
+    expect(rowName(undefined)).toBe('');
   });
 });

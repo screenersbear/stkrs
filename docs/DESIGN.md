@@ -147,7 +147,9 @@ behind the cards, a big dot cropped at each card's corner.
    An update sits in the part current when it was written. Pressing a picked phase takes it off: its line goes and its
    part folds into the one before, every update kept; it stays a page. Old "Just mark it" marks count as kept here (a
    mark with no line starts on the day it was last changed). The card's foot reads "Page · now a newsletter". The stage
-   offer follows only its own page. The short message is a paper box with radius 8 that sits above an open note's
+   offer to start a stage follows only its own page; when the project has a stage of that name, both ways offer to move
+   the page there (Starky, 2026-12-24: "Keep both, offer to match"). Both ways are offered on every page (Starky,
+   2026-12-24: "Offer both on every page"), and every page has its log from the start ("Always"). The short message is a paper box with radius 8 that sits above an open note's
    action rings. **A thread of pages** (handoff 12, mockup 14, `ui/logic/thread.mjs`, `thread-html.mjs`,
    `ui/pages/phase.js`): "Give the shoot its own page" (it was "New page for the shoot", with a first-words line that
    is gone). The new page is named "noise:MCHN [shoot]", sits beside the first in the same shelf and project
@@ -231,7 +233,9 @@ behind the cards, a big dot cropped at each card's corner.
    shelf color (`color-mix(in srgb, <shelf> 13%, #fff)`; the ink edge, kind dot and shelf name stay). "LOOSE · LAST 2
    WEEKS" holds notes made or changed in the last 14 days as whole cards, pinned ones always here and first; "EARLIER · N"
    holds the rest as one-line rows (kind dot, first line cut to one line, the date in small mono, washed), four across on
-   the Mac (two in a narrower window), one on the phone. A checklist of 10 or more items with 90% or more ticked (not
+   the Mac (two in a narrower window), one on the phone; past 24 rows they go by month, each heading folding its rows, the
+   newest ones open until a dozen rows show (2026-12-24). With more than five projects the row shows the four newest and
+   "All 11 projects". A draft waiting in the green bar says "Draft, not kept yet" over its words. A checklist of 10 or more items with 90% or more ticked (not
    all) is one line: dot, title, a 3px ink bar on a pale track, "3 TO GO". Big type only in Loose. A picked shelf heads
    the list: a 30px dot, "SHELF · 10 LOOSE", the name (800, 24px phone, 28px Mac), and "ALL SHELVES" with a ring X; on
    the phone the other rings fade to 28%. Nothing is dragged (Starky, 2026-12-08: "let's leave the dragging
@@ -241,7 +245,7 @@ behind the cards, a big dot cropped at each card's corner.
    open one on chartreuse) sits beside the name on the Mac and in a row under it on the phone; the choice is kept per
    project on that device. The notebook lists pinned pages first under "PINNED" (handoff 22: the page a project was made
    from is pinned, so it heads the list and is the page the Mac opens first), then "PAGES" (title, then "38 WORDS · 2 UPDATES · 7 DEC" in small mono), most
-   recently changed first, then "STICKERS · NOT PAGES YET" as one-line rows. On the Mac the list is a 290px ink-edged
+   recently changed first, then "NOTES · NOT PAGES YET" as one-line rows. On the Mac the list is a 290px ink-edged
    column with a New page row on top (it asks only for a title), and the open page is a white ink-edged sheet docked
    beside it (no dimmed wall), the first page opened on entry; the jot bar hides. On the phone the rings hide, the jot
    bar reads "New page" and makes pages, and a page opens full screen. Any note in a project names it in small caps
@@ -432,3 +436,6 @@ Icon D: three overlapping dots (paper, ink, violet) on the jot bar's green #E2E6
 one cut like a checklist (`ui/icon.svg`, `mac/Glyph.swift`, and at the top of the Mac's wall `ui/logic/logo.mjs`;
 `node tools/icon-png.mjs` redraws the phone's PNGs). PR 65's seven-ring icon was a mix-up and is undone (2026-12-12). No ink edge round it (Starky, 2026-12-02); checked at 16, 32, 64 and 128px. The menu bar shows a full dot and a list's half dot; a small dot appears above them when sync has
 trouble.
+
+**The word is note** (Starky, 2026-12-24). On screen a thing he keeps is a note, and a long one a page. "Scrap" (the code and
+the files' folder) and "sticker" (older words in this document) are never shown.
