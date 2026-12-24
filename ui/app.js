@@ -150,8 +150,9 @@ function paintLog(project, logTab) {
 
 async function reload() {
   state.scraps = await state.store.list();
-  if (!sheetOpen()) render();
-  else $('sync-line').textContent = state.store.status();
+  if (!sheetOpen()) return render();
+  $('sync-line').textContent = state.store.status();
+  return openNow().newer?.(); // an open note takes a newer version in (ui/pages/open-copy.js)
 }
 
 const ctx = {
@@ -159,8 +160,8 @@ const ctx = {
   all: () => state.scraps,
   store: () => state.store,
   now: () => new Date(),
-  async save(scrap, { quiet = false } = {}) { // quiet: kept without drawing again (a log update's words, as he leaves the box)
-    const saved = await state.store.save(placed(scrap, ctx.get(scrap.id), state.scraps));
+  async save(scrap, { quiet = false, from = '' } = {}) { // quiet: kept without drawing again (a log update's words, as he leaves the box)
+    const saved = await state.store.save(placed(scrap, ctx.get(scrap.id), state.scraps), from); // from: ui/pages/open-copy.js
     state.scraps = [...state.scraps.filter((s) => s.id !== saved.id), saved];
     if (!quiet) render();
     return saved;
@@ -207,13 +208,13 @@ function filter(shelf) {
   render();
 }
 
-// The green box's Save (handoff 15): its words, the title typed first (none: its first line); page: the Page switch.
+// The green box's Save (handoff 15): its words, the title typed first (none: its first line); page: the Page switch. Gives false when it was not kept, so the box takes the words back.
 async function keep(text, { list = false, page = false, files = [], title = '', update = false } = {}) {
   if (update) return import('./pages/project-update.js').then((m) => m.keepProjectUpdate(openProject(), text, files, ctx)); // handoff 27
   const words = list ? jotAsList(text) : text;
   let scrap = newScrap(words, { date: new Date(), from: root.dataset.from, kind: list ? 'list' : page ? 'page' : '' });
   if (files.length) scrap = await attachTo(scrap, files, state.store, scrap.made, (why) => toast(why, true));
-  if (!scrap.text.trim() && !scrap.files?.length) return; // every file was left out, and there were no words
+  if (!scrap.text.trim() && !scrap.files?.length) return false; // every file was left out, and there were no words
   if (title) scrap = withTitle(scrap, title, scrap.made);
   const project = openProject(); // typed on a project's wall: it lands in the project
   if (project) scrap = { ...scrap, project: project.id }; // in the stage he is on (ctx.save)
@@ -221,8 +222,10 @@ async function keep(text, { list = false, page = false, files = [], title = '', 
   try {
     await ctx.save(scrap);
     toast(project ? `Kept, in ${nameOf(project)}.` : `Kept, on ${scrap.shelf}.`);
+    return true;
   } catch (error) {
     toast(error.message, true);
+    return false;
   }
 }
 

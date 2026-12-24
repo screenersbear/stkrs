@@ -2,13 +2,13 @@
 // straight to his private sync repo (rounds-data); the Mac picks it up from there within seconds. Nothing to tap: a save
 // sends itself, and while the app is open it looks for the Mac's changes on its own. Until the phone is paired, scraps
 // simply stay on the phone and go up the moment it is.
-import { allScraps, dropScrap, getMeta, getScrap, putScrap, setMeta } from './idb.js';
-import { SyncError, deleteFile, readBlob, readFile, readRaw, readTree, writeBase64, writeFile } from './github.js';
+import { allScraps, changeMeta, changeScrap, dropScrap, getMeta, getScrap, putScrap, setMeta } from './idb.js';
+import { SyncError, deleteFile, readBlob, readFile, readRaw, readTree, sendNewFile, writeFile } from './github.js';
 import { blobToBase64 } from './bytes.js';
 import { pathOfFile } from '../logic/attachments.mjs';
 import { idOfPath, pathOf, readScrap, tidy, writeScrap } from '../logic/scrap-format.mjs';
 import { pathFor } from '../logic/file-names.mjs';
-import { mergeCopies } from '../logic/merge.mjs';
+import { joinSave, mergeCopies } from '../logic/merge.mjs';
 import { newId } from '../logic/ids.mjs';
 
 const AT_ONCE = 8; // notes fetched from GitHub together on a pull
@@ -58,7 +58,13 @@ export function makePhoneStore() {
   let waiting = 0;
   const urls = new Map(); // file name -> a URL for its bytes on this phone
   const dirty = async () => new Set(await getMeta('dirty', []));
-  const mark = async (id) => { const d = await dirty(); d.add(id); await setMeta('dirty', [...d]); };
+  // The waiting lists change one name at a time, in one step each: a send takes seconds, and what he saves meanwhile
+  // must stay on them.
+  const add = (list, name) => changeMeta(list, [], (all) => [...new Set([...all, name])]);
+  const off = (list, name) => changeMeta(list, [], (all) => all.filter((one) => one !== name));
+  const touched = new Set(); // ids saved here since they were last picked up to send
+  const keepHere = async (scrap) => { await putScrap(scrap); touched.add(scrap.id); await add('dirty', scrap.id); };
+  const freshId = () => newId(new Date());
 
   // Where a scrap's file is: the path GitHub gave last time, the old "<id>.md" for one sent before file names could be
   // read, or a new readable name for one never sent.
@@ -67,46 +73,60 @@ export function makePhoneStore() {
   // Photos and files first, so a note never arrives on the Mac before its photo. A file that is already there (sent
   // once, the answer lost) counts as sent.
   async function pushFiles(cfg) {
-    const queue = await getMeta('filesToSend', []);
-    const left = [];
-    for (const name of queue) {
+    for (const name of await getMeta('filesToSend', [])) {
       const blob = await bytesOf(name);
-      if (!blob) continue;
-      try { await writeBase64(cfg, pathOfFile(name), await blobToBase64(blob), undefined, 'A file from the phone'); } catch (ex) { left.push(name); if (ex instanceof SyncError) throw ex; }
+      let sent = !blob; // nothing kept under that name: nothing to send
+      try { sent = sent || await sendNewFile(cfg, pathOfFile(name), await blobToBase64(blob), 'A file from the phone'); } catch (ex) { if (ex instanceof SyncError) throw ex; }
+      if (sent) await off('filesToSend', name);
     }
-    await setMeta('filesToSend', left);
-    return left.length;
   }
 
   async function push(cfg) {
-    const filesLeft = await pushFiles(cfg);
+    await pushFiles(cfg);
     const known = await getMeta('shas', {});
     const paths = await getMeta('paths', {});
-    const d = await dirty();
-    const gone = await getMeta('deleted', {});
-    for (const [id, sha] of Object.entries(gone)) {
-      if (await deleteFile(cfg, fileOf(paths, known, null, id), sha, 'Thrown away on the phone')) { delete gone[id]; delete known[id]; delete paths[id]; }
+    const learned = async () => { await setMeta('shas', known); await setMeta('paths', paths); };
+    for (const [id, sha] of Object.entries(await getMeta('deleted', {}))) {
+      if (!await deleteFile(cfg, fileOf(paths, known, null, id), sha, 'Thrown away on the phone')) continue;
+      delete known[id]; delete paths[id];
+      await learned();
+      await changeMeta('deleted', {}, ({ [id]: done, ...rest }) => rest);
     }
-    for (const id of d) {
+    for (const id of await dirty()) {
+      touched.delete(id);
       let scrap = await getScrap(id);
-      if (!scrap) { d.delete(id); continue; }
+      if (!scrap) { await off('dirty', id); continue; }
       const path = fileOf(paths, known, scrap, id);
       let sha = await writeFile(cfg, path, writeScrap(scrap), known[id], 'From the phone');
       if (sha === null) { // the Mac changed it too: join the two, then send again
         const there = await readFile(cfg, path);
-        const { keep, extra } = mergeCopies(scrap, there ? readScrap(there.text, id) : null, () => newId(new Date()));
+        const { keep, extra } = mergeCopies(scrap, there ? readScrap(there.text, id) : null, freshId);
+        const sent = scrap.changed;
         scrap = keep;
-        await putScrap(keep);
-        if (extra) { await putScrap(extra); d.add(extra.id); }
+        await changeScrap(id, (now) => (now?.changed === sent ? keep : undefined)); // written in or thrown away since: that stands
+        if (extra) await keepHere(extra);
         sha = await writeFile(cfg, path, writeScrap(keep), there?.sha, 'From the phone (joined)');
       }
-      if (sha) { known[id] = sha; paths[id] = path; d.delete(id); }
+      if (!sha) continue;
+      known[id] = sha; paths[id] = path;
+      await learned();
+      if (!await getScrap(id)) await changeMeta('deleted', {}, (gone) => ({ ...gone, [id]: sha })); // thrown away while it was being sent
+      if (!touched.has(id)) await off('dirty', id); // written in while it was being sent: it goes again
     }
-    await setMeta('shas', known);
-    await setMeta('paths', paths);
-    await setMeta('dirty', [...d]);
-    await setMeta('deleted', gone);
-    waiting = d.size + Object.keys(gone).length + filesLeft;
+    await count();
+  }
+  const count = async () => { waiting = (await dirty()).size + Object.keys(await getMeta('deleted', {})).length + (await getMeta('filesToSend', [])).length; };
+
+  // A note from GitHub, kept here. If he saved the same note while it was on its way, the two are joined and his goes up.
+  async function takeIn(scrap) {
+    let extra = null;
+    await changeScrap(scrap.id, (mine) => {
+      if (!touched.has(scrap.id)) return scrap;
+      const got = mergeCopies(mine, scrap, freshId);
+      extra = got.extra;
+      return got.keep;
+    });
+    if (extra) await keepHere(extra);
   }
 
   async function pull(cfg) {
@@ -125,13 +145,13 @@ export function makePhoneStore() {
       const texts = await Promise.all(batch.map(({ sha }) => readBlob(cfg, sha)));
       for (const [i, { id, sha }] of batch.entries()) {
         const scrap = readScrap(texts[i], id);
-        if (scrap) await putScrap(scrap);
+        if (scrap) await takeIn(scrap);
         known[id] = sha;
       }
       await setMeta('shas', known);
       if (Date.now() - shown > REDRAW_EVERY) { shown = Date.now(); onChange(); } // not after every batch: the wall is big
     }
-    for (const id of plan.gone) { await dropScrap(id); delete known[id]; }
+    for (const id of plan.gone) { delete known[id]; if (!touched.has(id)) await dropScrap(id); } // written in since: it goes back up
     await setMeta('shas', known);
     await setMeta('etag', got.etag);
     return plan.fetch.length + plan.gone.length > 0;
@@ -164,19 +184,27 @@ export function makePhoneStore() {
     paired: () => !!readConfig(),
     async hello() { return { ok: true, mode: 'phone' }; },
     async list() { return (await allScraps()).map(tidy).filter(Boolean); },
-    async save(scrap) { const s = tidy(scrap); await putScrap(s); await mark(s.id); waiting += 1; quiet = 0; later(250); return s; },
+    // from: the time of the copy an open note started from; a newer one that synced in since is kept too (joinSave).
+    async save(scrap, from = '') {
+      const s = tidy(scrap);
+      const { extra } = joinSave(s, from ? await getScrap(s.id) : null, from, freshId);
+      await keepHere(s);
+      if (extra) { await keepHere(extra); setTimeout(() => onChange(), 0); }
+      waiting += 1; quiet = 0; later(250);
+      return s;
+    },
     async remove(id) {
       await dropScrap(id);
       const known = await getMeta('shas', {});
-      if (known[id]) { const gone = await getMeta('deleted', {}); gone[id] = known[id]; await setMeta('deleted', gone); }
-      const d = await dirty(); d.delete(id); await setMeta('dirty', [...d]);
+      if (known[id]) await changeMeta('deleted', {}, (gone) => ({ ...gone, [id]: known[id] }));
+      await off('dirty', id);
       later(250);
       return true;
     },
     // A photo or file: kept on the phone at once (shown from here), sent to the private repo with the next sync.
     async putFile(name, blob) {
       await keepBytes(name, blob);
-      await setMeta('filesToSend', [...new Set([...(await getMeta('filesToSend', [])), name])]);
+      await add('filesToSend', name);
       waiting += 1; quiet = 0; later(250);
       return name;
     },

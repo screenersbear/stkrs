@@ -46,24 +46,32 @@ export const timeOf = (stamp) => {
   return m ? Date.parse(`${m[1]}T${m[2]}:00${m[3]}`) : NaN;
 };
 
+// Where the app's log starts in a page's lines (-1: it has none): the Log heading with a dated update under it. A
+// heading of his own that says "Log" is his writing. from: the first update's line.
+function logAt(lines) {
+  const from = lines.findIndex((l, i) => HEAD.test(l) && lines.slice(0, i).some((one) => one.trim() === LOG));
+  return { at: from < 0 ? -1 : lines.slice(0, from).map((l) => l.trim()).lastIndexOf(LOG), from };
+}
+
 // { words, entries: [{ at, app, text, files, stage? }] }: his writing above the Log heading, and the updates under it.
+// Lines written under the heading before the first update are his too, so they stay in his writing.
 export function splitLog(text) {
   const lines = String(text ?? '').split('\n');
-  const at = lines.findIndex((l) => l.trim() === LOG);
+  const { at, from } = logAt(lines);
   if (at < 0) return { words: String(text ?? ''), entries: [] };
   const entries = [];
   let open = null;
-  for (const line of lines.slice(at + 1)) {
+  for (const line of lines.slice(from)) {
     const head = HEAD.exec(line);
     if (head) { open = { at: `${head[1]} ${head[2]}:${head[3]} (${head[4]})`, app: !!head[5], text: [], files: [] }; entries.push(open); continue; }
-    if (!open) continue;
     const link = LINK.exec(line.trim());
     const stage = STAGE.test(line) ? stagesFrom(STAGE.exec(line)[1])[0] : null;
     if (link && isFileName(link[1])) open.files.push(link[1]);
     else if (stage) open.stage = stage;
     else open.text.push(line);
   }
-  const words = lines.slice(0, at).join('\n').replace(/\s+$/, '');
+  const loose = lines.slice(at + 1, from).some((l) => l.trim());
+  const words = lines.slice(0, loose ? from : at).join('\n').replace(/\s+$/, '');
   return { words, entries: entries.map((e) => ({ ...e, text: e.text.join('\n').trim() })) };
 }
 

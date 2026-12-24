@@ -33,4 +33,11 @@ export const getScrap = (id) => go('scraps', 'readonly', (s) => s.get(id));
 export const putScrap = (scrap) => go('scraps', 'readwrite', (s) => s.put(scrap));
 export const dropScrap = (id) => go('scraps', 'readwrite', (s) => s.delete(id));
 export const getMeta = async (key, fallback) => (await go('meta', 'readonly', (s) => s.get(key))) ?? fallback;
+// Reads a value and writes what change(value) gives, in one step, so nothing saved in between is lost.
+const swap = (store, key, change, ...at) => go(store, 'readwrite', (s) => {
+  const req = s.get(key);
+  req.onsuccess = () => { const next = change(req.result); if (next !== undefined) s.put(next, ...at); };
+});
+export const changeMeta = (key, fallback, change) => swap('meta', key, (value) => change(value ?? fallback), key);
+export const changeScrap = (id, change) => swap('scraps', id, change); // change gives the scrap to keep, or undefined to leave it
 export const setMeta = (key, value) => go('meta', 'readwrite', (s) => s.put(value, key));

@@ -215,6 +215,16 @@ describe('the engine\'s answers (demo parts)', () => {
     expect((await r['POST /api/save']({ scrap: s })).ok).toBe(true);
     await r['POST /api/save']({ scrap: { ...s, became: ['shoot'] } });
     expect(demo.told.at(-1).text).toMatch(/became a shoot/);
+    // A save from a note left open while a newer version synced in: his save stands, the newer one is the other copy.
+    const open = { ...newScrap('open', { date: new Date('2026-12-02T10:00:00Z') }) };
+    await r['POST /api/save']({ scrap: open });
+    await r['POST /api/save']({ scrap: { ...open, text: 'from the phone', changed: '2026-12-02T11:00:00.000Z' } });
+    const late = await r['POST /api/save']({ scrap: { ...open, text: 'typed here', changed: '2026-12-02T12:00:00.000Z' }, from: open.changed });
+    expect(late).toMatchObject({ ok: true, scrap: { id: open.id, text: 'typed here' } });
+    expect(late.version).toBe(undefined); // the page looks again, so the other copy shows
+    const all = (await r['GET /api/scraps']()).scraps.map((one) => one.text);
+    expect(all).toContain('typed here');
+    expect(all.filter((one) => one.startsWith('from the phone'))).toHaveLength(1);
     expect((await r['POST /api/save']({ scrap: { id: 'bad' } })).code).toBe(400);
     expect((await r['POST /api/remove']({ id: s.id })).ok).toBe(true);
   });

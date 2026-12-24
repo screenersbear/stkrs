@@ -9,6 +9,8 @@ import { tidy } from '../ui/logic/scrap-format.mjs';
 import { pairLink, DATA_REPO, looksLikeKey } from '../ui/logic/pair.mjs';
 import { lessonsFor, statusOf } from './logic/mother-notes.mjs';
 import { isFileName, MOST_BYTES, typeOf } from '../ui/logic/attachments.mjs';
+import { joinSave } from '../ui/logic/merge.mjs';
+import { newId } from '../ui/logic/ids.mjs';
 import { isShareName } from '../ui/logic/share-note.mjs';
 
 // machine: 'mac' or 'pc' (engine/logic/platform.mjs), so the page marks a new note as from this computer.
@@ -20,11 +22,14 @@ export function makeApp({ store, sync = null, mother, opener, shareOut = async (
     statusTimer = setTimeout(() => { try { mother.writeStatus(status()); } catch (error) { log(`status: ${error.message}`); } }, 500);
   };
 
-  function save(raw) {
+  // from: the time of the copy an open note started from. A version that synced in since comes back as the other copy.
+  function save(raw, from = '') {
     const before = raw?.id ? store.get(raw.id) : null;
+    const { extra } = joinSave(tidy(raw), before, from, () => newId(now()));
     const scrap = store.save(raw);
+    if (extra) store.save(extra);
     try { mother.tell(lessonsFor(before, scrap, now().toISOString())); } catch (error) { log(`mother: ${error.message}`); }
-    return scrap;
+    return { scrap, extra };
   }
 
   const routes = {
@@ -33,12 +38,12 @@ export function makeApp({ store, sync = null, mother, opener, shareOut = async (
     'GET /api/version': ({ half } = {}) => ({ ok: true, version: store.version(), sync: sync?.state() ?? null, update: updater?.heard(half === '1') ?? '' }),
     'GET /api/status': () => ({ ok: true, ...status(), update: updater?.words() ?? '' }),
     'POST /api/update': () => ({ ok: updater?.go() ?? false }), // the page: he is not using STKRS now
-    'POST /api/save': ({ scrap }) => {
+    'POST /api/save': ({ scrap, from }) => {
       if (!tidy(scrap)) return { code: 400, body: { ok: false, error: 'That scrap is missing its id.' } };
-      const saved = save(scrap);
+      const { scrap: saved, extra } = save(scrap, from);
       sync?.poke();
       noteStatus();
-      return { ok: true, scrap: saved, version: store.version() };
+      return { ok: true, scrap: saved, ...(extra ? {} : { version: store.version() }) }; // no version: the page looks again and shows the other copy
     },
     'POST /api/remove': ({ id }) => {
       const had = store.remove(id);
