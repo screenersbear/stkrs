@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             Glyph.writeIconset(to: CommandLine.arguments[2])
             exit(0)
         }
+        AppLog.line(AfterUpdate.updated ? "opened after an update" : "opened")
+        AppLog.noteSignals()
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { _ in
             AppDelegate.poweringOff = true
         }
@@ -104,7 +106,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func windowWillClose(_ note: Notification) { NSApp.setActivationPolicy(.accessory) }
     func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool { showWindow(); return true }
-    func applicationWillTerminate(_ note: Notification) { engine.stop() }
+    func applicationWillTerminate(_ note: Notification) { AppLog.line("quit: \(quitWhy())"); engine.stop() }
+
+    func quitWhy() -> String {
+        if !AppLog.quitWhy.isEmpty { return AppLog.quitWhy }
+        if AppDelegate.poweringOff { return "the Mac is restarting, shutting down or logging out" }
+        if MenuBar.quitting { return "he chose Quit" }
+        return "Quit from the Dock"
+    }
 
     // He can always quit: Cmd-Q, Option-Q, the Dock's Quit and the menu bar's Quit all quit STKRS (Starky,
     // 2026-12-02). Closing the window (Cmd-W or its red button) is what keeps STKRS in the menu bar. Only another
@@ -129,7 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func watchOptionQ() {
         _ = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])
-            if mods == [.option] && event.keyCode == 12 { MenuBar.quitting = true; NSApp.terminate(nil); return nil } // 12: the Q key
+            if mods == [.option] && event.keyCode == 12 { AppLog.quitWhy = "he pressed Option-Q"; MenuBar.quitting = true; NSApp.terminate(nil); return nil } // 12: the Q key
             return event
         }
     }
@@ -152,7 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.terminate(nil)
     }
 
-    @objc func quitApp() { MenuBar.quitting = true; NSApp.terminate(nil) }
+    @objc func quitApp() { AppLog.quitWhy = "he pressed Cmd-Q or chose Quit in the STKRS menu"; MenuBar.quitting = true; NSApp.terminate(nil) }
 
     func makeMainMenu() {
         let main = NSMenu()

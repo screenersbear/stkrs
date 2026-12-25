@@ -76,6 +76,7 @@ export function wireTake(sheet, ctx, getScrap) {
   root.addEventListener('pointerup', onUp);
   root.addEventListener('keyup', () => { at = null; soon(); });
   root.addEventListener('scroll', hide, true);
+  soon(); // words already highlighted before this loaded (the note opened a moment ago) get their plus too
 
   // The press that keeps the highlight: no focus taken, no keyboard closed.
   plus.addEventListener('pointerdown', (event) => event.preventDefault());

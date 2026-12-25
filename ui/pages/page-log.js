@@ -28,6 +28,10 @@ export function wireLog(root, ctx) {
   keepFitted(root);
   let picked = [];
   const showPicked = () => { const box = root.querySelector('.log-picked'); if (box) box.innerHTML = chipsHtml(picked.map((f) => f.name)); };
+  // The page draws itself again (a change from the phone, a stage moved): the files he picked come back with it.
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(() => { if (picked.length && !root.querySelector('.log-picked')?.childElementCount) showPicked(); }).observe(root, { childList: true });
+  }
 
   async function keepUpdate(form) {
     const field = form.querySelector('.log-words');

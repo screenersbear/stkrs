@@ -281,7 +281,7 @@ async function start() {
   await reload();
   if (picked.link) import('./components/pair-ask.js').then((m) => m.takePairing(picked.link, () => { picked.pairAgain(); reload(); }, toast));
   ctx.clearOld(); // what has been in the Bin 30 days
-  state.store.watch(reload, () => import('./components/quiet.js').then((m) => m.watchQuiet())); // the Mac app updates itself when he is not using it
+  state.store.watch(reload, (seen) => import('./components/quiet.js').then((m) => m.watchQuiet(seen))); // the Mac app updates itself when he is not using it
   if (state.mode !== 'phone') capture.focus();
   const review = () => loadOptions().then((m) => m.weeklyReview(reviewCtx()));
   const howFirst = openHowFirstTime(); // a new device sees How it works first

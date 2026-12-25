@@ -6,8 +6,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { changesApp, LOOK_EVERY_MS, mayGoAlone, REPO_URL, SILENT_MS, SKIP_MS, skipped, updateFiles, updateWords } from '../../engine/logic/update.mjs';
-import { halfDone, mayRestart, OPEN_MS, REST_MS } from '../../ui/logic/quiet.mjs';
+import { changesApp, LOOK_EVERY_MS, mayGoAlone, REPO_URL, SILENT_MS, SKIP_MS, skipped, updateFiles, updateWords, WAIT_NOTE_MS, waitNote } from '../../engine/logic/update.mjs';
+import { FRESH_MS, halfDone, mayRestart, OPEN_MS, REST_MS, waitWhy } from '../../ui/logic/quiet.mjs';
 import { makeUpdater } from '../../engine/update.mjs';
 import { makeApp } from '../../engine/app.mjs';
 
@@ -34,6 +34,23 @@ describe('when STKRS may restart', () => {
     expect(mayRestart()).toBe(false);
     expect(mayRestart({ touchedMs: NaN })).toBe(false);
   });
+  // Dec 23: STKRS had been closed; opened again, the fix waited until he was busy in it.
+  it('goes in at once when STKRS has just opened and he has not pressed anything yet', () => {
+    expect(FRESH_MS).toBe(90_000);
+    expect(mayRestart({ touchedMs: 0, fresh: true })).toBe(true);
+    expect(mayRestart({ touchedMs: 0, fresh: true, open: true })).toBe(false);
+    expect(mayRestart({ touchedMs: 1e12, fresh: true, asking: true })).toBe(false);
+    expect(mayRestart({ touchedMs: 0, fresh: true, files: 1 })).toBe(false);
+  });
+  it('says why it waits', () => {
+    expect(waitWhy({ touchedMs: 0, asking: true, files: 1, open: true })).toBe('a popup is open');
+    expect(waitWhy({ touchedMs: 0, files: 1, open: true })).toBe('photos are not kept yet');
+    expect(waitWhy({ touchedMs: OPEN_MS - 1, open: true })).toBe('a note or the jot box is open');
+    expect(waitWhy({ touchedMs: OPEN_MS, open: true })).toBe('');
+    expect(waitWhy({ touchedMs: REST_MS - 1 })).toBe('in use');
+    expect(waitWhy({ touchedMs: REST_MS })).toBe('');
+    expect(waitWhy()).toBe('in use');
+  });
 });
 
 describe('the update rules', () => {
@@ -59,6 +76,21 @@ describe('the update rules', () => {
     expect(mayGoAlone({ ready: 'a', silentMs: SILENT_MS - 1, half: false })).toBe(false);
     expect(mayGoAlone({ ready: 'a', silentMs: SILENT_MS, half: true })).toBe(false);
     expect(mayGoAlone({ ready: '', silentMs: SILENT_MS, half: false })).toBe(false);
+  });
+  // Dec 23: a fix waited all night and nothing said why.
+  it('says once an hour why a version still waits', () => {
+    const base = { ready: 'abcdef0123', waitedMs: WAIT_NOTE_MS, sinceNoteMs: WAIT_NOTE_MS, silentMs: 0, why: 'a popup is open' };
+    expect(WAIT_NOTE_MS).toBe(60 * MIN);
+    expect(waitNote(base)).toBe('update: abcdef0 has waited 1 h: a popup is open');
+    expect(waitNote({ ...base, waitedMs: 3 * WAIT_NOTE_MS - 1 })).toMatch(/waited 2 h/);
+    expect(waitNote({ ...base, why: '' })).toMatch(/: the page has not said it may$/);
+    expect(waitNote({ ...base, silentMs: SILENT_MS })).toMatch(/: the page has said nothing for 30 min$/);
+    expect(waitNote({ ...base, silentMs: SILENT_MS + MIN - 1, half: true })).toMatch(/nothing for 30 min and something in it was half written$/);
+    expect(waitNote({ ...base, silentMs: SILENT_MS - 1 })).toMatch(/a popup is open$/);
+    expect(waitNote({ ...base, waitedMs: WAIT_NOTE_MS - 1 })).toBe('');
+    expect(waitNote({ ...base, sinceNoteMs: WAIT_NOTE_MS - 1 })).toBe('');
+    expect(waitNote({ ...base, ready: '' })).toBe('');
+    expect(waitNote()).toBe('');
   });
   it('says what there is to say, and nothing otherwise', () => {
     expect(updateWords()).toBe('');
@@ -153,6 +185,29 @@ describe('looking at GitHub', () => {
     expect(w.updater.alone()).toBe(true);
     expect(w.puts).toHaveLength(1);
   });
+  it('notes in the log once an hour why it still waits, with the page\'s own reason', async () => {
+    const w = world('why');
+    const ready = w.merge({ 'ui/a.js': '2' });
+    await w.updater.look();
+    w.updater.heard(true, 'a popup is open');
+    expect(w.updater.alone()).toBe(false);
+    w.clock.t += WAIT_NOTE_MS;
+    w.updater.heard(true, 'a popup is open');
+    expect(w.updater.alone()).toBe(false);
+    w.clock.t += MIN;
+    w.updater.heard(false, 'x'.repeat(200));
+    expect(w.updater.alone()).toBe(false);
+    expect(w.said.filter((line) => /has waited/.test(line))).toEqual([`update: ${ready.slice(0, 7)} has waited 1 h: a popup is open`]);
+    w.clock.t += WAIT_NOTE_MS;
+    w.updater.heard(false, 'x'.repeat(200));
+    w.updater.alone();
+    expect(w.said.at(-1)).toBe(`update: ${ready.slice(0, 7)} has waited 2 h: ${'x'.repeat(80)}`);
+    await w.updater.look(); // the same version again: the wait is not counted again from now
+    w.clock.t += WAIT_NOTE_MS;
+    w.updater.heard();
+    w.updater.alone();
+    expect(w.said.at(-1)).toMatch(/has waited 3 h: the page has not said it may$/);
+  });
   it('waits for the next look when GitHub does not answer, and does nothing where Setup never ran', async () => {
     const w = world('off');
     rmSync(w.hub, { recursive: true });
@@ -233,11 +288,11 @@ describe('what the engine answers', () => {
   const store = { version: () => 1, list: () => [] };
   it('tells the page a version is ready, and goes when the page says so', () => {
     const heard = [];
-    const updater = { heard: (half) => { heard.push(half); return 'abc'; }, words: () => 'Update ready', go: () => true };
+    const updater = { heard: (half, why) => { heard.push([half, why]); return 'abc'; }, words: () => 'Update ready', go: () => true };
     const { routes } = makeApp({ store, updater });
-    expect(routes['GET /api/version']({ half: '1' }).update).toBe('abc');
+    expect(routes['GET /api/version']({ half: '1', why: 'a popup is open' }).update).toBe('abc');
     expect(routes['GET /api/version']({}).update).toBe('abc');
-    expect(heard).toEqual([true, false]);
+    expect(heard).toEqual([[true, 'a popup is open'], [false, undefined]]);
     expect(routes['GET /api/status']().update).toBe('Update ready');
     expect(routes['POST /api/update']()).toEqual({ ok: true });
   });
