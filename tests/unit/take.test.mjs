@@ -1,7 +1,7 @@
 // TAKE IT TO A NEW NOTE OR PAGE (handoff 24): highlighted words become a new note or page where the old one lives.
 // Made-up notes only.
 import { describe, it, expect } from 'vitest';
-import { takeAsk, takeSaid, takeTo, takenWords } from '../../ui/logic/take.mjs';
+import { takeAsk, takenHtml, takeSaid, takeTo, takenWords } from '../../ui/logic/take.mjs';
 import { askHtml } from '../../ui/logic/ask-html.mjs';
 import { readScrap, tidy, writeScrap } from '../../ui/logic/scrap-format.mjs';
 import { mainWallOf, projectWallOf } from '../../ui/logic/projects.mjs';
@@ -49,11 +49,11 @@ describe('takeTo', () => {
     const project = tidy({ id: '20261201-100000-proj', kind: 'project', title: 'Made-up project', made: '2026-12-01T10:00:00.000Z' });
     expect(takeTo(project, 'words', 'page', { date: DATE, random }).project).toBe(project.id);
   });
-  it('the old one is not changed and nothing links them', () => {
+  it('the old one is not changed; the new one links back to it and sits on its shelf (Starky, 2026-12-24)', () => {
     const was = note();
     const made = takeTo(was, 'with a line', 'note', { date: DATE, random });
     expect(was.text).toBe('A made-up page\nwith a line worth its own note');
-    expect(JSON.stringify(made)).not.toContain(was.id);
+    expect(made).toMatchObject({ takenFrom: was.id, shelf: 'Writing' });
   });
   it('keeps and reads back as a plain file', () => {
     const made = takeTo(note(), 'a line', 'note', { date: DATE, random });
@@ -66,6 +66,15 @@ describe('takeTo', () => {
   it('without options it still needs a date and says so', () => {
     expect(() => takeTo(note(), 'words', 'note')).toThrow();
   });
+});
+
+describe('takenHtml, the small link back', () => {
+  const made = takeTo(note({ title: 'Harbor <call>' }), 'a line', 'note', { date: DATE, random });
+  it('names where the words were', () => {
+    expect(takenHtml(made, [note({ title: 'Harbor <call>' })])).toBe('<p class="taken-from">Taken from <button type="button" class="b-text" data-act="to-source">Harbor &lt;call&gt;</button></p>');
+    expect(takenHtml(made, [note({ text: '' })])).toContain('>a note</button>');
+  });
+  it('nothing when it is gone, or nothing was taken', () => ['', takenHtml(made, []), takenHtml(made), takenHtml(note(), [note()]), takenHtml(null, null)].forEach((html) => expect(html).toBe('')));
 });
 
 describe('takeAsk and takeSaid', () => {

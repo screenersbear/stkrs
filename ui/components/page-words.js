@@ -3,6 +3,7 @@
 // still the page's plain markdown (ui/logic/page-lines.mjs does the reading and writing), so ui/pages/scrap.js keeps
 // it exactly as before. Return carries a list on; the writing tools work on the lines the caret touches.
 import { editorHtml, enterLines, backLine, lineOf, pasteLines, runsText, shownLength, tickLine, toolLines, withShortcut } from '../logic/page-lines.mjs';
+import { toolKey } from '../logic/write-tools.mjs';
 import { noted, redone, startUndo, undoKey, undone } from '../logic/undo-list.mjs';
 
 const BLOCK = /^(DIV|P|LI|UL|OL|H[1-6]|BLOCKQUOTE|PRE)$/;
@@ -146,6 +147,8 @@ class PageWords extends HTMLElement {
     if (event.isComposing) return;
     const back = undoKey(event);
     if (back) { event.preventDefault(); this.goBack(back === 'redo'); return; }
+    const tool = toolKey(event);
+    if (tool) { event.preventDefault(); this.useTool(tool); return; }
     if (event.key === 'Enter') {
       event.preventDefault();
       const s = this.split();

@@ -8,18 +8,18 @@ const note = (id, text, n = 1) => ({ id, text, changed: at(n) });
 
 describe('the held list', () => {
   it('keeps the copy the first unsent version started from', () => {
-    const one = holding({}, note('a', 'x', 1), at(0));
-    expect(one).toEqual({ a: { scrap: note('a', 'x', 1), from: at(0) } });
-    expect(holding(one, note('a', 'xy', 2), at(1)).a).toEqual({ scrap: note('a', 'xy', 2), from: at(0) });
+    const one = holding({}, note('a', 'x', 1), at(0), note('a', '', 0));
+    expect(one).toEqual({ a: { scrap: note('a', 'x', 1), from: at(0), base: note('a', '', 0) } });
+    expect(holding(one, note('a', 'xy', 2), at(1), note('a', 'x', 1)).a).toEqual({ scrap: note('a', 'xy', 2), from: at(0), base: note('a', '', 0) });
     expect(holding({}, note('a', 'x')).a.from).toBe('');
   });
   it('lets a taken one go, and goes on from it when more was written', () => {
     const sent = note('a', 'x', 1);
     const held = { a: { scrap: sent, from: at(0) }, b: { scrap: note('b', 'q'), from: '' } };
-    expect(landed(held, sent, sent)).toEqual({ b: held.b });
+    expect(landed(held, sent)).toEqual({ b: held.b });
     const more = holding(held, note('a', 'xy', 2));
-    expect(landed(more, sent, { ...sent, changed: at(3) }).a).toEqual({ scrap: note('a', 'xy', 2), from: at(3) });
-    expect(landed({}, sent, sent)).toEqual({});
+    expect(landed(more, sent).a).toEqual({ scrap: note('a', 'xy', 2), from: at(1), base: sent });
+    expect(landed({}, sent)).toEqual({});
   });
   it('shows held versions in place of the kept ones', () => {
     const kept = [note('a', 'old'), note('b', 'q')];
@@ -49,7 +49,7 @@ describe('sending them', () => {
     const save = vi.fn(async (s) => { if (down) throw new Error('away'); return s; });
     const onLanded = vi.fn();
     const held = makeHeldSaves({ save, onLanded });
-    await expect(held.save(note('a', 'x'), at(0))).rejects.toThrow(NOT_YET);
+    await expect(held.save(note('a', 'x'), at(0), note('a', '', 0))).rejects.toThrow(NOT_YET);
     expect(held.line()).toContain('1 note');
     expect(held.over([])).toEqual([note('a', 'x')]);
     expect(JSON.parse(localStorage.getItem(HELD_KEY)).a.from).toBe(at(0));
@@ -58,7 +58,7 @@ describe('sending them', () => {
     down = false;
     await vi.advanceTimersByTimeAsync(3100);
     expect(onLanded).toHaveBeenCalledTimes(1);
-    expect(save).toHaveBeenLastCalledWith(note('a', 'x'), at(0));
+    expect(save).toHaveBeenLastCalledWith(note('a', 'x'), at(0), note('a', '', 0));
     expect(held.line()).toBe('');
     expect(localStorage.getItem(HELD_KEY)).toBe(null);
   });
@@ -68,7 +68,7 @@ describe('sending them', () => {
     const held = makeHeldSaves({ save });
     expect(held.over([note('a', 'old', 0)])).toEqual([note('a', 'x')]);
     await vi.advanceTimersByTimeAsync(3100);
-    expect(save).toHaveBeenCalledWith(note('a', 'x'), at(0));
+    expect(save).toHaveBeenCalledWith(note('a', 'x'), at(0), undefined); // held by the version before, which kept no copy
   });
   it('sends saves of one note one at a time, each from the one before', async () => {
     const calls = [];

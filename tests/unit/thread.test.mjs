@@ -103,3 +103,11 @@ describe('threadFeet', () => {
     expect(threadFeet(undefined).size).toBe(0); expect(threadFeet([{ id: 'n' }]).size).toBe(0);
   });
 });
+
+it('a page from a page keeps the idea\'s name and the newest phase only (2026-12-24)', () => {
+  const page = (more) => ({ id: '20261201-090000-page', kind: 'page', made: '2026-12-01T09:00:00.000Z', text: '', became: [], ...more });
+  const named = (p) => phasePage(p, 'shoot', [p], { date: new Date('2026-12-24T10:00:00Z') }).child.title;
+  expect(named(page({ title: 'Noche [video]', cameAs: 'video', cameFrom: '20261130-090000-idea' }))).toBe('Noche [shoot]');
+  expect(named(page({ title: 'My own name', cameAs: 'video', cameFrom: '20261130-090000-idea' }))).toBe('My own name [shoot]');
+  expect(named(page({ title: 'Noche [video]' }))).toBe('Noche [video] [shoot]'); // his own words: they stay
+});

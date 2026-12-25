@@ -34,5 +34,5 @@ const plural = (n, one) => (n ? `${n} ${one}${n === 1 ? '' : 's'}` : '');
 // "3 stickers", "1 project" or "3 stickers and 1 project" for a list of scraps; '' for none.
 export function insideWords(list) {
   const projects = (list ?? []).filter(isProject).length;
-  return [plural((list ?? []).length - projects, 'sticker'), plural(projects, 'project')].filter(Boolean).join(' and ');
+  return [plural((list ?? []).length - projects, 'note'), plural(projects, 'project')].filter(Boolean).join(' and ');
 }

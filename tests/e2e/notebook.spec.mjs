@@ -1,5 +1,5 @@
 // A PROJECT'S NOTEBOOK (handoff item 9B): the Wall / Notebook switch in the project's head, remembered per project; the
-// pages as a list with "Stickers · not pages yet" under them. On the Mac the page opens beside the list and New page
+// pages as a list with "Notes · not pages yet" under them. On the Mac the page opens beside the list and New page
 // asks for its title; on the phone the jot bar makes a page and a page opens full screen. Made-up notes only.
 import { test, expect } from '@playwright/test';
 import { watch, jot, press, logReady, ownProjectWithNote, skipStages } from './_helpers.mjs';
@@ -53,19 +53,19 @@ test('Mac: the notebook lists the pages, opens the first beside the list, and Ne
   expect(problems).toEqual([]);
 });
 
-test('Mac: stickers sit under the pages and open beside the list', async ({ page }) => {
+test('Mac: notes sit under the pages and open beside the list', async ({ page }) => {
   await page.goto('/');
   await intoProject(page, 'What if the hub had a lounge');
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await expect(page.locator('.nb-empty')).toContainText('No pages yet. Press New page to start one');
-  await expect(page.locator('.nb-index > h3.sh').nth(1)).toHaveText('Stickers · not pages yet');
+  await expect(page.locator('.nb-index > h3.sh').nth(1)).toHaveText('Notes · not pages yet');
   await page.locator('.nb-sticker').click();
   await expect(page.locator('.nb-sheet .sheet.docked')).toContainText('What if the hub had a lounge');
 });
 
 // Starky, 2026-12-10: "turned a sticker into a page, and nothing appeared in that notebook section". Since handoff 21
 // Page turns the sticker itself into a page: it stays in the project, listed under Pages, never on the main wall.
-test('Mac: Page on a sticker in the notebook lists it under Pages', async ({ page }) => {
+test('Mac: Page on a note in the notebook lists it under Pages', async ({ page }) => {
   await page.goto('/');
   await intoProject(page, 'What if the hub had a lounge');
   await page.locator('.nb-tab[data-nb="notebook"]').click();
@@ -103,8 +103,8 @@ test('Phone: the jot bar makes a page, and a page opens full screen with Add an 
   await expect(sheet).not.toHaveClass(/docked/);
   await expect(sheet.locator('.head-project')).toHaveText('Made-up project');
   await expect(sheet.locator(':scope > .log-add')).toBeHidden(); // handoff 11: the bar lives with the log only
-  await expect(sheet.locator('.page-tabs')).toHaveCount(0); // handoff 22: a new page is just writing
-  await sheet.locator('.acts [data-act="update"]').click(); // Update starts its log, on the Log tab
+  await expect(sheet.locator('.page-tabs')).toHaveCount(1); // every page has its Log tab (Starky, 2026-12-24)
+  await sheet.locator('.acts [data-act="update"]').click(); // Update opens the Log tab
   await expect(sheet.locator(':scope > .log-add')).toBeVisible(); // pinned at the foot of the Log tab
   expect(problems).toEqual([]);
 });
@@ -122,8 +122,8 @@ test('Mac: a page docked in a project gets Writing / Log tabs; the Stages column
   await page.locator('.nb-tab[data-nb="notebook"]').click();
   await page.locator('.nb-page').first().click();
   const sheet = page.locator('.nb-sheet .sheet.docked');
-  await expect(sheet.locator('.page-tabs')).toHaveCount(0); // handoff 22: no tabs until it has a log
-  await sheet.locator('.acts [data-act="update"]').click(); // Update starts one, on the Log tab
+  await expect(sheet.locator('.page-tabs')).toHaveCount(1); // every page has its Log tab (Starky, 2026-12-24)
+  await sheet.locator('.acts [data-act="update"]').click(); // Update opens the Log tab
   await logReady(page);
   await sheet.locator('#log-words').fill('Made-up: first update');
   await sheet.locator('#log-words').press('Enter');

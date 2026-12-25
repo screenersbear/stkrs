@@ -1,11 +1,11 @@
 // MAKE THIS A PROJECT (handoff item 22): a note or page becomes its own project in one press. Made-up notes only.
+import './_clock.mjs';
 import { describe, it, expect } from 'vitest';
 import { notOwn, ownAsk, ownLine, ownProject, ownSaid, withOwnLine, withoutOwnLine } from '../../ui/logic/own-project.mjs';
 import { descriptionOf, projectToOpen, mainWallOf, projectWallOf } from '../../ui/logic/projects.mjs';
 import { askHtml } from '../../ui/logic/ask-html.mjs';
 import { readScrap, tidy, writeScrap } from '../../ui/logic/scrap-format.mjs';
 import { addUpdate, entriesOf, updateCount, wordsOfPage } from '../../ui/logic/page-log.mjs';
-import { hasLog, keepHere, phasePage, turnToPage } from '../../ui/logic/thread.mjs';
 import { actionsHtml, scrapHtml } from '../../ui/logic/scrap-html.mjs';
 import { notebookHtml, notebookOf } from '../../ui/logic/notebook.mjs';
 import { wallHtml } from '../../ui/logic/wall-html.mjs';
@@ -29,7 +29,6 @@ describe('ownProject from the main wall (handoff 26: the note stays where it is)
     expect(made.note).toMatchObject({ id: '20261210-090000-page', project: '', pinned: true, changed: NOW, kind: 'page', becameProject: made.project.id });
     expect(wordsOfPage(made.note.text)).toBe(page().text);
     expect(entriesOf(made.note.text)).toEqual([{ at: '2026-12-20 18:00 (+00:00)', app: true, text: 'Made into a project: Directing myself', files: [] }]);
-    expect(hasLog(made.note, [made.note])).toBe(true); // so the log shows
   });
   it('nothing is left behind and nothing moves in: the project is empty, its description from the page', () => {
     expect(made.row).toBe(undefined);
@@ -152,29 +151,14 @@ describe('words', () => {
   });
 });
 
-describe('a page is just writing until it has a log (hasLog)', () => {
-  it('no updates: no log; a first update: a log', () => {
-    expect(hasLog(page(), [])).toBe(false);
-    expect(hasLog(page({ text: addUpdate('Words', { words: 'First' }, DATE, 0) }), [])).toBe(true);
+describe('a page always has its log (Starky, 2026-12-24: "Always")', () => {
+  it('with no updates yet: the tabs, the log and its bar', () => {
+    const html = scrapHtml(page(), { scraps: [] });
+    expect(html).toContain('data-page-tab="log" aria-pressed="false">Log</button>');
+    expect(html).toContain('Log · 0 updates');
+    expect(html).toContain('class="log-add"');
   });
-  it('a note turned into a page has only its "Started as" line: still no log', () => {
-    const turned = turnToPage(tidy({ id: '20261210-090000-note', made: '2026-12-10T09:00:00.000Z', text: 'a line' }), { date: DATE, offset: 0 });
-    expect(hasLog(turned, [turned])).toBe(false);
-  });
-  it('a phase kept here gives it a log from then', () => {
-    const kept = keepHere(page(), 'shoot', { date: DATE, offset: 0 });
-    expect(hasLog(kept, [kept])).toBe(true);
-  });
-  it('a page in a thread of pages has the thread\'s log', () => {
-    const { page: first, child } = phasePage(page(), 'shoot', [page()], { date: DATE, random, offset: 0 });
-    expect(hasLog(child, [first, child])).toBe(true);
-    expect(hasLog(first, [first, child])).toBe(true);
-  });
-  it('not a page, or nothing', () => {
-    expect(hasLog(tidy({ id: '20261210-090000-note', text: 'a' }), [])).toBe(false);
-    expect(hasLog(null, [])).toBe(false);
-    expect(hasLog(page(), undefined)).toBe(false);
-  });
+  it('not a note', () => expect(scrapHtml(tidy({ id: '20261210-090000-note', text: 'a' }), { scraps: [] })).not.toContain('page-tabs'));
 });
 
 describe('the Update and Project rings', () => {
@@ -185,7 +169,7 @@ describe('the Update and Project rings', () => {
   });
   it('it stays once the page has a log or Update was pressed (2026-12-21); a note has none', () => {
     expect(acts(actionsHtml(page({ text: addUpdate('W', { words: 'x' }, DATE, 0) })))).toEqual(['pin', 'attach', 'update', 'project', 'share', 'more']);
-    expect(acts(actionsHtml(page(), { logOn: true }))).toContain('update');
+    expect(acts(actionsHtml(page()))).toContain('update');
     expect(acts(actionsHtml(tidy({ id: '20261210-090000-note', text: 'a' })))).not.toContain('update');
   });
   it('Project is in the row where Move was, and Move is in More (handoff 23)', () => {
@@ -194,7 +178,7 @@ describe('the Update and Project rings', () => {
     expect(acts(actionsHtml(page(), { open: 'more' }))).toEqual(['move', 'archive', 'bin', 'color', 'more']);
   });
   it('Update pressed: the log and its bar show, with the tabs', () => {
-    const html = scrapHtml(page(), { logOn: true, tab: 'log', scraps: [] });
+    const html = scrapHtml(page(), { tab: 'log', scraps: [] });
     expect(html).toContain('page-tabs');
     expect(html).toContain('class="log-add"');
     expect(html).toContain('<div class="page-cols on-log">');
@@ -220,10 +204,18 @@ describe('Where it started, on the new project, and Became a project, on the not
   });
   it('the page says where it went, and its card says so at the foot', () => {
     const html = scrapHtml(made.note, { scraps: all });
-    expect(html).toContain('<button type="button" class="tag became-project" data-act="to-project">');
+    expect(html).toContain(`<button type="button" class="tag became-project" data-act="to-project" data-to="${made.project.id}">`);
     expect(html.indexOf('scrap-top')).toBeLessThan(html.indexOf('became-project'));
     expect(cardHtml(made.note)).toContain('became a project');
     expect(cardHtml(was)).not.toContain('became a project');
+  });
+  it('on the wall its card says so while that project is there, and not once it is deleted (2026-12-24)', () => {
+    expect(wallHtml([{ ...made.note, project: '' }], { all })).toContain('became a project');
+    expect(wallHtml([{ ...made.note, project: '' }], { all: [made.note] })).not.toContain('became a project');
+  });
+  it('a note in an archived project says so over its shelf, and can still be moved', () => {
+    const put = { ...oldProject, archived: DATE.toISOString() };
+    expect(scrapHtml(was, { scraps: [put, was] })).toContain('<span class="head-project">Made-up shoots, archived</span>');
   });
   it('the old project\'s notebook lists the page as before, no row', () => {
     expect(notebookOf(all, OLD)).toMatchObject({ pages: [made.note] });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DATA_REPO, NEW_KEY_URL, SITE, looksLikeKey, masked, pairLink, readPair, renamedRepo, validRepo } from '../../ui/logic/pair.mjs';
-import { nextLookMs, planPull, syncLine } from '../../ui/logic/sync-plan.mjs';
+import { mayGo, nextLookMs, planPull, rest, syncLine, troubleLine } from '../../ui/logic/sync-plan.mjs';
 
 describe('pair', () => {
   const key = `github_pat_${'A1_b'.repeat(15)}`;
@@ -76,10 +76,35 @@ describe('sync plan', () => {
   it('looks soon after a change and slower when quiet', () => {
     expect(nextLookMs(0)).toBe(4000);
     expect(nextLookMs(1)).toBe(8000);
-    expect(nextLookMs(3)).toBe(32_000);
-    expect(nextLookMs(9)).toBe(60_000);
+    expect(nextLookMs(2)).toBe(15_000);
+    expect(nextLookMs(9)).toBe(15_000);
     expect(nextLookMs(-2)).toBe(4000);
     expect(nextLookMs('x')).toBe(4000);
+  });
+  it('a list cut short takes nothing away', () => {
+    expect(planPull([], { [id1]: 'a' }, new Set(), { partial: true })).toMatchObject({ gone: [], fetch: [] });
+    expect(planPull([], { [id1]: 'a' }, new Set(), {}).gone).toEqual([id1]);
+  });
+  it('what fails rests, twice as long each time, ten minutes at most', () => {
+    const resting = new Map();
+    expect(mayGo(resting, 'a', 0)).toBe(true);
+    for (const until of [30_000, 60_000, 120_000, 240_000, 480_000, 600_000, 600_000]) { rest(resting, 'a', 0, 'why'); expect(resting.get('a').until).toBe(until); }
+    expect(resting.get('a')).toMatchObject({ times: 7, why: 'why' });
+    expect(mayGo(resting, 'a', 599_999)).toBe(false);
+    expect(mayGo(resting, 'a', 600_000)).toBe(true);
+    expect(mayGo(resting, 'b', 0)).toBe(true);
+    rest(resting, 'b', 0);
+    expect(resting.get('b').why).toBe(null);
+  });
+  it('the wall says so only when sync needs him, or nothing went for a minute', () => {
+    expect(troubleLine()).toBe('');
+    expect(troubleLine({ kind: 'key', error: 'Pair again.' })).toBe('Pair again.');
+    expect(troubleLine({ kind: 'repo', error: 'No repo.', online: false })).toBe('No repo.');
+    const late = { since: 1000, waiting: 1, now: 61_000 };
+    expect(troubleLine(late)).toBe('1 change has not left this device yet. STKRS keeps trying.');
+    expect(troubleLine({ ...late, waiting: 3, error: 'GitHub is slow.' })).toBe('3 changes have not left this device yet. GitHub is slow.');
+    for (const fine of [{ now: 60_999 }, { online: false }, { since: 0 }, { waiting: 0 }]) expect(troubleLine({ ...late, ...fine })).toBe('');
+    expect(troubleLine({ since: Date.now(), waiting: 1 })).toBe('');
   });
   it('says where sync is', () => {
     const now = 1_000_000;

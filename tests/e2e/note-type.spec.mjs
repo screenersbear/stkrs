@@ -1,7 +1,7 @@
 // TYPE THAT FOLLOWS THE NOTE (Starky, 2026-12-06): a short plain note is set big on the wall, a long one stays at the
 // normal size, and a big title never runs past its card: one long word steps down a size until it fits.
 import { test, expect } from '@playwright/test';
-import { jot as keepJot } from './_helpers.mjs';
+import { jot as keepJot, started } from './_helpers.mjs';
 
 async function jot(page, text) {
   await keepJot(page, text);
@@ -54,6 +54,7 @@ test('the Mac sets a big title about 15% bigger than the phone', async ({ browse
   for (const where of ['/?phone', '/']) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await page.goto(where);
+    await started(page); // STKRS sets the text size as it starts
     await page.evaluate(() => document.documentElement.style.setProperty('--plus', '0px'));
     await jot(page, 'Renew insurance before the 15th');
     const title = titleOf(page, 'Renew insurance');

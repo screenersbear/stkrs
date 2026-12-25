@@ -1,3 +1,4 @@
+import './_clock.mjs';
 import { describe, expect, it } from 'vitest';
 import { MOST_ITEMS, MOST_LETTERS, MOST_LINES, cardHtml, columnsFor, contentsOf, footOf, labelOfCard, numbersOf, openingOf, shortestColumn } from '../../ui/logic/card-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -137,8 +138,8 @@ describe('cardHtml: one card', () => {
   it('an empty scrap, no shelf, and no foot', () => {
     const card = cardHtml(mk({ text: '', shelf: '', changed: '2026-11-01T10:00:00.000Z' }), NOW);
     expect(card).toContain('data-shelf="Ideas"');
-    expect(card).toContain('>Empty scrap</button>');
-    expect(card).toContain('aria-label="Empty scrap. a line, Ideas"');
+    expect(card).toContain('>Empty note</button>');
+    expect(card).toContain('aria-label="Empty note. a line, Ideas"');
     expect(card).not.toContain('card-foot');
     expect(card).not.toContain('card-body');
   });
@@ -237,7 +238,7 @@ describe('pin from the card (Starky, 2026-12-09: "dont make the user have to ope
     expect(html).toContain('data-on="true" aria-pressed="true" aria-label="Unpin Reel">');
   });
   it('an untitled empty note still names what it pins; the name is escaped', () => {
-    expect(cardHtml(mk({ text: '' }), NOW)).toContain('aria-label="Pin Empty scrap"');
+    expect(cardHtml(mk({ text: '' }), NOW)).toContain('aria-label="Pin Empty note"');
     expect(cardHtml(mk({ text: '<b>x</b>' }), NOW)).toContain('aria-label="Pin &lt;b&gt;x&lt;/b&gt;"');
   });
 });

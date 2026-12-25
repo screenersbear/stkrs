@@ -59,14 +59,14 @@ describe('folderStageHtml', () => {
 describe('stageHeadHtml', () => {
   const head = (words, more = '') => `<div class="stage-head"><h3 class="sh rule">${words}</h3>${more}</div>`;
   it('how many are in this stage', () => {
-    expect(stageHeadHtml(three, 4)).toBe(head('4 stickers in this stage'));
-    expect(stageHeadHtml(three, 1)).toBe(head('1 sticker in this stage'));
-    expect(stageHeadHtml(three, 2.7)).toBe(head('2 stickers in this stage'));
+    expect(stageHeadHtml(three, 4)).toBe(head('4 notes in this stage'));
+    expect(stageHeadHtml(three, 1)).toBe(head('1 note in this stage'));
+    expect(stageHeadHtml(three, 2.7)).toBe(head('2 notes in this stage'));
   });
   it('none, or a count that is not a number', () => [0, 'x', -3, undefined].forEach((n) => expect(stageHeadHtml(three, n)).toBe(head('Nothing in this stage yet'))));
   it('all stages: the way back to the one he is on', () => {
-    expect(stageHeadHtml(three, 7, { all: true, here: 2 })).toBe(head('7 stickers in all stages', '<button type="button" class="b-second stage-all" data-stage-pick="2">Only Build &lt;it&gt;</button>'));
-    expect(stageHeadHtml(three, 0, { all: true })).toContain('0 stickers in all stages');
+    expect(stageHeadHtml(three, 7, { all: true, here: 2 })).toBe(head('7 notes in all stages', '<button type="button" class="b-second stage-all" data-stage-pick="2">Only Build &lt;it&gt;</button>'));
+    expect(stageHeadHtml(three, 0, { all: true })).toContain('0 notes in all stages');
   });
 });
 

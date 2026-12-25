@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { ALL_SHELVES, DEFAULT_SHELF, byNewest, moveTo, placedBy, shelfFor, shelvesOf, sorted } from '../../ui/logic/sort.mjs';
+import { afterEach, describe, expect, it } from 'vitest';
+import { ALL_SHELVES, DEFAULT_SHELF, byNewest, learnFrom, moveTo, placedBy, shelfFor, shelvesOf, sorted } from '../../ui/logic/sort.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 
 const mk = (n, extra = {}) => tidy({ id: `20261202-1400${String(n).padStart(2, '0')}-aaaa`, made: `2026-12-02T14:00:${String(n).padStart(2, '0')}.000Z`, ...extra });
@@ -102,5 +102,60 @@ describe('shelvesOf', () => {
   it('lists every shelf with Ideas last', () => {
     expect(ALL_SHELVES.at(-1)).toBe('Ideas');
     expect(ALL_SHELVES).toHaveLength(7);
+  });
+});
+
+describe('his title counts (2026-12-24: "Invoice for Kettle" with "1850, net 30" under it waited with the ideas)', () => {
+  it('the title is read as the first line', () => {
+    expect(sorted(mk(1, { title: 'Invoice for Kettle', text: '1850' }))).toMatchObject({ shelf: 'Clients & calls', sortedBy: 'app' });
+    expect(placedBy(mk(1, { title: 'Invoice for Kettle', text: '1850' }))).toBe('It says "invoice".');
+    expect(sorted(mk(1, { title: 'Video idea', text: 'for the shoot' })).shelf).toBe('Video');
+  });
+  it('a project is on no shelf', () => {
+    const project = mk(1, { kind: 'project', title: 'Video', text: '' });
+    expect(sorted(project)).toBe(project);
+  });
+  it('a page made from another page stays on its shelf, unless he hands it back to the rules', () => {
+    const page = mk(1, { kind: 'page', text: 'the reel', shelf: 'Writing', cameFrom: '20261201-140000-bbbb' });
+    expect(sorted(page)).toBe(page);
+    expect(placedBy(page)).toBe('It stays with the page it came from.');
+    expect(placedBy({ ...page, shelf: 'Video' })).toBe('It says "reel".');
+    expect(moveTo(page, '').shelf).toBe('Video');
+  });
+});
+
+describe('level, plain and Spanish words', () => {
+  it('level on count: the shelf with the plainer word wins, not the first in the list', () => {
+    expect(shelfFor('light set, the reel').shelf).toBe('Video');
+    expect(shelfFor('book flights').shelf).toBe('Lists & errands');
+  });
+  it('accents and Spanish', () => {
+    expect(shelfFor('Reunión con Ana').shelf).toBe('Clients & calls');
+    expect(shelfFor('leche, pan').shelf).toBe('Lists & errands');
+    expect(shelfFor('retrato de mi abuela').shelf).toBe('Shoots & looks');
+  });
+});
+
+describe('it learns from the ones he moves himself', () => {
+  const his = (n, text, shelf) => mk(n, { text, shelf, sortedBy: 'you' });
+  afterEach(() => learnFrom([]));
+  it('a word in two notes he put on one shelf counts for it', () => {
+    expect(shelfFor('Marisol again').shelf).toBe(DEFAULT_SHELF);
+    expect(learnFrom([his(1, 'Marisol on the roof', 'Shoots & looks'), his(2, 'ask Marisol', 'Shoots & looks')])).toBe(1);
+    expect(shelfFor('Marisol again')).toEqual({ shelf: 'Shoots & looks', why: 'It says "marisol".' });
+  });
+  it('a shelf of his own is learned too', () => {
+    learnFrom([his(1, 'zine of hands', 'Zines'), his(2, 'zine two', 'Zines')]);
+    expect(shelfFor('another zine').shelf).toBe('Zines');
+  });
+  it('not from one note, two shelves, everyday words, a project, no shelf, or what the rules or Mother placed', () => {
+    expect(learnFrom([his(1, 'Marisol', 'Video')])).toBe(0);
+    expect(learnFrom([his(1, 'Marisol', 'Video'), his(2, 'Marisol', 'Video'), his(3, 'Marisol', 'Writing')])).toBe(0);
+    expect(learnFrom([his(1, 'about this one', 'Video'), his(2, 'about this too', 'Video')])).toBe(0);
+    expect(learnFrom([1, 2].map((n) => ({ ...his(n, 'Marisol', 'Video'), kind: 'project' })))).toBe(0);
+    expect(learnFrom([1, 2].map((n) => ({ ...his(n, 'Marisol', ''), title: undefined })))).toBe(0);
+    expect(learnFrom([mk(1, { text: 'Marisol', shelf: 'Video' }), mk(2, { text: 'Marisol', shelf: 'Video', sortedBy: 'mother' })])).toBe(0);
+    expect(learnFrom([{ ...his(1, '', 'Video'), title: undefined }])).toBe(0);
+    expect(learnFrom(undefined)).toBe(0);
   });
 });

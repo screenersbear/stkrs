@@ -6,24 +6,25 @@
 import { escapeHtml as esc } from './markdown.mjs';
 import { cardStyle, dotColor, dotSvg, KIND_WORDS, lookOfScrap } from './dots.mjs';
 import { marked } from './highlight.mjs';
-import { shownTitle } from './words.mjs';
+import { rowName } from './words.mjs';
+import { dayWords } from './day.mjs';
 import { icon } from './icons.mjs';
 import { lastTouched } from './wall-sections.mjs';
 
-// "19 Nov": the day it was last touched ('' when there is none).
-export function shortDate(scrap) {
+// "19 Nov": the day it was last touched ('' when there is none), with its year when that isn't this one.
+export function shortDate(scrap, now = Date.now()) {
   const t = lastTouched(scrap);
-  return t ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+  return t ? dayWords(t, { now }) : '';
 }
 
 const shelfOf = (scrap) => scrap.shelf || 'Ideas';
 const washed = (scrap) => `style="${cardStyle(scrap)}"`;
 
 // One row under Earlier. query: search words, on the highlighter.
-export function rowHtml(scrap, { query = '' } = {}) {
-  const title = shownTitle(scrap) || 'Empty scrap';
+export function rowHtml(scrap, { query = '', now = Date.now() } = {}) {
+  const title = rowName(scrap) || 'Empty note';
   const look = lookOfScrap(scrap);
-  const day = shortDate(scrap);
+  const day = shortDate(scrap, now);
   const said = `${title}. ${KIND_WORDS[look.cut]}, ${shelfOf(scrap)}${day ? `, ${day}` : ''}`;
   return `<article class="card card-row" data-id="${esc(scrap.id)}" data-shelf="${esc(shelfOf(scrap))}" ${washed(scrap)}>${dotSvg(look, 14)}`
     + `<h3 class="row-title"><button type="button" class="card-open" data-open="${esc(scrap.id)}" aria-label="${esc(said)}">${marked(title, query)}</button></h3>`
@@ -32,7 +33,7 @@ export function rowHtml(scrap, { query = '' } = {}) {
 
 // A nearly finished checklist as one line. nearly: from nearlyDone (ui/logic/wall-sections.mjs).
 export function nearlyHtml(scrap, nearly, { query = '' } = {}) {
-  const title = shownTitle(scrap) || 'Checklist';
+  const title = rowName(scrap) || 'Checklist';
   const look = lookOfScrap(scrap);
   const share = Math.round(Math.min(1, Math.max(0, Number(nearly?.share) || 0)) * 100);
   const left = Math.max(0, Math.floor(Number(nearly?.left) || 0));

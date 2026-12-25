@@ -11,7 +11,7 @@ export function drawRoutes(el) {
     const r = node.getBoundingClientRect();
     return { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top + el.scrollTop, bottom: r.bottom - box.top + el.scrollTop };
   };
-  const cards = [...el.querySelectorAll('.card')];
+  const cards = [...el.querySelectorAll('.card')].filter((card) => card.getClientRects().length); // not one in a folded month
   const rects = cards.map(rectOf);
   const endOf = (card) => {
     const dot = rectOf(card.querySelector('.card-top .dot') ?? card);

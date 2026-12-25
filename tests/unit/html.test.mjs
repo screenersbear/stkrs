@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groupsOf, keyHtml, shelfListHtml, wallHtml, whenWords, wordCount } from '../../ui/logic/wall-html.mjs';
-import { END_R, END_X, GAP, MAP_W, ROW, endOf, routeMap, routeSvg, routesHtml } from '../../ui/logic/routes-html.mjs';
+import { END_R, END_X, GAP, MAP_W, ROW, endsOf, routeMap, routeSvg, routesHtml } from '../../ui/logic/routes-html.mjs';
 import { archiveHtml, macSettingsHtml, phoneSettingsHtml, stepHtml } from '../../ui/logic/settings-html.mjs';
 import { BUTTONS, ICONS, messageFor, pressOnBar, wordsFor } from '../../ui/logic/window-words.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -69,6 +69,8 @@ describe('the wall', () => {
     expect(wall).not.toContain('<h3 class="sh">Video</h3>');
     expect(wall).toContain('class="key"');
     expect(wall).not.toContain('paired-note');
+    expect(wallHtml([], { trouble: 'Pair <again>.' })).toContain('<p class="paired-note" role="status">Pair &lt;again&gt;. <button type="button" class="b-second" data-pair>Open Options</button></p>');
+    expect(wallHtml([], { trouble: 'x', paired: false })).toContain('Only on this device for now.');
     expect(wall.indexOf('class="project-row"')).toBeLessThan(wall.indexOf('Loose · last 2 weeks'));
   });
   it('older than two weeks: one-line rows under Earlier, never big; pinned ones stay in Loose; an edit brings one back up', () => {
@@ -134,19 +136,19 @@ describe('the wall', () => {
     const put = wallHtml(scraps, { now: NOW, archive: true });
     expect(put.match(/<article/g)).toHaveLength(3);
     expect(put).not.toContain('Reel 1<');
-    expect(put).toContain('<p class="wall-note">The archive: notes put away, kept in your files. <button type="button" class="b-second" data-filter="">Back to the wall</button></p>');
+    expect(put).toContain('<p class="wall-note">The archive: off the wall, kept in your files. <button type="button" class="b-second" data-filter="">Back to the wall</button></p>');
     expect(put).toContain('aria-label="Archived"');
     expect(put).not.toContain('aria-label="Loose"');
     expect(wallHtml(scraps, { now: NOW, archive: true, shelf: 'Writing' }).match(/<article/g)).toHaveLength(1);
     expect(wallHtml([mk(1)], { archive: true })).toContain('Nothing in the archive yet. Open a note and press Archive to put it here.');
-    expect(wallHtml([mk(2, { archived: at })], { searching: true, archive: true })).toContain('1 scrap matches');
+    expect(wallHtml([mk(2, { archived: at })], { searching: true, archive: true })).toContain('1 note matches');
     expect(groupsOf([mk(1), mk(2, { archived: at })]).flatMap((g) => g.scraps)).toHaveLength(1);
   });
   it('the pairing note and the empty states', () => {
     expect(wallHtml([mk(1)], { paired: false })).toContain('data-pair');
     expect(wallHtml([], { paired: false })).toContain('data-pair');
-    expect(wallHtml([mk(1)], { searching: true })).toContain('1 scrap matches what you typed.');
-    expect(wallHtml([mk(1), mk(2)], { searching: true })).toContain('2 scraps match what you typed.');
+    expect(wallHtml([mk(1)], { searching: true })).toContain('1 note matches what you typed.');
+    expect(wallHtml([mk(1), mk(2)], { searching: true })).toContain('2 notes match what you typed.');
     expect(wallHtml([])).toContain('Nothing loose. Type a thought above');
     expect(wallHtml(undefined)).toContain('Nothing loose.');
     expect(wallHtml([], { searching: true })).toContain('Nothing matches that.');
@@ -162,27 +164,28 @@ describe('routes', () => {
     expect(routeMap([])).toEqual({ height: 0, rows: [], ends: [] });
     expect(routeSvg(routeMap([]))).toBe('');
   });
-  it('where a scrap went: the first thing it became, or done', () => {
-    expect(endOf(mk(1, { became: ['video', 'post'] }))).toBe('video');
-    expect(endOf(mk(1))).toBe('done');
-    expect(endOf({})).toBe('done');
+  it('where a scrap went: everything it became, or done', () => {
+    expect(endsOf(mk(1, { became: ['video', 'post'] }))).toEqual(['video', 'post']);
+    expect(endsOf(mk(1))).toEqual(['done']);
+    expect(endsOf({})).toEqual(['done']);
   });
   it('the map: shelves down the left in his order, ends down the right in the became order, done last', () => {
     const m = routeMap([moved(1, { shelf: 'Writing', became: ['newsletter'] }), moved(2, { shelf: 'Clients & calls', became: ['client job'] }),
       moved(3, { shelf: 'Clients & calls' }), moved(4, { shelf: 'Zines', became: ['zine'], kind: 'list' }), moved(5, { shelf: 'Clients & calls', became: ['shoot'] }), mk(6)]);
     expect(m.rows.map((r) => r.shelf)).toEqual(['Clients & calls', 'Writing', 'Zines']);
     expect(m.rows.map((r) => r.y)).toEqual([40, 40 + ROW, 40 + 2 * ROW]);
-    expect(m.ends.map((e) => [e.end, e.label, e.count])).toEqual([['shoot', 'Shoot', 1], ['newsletter', 'Newsletter', 1], ['client job', 'Client job', 1], ['zine', 'Zine', 1], ['done', 'Put away', 1]]);
+    expect(m.ends.map((e) => [e.end, e.label, e.count])).toEqual([['shoot', 'Shoot', 1], ['newsletter', 'Newsletter', 1], ['client job', 'Client job', 1], ['zine', 'Zine', 1], ['done', 'Archived', 1]]);
     expect(m.height).toBe(40 + 4 * ROW + 40);
     expect(m.rows[0].dots.map((d) => d.x)).toEqual([11, 31, 51]);
-    expect(m.rows[2].dots[0]).toMatchObject({ cut: 'half', end: 'zine' });
+    expect(m.rows[2].dots[0]).toMatchObject({ cut: 'half' });
+    expect(m.rows[2].ends).toEqual(['zine']);
   });
   it('shelves and ends he named sort by name after the known ones; a scrap with no shelf goes with the ideas', () => {
     const m = routeMap([moved(1, { shelf: 'Zines', became: ['zine'] }), moved(2, { shelf: 'Apples', became: ['mural'] }), moved(3, { shelf: '' }),
       moved(4, { shelf: 'Video', became: ['zine'] }), moved(5, { shelf: 'Video', became: ['app change'] })]);
     expect(m.rows.map((r) => r.shelf)).toEqual(['Video', 'Ideas', 'Apples', 'Zines']);
     expect(m.ends.map((e) => e.end)).toEqual(['app change', 'mural', 'zine', 'done']);
-    expect(m.rows[0].dots.map((d) => d.end)).toEqual(['zine', 'app change']);
+    expect(m.rows[0].ends).toEqual(['zine', 'app change']);
   });
   it('more than eleven on one shelf: the rest are counted in words', () => {
     const many = Array.from({ length: 14 }, (_, i) => moved(i + 1, { shelf: 'Video' }));
@@ -190,6 +193,17 @@ describe('routes', () => {
     expect(m.rows[0].dots).toHaveLength(11);
     expect(m.rows[0].more).toBe(3);
     expect(routeSvg(m)).toContain('VIDEO +3</text>');
+  });
+  it('the latest eleven are the ones drawn, and the rest still have their line (2026-12-24)', () => {
+    const m = routeMap(Array.from({ length: 14 }, (_, i) => moved(i + 1, { shelf: 'Video', became: [i ? 'post' : 'zine'] })));
+    expect(m.rows[0].dots.map((d) => d.id)).toEqual(Array.from({ length: 11 }, (_, i) => mk(i + 4).id));
+    expect(m.rows[0].ends).toEqual(['zine', 'post']);
+    expect(routeSvg(m).match(/<line /g)).toHaveLength(2);
+  });
+  it('a note that became two things counts in both, and its row says both', () => {
+    const both = moved(1, { shelf: 'Video', became: ['video', 'post'] });
+    expect(routeMap([both]).ends.map((e) => [e.end, e.count])).toEqual([['video', 1], ['post', 1]]);
+    expect(routesHtml([both])).toContain('<span class="m">video, post</span>');
   });
   it('the svg: one line per shelf and ring, from the end of its dots, the count in the ring, the name over it', () => {
     const svg = routeSvg(routeMap([moved(1, { shelf: 'Writing', became: ['newsletter'] }), moved(2, { shelf: 'Video', became: ['newsletter'] }), moved(3, { shelf: 'Video', became: ['newsletter'] })]));
@@ -229,11 +243,11 @@ describe('routes', () => {
     expect(html).toContain('<b>2 archived</b> since 11 November');
     expect(html.indexOf('New &lt;one&gt;')).toBeLessThan(html.indexOf('Old one'));
     expect(html).toContain('<span class="m">video</span>');
-    expect(html).toContain('<span class="m">put away</span>');
+    expect(html).toContain('<span class="m">archived</span>');
     expect(html).toContain('aria-label="Old one, video"');
     const lots = routesHtml(Array.from({ length: 10 }, (_, i) => moved(i + 1)));
     expect(lots.match(/route-row/g)).toHaveLength(8);
-    expect(routesHtml([moved(1, { text: '' })])).toContain('Empty scrap');
+    expect(routesHtml([moved(1, { text: '' })])).toContain('Empty note');
   });
 });
 
@@ -249,7 +263,7 @@ describe('options', () => {
     expect(first).toContain('Make a phone key on GitHub');
     expect(first).toContain('not on this Mac yet');
     expect(first).toContain('<span>Video</span><span class="m">1 loose</span>');
-    expect(first).toContain('Your phone sends scraps to your private notes');
+    expect(first).toContain('Your phone sends its notes to your private repo; this Mac');
     expect(first).toContain('How to read a dot');
     expect(first).toContain('data-act="how">How STKRS works</button>');
     expect(phoneSettingsHtml({ scraps: [], paired: false })).toContain('data-act="how"');
@@ -258,6 +272,10 @@ describe('options', () => {
     expect(first).not.toContain('keep-files'); // Keep was brought in once and taken out (2026-12-06)
     expect(phoneSettingsHtml({ scraps: [], paired: true })).not.toContain('Google Keep');
     expect(macSettingsHtml({ scraps: [], folder: '/x', pairError: 'Nope <x>' })).toContain('Nope &lt;x&gt;');
+    const pc = macSettingsHtml({ scraps: [], folder: '/x', machine: 'pc' });
+    for (const said of ['Show the folder in File Explorer', 'Mother is not on this PC yet.', 'this PC picks them up', 'never kept on this PC.']) expect(pc).toContain(said);
+    expect(pc).not.toContain('this Mac');
+    expect(macSettingsHtml({ scraps: [], folder: '/x' })).toContain('Show the folder in Finder');
     const code = macSettingsHtml({ scraps: [], folder: '/a<b', mother: true, line: 'Syncing.', pairLink: 'https://l', qr: '<svg id="q"></svg>' });
     expect(code).toContain('<svg id="q">');
     expect(code).toContain('Connected');
@@ -302,14 +320,14 @@ describe('icons and the window bar', () => {
 describe('archiveHtml: the archive in Options', () => {
   const at = '2026-12-06T12:00:00.000Z';
   it('says how many notes are put away', () => {
-    expect(archiveHtml([{ archived: at }, { archived: at }, { archived: '' }])).toContain('<p class="dim">2 notes put away, kept in your files.</p>');
-    expect(archiveHtml([{ archived: at }])).toContain('1 note put away');
+    expect(archiveHtml([{ archived: at }, { archived: at }, { archived: '' }])).toContain('<p class="dim">2 notes in the archive, kept in your files.</p>');
+    expect(archiveHtml([{ archived: at }])).toContain('1 note in the archive');
   });
   it('none yet says what Archive does', () => {
-    expect(archiveHtml([{ archived: '' }])).toContain('Nothing put away yet. Archive takes a note off the wall and keeps it.');
-    expect(archiveHtml([])).toContain('Nothing put away yet.');
+    expect(archiveHtml([{ archived: '' }])).toContain('Nothing archived yet. Archive takes a note off the wall and keeps it.');
+    expect(archiveHtml([])).toContain('Nothing archived yet.');
   });
   it('always has the way in, even with nothing or bad input', () => {
-    for (const list of [[], undefined, null]) expect(archiveHtml(list)).toBe('<h3 class="sh">Archive</h3><p class="dim">Nothing put away yet. Archive takes a note off the wall and keeps it.</p><button type="button" class="b-second" data-act="archive">Open the archive</button>');
+    for (const list of [[], undefined, null]) expect(archiveHtml(list)).toBe('<h3 class="sh">Archive</h3><p class="dim">Nothing archived yet. Archive takes a note off the wall and keeps it.</p><button type="button" class="b-second" data-act="archive">Open the archive</button>');
   });
 });

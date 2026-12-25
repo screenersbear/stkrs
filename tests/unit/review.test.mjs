@@ -1,9 +1,10 @@
 // THE WEEKLY REVIEW OF OLD NOTES (Starky, 2026-12-15): which notes are old, when it asks, going one by one or ticking
 // several, and what it draws. Made-up notes only.
+import './_clock.mjs';
 import { describe, it, expect } from 'vitest';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 import { REVIEW_DAYS, REVIEW_LAST_KEY, reviewDue } from '../../ui/logic/became.mjs';
-import { ageWords, allPicked, KEPT_DAYS, KEPT_KEY, keptFrom, leftOf, marked, oldNotes, onToNext, promptOptions, startReview, stepped, synced, toggled, withKept } from '../../ui/logic/review.mjs';
+import { ageWords, allPicked, KEPT_DAYS, KEPT_KEY, keptFrom, leftOf, marked, oldNotes, onToNext, promptOptions, QUIET_DAYS, startReview, stepped, synced, toggled, withKept } from '../../ui/logic/review.mjs';
 import { isClosed } from '../../ui/logic/became.mjs';
 import { listHtml, oneHtml, reviewBarHtml, reviewHtml, reviewSettingsHtml } from '../../ui/logic/review-html.mjs';
 import { macSettingsHtml, phoneSettingsHtml } from '../../ui/logic/settings-html.mjs';
@@ -54,10 +55,19 @@ describe('oldNotes', () => {
     const scraps = [mk(1, 20), mk(2, 40), mk(3, 3), mk(4, 14)];
     expect(oldNotes(scraps, NOW).map((s) => s.id)).toEqual([mk(2, 40).id, mk(1, 20).id, mk(4, 14).id]);
   });
-  it('leaves out pinned, archived, checked-off, kept, project and in-project notes', () => {
+  it('leaves out pinned, archived, checked-off, kept and in-project notes, and a project something changed in lately', () => {
     const project = tidy({ id: '20261101-000009-pr9j', kind: 'project', made: ago(90), title: 'Made-up project' });
-    const scraps = [mk(1, 30, { pinned: true }), mk(2, 30, { archived: ago(1) }), mk(3, 30, { movedOn: ago(1) }), mk(4, 30), mk(5, 30, { project: project.id }), project, mk(6, 30)];
+    const lately = mk(7, 5, { project: project.id });
+    const scraps = [mk(1, 30, { pinned: true }), mk(2, 30, { archived: ago(1) }), mk(3, 30, { movedOn: ago(1) }), mk(4, 30), mk(5, 30, { project: project.id }), project, lately, mk(6, 30)];
     expect(oldNotes(scraps, NOW, { [mk(4, 30).id]: ago(1) }).map((s) => s.id)).toEqual([mk(6, 30).id]);
+  });
+  it('a project nothing changed in for a month comes up, with when anything in it last changed', () => {
+    const project = tidy({ id: '20261101-000009-pr9j', kind: 'project', made: ago(90), title: 'Made-up project' });
+    const quiet = (days) => oldNotes([project, mk(5, days, { project: project.id })], NOW);
+    expect(quiet(QUIET_DAYS).map((s) => s.id)).toEqual([project.id]);
+    expect(ageWords(quiet(35)[0], NOW)).toBe('Untouched for 5 weeks');
+    expect(quiet(QUIET_DAYS - 1)).toEqual([]);
+    expect(oldNotes([{ ...project, archived: ago(80) }], NOW)).toEqual([]);
   });
   it('a changed date counts, the same age sorts by id, and nothing gives nothing', () => {
     const touched = mk(1, 60, { changed: ago(1) });
@@ -82,8 +92,8 @@ describe('ageWords', () => {
     expect(ageWords(mk(1, 800), NOW)).toBe('Untouched for 2 years');
   });
   it('a date ahead is no time at all', () => {
-    expect(ageWords(mk(1, -3), NOW)).toBe('Untouched for 0 days');
-    expect(ageWords(mk(1, -3650))).toBe('Untouched for 0 days');
+    expect(ageWords(mk(1, -3), NOW)).toBe('Touched today');
+    expect(ageWords(mk(1, -3650))).toBe('Touched today');
   });
 });
 
@@ -231,7 +241,7 @@ describe('review HTML', () => {
     expect(deleted).not.toContain('data-review-open');
     const empty = mk(3, 30, { text: '', shelf: '' });
     const html = oneHtml(startReview([empty.id]), { [empty.id]: empty }, NOW);
-    expect(html).toContain('<h2>Empty scrap</h2>');
+    expect(html).toContain('<h2>Empty note</h2>');
     expect(html).toContain('Ideas · Untouched');
   });
   it('the list: a ring to tick each, Open, and Archive for the ticked ones', () => {
@@ -248,7 +258,7 @@ describe('review HTML', () => {
     expect(html).toContain(`data-review-back="${b.id}">Bring it back</button>`);
     expect(html).not.toContain(`data-tick="${b.id}"`);
     const empty = mk(3, 30, { text: '', shelf: '' });
-    expect(listHtml(startReview([empty.id, 'gone']), { [empty.id]: empty }, NOW)).toContain('<b>Empty scrap</b><span>Ideas ·');
+    expect(listHtml(startReview([empty.id, 'gone']), { [empty.id]: empty }, NOW)).toContain('<b>Empty note</b><span>Ideas ·');
   });
   it('the whole sheet: the switch, the right view, Finish and the words about stepping out', () => {
     const one = reviewHtml(start('one'), notes, NOW);

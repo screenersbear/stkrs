@@ -1,4 +1,5 @@
 // THE WALL'S SHORT FORMS (handoff item 9A): Earlier rows, nearly finished checklists, the picked shelf's heading.
+import './_clock.mjs';
 import { describe, it, expect } from 'vitest';
 import { shortDate, rowHtml, nearlyHtml, shelfHeadHtml } from '../../ui/logic/row-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -11,8 +12,10 @@ describe('shortDate', () => {
     expect(shortDate(mk())).toBe('19 Nov');
     expect(shortDate(mk({ changed: '2026-12-02T10:00:00.000Z' }))).toBe('2 Dec');
   });
-  it('across a year: the day and month only', () => {
-    expect(shortDate(mk({ made: '2025-01-12T10:00:00.000Z', changed: '2025-01-12T10:00:00.000Z' }))).toBe('12 Jan');
+  it('a day in another year says which', () => {
+    const old = mk({ made: '2025-01-12T10:00:00.000Z', changed: '2025-01-12T10:00:00.000Z' });
+    expect(shortDate(old, Date.parse('2026-12-24T12:00:00Z'))).toBe('12 Jan 2025');
+    expect(shortDate(old, Date.parse('2025-12-24T12:00:00Z'))).toBe('12 Jan');
   });
   it('no dates: nothing', () => {
     expect(shortDate({})).toBe('');
@@ -29,7 +32,7 @@ describe('rowHtml', () => {
   });
   it('an empty note, no shelf, no date', () => {
     const html = rowHtml({ id: 'x', kind: 'note', text: '' });
-    expect(html).toContain('>Empty scrap</button>');
+    expect(html).toContain('>Empty note</button>');
     expect(html).toContain('data-shelf="Ideas"');
     expect(html).not.toContain('row-date');
   });

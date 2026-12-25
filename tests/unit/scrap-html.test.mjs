@@ -1,3 +1,4 @@
+import './_clock.mjs';
 import { describe, expect, it } from 'vitest';
 import { aboutLines, actionsHtml, becameHtml, checklistHtml, headHtml, kindsHtml, moveHtml, scrapHtml, toolsHtml, topHtml, wordsHtml } from '../../ui/logic/scrap-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -96,7 +97,7 @@ describe('one scrap', () => {
     expect(wordsHtml(page)).toContain('<div class="ln" data-kind="h1" data-mark="# ">Manifesto</div><div class="ln" data-kind="p" data-mark=""><br></div><div class="ln" data-kind="p" data-mark="">One <b>line</b>.</div>');
     expect(wordsHtml(page, { reading: true })).toBe(wordsHtml(page));
     expect(wordsHtml(page)).not.toContain('<textarea class="words"');
-    expect(wordsHtml(mk(1, { kind: 'list', text: '' }))).toContain('Empty scrap');
+    expect(wordsHtml(mk(1, { kind: 'list', text: '' }))).toContain('Empty note');
   });
   it('what it became: this scrap, then a ring for each answer, the chosen ones full and bold', () => {
     const html = becameHtml(mk(1, { kind: 'list', shelf: 'Clients & calls', became: ['client job', 'zine'], becameNote: 'Job <42>' }), { open: true });

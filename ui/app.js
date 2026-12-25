@@ -18,7 +18,9 @@ import { attachTo, showFiles } from './components/attach.js';
 import { logFromWall, pinFromWall } from './pages/wall-acts.js';
 import { newScrap } from './logic/ids.mjs';
 import { withTitle } from './logic/titles.mjs';
+import { wireFind } from './components/find.js';
 import { icon } from './logic/icons.mjs';
+import { MOST_FOUND } from './logic/search-html.mjs';
 import { jotAsList } from './logic/words.mjs';
 import { allInside, isProject, mainWallOf, nameOf, parentsOf, projectToOpen, projectWallOf } from './logic/projects.mjs';
 import { makeProject, openProjectSettings, showProject, showStageHead } from './pages/projects.js';
@@ -30,8 +32,9 @@ import { fromOf, lookFor, lookExtras, touchesOf } from './logic/screen-look.mjs'
 const params = new URLSearchParams(location.search);
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && !params.has('phone');
 const root = document.documentElement, $ = (id) => document.getElementById(id);
-const state = { scraps: [], bin: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', all: false, plog: false }; // all: every stage of the project shown (29)
+const state = { scraps: [], bin: [], view: 'wall', query: '', store: null, mode: 'phone', look: 'phone', open: '', shelf: '', archive: false, project: '', all: false, plog: false, most: MOST_FOUND }; // all: every stage of the project shown (29)
 let capture = null;
+let leaveFind = null; // leaves the search and the archive (ui/components/find.js)
 let ctx = null; // the notes and every way to change them (ui/data/notes.js), once the store is picked
 
 async function pickStore() {
@@ -41,8 +44,7 @@ async function pickStore() {
     if (hello.ok && hello.app === 'stkrs') return { store, mode: hello.mode, machine: hello.machine };
   }
   const { makePhoneStore, pairFromAddress } = await import('./data/phone-store.js'); // only here: the Mac's page never needs it
-  pairFromAddress();
-  return { store: makePhoneStore(), mode: 'phone' };
+  return { store: makePhoneStore(), mode: 'phone', link: pairFromAddress(), pairAgain: () => pairFromAddress(location, history, true) };
 }
 
 // The project open now (its own wall), or null for the main wall.
@@ -86,8 +88,8 @@ function render() {
     showNotebook(project, only);
   } else if (state.view === 'wall') {
     renderWall($('view-wall'), { scraps: shown, all: state.scraps, project, query: state.query, shelf: state.shelf, archive: state.archive, phone: state.look === 'phone',
-      paired: state.mode !== 'phone' || state.store.paired(), onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), stageOf: (p) => stageNow(p, state.scraps), hold: { ...ctx, open: openToType, move: (id) => open(id, { move: true }) },
-      onNewProject: () => makeProject(ctx, enterProject, project) });
+      paired: state.mode !== 'phone' || state.store.paired(), trouble: state.store.trouble?.() ?? '', onOpen: openToType, onFilter: filter, onPair: settings, onLog: (id, w, f) => logFromWall(ctx, id, w, f), onPin: (id) => pinFromWall(ctx, id), stageOf: (p) => stageNow(p, state.scraps), hold: { ...ctx, open: openToType, move: (id) => open(id, { move: true }) },
+      onNewProject: () => makeProject(ctx, enterProject, project), most: state.most, onMore: () => { state.most += MOST_FOUND; render(); } });
     showFiles($('view-wall'), state.store); // the photos on the cards
   } else {
     renderRoutes($('view-routes'), state.scraps, open);
@@ -106,7 +108,8 @@ function showNotebook(project, only) {
   const mac = state.look !== 'phone';
   const dock = mac && !root.classList.contains('small') && dockFits(innerWidth, root.hasAttribute('data-side-hidden'));
   if (!dock && openNow()?.docked) { const id = state.open; openNow().close(true); return open(id, { typeNow: false }); } // it stays open, over the window
-  const pane = renderNotebook($('view-wall'), { scraps: only ? state.scraps.filter((s) => isProject(s) || only.has(s.id)) : state.scraps, project, open: openNow()?.docked ? state.open : '', mac, dock,
+  const listed = only ? state.scraps.filter((s) => isProject(s) || only.has(s.id)) : state.scraps;
+  const pane = renderNotebook($('view-wall'), { scraps: listed, all: state.scraps, project, open: openNow()?.docked ? state.open : '', mac, dock,
     onOpen: (id) => open(id, { typeNow: false, inside: dock ? pane : null }), onNewPage: () => newPage(project, { from: root.dataset.from, save: ctx.save, open: (id) => open(id, { typeNow: true, inside: dock ? pane : null }) }) });
   showFiles($('view-wall'), state.store);
   if (!dock || state.bookShown === project.id || openNow()) return;
@@ -120,7 +123,11 @@ function showNotebook(project, only) {
 function onStage(project, { life, add, pick }) {
   if (add) return import('./pages/stages.js').then((m) => m.newStage(project, ctx)).then((made) => { if (made) onStage(openProject(), { pick: stagesOf(openProject()).length - 1 }); });
   if (life) state.plog = true;
-  if (pick !== undefined) { state.all = pick < 0; if (pick >= 0) goToStage(project, pick); }
+  if (pick !== undefined) {
+    state.all = pick < 0;
+    if (pick >= 0) goToStage(project, pick);
+    if (pick >= 0 && openNow()?.docked && !idsInStage(project, state.scraps, pick).has(state.open)) openNow().close(true); // the page beside the list is in another stage (2026-12-24)
+  }
   render();
   $('view-wall').scrollTop = 0;
   return undefined;
@@ -145,6 +152,7 @@ async function reload() {
 
 // A project's own wall (an id), or back to the main wall (''). The wall starts at its top.
 function enterProject(id) {
+  leaveFind();
   state.project = id;
   state.bookShown = '';
   state.shelf = '';
@@ -183,7 +191,7 @@ function jotNow() {
   openNow()?.close();
   state.view = 'wall';
   if (openProject() && bookView(state.project) === 'notebook') setBookView(state.project, 'wall'); else render();
-  capture.focus();
+  capture.open();
 }
 
 // Only one shelf's cards (a shelf pressed in the left column), or every shelf (''). "Back to the wall" leaves the archive.
@@ -204,10 +212,11 @@ async function keep(text, { list = false, page = false, files = [], title = '', 
   if (title) scrap = withTitle(scrap, title, scrap.made);
   const project = openProject(); // typed on a project's wall: it lands in the project
   if (project) scrap = { ...scrap, project: project.id }; // in the stage he is on (ctx.save)
-  if (project && bookView(project.id) === 'notebook') scrap = { ...scrap, kind: 'page' }; // "New page" in its notebook
+  if (project && !list && bookView(project.id) === 'notebook') scrap = { ...scrap, kind: 'page' }; // "New page" in its notebook (a checklist stays one)
   try {
     await ctx.save(scrap);
-    toast(project ? `Kept, in ${nameOf(project)}.` : `Kept, on ${scrap.shelf}.`);
+    const hidden = state.query || state.archive || (state.shelf && state.shelf !== scrap.shelf); // a search or another shelf is on: it would not show
+    toast(project ? `Kept, in ${whereIn(project)}.` : `Kept, on ${scrap.shelf}.`, false, [hidden && { label: 'Show it', run: () => { leaveFind(); filter(''); } }, !project && { label: 'Move', run: () => open(scrap.id, { move: true }) }]);
     return true;
   } catch (error) {
     toast(error.message, true);
@@ -215,8 +224,11 @@ async function keep(text, { list = false, page = false, files = [], title = '', 
   }
 }
 
+// "Harbor Coffee", or with stages, "Harbor Coffee, Shoot day": the stage he is on can differ from one device to another.
+const whereIn = (project) => (stagesOf(project).length > 1 ? `${nameOf(project)}, ${stagesOf(project)[stageNow(project, state.scraps).here].name}` : nameOf(project));
+
 // The archive: the wall shows only the notes put away, until "Back to the wall".
-function showArchive() { state.archive = true; state.shelf = ''; state.project = ''; state.view = 'wall'; render(); }
+function showArchive() { leaveFind(); state.archive = true; state.most = MOST_FOUND; state.shelf = ''; state.project = ''; state.view = 'wall'; render(); }
 
 // Options, and the weekly review of old notes it holds (Starky, 2026-12-15), which also asks by itself once a week.
 const reviewCtx = () => ({ ...ctx, open: (id, after) => open(id, { typeNow: false, after }), refresh: () => { if (!sheetOpen()) render(); } });
@@ -249,17 +261,12 @@ async function start() {
   document.querySelector('.tabs').addEventListener('click', (event) => {
     const tab = event.target.closest('.tab');
     if (!tab) return;
+    leaveFind();
     state.view = tab.dataset.view;
     state.project = ''; // the tabs are for the main wall and Routes
     render();
   });
-  $('search-btn').addEventListener('click', () => {
-    const find = $('find');
-    find.hidden = !find.hidden;
-    $('search-btn').setAttribute('aria-expanded', String(!find.hidden));
-    if (find.hidden) { state.query = ''; $('find-text').value = ''; render(); } else $('find-text').focus();
-  });
-  $('find-text').addEventListener('input', (event) => { state.query = event.target.value; state.view = 'wall'; render(); });
+  leaveFind = wireFind(state, render);
   $('settings-btn').addEventListener('click', settings);
   $('view-wall').addEventListener('click', (event) => { const back = event.target.closest('.stage-head [data-stage-pick]'); if (back) onStage(openProject(), { pick: Number(back.dataset.stagePick) }); });
   document.addEventListener('keydown', (event) => {
@@ -272,6 +279,7 @@ async function start() {
   addEventListener('stkrs-text-size', refit);
   addEventListener('resize', () => { if (Math.abs(innerWidth - width) > 40 && state.view === 'wall') { width = innerWidth; render(); } });
   await reload();
+  if (picked.link) import('./components/pair-ask.js').then((m) => m.takePairing(picked.link, () => { picked.pairAgain(); reload(); }, toast));
   ctx.clearOld(); // what has been in the Bin 30 days
   state.store.watch(reload, (seen) => import('./components/quiet.js').then((m) => m.watchQuiet(seen))); // the Mac app updates itself when he is not using it
   if (state.mode !== 'phone') capture.focus();

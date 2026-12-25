@@ -23,7 +23,7 @@ import { MAIN, nestAsk, nestIn } from '../logic/nest.mjs';
 
 // Asks for the new name (the old one ready to change). Gives true when a new name was kept.
 export async function renameProject(project, ctx) {
-  const named = await ask({ title: 'Rename project', field: { label: 'Name', value: nameOf(project), most: MOST_TITLE, oneLine: true }, yes: 'Rename', no: 'Not now' });
+  const named = await ask({ title: 'Rename project', field: { label: 'Name', value: nameOf(project), most: MOST_TITLE, oneLine: true, need: true }, yes: 'Rename', no: 'Not now' });
   if (!named.ok || !named.text) return false;
   const now = ctx.get(project.id) ?? project; // another device may have changed it while the popup was up
   const next = withSettings(now, { name: named.text }, ctx.now().toISOString());

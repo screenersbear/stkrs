@@ -1,6 +1,7 @@
 // A THREAD OF PAGES, DRAWN (handoff item 12) and the stage offer (12B). Made-up pages and projects only.
+import './_clock.mjs';
 import { describe, expect, it } from 'vitest';
-import { offerFor, phaseAskHtml, stageOfferHtml, threadLogHtml } from '../../ui/logic/thread-html.mjs';
+import { offeredStage, offerFor, phaseAskHtml, stageOfferHtml, threadLogHtml } from '../../ui/logic/thread-html.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
 import { addStage } from '../../ui/logic/stage-changes.mjs';
 import { scrapHtml } from '../../ui/logic/scrap-html.mjs';
@@ -15,14 +16,14 @@ const video = pg('vide', 3, { cameFrom: shoot.id, cameAs: 'video', text: addUpda
 const P = tidy({ id: '20261201-080000-proj', kind: 'project', title: 'Made-up project', made: T(1, 8).toISOString(), text: '' });
 
 describe('phaseAskHtml', () => {
-  const sticker = tidy({ id: '20261201-090000-stik', made: T(1).toISOString(), shelf: 'Ideas', text: 'Made-up sticker' });
+  const sticker = tidy({ id: '20261201-090000-stik', made: T(1).toISOString(), shelf: 'Ideas', text: 'Made-up note' });
   const html = phaseAskHtml(sticker, 'shoot');
   const onPage = phaseAskHtml(idea, 'shoot');
   it('says what is happening, in his words', () => {
     expect(html).toContain('This idea is becoming a shoot.');
-    expect(html).toContain('Keep it in this note? It stays one piece, and its log starts a Shoot part from today.');
+    expect(html).toContain('Keep it in this note? It stays one piece, and its log starts a Shoot part from today. Its own page is a new one, joined to this.');
     expect(onPage).toContain('This idea is becoming a shoot.');
-    expect(onPage).toContain('A separate new page for the shoot, joined to this one.');
+    expect(onPage).toContain('Keep it in this page? It stays one piece');
   });
   it('a sticker: Keep it here (main), its own page (second) and Cancel; no Just mark it (handoff 20, 25)', () => {
     expect(html).toContain('<div class="phase-choices"><button type="button" class="b-main phase-keep" data-phase-keep="shoot">Keep it here</button>');
@@ -31,10 +32,10 @@ describe('phaseAskHtml', () => {
     expect(html).not.toContain('id="phase-words"');
     expect(phaseAskHtml(sticker, 'app change')).toContain('Give the app change its own page');
   });
-  it('a page: only a separate new page (main) and Cancel, never Keep it here (handoff 25)', () => {
-    expect(onPage).toContain('<div class="phase-choices"><button type="button" class="b-main phase-new" data-phase-new="shoot">New page for the shoot</button><button type="button" class="b-second phase-cancel" data-phase-cancel>Cancel</button></div>');
-    expect(onPage).not.toContain('phase-keep');
-    expect(phaseAskHtml(undefined, 'shoot')).toContain('phase-keep'); // nothing to go by: a sticker's choices
+  it('a page: the same three (Starky, 2026-12-24: "Offer both on every page")', () => {
+    const choices = (h) => /<div class="phase-choices">.*/.exec(h)[0];
+    expect(choices(onPage)).toBe(choices(html));
+    expect(phaseAskHtml(undefined, 'shoot')).toContain('Keep it in this note?');
   });
   it('from a shoot page, an app change', () => expect(phaseAskHtml(shoot, 'app change')).toContain('This shoot is becoming an app change.'));
   it('his own phase words are escaped', () => {
@@ -71,31 +72,36 @@ describe('threadLogHtml', () => {
 
 describe('the stage offer', () => {
   const shootStage = addStage(P, 'Shoot', T(2).toISOString());
-  it('offered when the project is on another stage', () => {
-    expect(offerFor(P, 'shoot')).toBe(true);
+  it('no stage of that name: start one', () => {
+    expect(offerFor(P, 'shoot')).toBe('start');
     const html = stageOfferHtml(P, 'shoot');
-    expect(html).toContain('This page is a shoot now. The project is still on <b>Started</b>.<br>Start a <b>Shoot</b> stage for Made-up project too?');
+    expect(html).toContain('This page is a shoot now, in <b>Started</b>.<br>Start a <b>Shoot</b> stage for Made-up project too?');
     expect(html).toContain('class="b-main offer-yes" data-offer="yes">Start Shoot stage</button>');
     expect(html).toContain('data-offer="no">Not now</button>');
   });
-  it('not when the stage already has that name, whatever its case', () => {
-    expect(offerFor(shootStage, 'shoot')).toBe(false); expect(offerFor(addStage(P, 'SHOOT', T(2).toISOString()), 'shoot')).toBe(false);
-    expect(stageOfferHtml(shootStage, 'shoot')).toBe('');
+  it('one of that name, whatever its case: move the page there (Starky, 2026-12-24: "Keep both, offer to match")', () => {
+    const shouted = addStage(P, 'SHOOT', T(2).toISOString());
+    expect(offerFor(shouted, 'shoot', 0)).toBe('move');
+    expect(offeredStage(shouted, 'shoot').name).toBe('SHOOT');
+    const html = stageOfferHtml(shouted, 'shoot', 0);
+    expect(html).toContain('aria-label="Move to a stage"');
+    expect(html).toContain('in <b>Started</b>.<br>Move it to the <b>SHOOT</b> stage of Made-up project too?');
+    expect(html).toContain('data-offer="yes">Move it to SHOOT</button>');
   });
-  it('not when any of its stages has that name, not only the one he is on (29)', () => expect(offerFor(addStage(shootStage, 'Edit', T(3).toISOString()), 'shoot')).toBe(false));
-  it('a later phase still asks, and says the stage he is on', () => expect(stageOfferHtml(shootStage, 'video', 'Shoot')).toContain('still on <b>Shoot</b>'));
+  it('not when the page is in it already', () => { expect(offerFor(shootStage, 'shoot', 1)).toBe(''); expect(stageOfferHtml(shootStage, 'shoot', 1)).toBe(''); });
+  it('a later phase still asks, and says the stage it is in', () => expect(stageOfferHtml(shootStage, 'video', 1)).toContain('This page is a video now, in <b>Shoot</b>.'));
   it('no project (the main wall), or no phase', () => {
-    expect(offerFor(null, 'shoot')).toBe(false); expect(offerFor(P, '')).toBe(false); expect(stageOfferHtml(undefined, 'shoot')).toBe('');
+    expect(offerFor(null, 'shoot')).toBe(''); expect(offerFor(P, '')).toBe(''); expect(stageOfferHtml(undefined, 'shoot')).toBe('');
   });
 });
 
 describe('in the open page', () => {
   const kid = { ...shoot, project: P.id };
   it('the offer shows under the head, for the project the page is in', () => {
-    const html = scrapHtml(kid, { offer: { project: P.id, what: 'shoot' }, scraps: [P, idea, kid] });
+    const html = scrapHtml(kid, { offer: 'shoot', scraps: [P, idea, kid] });
     expect(html).toContain('class="stage-offer"'); expect(html).toContain('for Made-up project too?');
   });
-  it('no offer when the project is gone', () => expect(scrapHtml(kid, { offer: { project: P.id, what: 'shoot' }, scraps: [kid] })).not.toContain('stage-offer'));
+  it('no offer when the project is gone', () => expect(scrapHtml(kid, { offer: 'shoot', scraps: [kid] })).not.toContain('stage-offer'));
   it('the ask, the phase path and the thread log', () => {
     const html = scrapHtml(idea, { ask: 'video', scraps: [idea, shoot] });
     expect(html).toContain('class="phase-ask"'); expect(html).toContain('class="trail"'); expect(html).toContain('thread-log');

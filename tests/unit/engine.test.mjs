@@ -229,6 +229,46 @@ describe('sync through git', () => {
     expect(sh(t.mac, 'log', '-1', '--format=%s %an').trim()).toBe('From the PC: 1 scrap STKRS on the PC');
     expect(sh(t.phone, 'log', '-1', '--format=%s', 'origin/main').trim()).toBe('From the PC: 1 scrap');
   });
+  it('a title on the Mac and a shelf on the phone, on one note: both, and no copy (2026-12-24)', async () => {
+    const t = setup('both');
+    const s = scrap('a clip of the pier', 3);
+    phoneWrites(t.phone, s);
+    await t.sync.tick();
+    t.store.save({ ...s, title: 'The pier', changed: '2026-12-02T15:00:00.000Z' });
+    phoneWrites(t.phone, { ...s, shelf: 'Writing', sortedBy: 'you', changed: '2026-12-02T16:00:00.000Z' });
+    expect(await t.sync.tick()).toEqual({ pulled: true, pushed: true });
+    expect(t.store.list()).toHaveLength(1);
+    expect(t.store.list()[0]).toMatchObject({ title: 'The pier', shelf: 'Writing' });
+  });
+  it('a join cut off part way is finished first, and git\'s marks never go out in a note', async () => {
+    const t = setup('halfway');
+    const s = scrap('one idea', 3);
+    phoneWrites(t.phone, s);
+    await t.sync.tick();
+    t.store.save({ ...s, text: 'Mac words', changed: '2026-12-02T15:00:00.000Z' });
+    sh(t.mac, 'commit', '-qam', 'here');
+    phoneWrites(t.phone, { ...s, text: 'phone words', changed: '2026-12-02T16:00:00.000Z' });
+    expect(() => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'pull', '-q', '--no-rebase', 'origin', 'main'], { cwd: t.mac, stdio: 'pipe' })).toThrow();
+    const store = makeFolderStore(t.mac); // the engine starts again
+    await makeGitSync({ dir: t.mac, store }).tick();
+    expect(sh(t.remote, 'grep', '-l', '-e', '^words', '--or', '-e', 'words$', 'main').trim().split('\n')).toHaveLength(2); // the note and its other copy
+    expect(() => sh(t.remote, 'grep', '-e', '<<<<', 'main')).toThrow();
+    expect(sh(t.mac, 'status', '--porcelain').trim()).toBe('');
+  });
+  it('the last note deleted on the phone empties the wall, and the next one is still kept', async () => {
+    const t = setup('last');
+    const s = scrap('the only one', 3);
+    phoneWrites(t.phone, s);
+    await t.sync.tick();
+    sh(t.phone, 'rm', '-q', '-r', 'stkrs');
+    sh(t.phone, 'commit', '-q', '-m', 'gone');
+    sh(t.phone, 'push', '-q', 'origin', 'HEAD:main');
+    await t.sync.tick();
+    expect(t.sync.state().error).toBe('');
+    expect(t.store.list()).toEqual([]);
+    t.store.save(scrap('a new one', 4));
+    expect((await t.sync.tick()).pushed).toBe(true);
+  });
   it('loops, pokes and stops', async () => {
     const t = setup('loop');
     t.sync.loop();

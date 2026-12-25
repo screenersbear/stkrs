@@ -30,7 +30,7 @@ const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 // "5 stickers · 2 pages · 1 project" ("0 stickers" when it is empty; no pages, no page count). projects: how many are in it.
 export function folderCount(inside, projects = 0) {
   const pages = (inside ?? []).filter((s) => s.kind === 'page').length;
-  return `${plural((inside ?? []).length, 'sticker')}${pages ? ` · ${plural(pages, 'page')}` : ''}${projects ? ` · ${plural(projects, 'project').replace(' ', '\u00a0')}` : ''}`; // never broken mid-phrase on the phone
+  return `${plural((inside ?? []).length, 'note')}${pages ? ` · ${plural(pages, 'page')}` : ''}${projects ? ` · ${plural(projects, 'project').replace(' ', '\u00a0')}` : ''}`; // never broken mid-phrase on the phone
 }
 
 // The folder's fill: its wall color's deeper step, mixed into white.
@@ -61,10 +61,22 @@ export const NEW_FOLDER = `<button type="button" class="folder folder-new" data-
 // On the wall of a project with no projects in it yet, a small button in place of the row starts the first one.
 export const NEW_INSIDE = `<p class="new-inside"><button type="button" class="b-second" data-new-project>${icon('add', 16)}<span>New project inside</span></button></p>`;
 
+// With more than five projects the row shows the four newest, and a button for the rest (2026-12-24: eleven folders put the
+// notes three screens down on the phone). every: he pressed it. A search shows each one it found.
+export const MOST_ROW = 5;
+export const NEWEST_ROW = 4;
+export function rowShown(projects, { every = false, query = '' } = {}) {
+  const list = projects ?? [];
+  const long = list.length > MOST_ROW && !query;
+  const button = !long ? '' : `<button type="button" class="b-second all-projects" data-all-projects>${every ? 'Show the newest four' : `All ${list.length} projects`}</button>`;
+  return { list: long && !every ? list.slice(0, NEWEST_ROW) : list, button };
+}
+
 // The Projects row at the top of the main wall, and of a project with projects in it: a small caption with a hairline, the folders, then New project.
 // projects: in the row's order (ui/logic/wall-sections.mjs projectRowOf). scraps: every scrap.
-export function projectRowHtml(projects, scraps, { query = '', stageOf } = {}) {
-  return `<section class="project-row" aria-label="Projects"><h3 class="sh rule">Projects</h3><div class="folders">${(projects ?? []).map((p) => projectCardHtml(p, scraps, { query, stageOf })).join('')}${NEW_FOLDER}</div></section>`;
+export function projectRowHtml(projects, scraps, { query = '', stageOf, every = false } = {}) {
+  const { list, button } = rowShown(projects, { every, query });
+  return `<section class="project-row" aria-label="Projects"><h3 class="sh rule">Projects</h3><div class="folders">${list.map((p) => projectCardHtml(p, scraps, { query, stageOf })).join('')}${NEW_FOLDER}</div>${button}</section>`;
 }
 
 // The band's head inside a project: back, "Project" over its name, the Wall / Notebook switch (handoff 9B: beside the

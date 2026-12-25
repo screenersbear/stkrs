@@ -175,8 +175,8 @@ describe('the Mac\'s shelf list', () => {
     expect(html).toContain('class="shelf-pick" data-filter="Ideas" aria-pressed="true"');
     expect(html).toContain('width="16"');
   });
-  it('counts past 99 stay two digits; nothing at all still lists every shelf', () => {
-    expect(shelfRowsHtml(many(120, 'Video'))).toContain('<span>Video</span><span class="fig">99</span>');
+  it('the real count, past 99 too; nothing at all still lists every shelf', () => {
+    expect(shelfRowsHtml(many(120, 'Video'))).toContain('<span>Video</span><span class="fig">120</span>');
     expect(shelfRowsHtml(undefined).match(/class="shelf-pick empty"/g)).toHaveLength(7);
   });
 });

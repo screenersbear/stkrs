@@ -23,11 +23,11 @@ export function makeApp({ store, sync = null, mother, opener, shareOut = async (
     statusTimer = setTimeout(() => { try { mother.writeStatus(status()); } catch (error) { log(`status: ${error.message}`); } }, 500);
   };
 
-  // from: the time of the copy an open note started from. A version that synced in since comes back as the other copy.
-  function save(raw, from = '') {
+  // from: the time of the copy an open note started from, base: that copy. A version that synced in since is joined with it.
+  function save(raw, from = '', base = null) {
     const before = raw?.id ? store.get(raw.id) : null;
-    const { extra } = joinSave(tidy(raw), before, from, () => newId(now()));
-    const scrap = store.save(raw);
+    const { keep, extra } = joinSave(tidy(raw), before, from, () => newId(now()), tidy(base));
+    const scrap = store.save(keep);
     if (extra) store.save(extra);
     try { mother.tell(lessonsFor(before, scrap, now().toISOString())); } catch (error) { log(`mother: ${error.message}`); }
     return { scrap, extra };
@@ -39,9 +39,9 @@ export function makeApp({ store, sync = null, mother, opener, shareOut = async (
     'GET /api/version': ({ half, why } = {}) => ({ ok: true, version: store.version(), sync: sync?.state() ?? null, update: updater?.heard(half === '1', why) ?? '', build }),
     'GET /api/status': () => ({ ok: true, ...status(), update: updater?.words() ?? '' }),
     'POST /api/update': () => ({ ok: updater?.go() ?? false }), // the page: he is not using STKRS now
-    'POST /api/save': ({ scrap, from }) => {
-      if (!tidy(scrap)) return { code: 400, body: { ok: false, error: 'That scrap is missing its id.' } };
-      const { scrap: saved, extra } = save(scrap, from);
+    'POST /api/save': ({ scrap, from, base }) => {
+      if (!tidy(scrap)) return { code: 400, body: { ok: false, error: 'That note is missing its id.' } };
+      const { scrap: saved, extra } = save(scrap, from, base);
       sync?.poke();
       noteStatus();
       return { ok: true, scrap: saved, ...(extra ? {} : { version: store.version() }) }; // no version: the page looks again and shows the other copy

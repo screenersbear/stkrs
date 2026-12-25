@@ -4,18 +4,18 @@
 // ctx: as in scrap.js. Gives the same ctx, whose save says where this note's writing started, with stale(): the newer
 // version kept now, or null; and took(scrap): the open note shows that version from here on.
 export function fromCopy(ctx, id) {
-  let from = ctx.get(id)?.changed ?? '';
+  let base = ctx.get(id);
   return {
     ...ctx,
     async save(scrap, how = {}) {
       const mine = scrap.id === id;
       if (!mine) return ctx.save(scrap, how);
-      const start = from;
-      from = scrap.changed; // the next save goes on from this one, also while this one is held (ui/data/held-saves.js)
-      return ctx.save(scrap, { ...how, from: start });
+      const start = base;
+      base = scrap; // the next save goes on from this one, also while this one is held (ui/data/held-saves.js)
+      return ctx.save(scrap, { ...how, from: start?.changed ?? '', base: start });
     },
-    stale() { const kept = ctx.get(id); return kept && kept.changed !== from ? kept : null; },
-    took(scrap) { from = scrap.changed; },
+    stale() { const kept = ctx.get(id); return kept && kept.changed !== base?.changed ? kept : null; },
+    took(scrap) { base = scrap; },
   };
 }
 

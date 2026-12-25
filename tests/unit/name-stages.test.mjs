@@ -36,15 +36,15 @@ describe('the sheet', () => {
 describe('deleteStageAsk', () => {
   it('an empty stage asks once', () => expect(deleteStageAsk(P, [], 1)).toEqual({ title: 'Delete this stage?', words: 'Look is empty.', yes: 'Delete', no: 'Cancel' }));
   it('a full one says how many and gives three ways; from the first stage they go to the next', () => {
-    expect(deleteStageAsk(P, [note('aaaa', 0), note('bbbb', 0)], 0)).toEqual({ title: 'Delete this stage?', words: 'Why holds 2 stickers.', yes: '', no: 'Cancel', picks: [
+    expect(deleteStageAsk(P, [note('aaaa', 0), note('bbbb', 0)], 0)).toEqual({ title: 'Delete this stage?', words: 'Why holds 2 notes.', yes: '', no: 'Cancel', picks: [
       { id: 'keep', label: 'Keep them in the project', words: 'They go to Look.' },
       { id: 'wall', label: 'Move them to the main wall', words: 'Out of the project, as they are.' },
       { id: 'all', label: 'Delete them', words: 'They go to the Bin for 30 days, then for good.' }] });
   });
   const logged = { ...P, text: addUpdate('', { words: 'hello', stage: P.stages[1] }, new Date(MADE), 0) };
-  it('stickers and updates: the updates stay in the project', () => {
+  it('notes and updates: the updates stay in the project', () => {
     const q = deleteStageAsk(logged, [note('aaaa', 1)], 1);
-    expect(q.words).toBe('Look holds 1 sticker and 1 project update.');
+    expect(q.words).toBe('Look holds 1 note and 1 project update.');
     expect(q.picks.map((x) => x.words).slice(0, 2)).toEqual(['They go to Why.', 'The project’s updates go to Why.']);
   });
   it('only updates: nothing to put on the main wall', () => {

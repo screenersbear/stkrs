@@ -1,6 +1,7 @@
 // WHERE IT STARTED (handoff item 26): a project made from a note links back to it; the note links on. Made-up notes.
+import './_clock.mjs';
 import { describe, it, expect } from 'vitest';
-import { becameProjectHtml, becameProjectOf, startedHtml, startedOf } from '../../ui/logic/notebook.mjs';
+import { becameProjectHtml, becameProjectsOf, startedHtml, startedOf } from '../../ui/logic/notebook.mjs';
 import { tagHtml } from '../../ui/logic/stage-html.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
@@ -46,7 +47,7 @@ describe('startedHtml', () => {
   });
   it('no press once the note is archived or binned', () => {
     expect(startedHtml(project(), [])).toBe(tag('', ''));
-    expect(startedHtml(project(), [note({ archived: '2026-12-21T10:00:00.000Z' })])).toBe(tag('Note · on the main wall · 10 Dec', ''));
+    expect(startedHtml(project(), [note({ archived: '2026-12-21T10:00:00.000Z' })])).toBe(tag('Note · in the archive · 10 Dec', ''));
   });
   it('escapes the name; nothing when there is no start', () => {
     expect(startedHtml(project(), [note({ text: '<b>x</b>' })])).toContain('&lt;b&gt;x&lt;/b&gt;');
@@ -55,21 +56,26 @@ describe('startedHtml', () => {
   });
 });
 
-describe('becameProjectOf and becameProjectHtml', () => {
+describe('becameProjectsOf and becameProjectHtml', () => {
   const marked = note({ becameProject: '20261221-090000-proj' });
   it('the project, while it is there', () => {
-    expect(becameProjectOf(marked, [project(), marked])).toEqual(project());
-    expect(becameProjectOf(marked, [marked])).toBe(null);
-    expect(becameProjectOf(note(), [project()])).toBe(null);
+    expect(becameProjectsOf(marked, [project(), marked])).toEqual([project()]);
+    expect(becameProjectsOf(marked, [marked])).toEqual([]);
+    expect(becameProjectsOf(note(), [project({ startedFrom: '' })])).toEqual([]);
+  });
+  it('every project made from it, oldest first', () => {
+    const later = project({ id: '20261222-090000-prj2', made: '2026-12-22T09:00:00.000Z', title: 'The second' });
+    const both = becameProjectHtml({ ...marked, becameProject: later.id }, [later, project()]);
+    expect([...both.matchAll(/data-to="([^"]+)"/g)].map((m) => m[1])).toEqual(['20261221-090000-proj', later.id]);
   });
   it('a tag under the title: Became a project, and its name, which opens it', () => {
-    expect(becameProjectHtml(marked, [project()])).toBe(tagHtml({ caption: 'Became a project', name: 'Directing myself', meta: 'Project · since 21 Dec', attrs: 'data-act="to-project"', kind: 'became-project' }));
+    expect(becameProjectHtml(marked, [project()])).toBe(tagHtml({ caption: 'Became a project', name: 'Directing myself', meta: 'Project · since 21 Dec', attrs: 'data-act="to-project" data-to="20261221-090000-proj"', kind: 'became-project' }));
   });
   it('a project with no title still reads; nothing once it is gone or for bad input', () => {
     expect(becameProjectHtml(marked, [{ ...project(), title: '' }])).toContain('<b>A project</b>');
     expect(becameProjectHtml(marked, [])).toBe('');
     expect(becameProjectHtml(undefined, undefined)).toBe('');
-    expect(becameProjectOf(marked, [{ id: '20261221-090000-proj', kind: 'note' }])).toBe(null);
+    expect(becameProjectsOf(marked, [{ id: '20261221-090000-proj', kind: 'note' }])).toEqual([]);
   });
 });
 

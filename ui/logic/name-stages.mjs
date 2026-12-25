@@ -38,7 +38,7 @@ export function deleteStageAsk(project, scraps, i) {
   const title = 'Delete this stage?';
   if (!loose.length && !updates) return { title, words: `${stages[i].name} is empty.`, yes: 'Delete', no: 'Cancel' };
   const to = stages[i === 0 ? 1 : i - 1].name;
-  const holds = [loose.length && count(loose.length, 'sticker'), updates && count(updates, 'project update')].filter(Boolean).join(' and ');
+  const holds = [loose.length && count(loose.length, 'note'), updates && count(updates, 'project update')].filter(Boolean).join(' and ');
   const wall = { id: 'wall', label: 'Move them to the main wall', words: updates ? `The project’s updates go to ${to}.` : 'Out of the project, as they are.' };
   return { title, words: `${stages[i].name} holds ${holds}.`, yes: '', no: 'Cancel', picks: [
     { id: 'keep', label: 'Keep them in the project', words: `They go to ${to}.` }, ...(loose.length ? [wall] : []),

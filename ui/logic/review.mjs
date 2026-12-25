@@ -5,10 +5,13 @@
 // ui/pages/review.js runs it. When the prompt is due lives in ui/logic/became.mjs (it is read as STKRS starts).
 import { isClosed } from './became.mjs';
 import { isProject, mainWallOf } from './projects.mjs';
-import { lastTouched, RECENT_DAYS } from './wall-sections.mjs';
+import { onWall } from './scrap-format.mjs';
+import { lastTouched, projectTouched, RECENT_DAYS } from './wall-sections.mjs';
 
 const DAY = 86_400_000;
 export const KEPT_KEY = 'stkrs-review-kept'; // { id: when he kept it in a review }, on this device
+export const BATCH = 20; // one review: the oldest ones; the rest wait for the next (2026-12-24: 864 at once was no review)
+export const QUIET_DAYS = 30; // a project nothing changed in for this long comes up too
 export const KEPT_DAYS = 56; // a kept note stays out of the review for 8 weeks
 
 // The kept notes from the page's storage: { id: ISO time } with only the ones kept in the last KEPT_DAYS.
@@ -28,16 +31,22 @@ export function keptFrom(json, now = Date.now()) {
 export const withKept = (kept, id, now = Date.now()) => ({ ...(kept ?? {}), [id]: new Date(now).toISOString() });
 
 // The notes to review, oldest first: on the main wall, loose, not a project, not pinned, untouched for two weeks or
-// more, and not kept in a review lately.
+// more, and not kept in a review lately; and the projects nothing changed in for a month (2026-12-24: a quiet project was
+// never brought back).
 export function oldNotes(scraps, now = Date.now(), kept = {}) {
   return mainWallOf(scraps)
-    .filter((s) => !isProject(s) && !isClosed(s) && !s.pinned && !kept?.[s.id] && now - lastTouched(s) >= RECENT_DAYS * DAY)
-    .sort((a, b) => lastTouched(a) - lastTouched(b) || (a.id < b.id ? -1 : 1));
+    .filter((s) => onWall(s) && !s.pinned && !kept?.[s.id])
+    .map((s) => (isProject(s) ? { ...s, touched: projectTouched(s, scraps) } : s))
+    .filter((s) => now - touchedAt(s) >= (isProject(s) ? QUIET_DAYS : RECENT_DAYS) * DAY)
+    .sort((a, b) => touchedAt(a) - touchedAt(b) || (a.id < b.id ? -1 : 1));
 }
+// A project was touched when anything in it was (touched, put on it for the review).
+const touchedAt = (scrap) => scrap.touched ?? lastTouched(scrap);
 
 // "Untouched for 3 weeks": how long it has sat, in plain words.
 export function ageWords(scrap, now = Date.now()) {
-  const days = Math.max(0, Math.floor((now - lastTouched(scrap)) / DAY));
+  const days = Math.max(0, Math.floor((now - touchedAt(scrap)) / DAY));
+  if (!days) return 'Touched today';
   const say = (n, unit) => (n === 1 ? `a ${unit}` : `${n} ${unit}s`);
   if (days >= 365) return `Untouched for ${say(Math.floor(days / 365), 'year')}`;
   if (days >= 60) return `Untouched for ${say(Math.floor(days / 30), 'month')}`;
@@ -47,7 +56,7 @@ export function ageWords(scrap, now = Date.now()) {
 
 // A review as he goes: the notes it started with (ids), where he is, the way he is looking (one by one or the list),
 // the ones ticked in the list, and what he did with each ('archived', 'pinned', 'kept' or 'deleted').
-export const startReview = (ids, mode = 'one') => ({ ids: [...(ids ?? [])], at: 0, mode: mode === 'list' ? 'list' : 'one', picked: [], done: {} });
+export const startReview = (ids, mode = 'one') => ({ ids: (ids ?? []).slice(0, BATCH), at: 0, mode: mode === 'list' ? 'list' : 'one', picked: [], done: {} });
 
 // How many are still to look at.
 export const leftOf = (review) => review.ids.filter((id) => !review.done[id]).length;
@@ -108,7 +117,7 @@ export function promptOptions(count) {
   const n = Math.max(0, Math.floor(Number(count) || 0));
   return {
     title: 'Time for the weekly review?',
-    words: `${n} ${n === 1 ? 'note has' : 'notes have'} sat untouched for two weeks or more. Look through them and archive what is done. You can open any note on the way and come back. The review is always in Options too, whenever you want it.`,
+    words: `${n} ${n === 1 ? 'note has' : 'notes have'} sat untouched for two weeks or more. ${n > BATCH ? `Look through the ${BATCH} oldest` : `Look through ${n === 1 ? 'it' : 'them'}`} and archive what is done. You can open any note on the way and come back. The review is always in Options too, whenever you want it.`,
     picks: [
       { id: 'one', label: 'One by one', words: 'Each note on its own: archive it, pin it, keep it or delete it.' },
       { id: 'list', label: 'All in a list', words: 'Tick the ones to archive, then archive them together.' },

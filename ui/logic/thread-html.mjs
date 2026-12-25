@@ -16,18 +16,18 @@ const ARROW = '<svg class="thread-arrow" viewBox="0 0 14 14" width="14" height="
 
 // The ask, under the Next phase row (handoff 20, mockup 14-phase-keep-here). page: the open note or page. what: the
 // phase picked. Two choices only: Keep it here (the main one: it stays one piece, its log starts a part) or its own page.
-// Handoff 25 (Starky, 2026-12-21: "it doesnt make sense to make a page within a page. if it's a page, the option should
-// be to make a separate new page only"): a page is offered only its own new page; a sticker keeps both. Cancel on both.
+// Both on every page and note (Starky, 2026-12-24: "Offer both on every page"; handoff 25 had left a page only its own new
+// page), and Cancel.
 export function phaseAskHtml(page, what) {
   const name = shortLabel(what);
   const lower = name.toLowerCase();
-  const own = page?.kind === 'page';
-  const words = own ? `A separate new page for the ${esc(lower)}, joined to this one.` : `Keep it in this note? It stays one piece, and its log starts a ${esc(name)} part from today.`;
-  const choices = own ? `<button type="button" class="b-main phase-new" data-phase-new="${esc(what)}">New page for the ${esc(lower)}</button>`
-    : `<button type="button" class="b-main phase-keep" data-phase-keep="${esc(what)}">Keep it here</button><button type="button" class="b-second phase-new" data-phase-new="${esc(what)}">Give the ${esc(lower)} its own page</button>`;
+  const here = page?.kind === 'page' ? 'page' : 'note';
   return `<div class="phase-ask" role="group" aria-label="${esc(`Next phase: ${name}`)}"><p class="sh">Next phase · ${esc(name)}</p>`
     + `<p class="phase-ask-title">This ${esc(phaseOf(page).toLowerCase())} is becoming ${esc(aOf(what))}.</p>`
-    + `<p class="phase-ask-words">${words}</p><div class="phase-choices">${choices}<button type="button" class="b-second phase-cancel" data-phase-cancel>Cancel</button></div></div>`;
+    + `<p class="phase-ask-words">Keep it in this ${here}? It stays one piece, and its log starts a ${esc(name)} part from today. Its own page is a new one, joined to this.</p>`
+    + `<div class="phase-choices"><button type="button" class="b-main phase-keep" data-phase-keep="${esc(what)}">Keep it here</button>`
+    + `<button type="button" class="b-second phase-new" data-phase-new="${esc(what)}">Give the ${esc(lower)} its own page</button>`
+    + '<button type="button" class="b-second phase-cancel" data-phase-cancel>Cancel</button></div></div>';
 }
 
 // TAKE A PHASE OFF (Starky, 2026-12-21: "i accidentally made a page into a video... there needs to be a way to undo
@@ -45,20 +45,22 @@ export function phaseOffHtml(page, what) {
 // NOW", its name, "since 13 Dec"; the current part has the update bar and its updates, older ones their dates and
 // updates. '' when no phase is kept here (the log is drawn whole).
 const dayAt = (ms) => dayOf(new Date(ms).toISOString());
-export function phaseLogHtml(page, scraps, { bar } = {}) {
-  const parts = phaseParts(page, scraps);
-  if (!parts.length) return '';
-  const n = updateCount(page.text);
+const updates = (n) => `${n} ${n === 1 ? 'update' : 'updates'}`;
+const partsHtml = (parts, bar = '') => {
   const when = (p) => {
     if (p.now) return `since ${dayAt(p.start)}`;
     return dayAt(p.start) === dayAt(p.end) ? dayAt(p.start) : `${dayAt(p.start)} to ${dayAt(p.end)}`;
   };
   const list = (p) => (p.entries.length ? `<ol class="log-list">${p.entries.map(({ e, i }) => entryHtml(e, i)).join('')}</ol>` : '');
-  const part = (p) => `<section class="phase-part${p.now ? ' now' : ''}"><p class="sh">Phase ${p.n}${p.now ? ' · now' : ''}</p>`
+  return parts.map((p) => `<section class="phase-part${p.now ? ' now' : ''}"><p class="sh">Phase ${p.n}${p.now ? ' · now' : ''}</p>`
     + `<p class="pp-name">${esc(p.name)}</p><p class="pp-when">${esc(when(p))}</p>`
-    + `${p.now ? addBarHtml('log-words', bar) : ''}${list(p) || (p.now ? '<p class="thread-none">Nothing in this part yet.</p>' : '')}</section>`;
-  return `<aside class="page-log phase-log" aria-label="Log"><h3 class="sh">Log · ${n} ${n === 1 ? 'update' : 'updates'}</h3>`
-    + `<div class="phase-body">${parts.map(part).join('')}</div></aside>`;
+    + `${p.now ? bar : ''}${list(p) || (p.now ? '<p class="thread-none">Nothing in this part yet.</p>' : '')}</section>`).join('');
+};
+export function phaseLogHtml(page, scraps, { bar } = {}) {
+  const parts = phaseParts(page, scraps);
+  if (!parts.length) return '';
+  return `<aside class="page-log phase-log" aria-label="Log"><h3 class="sh">Log · ${updates(updateCount(page.text))}</h3>`
+    + `<div class="phase-body">${partsHtml(parts, addBarHtml('log-words', bar))}</div></aside>`;
 }
 
 // The log as one thread, or '' when the page is in no thread (its own log shows as in 8B).
@@ -69,11 +71,12 @@ export function threadLogHtml(page, scraps, { bar } = {}) {
   const part = (p) => {
     const day = dayOf(p.made);
     if (p.id === page.id) {
+      const parts = phaseParts(page, scraps); // phases kept in this page of the thread (2026-12-24)
+      if (parts.length) return `<section class="thread-this"><p class="thread-head"><span class="sh">${esc(phaseOf(p))} · this page</span></p>${partsHtml(parts)}</section>`;
       return `<section class="thread-this"><p class="thread-head"><span class="sh">${esc(phaseOf(p))} · this page</span><small>from ${esc(day)}</small></p>`
         + `${own.length ? `<ol class="log-list">${own.map((e, i) => entryHtml(e, i)).join('')}</ol>` : '<p class="thread-none">No updates yet.</p>'}</section>`;
     }
-    const n = updateCount(p.text);
-    return `<button type="button" class="thread-fold" data-open="${esc(p.id)}" aria-label="${esc(`Open ${pageName(p)}`)}"><span class="sh">${esc(phaseOf(p))}</span><small>${esc(day)} · ${n} ${n === 1 ? 'update' : 'updates'}</small>${ARROW}</button>`;
+    return `<button type="button" class="thread-fold" data-open="${esc(p.id)}" aria-label="${esc(`Open ${pageName(p)}`)}"><span class="sh">${esc(phaseOf(p))}</span><small>${esc(day)} · ${updates(updateCount(p.text))}</small>${ARROW}</button>`;
   };
   const others = pages.filter((p) => p.id !== page.id);
   const hint = others.length === 1 ? `Press ${phaseOf(others[0])} to open that page. Its updates stay there.` : 'Press a page to open it. Its updates stay there.';
@@ -81,18 +84,26 @@ export function threadLogHtml(page, scraps, { bar } = {}) {
     + `<div class="thread-body">${pages.map(part).join('')}<p class="thread-hint">${esc(hint)}</p></div></aside>`;
 }
 
-// THE STAGE OFFER (handoff 12B, mockup 15): right after "New page for the shoot" on a page in a project, one line under
-// the new page's head. Not when the project already has a stage of that name. project: the project, or null. on: the
-// name of the stage he is on.
-export function offerFor(project, what) {
-  if (!project || !what) return false;
-  return !stagesOf(project).some((s) => s.name.toLowerCase() === shortLabel(what).toLowerCase());
+// THE STAGE OFFER (handoff 12B, mockup 15; Starky, 2026-12-24: "Keep both, offer to match"): a page in a project that
+// takes on a phase, kept here or on its own page, gets one line under its head: start a stage of that name, or, when the
+// project has one, move the page there. Gives 'start', 'move', or '' when there is nothing to offer (no project, or the
+// page is in that stage already). at: the stage the page is in, as an index.
+const stageNamed = (project, what) => stagesOf(project).findIndex((s) => s.name.toLowerCase() === shortLabel(what).toLowerCase());
+export function offerFor(project, what, at = 0) {
+  if (!project || !what) return '';
+  const there = stageNamed(project, what);
+  return there < 0 ? 'start' : there === at ? '' : 'move';
 }
-export function stageOfferHtml(project, what, on = stagesOf(project)[0].name) {
-  if (!offerFor(project, what)) return '';
-  const name = shortLabel(what);
-  return `<div class="stage-offer" role="group" aria-label="Start a stage"><p>This page is ${esc(aOf(what))} now. The project is still on <b>${esc(on)}</b>.<br>Start a <b>${esc(name)}</b> stage for ${esc(nameOf(project))} too?</p>`
-    + `<div class="b-row"><button type="button" class="b-main offer-yes" data-offer="yes">Start ${esc(name)} stage</button>`
+// The stage that is offered, for the move: { name, start }.
+export const offeredStage = (project, what) => stagesOf(project)[stageNamed(project, what)];
+export function stageOfferHtml(project, what, at = 0) {
+  const offer = offerFor(project, what, at);
+  if (!offer) return '';
+  const name = offer === 'move' ? offeredStage(project, what).name : shortLabel(what);
+  const now = `This page is ${esc(aOf(what))} now, in <b>${esc(stagesOf(project)[at].name)}</b>.`;
+  const ask = offer === 'move' ? `Move it to the <b>${esc(name)}</b> stage of ${esc(nameOf(project))} too?` : `Start a <b>${esc(name)}</b> stage for ${esc(nameOf(project))} too?`;
+  return `<div class="stage-offer" role="group" aria-label="${offer === 'move' ? 'Move to a stage' : 'Start a stage'}"><p>${now}<br>${ask}</p>`
+    + `<div class="b-row"><button type="button" class="b-main offer-yes" data-offer="yes">${offer === 'move' ? `Move it to ${esc(name)}` : `Start ${esc(name)} stage`}</button>`
     + '<button type="button" class="b-second offer-no" data-offer="no">Not now</button></div></div>';
 }
 

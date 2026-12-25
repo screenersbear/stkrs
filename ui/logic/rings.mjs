@@ -118,7 +118,7 @@ export function ringsHtml(scraps, { phone = false, on = '' } = {}) {
   return `<div class="rings mac-rings" style="width:${width}px;height:${height}px">${buttons}</div>`;
 }
 
-const two = (count) => String(Math.min(count, 99)).padStart(2, '0');
+const two = (count) => String(count).padStart(2, '0');
 
 // The Mac's shelf list under the rings: every shelf, a small ring with the same fill, the name, "03" in small mono.
 // An empty shelf is in grey words. Each row is a button that shows only that shelf, the one shown on a chartreuse block.

@@ -1,5 +1,5 @@
 // FILE NAMES HE CAN READ (Starky, 2026-12-03: the notes folder opens in any notes app, Obsidian included, with nothing
-// to convert). A new note's file is named by its first words, then its id: "Summoning sickness 20261205-100002-abcd.md".
+// to convert). A new note's file is named by its title, or its first words, then its id: "Summoning sickness 20261205-100002-abcd.md".
 // The name is set once, when the file is first written, and never changes after (a renamed file would look like a
 // new note to the phone). Only letters, digits and a few plain marks go in, so the name is safe on the Mac, in git and
 // on GitHub. Notes made before 6 December 2026 keep their "<id>.md" names until he says to rename them.
@@ -20,7 +20,7 @@ export function wordsForName(text) {
 
 // The file name for a scrap that has no file yet.
 export function fileNameFor(scrap) {
-  const words = wordsForName(scrap?.kind === 'project' ? scrap.title : scrap?.text); // a project's file is named by its name
+  const words = wordsForName(scrap?.title || scrap?.text); // his own title first
   return words ? `${words} ${scrap.id}.md` : `${scrap?.id}.md`;
 }
 

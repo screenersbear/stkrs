@@ -33,7 +33,7 @@ for (const where of ['/', '/?phone']) {
     await expect(line(page)).toContainText('Stage 2 of 4');
     await expect(cards(page)).toHaveCount(0);
     await jot(page, 'Made-up: photo reference');
-    await expect(page.locator('.stage-head')).toHaveText('1 sticker in this stage');
+    await expect(page.locator('.stage-head')).toHaveText('1 note in this stage');
     await line(page).locator('.st-go').nth(2).click();
     await expect(cards(page)).toHaveCount(0);
     await line(page).locator('.st-go').nth(0).click();
@@ -44,13 +44,13 @@ for (const where of ['/', '/?phone']) {
     // Each stage has its own log; All stages runs the whole project, and one press goes back.
     await showStages(page, mac);
     await expect(col(page).locator('.sc-pick.here')).toContainText('Stage 2 · you are here');
-    await expect(col(page).locator('.sc-pick.here small')).toContainText('1 sticker · since ');
+    await expect(col(page).locator('.sc-pick.here small')).toContainText('1 note · since ');
     await expect(col(page).locator('.sc-name')).toHaveText(['The look']);
     await goTo(page, 'All stages');
     await expect(col(page).locator('.sc-name')).toHaveText(['Review', 'Shoot it', 'The look', 'What and why']);
     await showWall(page, mac);
     await expect(cards(page)).toHaveCount(2);
-    await expect(page.locator('.stage-head')).toContainText('2 stickers in all stages');
+    await expect(page.locator('.stage-head')).toContainText('2 notes in all stages');
     await page.locator('.stage-head .stage-all').click();
     await expect(cards(page)).toHaveCount(1);
 
@@ -96,19 +96,19 @@ for (const where of ['/', '/?phone']) {
     await expect(col(page).locator('[data-stage-delete]')).toHaveCount(0); // never without a stage
 
     await fill('Keep me', 'Made-up: kept'); // full, 1: kept in the project
-    await remove('Keep me holds 1 sticker.');
+    await remove('Keep me holds 1 note.');
     await cancel();
-    await remove('Keep me holds 1 sticker.');
+    await remove('Keep me holds 1 note.');
     await page.locator('.ask [data-ask-pick="keep"]').click();
     await expect(line(page)).toContainText('The start');
     await expect(col(page).locator('.sc-open')).toHaveText([/kept/, /first/]);
 
     await fill('Out', 'Made-up: to the wall'); // full, 2: to the main wall
-    await remove('Out holds 1 sticker.');
+    await remove('Out holds 1 note.');
     await page.locator('.ask [data-ask-pick="wall"]').click();
     await count(1);
     await fill('Bin', 'Made-up: thrown away'); // full, 3: deleted
-    await remove('Bin holds 1 sticker.');
+    await remove('Bin holds 1 note.');
     await page.locator('.ask [data-ask-pick="all"]').click();
     await count(1);
     await expect(col(page).locator('.sc-open')).toHaveCount(2);
@@ -122,14 +122,14 @@ for (const where of ['/', '/?phone']) {
     const problems = watch(page, new URL(baseURL).origin);
     await open(page, where, info);
     await makeProject(page, 'Made-up project', ['Idea', 'Building']);
-    await jot(page, 'Made-up: first sticker');
+    await jot(page, 'Made-up: first note');
     await page.locator('[data-proj="settings"]').click();
     await page.locator('[data-set="archive"]').click();
     await page.locator('.ask [data-choice="video"]').click();
     await page.locator('.ask [data-ask="yes"]').click();
     await expect(page.locator('#project-head')).toBeHidden();
     await expect(folder(page)).toHaveCount(0);
-    await expect(cards(page).filter({ hasText: 'first sticker' })).toHaveCount(0);
+    await expect(cards(page).filter({ hasText: 'first note' })).toHaveCount(0);
     await page.locator('#toast button', { hasText: 'Undo' }).click();
     await expect(folder(page).locator('.folder-stage .st-dot')).toHaveCount(2);
     expect(problems).toEqual([]);

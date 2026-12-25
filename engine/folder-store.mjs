@@ -72,6 +72,7 @@ export function makeFolderStore(dir) {
   function rescan() {
     const seen = new Set();
     let changed = false;
+    mkdirSync(folder, { recursive: true }); // git takes the folder away with its last note
     for (const name of oneEach(readdirSync(folder))) {
       const id = idOfPath(`${FOLDER}/${name}`);
       seen.add(id);
@@ -100,7 +101,7 @@ export function makeFolderStore(dir) {
     rescan,
     save(raw) {
       const scrap = tidy(raw);
-      if (!scrap) throw new Error('That scrap has no id.');
+      if (!scrap) throw new Error('That note has no id.');
       if (!names.has(scrap.id)) names.set(scrap.id, fileNameFor(scrap));
       const tmp = join(folder, `.${scrap.id}.md.tmp`);
       writeFileSync(tmp, writeScrap(scrap));
@@ -137,7 +138,7 @@ export function makeMemoryStore(seed = []) {
     rescan: () => false,
     save(raw) {
       const scrap = tidy(raw);
-      if (!scrap) throw new Error('That scrap has no id.');
+      if (!scrap) throw new Error('That note has no id.');
       all.set(scrap.id, scrap);
       version += 1;
       return scrap;

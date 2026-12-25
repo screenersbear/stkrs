@@ -3,7 +3,7 @@
 // the extra lines sit under the item, indented two spaces, as markdown writes a longer list item.
 import { describe, expect, it } from 'vitest';
 import { itemsOf, splitItems, asChecklist, titleOf } from '../../ui/logic/words.mjs';
-import { addItemAfter, addItemBefore, appendItem, dropItem, setItemText } from '../../ui/logic/item-edits.mjs';
+import { addItemAfter, addItemBefore, appendItem, dropItem, pasteItems, setItemText, splitItem } from '../../ui/logic/item-edits.mjs';
 
 const LIST = 'Kit\n- [ ] gaffer tape\n  the black one\n  two rolls\n- [x] gels\n- [ ] batteries';
 
@@ -74,4 +74,17 @@ describe('addItemBefore', () => {
     expect(addItemBefore('- [ ] tape', 5)).toEqual({ text: '- [ ] tape', index: -1 });
     expect(addItemBefore(undefined, 0)).toEqual({ text: '', index: -1 });
   });
+});
+
+describe('Return in the middle, and a pasted list (2026-12-24)', () => {
+  it('what is after the caret goes on an item of its own', () => {
+    expect(splitItem('Kit\n- [x] haze and gels\n- [ ] tape', 1, 'haze', ' and gels')).toEqual({ text: 'Kit\n- [x] haze\n- [ ] and gels\n- [ ] tape', index: 2 });
+  });
+  it('each pasted line is an item, the marks it came with gone', () => {
+    expect(pasteItems('- [ ] tape\n- [ ] end', 0, 'ta', '• haze\n\n- [x] gels\r\n3 clamps', 'pe')).toEqual({ text: '- [ ] tahaze\n- [ ] gels\n- [ ] 3 clampspe\n- [ ] end', index: 2 });
+  });
+  it('into Add an item: at the end', () => {
+    expect(pasteItems('- [ ] tape', -1, '', 'haze\ngels')).toEqual({ text: '- [ ] tape\n- [ ] haze\n- [ ] gels', index: 2 });
+  });
+  it('one line, or nothing, is a plain paste', () => { for (const one of ['haze', 'haze\n\n', '', null]) expect(pasteItems('- [ ] a', 0, '', one)).toBe(null); });
 });

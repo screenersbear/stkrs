@@ -116,9 +116,9 @@ export function dropUpdate(text, index) {
   return joinLog(page, entries.filter((_, i) => i !== index));
 }
 
-// How many updates the card's foot counts: every line but "Started as a note" / "Started as a line" and the "Next
+// How many updates the card's foot counts: every line but "Started as a line", "Started from the idea" and the "Next
 // phase" lines, which head a log's parts (handoff 20).
-export const updateCount = (text) => entriesOf(text).filter((e) => !(e.app && /^(Started as |Next phase: )/.test(e.text))).length;
+export const updateCount = (text) => entriesOf(text).filter((e) => !(e.app && /^(Started as |Next phase: |Started from the [^\n]*$)/.test(e.text))).length;
 
 // Every file named in the log (for numbering new ones so names never clash).
 export const logFiles = (text) => entriesOf(text).flatMap((e) => e.files);

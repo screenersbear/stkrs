@@ -26,7 +26,7 @@ const close = async (page) => {
 };
 
 for (const where of ['/', '/?phone']) {
-  test(`${where}: Keep it here makes a sticker one page; its own page from it asks nothing more`, async ({ page, baseURL }) => {
+  test(`${where}: Keep it here makes a note one page; its own page from it asks nothing more`, async ({ page, baseURL }) => {
     const problems = watch(page, new URL(baseURL).origin);
     await page.goto(where);
     await jotTitled(page, 'Made-up wall idea', 'Made-up words for it'); // a sticker: only a sticker can keep a phase (handoff 25)
@@ -117,7 +117,7 @@ test('in a project: the stage offer, Not now, Start, leaving the page, and no of
   await pickPhase(page, 'shoot');
   await page.locator('.sheet [data-phase-new]').click();
   const offer = page.locator('.sheet .stage-offer');
-  await expect(offer).toContainText('The project is still on Started.');
+  await expect(offer).toContainText('This page is a shoot now, in Started.');
   await offer.locator('[data-offer="no"]').click(); // Not now: gone, nothing started
   await expect(offer).toHaveCount(0);
   await expect(page.locator('#plog .sc-stage .sc-name')).toHaveText(['Started']);
@@ -132,9 +132,9 @@ test('in a project: the stage offer, Not now, Start, leaving the page, and no of
   await close(page);
   const now = page.locator('#plog .sc-stage');
   await expect(now.locator('.sc-name')).toHaveText('Video');
-  await expect(now.locator('.sc-open', { hasText: 'Made-up box idea [shoot] [video]' })).toBeVisible(); // the page sits in its stage
+  await expect(now.locator('.sc-open', { hasText: 'Made-up box idea [video]' })).toBeVisible(); // the page sits in its stage
   // A video page again, from the last page: the project has a Video stage already, so nothing is offered.
-  await openCard(page, 'Made-up box idea [shoot] [video]');
+  await openCard(page, 'Made-up box idea [video]');
   await pickPhase(page, 'video');
   await page.locator('.sheet [data-phase-new]').click();
   await expect(page.locator('.sheet .trail .tstop.this .tname')).toHaveText('Video');

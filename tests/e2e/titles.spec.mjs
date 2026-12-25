@@ -32,7 +32,7 @@ for (const where of ['/', '/?phone']) {
   });
 }
 
-test('with no title typed, a sticker is called by its first line, and nothing is asked after Save', async ({ page }) => {
+test('with no title typed, a note is called by its first line, and nothing is asked after Save', async ({ page }) => {
   await page.goto('/');
   await started(page);
   for (const words of ['Made-up first thought', 'Made-up second thought\nand more']) {

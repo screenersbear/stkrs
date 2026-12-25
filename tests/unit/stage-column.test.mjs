@@ -1,5 +1,6 @@
 // THE STAGES PANEL (handoff items 10 and 29): the switch between the stages, and the log of the one he is on or of all.
 // Made-up projects and notes only.
+import './_clock.mjs';
 import { describe, expect, it } from 'vitest';
 import { columnOf, isStageLine, projectUpdatesOf, stagesOf } from '../../ui/logic/stage-column.mjs';
 import { stageColumnHtml } from '../../ui/logic/stage-column-html.mjs';
@@ -61,9 +62,9 @@ describe('columnOf', () => {
     const why = planned.stages[0];
     const words = (scraps) => columnOf(planned, scraps).map((s) => s.words);
     expect(words([])).toEqual(['empty', '1 update · since 4 Dec', 'empty']);
-    expect(words([note('20261203-090000-aaaa', 3, { stage: why }), note('20261205-090000-bbbb', 5, { stage: why, kind: 'page' })])[0]).toBe('2 stickers · since 3 Dec');
+    expect(words([note('20261203-090000-aaaa', 3, { stage: why }), note('20261205-090000-bbbb', 5, { stage: why, kind: 'page' })])[0]).toBe('2 notes · since 3 Dec');
     expect(words([note('20261205-090000-bbbb', 5, { stage: why, kind: 'page' })])[0]).toBe('1 page · since 5 Dec');
-    expect(words([note('20261205-090000-bbbb', 5, { stage: two })])[1]).toBe('1 sticker · since 4 Dec'); // its first thing was the update
+    expect(words([note('20261205-090000-bbbb', 5, { stage: two })])[1]).toBe('1 note · since 4 Dec'); // its first thing was the update
   });
   it('no stages: one Started holding everything', () => {
     const col = columnOf({ ...P, text: upd('', 'Made-up: hello', 2) }, [page]);
@@ -115,7 +116,7 @@ describe('stageColumnHtml', () => {
   it('notes, pages and page updates are rows that open them, in their shelf color; an update a ring with its day and time', () => {
     const html = stageColumnHtml(shoot, [page, note('20261207-100000-list', 7, { kind: 'list', shelf: 'Lists & errands', text: '- [ ] tape' }), note('20261207-110000-pnts', 7, { kind: 'points', text: 'x' }), note('20261207-120000-note', 7, { kind: 'other' })], { all: true });
     expect(html).toContain(`<li class="sc-row"><button type="button" class="sc-open" data-open="${page.id}" aria-label="A page: second, 8 Dec · 9:00">${RING}<span>second</span><small class="sc-meta">8 Dec · 9:00</small></button></li>`);
-    expect(html).toContain(`${dotSvg({ color: dotColor('Lists & errands'), cut: 'half' }, 12)}<span>Checklist</span><small class="sc-meta">Checklist · 7 Dec</small>`);
+    expect(html).toContain(`${dotSvg({ color: dotColor('Lists & errands'), cut: 'half' }, 12)}<span>tape</span><small class="sc-meta">Checklist · 7 Dec</small>`);
     expect(html).toContain(`${dotSvg({ color: dotColor('Video'), cut: 'ring' }, 12)}<span>A page</span><small class="sc-meta">Page · 5 Dec</small>`);
     expect(html).toContain('<small class="sc-meta">Points · 7 Dec</small>');
     expect(html).toContain('<small class="sc-meta">Note · 7 Dec</small>');

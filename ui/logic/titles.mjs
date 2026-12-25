@@ -3,6 +3,8 @@
 // in the note's header (`title:`), so his words stay exactly as he wrote them below it. Without one, a sticker is
 // called by its first line, as before. Pure; ui/app.js asks for it after the plus, ui/pages/scrap.js edits it.
 
+import { sorted } from './sort.mjs';
+
 export const MOST_TITLE = 120; // letters in a title
 
 // One line, no header marks, at most MOST_TITLE letters.
@@ -19,11 +21,11 @@ export function splitTitle(value) {
 }
 
 // The note with that title (empty words take it off). Unchanged when nothing changes. What is over goes on top of its
-// words: a thing to do on a checklist, a line of its own on anything else.
+// words: a thing to do on a checklist, a line of its own on anything else. The title counts for its shelf.
 export function withTitle(scrap, title, now) {
   if (!scrap) return scrap;
   const { title: next, over } = splitTitle(title);
   if (!over && next === tidyTitle(scrap.title)) return scrap;
   const text = !over ? scrap.text : [scrap.kind === 'list' ? `- [ ] ${over}` : over, scrap.text].filter(Boolean).join('\n');
-  return { ...scrap, title: next, text, changed: now };
+  return sorted({ ...scrap, title: next, text, changed: now });
 }

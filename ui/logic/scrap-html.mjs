@@ -17,24 +17,29 @@ import { wordsOfPage } from './page-log.mjs';
 import { logHtml, PAGE_BAR, pageTabsHtml } from './log-html.mjs';
 import { stageMoveHtml } from './stage-html.mjs';
 import { phaseAskHtml, phaseLogHtml, phaseOffHtml, stageOfferHtml, threadLogHtml, trailHtml } from './thread-html.mjs';
-import { hasLog, startedAs } from './thread.mjs';
+import { startedAs } from './thread.mjs';
+import { homeOf } from './stages.mjs';
+import { staysPage } from './change-kind.mjs';
+import { takenHtml } from './take.mjs';
+import { nameOf } from './projects.mjs';
 import { becameProjectHtml } from './notebook.mjs';
+import { dayWords } from './day.mjs';
 
+const countOf = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const KIND = { note: 'A line', points: 'Points', list: 'A checklist', page: 'A page' };
 const THIS = { note: 'This line', points: 'These points', list: 'This checklist', page: 'This page' };
 const FROM = { phone: 'From your phone', mac: 'From your Mac', pc: 'From your PC', keep: 'From Google Keep', mother: 'Written by Mother' };
-const dayOf = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const short = (label) => label.replace(/^(A|An) /, '').replace(/^./, (c) => c.toUpperCase());
 
 // The small words beside the dot.
-export function aboutLines(scrap) {
+export function aboutLines(scrap, now = Date.now()) {
   const points = pointsOf(scrap.text).length;
-  const words = scrap.kind === 'page' ? `${wordCount(wordsOfPage(scrap.text))} words`
+  const words = scrap.kind === 'page' ? countOf(wordCount(wordsOfPage(scrap.text)), 'word')
     : scrap.kind === 'list' && tally(scrap.text) ? `${tally(scrap.text)} done`
       : scrap.kind === 'points' && points ? `${points} ${points === 1 ? 'point' : 'points'}` : '';
   // A page a note turned into still says what it began as (handoff 21): "A page · started as a line · 70 words".
   const began = startedAs(scrap) ? `started as ${startedAs(scrap)}` : '';
-  return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${isClosed(scrap) ? ', archived' : ''}`, began, words, FROM[scrap.from], dayOf(scrap.made)].filter(Boolean);
+  return [`${KIND[scrap.kind]}${scrap.pinned ? ', pinned' : ''}${isClosed(scrap) ? ', archived' : ''}`, began, words, FROM[scrap.from], dayWords(scrap.made, { month: 'long', now })].filter(Boolean);
 }
 
 // The shelf's name at the top is a button: it opens Move, the shelves to put it on (Starky, 2026-12-07: "an ability
@@ -65,8 +70,10 @@ export function topHtml(scrap, { open = false } = {}) {
 // with no cancel button"): Cancel, which closes it again and changes nothing.
 const WAY_OUT = (act) => `<p class="way-out"><button type="button" class="b-second" data-act="${act}">Cancel</button></p>`;
 
-// The four kinds, each with its dot and its name; the one it is now in bold. Picking one changes it.
+// The four kinds, each with its dot and its name; the one it is now in bold. Picking one changes it. A page with a log
+// stays a page, and says why (2026-12-24: made a line, its raw log stood in his words).
 export function kindsHtml(scrap) {
+  if (staysPage(scrap)) return `<div class="kind-panel"><h3 class="sh">What kind of note</h3><p class="dim">A page. It has a log, so it stays one: its updates have no place in the other kinds.</p>${WAY_OUT('kind')}</div>`;
   const color = dotColor(scrap.shelf);
   return `<div class="kind-panel"><h3 class="sh">What kind of note</h3><ul class="kind-picks">${KINDS_SHOWN.map((k) => `<li><button type="button" class="pick" data-kind="${k.kind}" aria-pressed="${k.kind === scrap.kind}">${dotSvg({ color, cut: k.cut }, 16)}<span>${esc(k.name.replace(/^./, (c) => c.toUpperCase()))}</span></button></li>`).join('')}</ul>${WAY_OUT('kind')}</div>`;
 }
@@ -116,7 +123,7 @@ export const titleBoxHtml = (scrap) => `<textarea class="title-words" id="title-
 // A page has no separate read mode (Starky, 2026-12-12: "all formatting should always be visible"): it is always
 // written as it looks.
 export function wordsHtml(scrap, view = {}) {
-  const title = `<h2 class="scrap-title">${esc(shownTitle(scrap) || 'Empty scrap')}</h2>`;
+  const title = `<h2 class="scrap-title">${esc(shownTitle(scrap) || 'Empty note')}</h2>`;
   const own = titleBoxHtml(scrap);
   if (scrap.kind === 'list') return `${own}${scrap.title ? '' : title}${checklistHtml(scrap, view)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
   return scrap.kind === 'page' ? `${own}${toolsHtml()}${box(scrap)}` : `${own}${box(scrap)}`;
@@ -147,14 +154,14 @@ export function becameHtml(scrap, { open = false, scraps = [], more = false } = 
   return `${fold}<div class="path"><span class="stop this"><span class="pad">${dotSvg({ ...lookOfScrap(scrap), pinned: false }, 20)}</span><span>${THIS[scrap.kind]}</span></span>${BECAME.map((b) => stop(b.id, short(b.label))).join('')}${theirs.join('')}</div>`;
 }
 
-// Move: the stages, then the shelves as dots, then the projects. The rules can take it back unless they placed it.
+// Move: the stages, then the projects, then the shelves as dots (2026-12-24: on the phone the projects came last, far down). The rules can take it back unless they placed it.
 // Starting a project is the Project ring alone now (handoff 23: one way).
 export function moveHtml(scrap, projects = []) {
   const names = ALL_SHELVES.includes(scrap.shelf) || !scrap.shelf ? ALL_SHELVES : [...ALL_SHELVES, scrap.shelf];
   const now = scrap.shelf || 'Ideas';
-  return `<div class="move-panel">${stageMoveHtml(scrap, projects)}<h3 class="sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
+  return `<div class="move-panel">${stageMoveHtml(scrap, projects)}${projectMoveHtml(scrap, projects)}<h3 class="sh move-sh">Move to a shelf</h3><p class="dim">${esc(placedBy(scrap))}</p>
     <ul class="shelf-picks">${names.map((s) => `<li><button type="button" class="pick" data-shelf="${esc(s)}" aria-pressed="${s === now}">${dotSvg({ color: dotColor(s), cut: s === now ? 'full' : 'ring' }, 16)}<span>${esc(s)}</span></button></li>`).join('')}</ul>
-    ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="b-second" data-shelf="">Let STKRS sort it again</button>'}${projectMoveHtml(scrap, projects)}${WAY_OUT('move')}</div>`;
+    ${scrap.sortedBy === 'app' ? '' : '<button type="button" class="b-second" data-shelf="">Let STKRS sort it again</button>'}${WAY_OUT('move')}</div>`;
 }
 
 const act = (id, iconId, word, extra = '') => `<div class="act"><button type="button" class="ring-btn" data-act="${id}" aria-label="${word}"${extra} title="${word}">${icon(iconId)}</button><span class="sh">${word}</span></div>`;
@@ -197,8 +204,23 @@ export function filedHtml(scrap) {
 // A page's writing and its log: one under the other on the phone, side by side on the Mac (ui/styles/log.css).
 export function scrapHtml(scrap, view = {}) {
   const writing = `${wordsHtml(scrap, view)}${noteFilesHtml(scrap, (name) => captionFieldHtml(scrap, name))}`;
-  // A page with no log is just its writing (handoff 22): no tabs, no log, no bar, until the Update ring or a first update.
-  const bare = scrap.kind === 'page' && !view.logOn && !hasLog(scrap, view.scraps);
-  const main = bare ? `<div class="page-cols no-log"><div class="page-main">${writing}</div></div>` : scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${threadLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || phaseLogHtml(scrap, view.scraps, { bar: view.docked ? PAGE_BAR : undefined }) || logHtml(scrap, { bar: view.docked ? PAGE_BAR : undefined })}</div>` : writing;
-  return `${headHtml(scrap, { open: view.open === 'move', project: view.projectName })}<div class="sheet-body">${view.open === 'move' ? moveHtml(scrap, view.projects) : ''}${topHtml(scrap, { open: view.open === 'kind' })}${becameProjectHtml(scrap, view.scraps)}${view.open === 'kind' ? kindsHtml(scrap) : ''}${becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more })}${view.offer ? stageOfferHtml(view.scraps?.find((p) => p.id === view.offer.project), view.offer.what, view.offer.on) : ''}${view.ask ? phaseAskHtml(scrap, view.ask) : ''}${view.off ? phaseOffHtml(scrap, view.off) : ''}${filedHtml(scrap)}${main}</div>${view.open === 'color' ? tintHtml(scrap) : actionsHtml(scrap, view)}`;
+  // A page always has its Log tab, or its log beside it on the Mac (Starky, 2026-12-24: "Always").
+  const bar = view.docked ? PAGE_BAR : undefined;
+  const log = () => threadLogHtml(scrap, view.scraps, { bar }) || phaseLogHtml(scrap, view.scraps, { bar }) || logHtml(scrap, { bar });
+  const main = scrap.kind === 'page' ? `${pageTabsHtml(scrap, view.tab)}<div class="page-cols${view.tab === 'log' ? ' on-log' : ''}"><div class="page-main">${writing}</div>${log()}</div>` : writing;
+  const project = view.scraps?.find((p) => p.id === scrap.project && p.kind === 'project');
+  const caption = project ? `${nameOf(project)}${isClosed(project) ? ', archived' : ''}` : ''; // its project, named over the shelf
+  const parts = [
+    view.open === 'move' ? moveHtml(scrap, view.projects) : '',
+    topHtml(scrap, { open: view.open === 'kind' }),
+    becameProjectHtml(scrap, view.scraps),
+    takenHtml(scrap, view.scraps),
+    view.open === 'kind' ? kindsHtml(scrap) : '',
+    becameHtml(scrap, { open: view.open === 'phase', scraps: view.scraps, more: view.more }),
+    view.offer && project ? stageOfferHtml(project, view.offer, homeOf(scrap, project)) : '',
+    view.ask ? phaseAskHtml(scrap, view.ask) : '',
+    view.off ? phaseOffHtml(scrap, view.off) : '',
+    filedHtml(scrap),
+  ];
+  return `${headHtml(scrap, { open: view.open === 'move', project: caption })}<div class="sheet-body">${parts.join('')}${main}</div>${view.open === 'color' ? tintHtml(scrap) : actionsHtml(scrap, view)}`;
 }

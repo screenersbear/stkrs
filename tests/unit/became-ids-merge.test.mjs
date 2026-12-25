@@ -123,7 +123,7 @@ describe('mergeCopies', () => {
       const got = mergeCopies(a, b, make);
       expect(got.keep).toBe(newer);
       expect(got.extra).toMatchObject({ id: 'new-id', pinned: false });
-      expect(got.extra.text.startsWith('old words\n\n(The other copy')).toBe(true);
+      expect(got.extra).toMatchObject({ text: 'old words', title: 'old words (other copy)' }); // says so on its card, his words as they were
     }
   });
   it('same words, or empty older words: nothing extra', () => {
@@ -144,7 +144,7 @@ describe('joinSave: a save from a note left open', () => {
     const { keep, extra } = joinSave(mine, came, open.changed, id);
     expect(keep).toBe(mine);
     expect(extra).toMatchObject({ id: 'b', pinned: false, changed: came.changed });
-    expect(extra.text).toBe('from the phone\n\n(The other copy, kept when this scrap changed on two devices at once.)');
+    expect(extra).toMatchObject({ text: 'from the phone', title: 'from the phone (other copy)' });
   });
   it('makes no copy when nothing came in, or it is not known', () => {
     for (const [stored, from] of [[open, open.changed], [null, open.changed], [came, ''], [came, undefined], [mine, open.changed]]) {
@@ -156,7 +156,7 @@ describe('joinSave: a save from a note left open', () => {
     expect(joinSave(mine, { ...came, text: ' \n' }, open.changed, id).extra).toBe(null);
   });
   it('keeps his save even when the other device’s clock is ahead', () => {
-    expect(joinSave(mine, { ...came, changed: '2027-01-01T00:00:00.000Z' }, open.changed, id).keep).toBe(mine);
+    expect(joinSave(mine, { ...came, changed: '2027-01-01T00:00:00.000Z' }, open.changed, id).keep).toMatchObject({ text: mine.text, changed: '2027-01-01T00:00:00.001Z' }); // and it counts as the newest everywhere
   });
 });
 

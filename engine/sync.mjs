@@ -2,7 +2,7 @@
 // sync repo (rounds-data, its stkrs/scraps folder). Here, every few seconds, the engine asks GitHub for main's latest commit (one tiny request);
 // only when it moved does it fetch and merge. Changes made on this computer (by STKRS, by Mother, by him in any editor)
 // are committed and pushed on the same beat. Two copies of one scrap changed at once are merged the plain way
-// (ui/logic/merge.mjs): the newer wins and the older words come back as a scrap of their own.
+// (ui/logic/merge.mjs): each one's own changes are kept, and words that can't be joined come back as a note of their own.
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { clearLock, git as realGit } from './io/git.mjs';
@@ -50,7 +50,8 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
       if (!id) { await git(dir, ['checkout', '--theirs', '--', path]); await git(dir, ['add', '--', path]); continue; }
       const ours = readScrap((await git(dir, ['show', `:2:${path}`])).out, id);
       const theirs = readScrap((await git(dir, ['show', `:3:${path}`])).out, id);
-      const { keep, extra } = mergeCopies(ours, theirs, () => newId(now()));
+      const base = readScrap((await git(dir, ['show', `:1:${path}`])).out, id); // what both started from
+      const { keep, extra } = mergeCopies(ours, theirs, () => newId(now()), base?.text || base?.title ? base : null);
       writeFileSync(join(dir, path), writeScrap(keep));
       await git(dir, ['add', '--', path]);
       if (extra) {
@@ -69,6 +70,8 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
     let pushed = false;
     try {
       if (clearLock(dir)) log('took away a git lock left from before');
+      // A join cut off part way (the engine was closed): finished first, so git's marks never go out in a note.
+      if ((await git(dir, ['rev-parse', '-q', '--verify', 'MERGE_HEAD'])).code === 0 && !(await settle())) await git(dir, ['merge', '--abort']);
       const committed = await commitHere();
       const head = remoteHead((await git(dir, ['ls-remote', 'origin', 'refs/heads/main'], { timeoutMs: 15_000 })).out);
       const known = (await git(dir, ['rev-parse', '--verify', '-q', 'origin/main'])).out.trim();
@@ -76,7 +79,7 @@ export function makeGitSync({ dir, store, log = () => {}, onSynced = () => {}, g
       const counts = head ? (await git(dir, ['rev-list', '--left-right', '--count', 'HEAD...origin/main'])).out.trim().split(/\s+/).map(Number) : [1, 0];
       const [ahead = 0, behind = 0] = counts;
       if (behind > 0) {
-        const merged = await git(dir, [...who, 'merge', '-q', '--no-edit', 'origin/main']);
+        const merged = await git(dir, [...who, '-c', 'merge.renames=false', 'merge', '-q', '--no-edit', 'origin/main']);
         if (merged.code !== 0 && !(await settle())) throw new Error('Could not join the phone\'s changes. Nothing was lost; it tries again.');
         pulled = true;
         state.lastPull = now().toISOString();

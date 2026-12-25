@@ -56,7 +56,7 @@ jobs:
     name: Mutation tests (are the tests any good?)
     needs: unit
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # a stuck run stops here instead of using up the month's minutes
+    timeout-minutes: 60 # a big change re-checks nearly every mutant (about 50 minutes); a stuck run still stops here
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

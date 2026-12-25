@@ -26,7 +26,7 @@ for (const where of ['/', '/?phone']) {
       const before = await page.locator('#view-wall .card').count();
       await openCard(page, name);
       await pick(page, 'newsletter');
-      await expect(page.locator('.sheet .phase-ask-words')).toHaveText('Keep it in this note? It stays one piece, and its log starts a Newsletter part from today.');
+      await expect(page.locator('.sheet .phase-ask-words')).toHaveText('Keep it in this note? It stays one piece, and its log starts a Newsletter part from today. Its own page is a new one, joined to this.');
       await expect(page.locator('.sheet [data-phase-keep]')).toHaveText('Keep it here');
       await expect(page.locator('.sheet [data-phase-new]')).toHaveText('Give the newsletter its own page');
       await page.locator('.sheet [data-phase-keep]').click();
@@ -55,10 +55,10 @@ test('Phone: a kept phase, a second one cancelled on the page, then the first ta
   await logReady(page);
   await page.locator('#log-words').fill('Made-up: newsletter draft');
   await page.locator('#log-words').press('Enter');
-  // Now a page: a second phase offers only its own page (handoff 25); Cancel marks nothing.
+  // Now a page: a second phase offers both ways too (Starky, 2026-12-24); Cancel marks nothing.
   await pick(page, 'video');
-  await expect(page.locator('.sheet [data-phase-keep]')).toHaveCount(0);
-  await expect(page.locator('.sheet [data-phase-new]')).toHaveText('New page for the video');
+  await expect(page.locator('.sheet [data-phase-keep]')).toHaveText('Keep it here');
+  await expect(page.locator('.sheet [data-phase-new]')).toHaveText('Give the video its own page');
   await page.locator('.sheet [data-phase-cancel]').click();
   await expect(page.locator('.sheet .phase-ask')).toHaveCount(0);
   await showLog(page);
@@ -100,7 +100,7 @@ test('Mac: its own page from a note on the main wall: two cards and no stage off
   await openCard(page, 'Made-up box page');
   await pick(page, 'video');
   await page.locator('.sheet [data-phase-keep]').click();
-  await expect(page.locator('.sheet .stage-offer')).toHaveCount(0); // never after Keep it here
+  await expect(page.locator('.sheet .stage-offer')).toHaveCount(0); // kept here with no stage of that name: nothing to offer
   await pick(page, 'shoot');
   await page.locator('.sheet [data-phase-new]').click();
   await expect(page.locator('.sheet .stage-offer')).toBeVisible(); // its own page: the offer, as before

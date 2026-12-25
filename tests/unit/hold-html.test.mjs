@@ -58,7 +58,7 @@ describe('the colors to pick from', () => {
     expect(colors[0].fill).toContain('#57BDA2');
     expect(colors.filter((c) => c.on).map((c) => c.id)).toEqual(['rose']);
   });
-  it('a sticker with no paper, or one this version does not know, is on Shelf', () => {
+  it('a note with no paper, or one this version does not know, is on Shelf', () => {
     expect(heldColors(note()).find((c) => c.on).id).toBe('');
     expect(heldColors(note({ tint: 'neon' })).find((c) => c.on).id).toBe('');
     expect(heldColors(undefined).find((c) => c.on).id).toBe('');
@@ -74,35 +74,35 @@ describe('what Delete asks', () => {
   it('a note goes to the Bin', () => {
     expect(deleteAsk(note({ title: 'The doubt' }))).toEqual({ title: 'Delete this note?', words: '"The doubt" goes to the Bin for 30 days, then for good.', yes: 'Delete' });
   });
-  it('a folder with stickers asks what becomes of them: keep them, or delete them too', () => {
+  it('a folder with notes asks what becomes of them: keep them, or delete them too', () => {
     const asked = deleteAsk(project(), [project(), ...inside(3)]);
     expect(asked).toMatchObject({ title: 'Delete Made-up shoot?', words: 'The folder goes to the Bin for 30 days, with its stages and its log. What happens to what is in it?', yes: '' });
     expect(asked.picks).toEqual([
-      { id: 'keep', label: 'Keep its 3 stickers', words: 'They go back on the main wall, as they are.' },
-      { id: 'all', label: 'Delete its 3 stickers too', words: 'Every note and page in it goes to the Bin with it, for 30 days.' }]);
+      { id: 'keep', label: 'Keep its 3 notes', words: 'They go back on the main wall, as they are.' },
+      { id: 'all', label: 'Delete its 3 notes too', words: 'Every note and page in it goes to the Bin with it, for 30 days.' }]);
   });
-  it('one sticker is said as one', () => {
+  it('one note is said as one', () => {
     const picks = deleteAsk(project(), [project(), ...inside(1)]).picks;
-    expect(picks.map((p) => p.label)).toEqual(['Keep its sticker', 'Delete its sticker too']);
+    expect(picks.map((p) => p.label)).toEqual(['Keep its note', 'Delete its note too']);
     expect(picks[0].words).toBe('It goes back on the main wall, as it is.');
   });
   it('an empty folder just asks yes or no', () => {
     expect(deleteAsk(project())).toEqual({ title: 'Delete Made-up shoot?', words: 'The folder goes to the Bin for 30 days, with its stages and its log. Nothing is in it.', yes: 'Delete project' });
     expect(deleteAsk(project(), [project()]).picks).toBeUndefined();
   });
-  it('archived stickers count too: they go with the folder', () => {
+  it('archived notes count too: they go with the folder', () => {
     const gone = { ...inside(1)[0], id: 'old', archived: '2026-12-01T00:00:00.000Z' };
-    expect(deleteAsk(project(), [project(), ...inside(2), gone]).picks[0].label).toBe('Keep its 3 stickers');
+    expect(deleteAsk(project(), [project(), ...inside(2), gone]).picks[0].label).toBe('Keep its 3 notes');
   });
 });
 
-describe('the second ask before its stickers go', () => {
+describe('the second ask before its notes go', () => {
   it('says how many, and that they can be put back', () => {
-    expect(deleteAllAsk(project(), [project(), ...inside(3)])).toEqual({ title: 'Delete all 3 stickers too?', words: 'Every note and page in Made-up shoot goes to the Bin with it. You can put them back for 30 days.', yes: 'Delete all 3' });
-    expect(deleteAllAsk(project(), [project(), ...inside(1)])).toMatchObject({ title: 'Delete its sticker too?', yes: 'Delete it' });
+    expect(deleteAllAsk(project(), [project(), ...inside(3)])).toEqual({ title: 'Delete all 3 notes too?', words: 'Every note and page in Made-up shoot goes to the Bin with it. You can put them back for 30 days.', yes: 'Delete all 3' });
+    expect(deleteAllAsk(project(), [project(), ...inside(1)])).toMatchObject({ title: 'Delete its note too?', yes: 'Delete it' });
   });
   it('bad input: no project or no scraps', () => {
-    expect(deleteAllAsk(project()).title).toBe('Delete all 0 stickers too?');
+    expect(deleteAllAsk(project()).title).toBe('Delete all 0 notes too?');
     expect(() => deleteAllAsk(undefined)).not.toThrow();
   });
 });
@@ -111,7 +111,7 @@ describe('the options popup', () => {
   it('a sticker: name, Color, Open, Move, Pin, Archive, Delete, Not now', () => {
     const html = holdMenuHtml(note({ title: 'The <doubt>', tint: 'mint' }));
     expect(html).toContain('role="dialog"');
-    expect(html).toContain('>Sticker<');
+    expect(html).toContain('>Note<');
     expect(html).toContain('The &lt;doubt&gt;');
     expect(html).toContain('>Color<');
     expect(html).toContain('data-hold-color="mint" aria-pressed="true"');
@@ -121,7 +121,7 @@ describe('the options popup', () => {
     expect(html).not.toContain('Colour');
     expect(html).not.toContain('hold-count');
   });
-  it('a pinned sticker offers Unpin; an archived one Restore', () => {
+  it('a pinned note offers Unpin; an archived one Restore', () => {
     expect(holdMenuHtml(note({ pinned: true }))).toContain('>Unpin<');
     const html = holdMenuHtml(note({ archived: '2026-12-16T01:00:00.000Z' }));
     expect(html).toContain('data-hold="restore"');

@@ -1,6 +1,7 @@
 // A PROJECT'S NOTEBOOK (handoff item 9B): its pages, then the stickers that are not pages yet. Made-up notes only.
+import './_clock.mjs';
 import { describe, it, expect } from 'vitest';
-import { PAGES_ROOM, STAGES_ROOM, WRITING_ROOM, dockFits, stagesFit, sidebarsKey, sidebarsOf, toggledSidebar, VIEWS, notebookOf, pageMeta, viewKey, viewOf, viewSwitchHtml, notebookHtml } from '../../ui/logic/notebook.mjs';
+import { PAGES_ROOM, STAGES_ROOM, WRITING_ROOM, dockFits, pressedSidebar, stagesFit, sidebarsKey, sidebarsOf, toggledSidebar, VIEWS, notebookOf, pageMeta, viewKey, viewOf, viewSwitchHtml, notebookHtml } from '../../ui/logic/notebook.mjs';
 import { projectHeadHtml } from '../../ui/logic/project-html.mjs';
 import { headHtml } from '../../ui/logic/scrap-html.mjs';
 import { addUpdate } from '../../ui/logic/page-log.mjs';
@@ -77,14 +78,22 @@ describe('the view he left a project in', () => {
 
 describe('notebookHtml', () => {
   const all = [project, page(1, 3), page(2, 6), note(3, 2, { text: '<b>pablo</b>' })];
-  it('Pages with their meta, the open one marked, then Stickers · not pages yet with their day', () => {
+  it('Pages with their meta, the open one marked, then Notes · not pages yet with their day', () => {
     const html = notebookHtml(all, P, { open: page(2, 6).id });
     expect(html).toContain('<h3 class="sh">Pages</h3>');
     expect(html).toContain(`<button type="button" class="nb-page open" data-open="${page(2, 6).id}" aria-current="true"><b>Made-up page 2</b><span class="nb-meta">6 words · 6 Dec</span></button>`);
     expect(html).toContain(`class="nb-page" data-open="${page(1, 3).id}"><b>`);
     expect(html.indexOf('Made-up page 2')).toBeLessThan(html.indexOf('Made-up page 1'));
-    expect(html).toContain('<h3 class="sh">Stickers · not pages yet</h3>');
+    expect(html).toContain('<h3 class="sh">Notes · not pages yet</h3>');
     expect(html).toContain('<span>&lt;b&gt;pablo&lt;/b&gt;</span><span class="nb-meta">2 Dec</span>');
+  });
+  it('the projects inside it come last, to open, without the archived ones', () => {
+    const sub = (n, extra = {}) => ({ ...project, id: `20261201-20000${n}-subp`, title: `Made-up <sub> ${n}`, project: P, ...extra });
+    const everything = [...all, sub(1), sub(2, { archived: '2026-12-05T10:00:00.000Z' })];
+    const html = notebookHtml(all, P, { all: everything });
+    expect(html.endsWith('<h3 class="sh">Projects inside</h3><ul class="nb-list"><li><button type="button" class="nb-sticker nb-link" data-open="20261201-200001-subp"><span>Made-up &lt;sub&gt; 1</span><span class="nb-meta">Open</span></button></li></ul></nav>')).toBe(true);
+    expect(html).not.toContain('20261201-200002-subp');
+    expect(notebookHtml(all, P)).not.toContain('Projects inside');
   });
   it('the Mac: New page on top; the phone: none', () => {
     const mac = notebookHtml(all, P, { mac: true });
@@ -92,10 +101,10 @@ describe('notebookHtml', () => {
     expect(mac.indexOf('data-new-page')).toBeLessThan(mac.indexOf('Pages'));
     expect(notebookHtml(all, P)).not.toContain('data-new-page');
   });
-  it('no pages yet: says how to start one; no stickers: no stickers heading; an empty page is named', () => {
-    expect(notebookHtml([project], P)).toContain('No pages yet. Type above to start one, or open a sticker and press Page.');
+  it('no pages yet: says how to start one; no stickers: no notes heading; an empty page is named', () => {
+    expect(notebookHtml([project], P)).toContain('No pages yet. Type above to start one, or open a note and press Page.');
     expect(notebookHtml([project], P, { mac: true })).toContain('No pages yet. Press New page to start one');
-    expect(notebookHtml([project], P)).not.toContain('Stickers');
+    expect(notebookHtml([project], P)).not.toContain('Notes');
     expect(notebookHtml([page(1, 3, { text: '' })], P)).toContain('<b>Empty page</b>');
   });
 });
@@ -135,12 +144,12 @@ describe('the notebook, word for word', () => {
     expect(html).toBe('<nav class="nb-index" aria-label="The project\'s pages"><h3 class="sh">Pages</h3><ul class="nb-list">'
       + `<li><button type="button" class="nb-page" data-open="${b.id}"><b>Made-up page 2</b><span class="nb-meta">6 words · 6 Dec</span></button></li>`
       + `<li><button type="button" class="nb-page" data-open="${a.id}"><b>Made-up page 1</b><span class="nb-meta">6 words · 3 Dec</span></button></li></ul>`
-      + '<h3 class="sh">Stickers · not pages yet</h3><ul class="nb-list">'
+      + '<h3 class="sh">Notes · not pages yet</h3><ul class="nb-list">'
       + `<li><button type="button" class="nb-sticker" data-open="${c.id}"><span>Made-up 3</span><span class="nb-meta">2 Dec</span></button></li>`
       + `<li><button type="button" class="nb-sticker" data-open="${d.id}"><span>Made-up 4</span><span class="nb-meta">1 Dec</span></button></li></ul></nav>`);
   });
   it('nothing to list: only the heading and the words', () => {
-    expect(notebookHtml([], P)).toBe('<nav class="nb-index" aria-label="The project\'s pages"><h3 class="sh">Pages</h3><p class="nb-empty">No pages yet. Type above to start one, or open a sticker and press Page.</p></nav>');
+    expect(notebookHtml([], P)).toBe('<nav class="nb-index" aria-label="The project\'s pages"><h3 class="sh">Pages</h3><p class="nb-empty">No pages yet. Type above to start one, or open a note and press Page.</p></nav>');
   });
   it('the switch, whole', () => {
     expect(viewSwitchHtml('wall')).toBe('<div class="nb-switch" role="group" aria-label="Show the project as"><button type="button" class="nb-tab" data-nb="wall" aria-pressed="true">Wall</button><button type="button" class="nb-tab" data-nb="notebook" aria-pressed="false">Notebook</button></div>');
@@ -226,5 +235,22 @@ describe('sidebars (handoff 28: Pages and Stages hide, per project)', () => {
     expect(notebookHtml(scraps, 'p1', { mac: true, dock: true })).toContain('data-side="pages" aria-label="Hide the pages"');
     expect(notebookHtml(scraps, 'p1', { mac: true })).not.toContain('data-side=');
     expect(notebookHtml(scraps, 'p1', {})).not.toContain('data-side=');
+  });
+});
+
+describe('pressedSidebar: a sidebar ring pressed', () => {
+  const both = { pages: true, stages: true };
+  it('hides one, and brings it back', () => {
+    expect(pressedSidebar('', 'pages', both, 1600)).toEqual({ saved: 'pages', room: true });
+    expect(pressedSidebar('', 'stages', both, 1600)).toEqual({ saved: 'stages', room: true });
+    expect(pressedSidebar('stages', 'stages', { stages: false }, 1600)).toEqual({ saved: '', room: true });
+    expect(pressedSidebar('pages stages', 'stages', { stages: false }, 1600)).toEqual({ saved: 'pages', room: true });
+  });
+  it('no room for Stages beside the pages: the pages go instead (2026-12-24: the ring did nothing)', () => {
+    expect(stagesFit(1100)).toBe(false);
+    expect(pressedSidebar('', 'stages', { stages: false }, 1100)).toEqual({ saved: 'pages', room: true });
+  });
+  it('no room at all: says so', () => {
+    expect(pressedSidebar('', 'stages', undefined, 950)).toEqual({ saved: 'pages', room: false });
   });
 });

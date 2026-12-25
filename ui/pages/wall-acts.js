@@ -5,12 +5,14 @@ import { attachTo, storeFiles } from '../components/attach.js';
 import { ask } from '../components/ask.js';
 import { archive, BECAME, shortLabel, unarchive } from '../logic/became.mjs';
 import { addUpdate, logFiles } from '../logic/page-log.mjs';
+import { withPhaseLines } from '../logic/thread.mjs';
 import { toast } from '../components/toast.js';
 
 // An update kept from a page's card on the wall (ui/components/card-log.js), as in the open page.
 export async function logFromWall(ctx, id, words, files) {
-  const page = ctx.get(id);
-  if (!page) return;
+  const found = ctx.get(id);
+  if (!found) return;
+  const page = withPhaseLines(found, ctx.all(), new Date());
   const names = files.length ? await storeFiles(page, files, ctx.store(), (why) => toast(why, true), logFiles(page.text)) : [];
   const now = new Date();
   const text = addUpdate(page.text, { words, files: names }, now);
@@ -32,7 +34,7 @@ export async function askArchive(scrap, store, now, newest = () => scrap) {
   const theirs = scrap.became.filter((w) => !BECAME.some((b) => b.id === w)).map((w) => ({ id: w, label: shortLabel(w), on: true }));
   const put = await ask({ title: 'Archive this note?',
     choices: { heading: 'What did it become?', items: [...BECAME.map((b) => ({ id: b.id, label: shortLabel(b.id), on: scrap.became.includes(b.id) })), ...theirs] },
-    field: { heading: 'Where did it go?', label: 'Where did it go?', value: scrap.filedNote || scrap.becameNote, placeholder: 'A link, a place, a date, or why it is put away', oneLine: true },
+    field: { heading: 'Where did it go?', label: 'Where did it go?', value: scrap.filedNote || scrap.becameNote, placeholder: 'A link, a place or a date', oneLine: true },
     file: { label: 'Add a file' }, yes: 'Archive', no: 'Not now' });
   if (!put.ok) return null;
   const next = put.files.length ? await attachTo(newest(), put.files, store, now, (why) => toast(why, true)) : newest();

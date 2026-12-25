@@ -26,5 +26,5 @@ export function newScrap(text, { date, random = Math.random, from = 'mac', kind 
 // The scrap after he edits its words: kind and shelf follow the words (unless placed by Mother or him).
 export function edited(scrap, text, date) {
   if (text === scrap.text) return scrap;
-  return sorted({ ...scrap, text, kind: kindOf(text, scrap.kind), changed: date.toISOString() });
+  return sorted({ ...scrap, text, kind: kindOf(text, scrap.kind, scrap.kindBy === 'you'), changed: date.toISOString() });
 }

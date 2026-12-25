@@ -36,7 +36,7 @@ describe('a named way out', () => {
 });
 
 describe('a page is never offered A full page (handoff 25)', () => {
-  it('a page\'s choices leave it out; a sticker\'s keep it', () => {
+  it('a page\'s choices leave it out; a note\'s keep it', () => {
     expect(becameHtml(page, { open: true, scraps: [page] })).not.toContain('data-became="page"');
     expect(becameHtml(page, { open: true, scraps: [page] })).toContain('data-became="shoot"');
     expect(becameHtml(note, { open: true })).toContain('data-became="page"');

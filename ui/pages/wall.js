@@ -36,7 +36,10 @@ export function packCards(el, phone) {
 function keepFocus(el) {
   const box = el.contains(document.activeElement) ? document.activeElement : null;
   const at = box?.selectionStart != null ? [box.selectionStart, box.selectionEnd] : null;
+  const id = box?.closest('[data-id]')?.dataset.id;
   return () => {
+    // Its card was drawn again: the same card has the focus then, so the keyboard goes on from there.
+    if (id && !box.isConnected && document.activeElement === document.body) el.querySelector(`[data-id="${CSS.escape(id)}"] .card-open`)?.focus({ preventScroll: true });
     if (!box?.isConnected || document.activeElement === box) return;
     box.focus({ preventScroll: true });
     if (at) box.setSelectionRange(...at);
@@ -61,8 +64,11 @@ export function renderSide(el, ctx) {
   };
 }
 
+const folds = {}; // the months of Earlier he opened or folded, until the page is loaded again
+
 // ctx: { scraps (the ones this wall shows), all (every scrap), project (the one whose wall this is, or null), query,
-//   shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onLog(id, update), onNewProject(), stageOf(project) }.
+//   shelf, archive, paired, phone, onOpen(id), onFilter(shelf), onPair(), onLog(id, update), onNewProject(), stageOf(project),
+//   most, onMore() (how many a search draws, and Show more) }.
 // Nothing on the wall is dragged (Starky, 2026-12-08: "let's leave the dragging altogether"): Move in a note does it.
 export function renderWall(el, ctx) {
   const shown = ctx.query ? findIn(ctx.scraps, ctx.query) : ctx.scraps;
@@ -71,7 +77,8 @@ export function renderWall(el, ctx) {
   const kept = el.scrollTop;
   const line = el.querySelector('.card-log'); // a card's open update line, kept into the new card
   const back = keepFocus(el);
-  el.innerHTML = wallHtml(shown, { paired: ctx.paired, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, all: ctx.all ?? ctx.scraps, archive: ctx.archive, project: ctx.project, stageOf: ctx.stageOf });
+  el.innerHTML = wallHtml(shown, { paired: ctx.paired, trouble: ctx.trouble, searching: !!ctx.query, shelf: ctx.shelf, query: ctx.query, every: ctx.scraps, all: ctx.all ?? ctx.scraps, archive: ctx.archive, project: ctx.project, stageOf: ctx.stageOf, most: ctx.most, folds, everyProject: el.everyProject });
+  for (const month of el.querySelectorAll('.month')) month.addEventListener('toggle', () => { folds[month.dataset.month] = month.open; drawRoutes(el); });
   if (line) el.querySelector(`.card[data-id="${line.dataset.for}"]`)?.append(line);
   packCards(el, ctx.phone);
   back();
@@ -81,6 +88,9 @@ export function renderWall(el, ctx) {
     if (el.justHeld) { el.justHeld = false; return undefined; } // the press that opened a card's options opens nothing else
     if (event.target.closest('[data-pair]')) return ctx.onPair();
     if (event.target.closest('[data-new-project]')) return ctx.onNewProject();
+    if (event.target.closest('[data-found-more]')) return ctx.onMore();
+    if (event.target.closest('[data-all-projects]')) { el.everyProject = !el.everyProject; return renderWall(el, ctx); }
+    if (event.target.closest('.month > summary')) return undefined; // folds by itself
     const all = event.target.closest('[data-filter]');
     if (all) return ctx.onFilter(all.dataset.filter);
     const pin = event.target.closest('[data-pin]'); // pins or unpins without opening the note

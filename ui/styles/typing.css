@@ -5,19 +5,27 @@
    Mac: a page's buttons sit on its top line, right side, as small rings (their names on hover and to screen readers);
    the labelled row at the foot goes. The shelf stays at the left of that line. The writing keeps a comfortable line
    width in the middle of a wide sheet. */
-html.mac:not(.tablet) .sheet.wide { --top: 56px; }
-html.mac:not(.tablet) .sheet.wide > .sheet-head { justify-content: flex-start; padding-right: 290px; min-height: var(--top); padding-top: 0; border-bottom: 1px solid rgba(49, 61, 69, .18); }
-html.mac:not(.tablet) .sheet.wide > .sheet-head .ring-btn { width: 34px; height: 34px; }
-html.mac:not(.tablet) .sheet.wide > .sheet-head .sh, html.mac:not(.tablet) .sheet.wide .head-where { flex: none; align-items: flex-start; }
-html.mac:not(.tablet) .sheet.wide > .sheet-head .ring-space { display: none; }
-html.mac:not(.tablet) .sheet.docked.wide .head-project { display: none; } /* the project is named in its own head */
-html.mac:not(.tablet) .sheet.wide > .acts { position: absolute; top: 0; right: 14px; height: var(--top); display: flex; align-items: center; gap: 8px; padding: 0; background: none; }
-html.mac:not(.tablet) .sheet.wide > .acts .ring-btn { width: 30px; height: 30px; border-width: 1.25px; }
-html.mac:not(.tablet) .sheet.wide > .acts .ring-btn svg { width: 16px; height: 16px; }
-html.mac:not(.tablet) .sheet.wide > .acts .act .sh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 621px) { /* narrower (the Small window), the buttons stay at the foot: on the top line they covered the shelf */
+  html.mac:not(.tablet) .sheet.wide { --top: 56px; }
+  html.mac:not(.tablet) .sheet.wide > .sheet-head { justify-content: flex-start; padding-right: 290px; min-height: var(--top); padding-top: 0; border-bottom: 1px solid rgba(49, 61, 69, .18); }
+  html.mac:not(.tablet) .sheet.wide > .sheet-head .ring-btn { width: 34px; height: 34px; }
+  html.mac:not(.tablet) .sheet.wide > .sheet-head .sh, html.mac:not(.tablet) .sheet.wide .head-where { flex: none; }
+  html.mac:not(.tablet) .sheet.wide .head-where { align-items: flex-start; } /* the shelf's words stay level with the rings (2026-12-24) */
+  html.mac:not(.tablet) .sheet.wide > .sheet-head .ring-space { display: none; }
+  html.mac:not(.tablet) .sheet.docked.wide .head-project { display: none; } /* the project is named in its own head */
+  html.mac:not(.tablet) .sheet.wide > .acts { position: absolute; top: 0; right: 14px; height: var(--top); display: flex; align-items: center; gap: 8px; padding: 0; background: none; }
+  html.mac:not(.tablet) .sheet.wide > .acts .ring-btn { width: 30px; height: 30px; border-width: 1.25px; }
+  html.mac:not(.tablet) .sheet.wide > .acts .ring-btn svg { width: 16px; height: 16px; }
+  html.mac:not(.tablet) .sheet.wide > .acts .act .sh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 html.mac:not(.tablet) .sheet.wide .page-main { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; }
 html.mac:not(.tablet) .sheet.docked.wide > .sheet-body { padding-left: max(var(--gut), calc((100% - 720px) / 2)); padding-right: max(var(--gut), calc((100% - 720px) / 2)); }
 html.mac:not(.tablet) .sheet.wide .page-cols.no-log, html.mac:not(.tablet) .sheet.docked.wide .page-cols:not(.on-log) { display: block; }
+
+/* The writing tools stay in sight on a long page (2026-12-24: mid-page they were 2,000px up). In a notebook's dock they
+   sit under the Writing / Log tabs, which hold there too. */
+.sheet .page-main > .write-tools { position: sticky; top: 0; z-index: 2; margin-top: 18px; padding: 6px 0; background: var(--paper); }
+html.mac .sheet.docked .page-main > .write-tools { top: 48px; background: var(--white); }
 
 /* The sidebar rings: each sidebar's at its top; hidden, it waits at that end of the page's top line. */
 .side-ring, .side-show { width: 30px; height: 30px; border-width: 1.25px; }
@@ -82,3 +90,9 @@ html.phone .sheet.wide[data-keys] .became-project,
 html.phone .sheet.wide[data-keys] .phase-line { display: none; }
 html.phone .sheet.wide[data-keys] .head-name { display: block; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 11px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 html.phone .sheet.wide[data-keys] .head-done { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; }
+
+/* A window of 900 or less, or an iPad held upright: the page scrolls as a whole there, so the notebook takes a height of
+   its own (2026-12-24: an open page was one line tall). */
+@media (max-width: 900px) {
+  .notebook.mac.dock { height: max(460px, calc(100vh - var(--bar) - 170px)); }
+}

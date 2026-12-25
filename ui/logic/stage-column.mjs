@@ -35,7 +35,7 @@ export function columnOf(project, scraps) {
 // "2 stickers · since 21 Dec" (pages alone: "1 page"; only updates: "1 update"), or "empty". Since: its first thing.
 function holdWords(items, inside) {
   if (!items.length) return 'empty';
-  const one = !inside.length ? 'update' : inside.every((t) => t.kind === 'page') ? 'page' : 'sticker';
+  const one = !inside.length ? 'update' : inside.every((t) => t.kind === 'page') ? 'page' : 'note';
   const n = inside.length || items.length;
   const first = Math.min(...items.map((t) => t.at).filter(Number.isFinite));
   return `${n} ${one}${n === 1 ? '' : 's'}${Number.isFinite(first) ? ` · since ${dayOf(first)}` : ''}`;

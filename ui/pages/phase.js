@@ -7,9 +7,9 @@
 import { toast } from '../components/toast.js';
 import { labelOf, shortLabel } from '../logic/became.mjs';
 import { aOf, keepHere, phasePage, takeOff, unlinkPage } from '../logic/thread.mjs';
-import { offerFor } from '../logic/thread-html.mjs';
-import { stagesOf } from '../logic/stages.mjs';
-import { goToStage, hereIn } from '../components/stage-here.js';
+import { offeredStage, offerFor } from '../logic/thread-html.mjs';
+import { homeOf, stagesOf } from '../logic/stages.mjs';
+import { goToStage } from '../components/stage-here.js';
 
 // Undo (Starky, 2026-12-21: "i accidentally made a page into a video... there needs to be a way to undo that"): the
 // note back exactly as it was, while nothing has been written since. Written since: fallback(current) instead.
@@ -27,6 +27,8 @@ async function keep(what, s) {
   const { scrap, view, ctx, sheet } = s;
   const kept = keepHere(scrap, what, { date: ctx.now() });
   view.tab = 'log';
+  const project = s.ctx.get(kept.project);
+  view.offer = project && offerFor(project, what, homeOf(kept, project)) === 'move' ? what : ''; // a stage of that name is there: move to it?
   await s.keep(kept);
   toast(`Kept here: now ${aOf(what)}.`, false, { label: 'Undo', run: () => undoTo(scrap, kept, s, (n) => takeOff(n, what, s.iso()), `Not ${aOf(what)} after all.`) });
   sheet.el.querySelector('#log-words')?.focus(); // the new part's bar, ready for his words
@@ -59,23 +61,27 @@ async function newPage(what, s) {
   const { page, child } = phasePage(scrap, what, ctx.all(), { date: ctx.now(), from });
   try { await ctx.save(child); await ctx.save(page); } catch (error) { toast(error.message, true); return; }
   toast(`New page for the ${shortLabel(what).toLowerCase()}. This one stays as it is.`, false, { label: 'Undo', run: () => undoNewPage(page, child, ctx) });
-  const project = child.project ? ctx.get(child.project) : null;
-  ctx.open(child.id, { offer: offerFor(project, what) ? { what, project: project.id, on: stagesOf(project)[hereIn(project, ctx.all())].name } : null });
+  ctx.open(child.id, { offer: what });
 }
 
-// The stage offer answered: Start (a stage named after the phase, with the new page in it, and he goes to it) or Not now. Either way
-// it goes for good.
+// The stage offer answered: Start (a stage named after the phase, with the page in it, and he goes to it), Move (the
+// page goes to the stage of that name), or Not now. Either way it goes for good.
 async function answerOffer(yes, s) {
   const { view, ctx } = s;
-  const offer = view.offer;
-  view.offer = null;
-  const project = offer && ctx.get(offer.project);
-  if (yes && project) {
+  const what = view.offer;
+  view.offer = '';
+  const project = ctx.get(s.scrap.project);
+  const kind = yes && project ? offerFor(project, what, homeOf(s.scrap, project)) : '';
+  if (kind) {
     const { addStage, pinTo } = await import('../logic/stage-changes.mjs');
-    const next = addStage(project, shortLabel(offer.what), s.iso());
+    if (kind === 'move') {
+      const stage = offeredStage(project, what);
+      return s.keep(pinTo(s.scrap, stage, s.iso()), `Moved to ${stage.name}.`);
+    }
+    const next = addStage(project, shortLabel(what), s.iso());
     const last = stagesOf(next).length - 1;
     if (next !== project) {
-      try { await ctx.save(next); goToStage(next, last); await s.keep(pinTo(s.scrap, stagesOf(next)[last], s.iso())); toast(`New stage: ${shortLabel(offer.what)}.`); } catch (error) { toast(error.message, true); }
+      try { await ctx.save(next); goToStage(next, last); await s.keep(pinTo(s.scrap, stagesOf(next)[last], s.iso())); toast(`New stage: ${shortLabel(what)}.`); } catch (error) { toast(error.message, true); }
     }
   }
   return s.paint();

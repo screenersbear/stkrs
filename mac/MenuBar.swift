@@ -54,7 +54,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
             menu.addItem(row)
         }
         menu.addItem(.separator())
-        let jot = action("New scrap", #selector(capture), key: "n")
+        let jot = action("New note", #selector(capture), key: "n")
         jot.keyEquivalentModifierMask = [.control, .option]
         menu.addItem(jot)
         menu.addItem(action("Open STKRS", #selector(showApp)))

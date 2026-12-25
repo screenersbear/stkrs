@@ -1,3 +1,4 @@
+import './_clock.mjs';
 import { describe, expect, it } from 'vitest';
 import { FIRST_STAGE, MOST_STAGES, MOST_STAGE_NAME, dayOf, homeOf, idsInStage, stageAt, stagesFrom, stagesLine, thingsOf, tidyStageName, tidyStages } from '../../ui/logic/stages.mjs';
 import { addStage, plannedStages, renameStage, usedNames } from '../../ui/logic/stage-changes.mjs';
@@ -203,7 +204,7 @@ describe('stages, to the letter', () => {
   it('a line read with spaces round its parts, and a part with something after its time left out', () => {
     expect(stagesFrom(' Shoot   2026-12-08T10:00:00.000Z ; Edit 2026-12-09T10:00:00.000Z later')).toEqual([{ name: 'Shoot', start: '2026-12-08T10:00:00.000Z' }]);
   });
-  it('a sticker with a Log of its own adds no updates; an update line is cut at 80 letters', () => {
+  it('a note with a Log of its own adds no updates; an update line is cut at 80 letters', () => {
     const logged = addUpdate('Made-up', { words: 'x' }, new Date(T(8)), 0);
     expect(thingsOf([note('20261206-090000-stik', 6, { text: logged })], P)).toHaveLength(1);
     const long = addUpdate('Made-up page', { words: 'y'.repeat(120) }, new Date(T(8)), 0);

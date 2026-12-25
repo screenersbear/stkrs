@@ -50,7 +50,7 @@ export function folderStageHtml(project, { here = 0, holds = [] } = {}) {
 // the one he is on). A project with one stage shown whole says the same.
 export function stageHeadHtml(project, count, { all = false, here = 0 } = {}) {
   const n = Math.max(0, Math.floor(Number(count) || 0));
-  const words = !n && !all ? 'Nothing in this stage yet' : `${n} ${n === 1 ? 'sticker' : 'stickers'} in ${all ? 'all stages' : 'this stage'}`;
+  const words = !n && !all ? 'Nothing in this stage yet' : `${n} ${n === 1 ? 'note' : 'notes'} in ${all ? 'all stages' : 'this stage'}`;
   const back = all ? `<button type="button" class="b-second stage-all" data-stage-pick="${here}">Only ${esc(stagesOf(project)[here].name)}</button>` : '';
   return `<div class="stage-head"><h3 class="sh rule">${words}</h3>${back}</div>`;
 }

@@ -39,8 +39,8 @@ export function wireTake(sheet, ctx, getScrap) {
   const root = sheet.el;
   const plus = document.createElement('button');
   plus.type = 'button';
-  plus.className = 'b-second take-plus'; // one of the button family (item 19): paper, a hairline of ink
-  plus.style.cssText = 'position: fixed; z-index: 35; width: 36px; height: 36px; padding: 0; display: none; place-items: center;';
+  plus.className = 'ring-btn take-plus'; // a ring like every other small button (2026-12-24: it was a squashed box)
+  plus.style.cssText = 'position: fixed; z-index: 35; width: 36px; height: 36px; padding: 0; display: none; place-items: center; background: var(--paper);';
   plus.setAttribute('aria-label', 'Take this to a new note or page');
   plus.innerHTML = icon('plus', 18);
   document.body.append(plus);

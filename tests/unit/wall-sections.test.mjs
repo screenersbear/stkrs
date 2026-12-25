@@ -1,6 +1,6 @@
 // THE CALMER WALL (handoff item 9A): two weeks, then Earlier; nearly finished checklists; the projects row. Made-up notes.
 import { describe, it, expect } from 'vitest';
-import { RECENT_DAYS, NEARLY_ITEMS, NEARLY_SHARE, lastTouched, isRecent, byTouched, byNewest, nearlyDone, sectionsOf, projectTouched, projectRowOf } from '../../ui/logic/wall-sections.mjs';
+import { RECENT_DAYS, NEARLY_ITEMS, NEARLY_SHARE, lastTouched, isRecent, monthsOf, byTouched, byNewest, nearlyDone, sectionsOf, projectTouched, projectRowOf } from '../../ui/logic/wall-sections.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 
 const NOW = Date.parse('2026-12-08T12:00:00.000Z');
@@ -132,4 +132,13 @@ describe('projectTouched and projectRowOf', () => {
     expect(projectRowOf([P('y', 2), P('z', 2)], []).map((p) => p.id)).toEqual(['y', 'z']);
     expect(projectRowOf(undefined, [])).toEqual([]);
   });
+});
+
+describe('monthsOf', () => {
+  it('older notes by the month they were last touched, in the order they came', () => {
+    const at = (n, day) => mk(n, { made: '2025-01-01T12:00:00.000Z', changed: `${day}T12:00:00.000Z` });
+    const list = [at(1, '2026-11-20'), at(2, '2026-11-02'), at(3, '2026-09-30'), at(4, '2025-11-05')];
+    expect(monthsOf(list)).toEqual([{ key: '2026-11', scraps: list.slice(0, 2) }, { key: '2026-09', scraps: [list[2]] }, { key: '2025-11', scraps: [list[3]] }]);
+  });
+  it('none for nothing', () => expect([monthsOf([]), monthsOf(undefined)]).toEqual([[], []]));
 });

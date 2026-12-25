@@ -154,3 +154,11 @@ describe('the shelf at the top of an open note', () => {
     expect(scrapHtml(note(), {})).not.toContain('move-panel');
   });
 });
+
+describe('a title counts for the shelf (2026-12-24)', () => {
+  it('giving one sorts the note again, unless he or Mother placed it', () => {
+    const note = tidy({ id: '20261207-100000-aaaa', made: '2026-12-07T10:00:00.000Z', text: '1850, net', shelf: 'Ideas' });
+    expect(withTitle(note, 'Invoice for Kettle', '2026-12-08T10:00:00.000Z')).toMatchObject({ shelf: 'Clients & calls', sortedBy: 'app' });
+    expect(withTitle({ ...note, sortedBy: 'you' }, 'Invoice for Kettle', '2026-12-08T10:00:00.000Z').shelf).toBe('Ideas');
+  });
+});

@@ -4,7 +4,7 @@
 // out of it. Each file keeps a plain header line: the new page `came_from: <id>` and `came_as: shoot`, the first
 // `became_pages: <id>`. So a thread can run idea, shoot, video, one page each. Pure; thread-html.mjs draws it.
 import { newId } from './ids.mjs';
-import { addUpdate, entriesOf, joinLog, splitLog, timeOf, updateCount, wordsOfPage } from './page-log.mjs';
+import { addUpdate, entriesOf, joinLog, splitLog, timeOf, wordsOfPage } from './page-log.mjs';
 import { onWall } from './scrap-format.mjs';
 import { addBecame, dropBecame, labelOf, shortLabel } from './became.mjs';
 import { placeBeside } from './grow.mjs';
@@ -26,7 +26,10 @@ export const pageName = (page) => shownTitle({ ...page, text: wordsOfPage(page?.
 export function phasePage(page, what, scraps, { date, random = Math.random, words = '', offset, from = page.from } = {}) {
   const at = date.toISOString();
   const said = String(words ?? '').trim();
-  const name = `${pageName(page)} [${shortLabel(what).toLowerCase()}]`;
+  // The idea's name and the newest phase only: "Noche [shoot]", never "Noche [video] [shoot]" (2026-12-24).
+  const own = page.cameAs ? ` [${shortLabel(page.cameAs).toLowerCase()}]` : '';
+  const idea = pageName(page);
+  const name = `${own && idea.endsWith(own) ? idea.slice(0, -own.length) : idea} [${shortLabel(what).toLowerCase()}]`;
   const child = {
     id: newId(date, random), made: at, changed: at, kind: 'page', title: name.slice(0, 120), shelf: page.shelf, sortedBy: page.sortedBy,
     pinned: false, movedOn: '', archived: '', became: [], becameNote: '', filedNote: '', from, files: [], captions: {},
@@ -90,7 +93,9 @@ export function trailOf(page, scraps) {
     const parent = all.get(at.cameFrom);
     if (!parent) { up.unshift(goneStop(at.cameFrom)); break; }
     if (parent.id === page.id || up.some((s) => s.id === parent.id)) break; // a loop in the files
-    up.unshift(stopOf(parent));
+    const child = at;
+    const kept = keptHere(parent, list).filter((w) => w !== child.cameAs); // phases it kept in itself, before this page (2026-12-24)
+    up.unshift(stopOf(parent), ...kept.map((w) => ({ id: '', label: shortLabel(w), live: false, me: false, mark: false, shelf: parent.shelf })));
     at = parent;
   }
   const seen = new Set([page.id, ...up.map((s) => s.id)]);
@@ -196,6 +201,15 @@ export function keepHere(scrap, what, { date, offset } = {}) {
   return { ...marked, kind: 'page', text: addUpdate(text, { words: phaseLine(marked.became[marked.became.length - 1]), app: true }, date, offset), changed: at };
 }
 
+// AN UPDATE GOES UNDER THE PHASE IT IS WRITTEN IN (2026-12-24: on a page marked before handoff 20, or archived as a video
+// and brought back, each one landed under "Idea"). A phase with no line of its own in the log gets one now, just before
+// the update, so its part starts here. Nothing missing: the page as it was.
+export function withPhaseLines(page, scraps, date, offset) {
+  const has = entriesOf(page?.text);
+  const missing = page?.kind === 'page' ? keptHere(page, scraps).filter((w) => !has.some((e) => isLineOf(e, w))) : [];
+  return missing.length ? { ...page, text: missing.reduce((text, w) => addUpdate(text, { words: phaseLine(w), app: true }, date, offset), page.text) } : page;
+}
+
 // The phase taken off: off the path, and its "Next phase" line goes, so its part folds into the one before with every
 // update kept. A note that became a page stays a page.
 export function takeOff(scrap, what, now) {
@@ -253,7 +267,3 @@ export function phasesNow(scraps) {
   }
   return out;
 }
-
-// A page is just writing until it has a log (handoff 22): an update of his, a phase kept here (its parts) or a thread
-// of pages. Until then no tabs, no log, no update bar; the Update ring starts one.
-export const hasLog = (page, scraps) => page?.kind === 'page' && (updateCount(page.text) > 0 || phaseParts(page, scraps).length > 0 || threadOf(scraps, page).length > 1);

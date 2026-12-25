@@ -20,12 +20,12 @@
 html.phone .project-head .stage-line { order: 4; flex: 1 1 100%; margin-top: -4px; } /* its own row under the three tabs */
 /* The Mac: in the slim head, right of the switch; every name beside its dot when there is room (.named). */
 html.mac .stage-line { flex: 1 1 0; max-width: 46%; margin-left: auto; }
-@media (min-width: 701px) { html.mac .stage-line { max-width: calc(50% - 158px); } } /* never under the centered switch */
+@media (min-width: 701px) { html.mac .stage-line { max-width: calc(50% - 158px - 9 * var(--plus)); } } /* never under the centered switch */
 html.mac .st-name b { font-size: calc(15px + var(--plus)); }
 html.mac .st-name { text-align: right; }
 /* No room beside the switch: the line has its own row, the name at the left as on the phone. */
 html.mac .project-head.under { flex-wrap: wrap; row-gap: 6px; }
-html.mac .project-head.under .project-name { flex: 1 1 0; }
+html.mac .project-head.under .project-name { flex: 1 1 0; max-width: none; }
 html.mac .project-head.under .nb-switch { position: static; transform: none; margin: 0; }
 html.mac .project-head.under .stage-line { order: 4; flex: 1 1 100%; max-width: 100%; }
 html.mac .project-head.under .st-name { text-align: left; }
