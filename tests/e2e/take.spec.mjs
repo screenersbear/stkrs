@@ -6,11 +6,14 @@ import { watch, jot, started, skipStages } from './_helpers.mjs';
 
 const card = (page, words) => page.locator('#view-wall .card', { hasText: words });
 
+// The open note's words, as they are kept (written as they look since 2026-12-27: ui/components/page-words.js).
+const valueOf = (page) => page.locator('.sheet #words').evaluate((el) => el.value);
 // Highlight from `from` to the end of the note's words box.
 async function highlight(page, from) {
   await page.locator('.sheet #words').evaluate((box, at) => {
     box.focus();
-    box.setSelectionRange(box.value.indexOf(at), box.value.length);
+    const text = [...box.querySelectorAll('.ln')].map((n) => n.firstChild).find((n) => n.data?.includes(at));
+    getSelection().setBaseAndExtent(text, text.data.indexOf(at), text, text.data.length);
   }, from);
 }
 
@@ -33,9 +36,9 @@ for (const where of ['/', '/?phone']) {
     await ask.locator('[data-ask-pick="note"]').click();
     await expect(page.locator('#toast')).toContainText('Made a note');
     await expect(plus).toBeHidden();
-    await expect(page.locator('.sheet #words')).toHaveValue('Made-up take\nan idea worth its own note');
+    await expect.poll(() => valueOf(page)).toBe('Made-up take\nan idea worth its own note');
     await page.locator('#toast button', { hasText: 'Open' }).click();
-    await expect(page.locator('.sheet #words')).toHaveValue('an idea worth its own note');
+    await expect.poll(() => valueOf(page)).toBe('an idea worth its own note');
     await page.locator('.sheet [data-act="close"]').first().click();
     await expect(card(page, 'an idea worth its own note')).toHaveCount(2); // the old note and the new one
     expect(problems).toEqual([]);

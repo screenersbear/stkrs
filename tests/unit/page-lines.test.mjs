@@ -220,3 +220,9 @@ describe('edges of the marks', () => {
     expect(runsText([{ text: 'a b', i: true }])).toBe('*a b*');
   });
 });
+
+it('a dot pasted from another app is a bullet, kept as he pasted it', () => {
+  expect(lineOf('• fog')).toEqual({ kind: 'bullet', mark: '• ', words: 'fog' });
+  expect(enterLines('• fog', '')).toEqual({ lines: ['• fog', '• '], caret: [1, 0] });
+  expect(lineOf('•fog').kind).toBe('p');
+});

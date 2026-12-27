@@ -145,6 +145,10 @@ html.phone .stop { width: auto; font-size: calc(11.5px + var(--plus) * .6); over
 .write-tools { display: flex; flex-wrap: wrap; gap: 4px; margin: 26px var(--gut) 0; }
 .write-tool { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink); } /* one icon each (Starky, 2026-12-21) */
 @media (hover: hover) { .write-tool:hover { color: var(--ink); background: var(--band); } } /* a switch-like tool: never underlined (19) */
+/* A regular note's Bullet, at the right of its Next phase line: no row of its own (Starky, 2026-12-27). */
+.sheet-body > .write-tools { position: sticky; top: 0; z-index: 2; width: fit-content; margin: 6px var(--gut) 0 auto; border-radius: 8px; background: var(--paper); }
+.sheet-body > .phase-line { max-width: calc(100% - 2 * var(--gut) - 52px); }
+.sheet-body > .phase-line + .write-tools { margin-top: -42px; margin-bottom: 2px; }
 .write-tools + .words { margin-top: 10px; overflow: hidden; resize: none; }
 /* Taken from ... (Starky, 2026-12-24), and where an archived note went: small lines with a note's own margins. */
 .taken-from, .filed { margin: 12px var(--gut) 0; font-size: calc(13px + var(--plus) / 2); line-height: 1.45; color: var(--grey); }

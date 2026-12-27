@@ -3,7 +3,7 @@
 // The X closes (words stay as a draft); Command-Return or Save keeps it.
 import { icon } from '../logic/icons.mjs';
 import { dotSvg, INK } from '../logic/dots.mjs';
-import { backInRing, boxFit, composed, draftFrom, draftText, keepRings, mayDrag, newRingLine, nothingIn, ringed, titleLine, updateWords } from '../logic/jot.mjs';
+import { backInRing, boxFit, bulletsFor, bulletsKept, composed, draftFrom, draftText, keepRings, mayDrag, newRingLine, nothingIn, ringed, titleLine, updateWords } from '../logic/jot.mjs';
 import { pickedHtml } from '../logic/attachments.mjs';
 
 const BODY_HINT = 'Return to write more. Or just Save.'; // the empty body (Checklist on shows its ring instead)
@@ -60,11 +60,20 @@ export function wireCapture({ form, onKeep, pageTools }) {
     if (!off) return;
     setPicked(picked.filter((_, i) => i !== Number(off.dataset.unpick)));
   });
+  // Bullet, a ring beside the paperclip on a plain note (Starky, 2026-12-27); its keys load with the first focus.
+  const dots = form.querySelector('.jot-bullet');
+  let wired;
+  const bullets = () => (wired ??= import('./jot-bullets.js').then((m) => m.wireBullets(box, () => form.dataset.kind === 'note')));
+  dots.innerHTML = icon('bullet');
+  dots.addEventListener('pointerdown', (event) => event.preventDefault()); // the caret and the keyboard stay
+  dots.addEventListener('mousedown', (event) => event.preventDefault());
+  dots.addEventListener('click', () => bullets().then((press) => press()));
+  box.addEventListener('focus', bullets);
   let composer;
   const keep = async () => {
     if (!composer.isOpen()) { composer.open(); return; } // the plus at rest opens the box
     const head = title.value;
-    const text = box.value;
+    const text = isList() ? box.value : bulletsKept(box.value);
     const files = picked;
     if (nothingIn({ title: head, body: text }) && !files.length) { title.focus(); return; } // nothing but rings: nothing to keep
     const kind = form.dataset.kind;
@@ -98,12 +107,12 @@ export function wireCapture({ form, onKeep, pageTools }) {
   // A second press on Checklist or Page: back to a note.
   const pick = (kind) => {
     const next = (kind === 'list' && isList()) || (kind === 'page' && isPage()) || (kind === 'update' && isUpdate()) ? 'note' : kind;
-    box.value = ringed(box.value, next === 'list'); // only a checklist has rings
+    box.value = ringed(bulletsFor(box.value, next), next === 'list'); // only a checklist has rings
     setKind(next);
     box.focus();
   };
   // The phone's Stages bar opens it with Update on (ui/pages/project-log.js).
-  document.addEventListener('jot-update', () => { if (!where) return; composer.open(); box.value = ringed(box.value, false); setKind('update'); box.focus(); });
+  document.addEventListener('jot-update', () => { if (!where) return; composer.open(); box.value = ringed(bulletsFor(box.value, 'update'), false); setKind('update'); box.focus(); });
   setKind('note');
   note.addEventListener('click', () => pick('note'));
   list.addEventListener('click', () => pick('list'));

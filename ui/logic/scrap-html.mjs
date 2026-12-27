@@ -3,7 +3,7 @@
 // ring to do, a full dot done), and a row of ring buttons along the bottom: Pin, Grow (Read on a page), Move, Done, Bin. Pure strings; ui/pages/scrap.js wires the presses.
 import { projectMoveHtml } from './project-html.mjs';
 import { escapeHtml as esc } from './markdown.mjs';
-import { TOOLS } from './write-tools.mjs';
+import { NOTE_TOOLS, TOOLS } from './write-tools.mjs';
 import { editorHtml } from './page-lines.mjs';
 import { itemsOf, pointsOf, shownTitle, splitItems, tally } from './words.mjs';
 import { ALL_SHELVES, placedBy } from './sort.mjs';
@@ -108,13 +108,15 @@ export function checklistHtml(scrap, { doneOpen = false } = {}) {
 
 // A page's box holds only his writing; its log is drawn beside it (ui/logic/log-html.mjs).
 // A page is written as it looks (ui/components/page-words.js): headings big, bullets and boxes drawn, no marks shown.
-const box = (scrap) => (scrap.kind === 'page'
-  ? `<page-words class="words page-words" id="words" contenteditable="true" role="textbox" aria-multiline="true" aria-label="The words" data-empty="Write as much or as little as you like.">${editorHtml(wordsOfPage(scrap.text))}</page-words>`
+// A regular note and points are written the same way since 2026-12-27, so their bullets show as dots too; only a checklist's
+// "Edit it all as text" is a plain text box.
+const box = (scrap) => (scrap.kind !== 'list'
+  ? `<page-words class="words page-words" id="words" contenteditable="true" role="textbox" aria-multiline="true" aria-label="The words" data-empty="Write as much or as little as you like.">${editorHtml(scrap.kind === 'page' ? wordsOfPage(scrap.text) : scrap.text)}</page-words>`
   : `<label class="visually-hidden" for="words">The words</label><textarea class="words" id="words" placeholder="Write as much or as little as you like.">${esc(scrap.text)}</textarea>`);
 
 // A page being written: the plain writing tools over the words (ui/logic/write-tools.mjs), one icon each, its name
 // for touch readers and on hover (Starky, 2026-12-21). The composer shows the same row over its body with Page on.
-export const toolsHtml = (words = 'words') => `<div class="write-tools" role="toolbar" aria-label="Writing tools" aria-controls="${words}">${TOOLS.map((t) => `<button type="button" class="write-tool" data-tool="${t.id}" aria-label="${t.name}" title="${t.name}">${icon(t.id, 20)}</button>`).join('')}</div>`;
+export const toolsHtml = (words = 'words', tools = TOOLS) => `<div class="write-tools" role="toolbar" aria-label="Writing tools" aria-controls="${words}">${tools.map((t) => `<button type="button" class="write-tool" data-tool="${t.id}" aria-label="${t.name}" title="${t.name}">${icon(t.id, 20)}</button>`).join('')}</div>`;
 
 // His own title, in a box at the top of the words (Starky, 2026-12-07: "an ability to edit it later"). Kept as he
 // leaves it; Return keeps it too.
@@ -126,7 +128,8 @@ export function wordsHtml(scrap, view = {}) {
   const title = `<h2 class="scrap-title">${esc(shownTitle(scrap) || 'Empty note')}</h2>`;
   const own = titleBoxHtml(scrap);
   if (scrap.kind === 'list') return `${own}${scrap.title ? '' : title}${checklistHtml(scrap, view)}<details class="edit"><summary>Edit it all as text</summary>${box(scrap)}</details>`;
-  return scrap.kind === 'page' ? `${own}${toolsHtml()}${box(scrap)}` : `${own}${box(scrap)}`;
+  // A note's Bullet comes first, so it sits at the right of the Next phase line and the writing starts as high as ever.
+  return scrap.kind === 'page' ? `${own}${toolsHtml()}${box(scrap)}` : `${toolsHtml('words', NOTE_TOOLS)}${own}${box(scrap)}`;
 }
 
 // The next phase for this idea (Starky, 2026-12-06; it was "What it became"): this scrap's dot at the left, then every
