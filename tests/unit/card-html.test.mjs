@@ -1,6 +1,6 @@
 import './_clock.mjs';
 import { describe, expect, it } from 'vitest';
-import { MOST_ITEMS, MOST_LETTERS, MOST_LINES, cardHtml, columnsFor, contentsOf, footOf, labelOfCard, numbersOf, openingOf, shortestColumn } from '../../ui/logic/card-html.mjs';
+import { MOST_ITEMS, MOST_LETTERS, MOST_LINES, cardHtml, columnsFor, contentsOf, footOf, labelOfCard, numbersOf, onlyPoints, openingOf, shortestColumn } from '../../ui/logic/card-html.mjs';
 import { tidy } from '../../ui/logic/scrap-format.mjs';
 import { icon } from '../../ui/logic/icons.mjs';
 
@@ -240,5 +240,32 @@ describe('pin from the card (Starky, 2026-12-09: "dont make the user have to ope
   it('an untitled empty note still names what it pins; the name is escaped', () => {
     expect(cardHtml(mk({ text: '' }), NOW)).toContain('aria-label="Pin Empty note"');
     expect(cardHtml(mk({ text: '<b>x</b>' }), NOW)).toContain('aria-label="Pin &lt;b&gt;x&lt;/b&gt;"');
+  });
+});
+
+// Starky, 2026-12-27: any line of a regular note can be a bullet, so its card shows them, and never hides the writing.
+describe('bullets among plain writing on a card', () => {
+  const mixed = 'Call notes\nShe wants fog\n- gels\n- clamps\n- haze';
+  it('a note shows its bullet as a dot, a checkbox as written', () => {
+    expect(contentsOf(mk({ text: 'Kit\nbring\n- fog\n* gels' }))).toBe('<p class="card-body">bring<br>• fog<br>• gels</p>');
+    expect(openingOf('T\n- [ ] tape').lines).toEqual(['- [ ] tape']);
+  });
+  it('points with writing between them keep every line, in order', () => {
+    expect(contentsOf(mk({ kind: 'points', text: mixed }))).toBe('<p class="card-body">She wants fog<br>• gels<br>• clamps<br>• haze</p>');
+  });
+  it('points alone stay a list, with a title line or his own title', () => {
+    expect(contentsOf(mk({ kind: 'points', text: 'Kit\n- fog' }))).toContain('<ul class="card-points">');
+    expect(onlyPoints({ text: '- fog\n\n- gels' })).toBe(true);
+    expect(onlyPoints({ title: 'Kit', text: '- fog' })).toBe(true);
+    expect(onlyPoints({ title: 'Kit', text: 'bring\n- fog' })).toBe(false);
+    expect(onlyPoints({ text: mixed })).toBe(false);
+    expect(onlyPoints({ text: 'Kit' })).toBe(false);
+    expect(onlyPoints({ text: '' })).toBe(false);
+    expect(onlyPoints(null)).toBe(false);
+  });
+  it('the foot counts what is left only for a list of points', () => {
+    const many = Array.from({ length: 8 }, (_, i) => `- p${i}`).join('\n');
+    expect(footOf(mk({ kind: 'points', text: many }))).toBe('8 points, and 2 more');
+    expect(footOf(mk({ kind: 'points', text: `T\nbring\n${many}` }))).toBe('8 points');
   });
 });

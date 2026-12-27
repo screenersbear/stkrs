@@ -9,7 +9,7 @@ import { applyTool } from './write-tools.mjs';
 
 const HEAD = /^(#{1,3})\s+/;
 const BOX = /^\s*[-*]\s+\[([ xX])\]\s?/;
-const DOT = /^\s*[-*]\s+/;
+const DOT = /^\s*[-*•]\s+/; // "•" too: what other apps put on the clipboard
 const NUM = /^(\s*)(\d+)([.)])\s+/;
 const LISTY = new Set(['bullet', 'todo', 'done']);
 

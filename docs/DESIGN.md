@@ -98,7 +98,8 @@ behind the cards, a big dot cropped at each card's corner.
    (22px, 600) where the cursor starts, a thin ink rule, then the body (16px; grey hint "Return to write more. Or just
    Save."). Return in the title, or a tap below it, goes to the body; the body scrolls inside the box. Save: title only =
    a plain line note; title + body = the body with that title (no title popup on the phone); Checklist on = each body
-   line a ring; Page on = a page. The paperclip is a ring at the foot of the box, right; picked files wait at its foot,
+   line a ring; Page on = a page. The paperclip is a ring at the foot of the box, right, with Bullet beside it on a plain
+   note (Starky, 2026-12-27; `ui/logic/jot-bullets.mjs`): a dot shows as he types, Return carries it on, kept as "- "; picked files wait at its foot,
    left, as white pills. **The Mac too** (his pick, 2026-12-13: "maybe the mac doesn't fill the entire screen but it
    comes down"): the same bar and box, but the box drops down from where the bar was, over the wall (at most 640px tall,
    1px ink edge, 12px corners), and the wall stays in view; a click on the wall closes it like the X (and opens
@@ -318,7 +319,9 @@ behind the cards, a big dot cropped at each card's corner.
    plain writing tools sit over the words as one ink icon each (H, two bullets, a ticked box, a bold B, a slanted I; their
    names on hover and for touch readers; Starky 2026-12-21: "icons for each, not words"; they only type markdown,
    `ui/logic/write-tools.mjs`). The composer shows the same row between its title and body while Page is on, and the words grow with the page so the whole sheet scrolls as one, comfortable
-   past 2,000 words. Every kind grows into a page, Points and checklists included, keeping what it became.
+   past 2,000 words. **A regular note and points have Bullet alone** (Starky, 2026-12-27: "bullet point should be there for
+   regular notes"), at the right of the Next phase line so the writing starts as high as before, and are written as they
+   look, like a page. Their cards show bullets as dots, in order with the writing between them. Every kind grows into a page, Points and checklists included, keeping what it became.
    **Take it to a new note or page** (handoff 24, Starky 2026-12-21): highlighting words in an open note or page (its
    words, a checklist item or a log update) shows a small plus (`.take-plus`, a 36px second action with the plus icon)
    just past them; on the phone it sits under the words so the phone's own Copy and Paste stay clear, and it never takes

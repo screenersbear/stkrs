@@ -31,7 +31,7 @@ html.phone .view.wall:has(> .halftone) { padding-bottom: 0; }
    band, the rings and the wall. Mac: it drops down from where the bar was, over the wall, and the wall stays in view. */
 .jot-x, .jot-save { display: none; }
 .jot-head { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.jot:not(.open) .jot-box, .jot:not(.open) .jot-attach, .jot:not(.open) .jot-kinds,
+.jot:not(.open) .jot-box, .jot:not(.open) .jot-attach, .jot:not(.open) .jot-bullet, .jot:not(.open) .jot-kinds,
  .jot:not(.open) .jot-cap, .jot:not(.open) .jot-picked { display: none; }
 .jot-head textarea { overflow: hidden; }
 .jot[data-draft]:not(.open) .jot-head::before { content: "Draft, not kept yet"; font: 700 calc(10.5px + var(--plus) / 2)/1.2 var(--sans); letter-spacing: .06em; }
@@ -100,6 +100,12 @@ html.phone[data-project] .jot-kinds button { padding: 0 5px; gap: 4px; letter-sp
 .jot.open .jot-box textarea::placeholder { opacity: .74; }
 .jot.open .jot-attach { position: absolute; right: 26px; bottom: calc(var(--jot-foot, 0px) + 10px); width: 44px; height: 44px; border: 1.3px solid var(--ink); border-radius: 50%; }
 html:not(.phone) .jot.open .jot-attach { right: 28px; bottom: 26px; }
+/* Bullet, on a plain note: a ring like the paperclip's, just left of it, so it takes no typing space (Starky, 2026-12-27). */
+.jot:not([data-kind="note"]) .jot-bullet { display: none; }
+.jot.open .jot-bullet { place-items: center; position: absolute; right: 80px; bottom: calc(var(--jot-foot, 0px) + 10px); width: 44px; height: 44px; border: 1.3px solid var(--ink); border-radius: 50%; color: var(--ink); }
+.jot.open[data-kind="note"] .jot-bullet { display: grid; }
+html:not(.phone) .jot.open .jot-bullet { right: 82px; bottom: 26px; }
+.jot.open[data-kind="note"] .jot-picked { right: 134px; }
 .jot.open .jot-picked { position: absolute; left: 26px; right: 80px; bottom: calc(var(--jot-foot, 0px) + 14px); margin: 0; flex-wrap: nowrap; overflow-x: auto; }
 html:not(.phone) .jot.open .jot-picked { left: 30px; bottom: 30px; }
 html.phone[data-composing] main { z-index: 6; } /* main is fixed (its own layer): lift it over the top bar while the box is open */

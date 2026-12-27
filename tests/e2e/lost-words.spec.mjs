@@ -25,7 +25,7 @@ test('a paragraph pasted as an open note’s title goes on in the note', async (
   await page.locator('.sheet #title-words').fill(long);
   await page.locator('.sheet #title-words').press('Enter');
   await expect.poll(async () => (await texts(page)).some((t) => t.replace(/\s+/g, ' ').includes(`${long} Made-up: short words`))).toBe(true);
-  await expect(page.locator('.sheet #words')).toHaveValue(/until the very end\nMade-up: short words$/);
+  await expect.poll(() => page.locator('.sheet #words').evaluate((el) => el.value)).toMatch(/until the very end\nMade-up: short words$/);
 });
 
 test('an update not sent yet is still there when the page opens again', async ({ page }) => {

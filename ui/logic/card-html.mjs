@@ -22,7 +22,7 @@ export const MOST_LETTERS = 220; // and at most this many letters of them
 
 const wordsIn = (text) => (String(text).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
-const plain = (line) => line.replace(/^#+\s*/, '').replace(/^>\s?/, '').replace(/[*_`]/g, '').trim();
+const plain = (line) => line.replace(/^\s*[-*•]\s+(?!\[[ xX]\])/, '• ').replace(/^#+\s*/, '').replace(/^>\s?/, '').replace(/[*_`]/g, '').trim();
 
 // The words after the title, as plain lines (no markdown marks), at most MOST_LINES of them and MOST_LETTERS long.
 export function openingOf(text, { titled = false } = {}) {
@@ -40,6 +40,15 @@ export function openingOf(text, { titled = false } = {}) {
   return { lines: kept, cut: lines.length > MOST_LINES };
 }
 
+// True when every line under the title is a bullet. Bullets with plain writing between them show as his words, in order,
+// so the card never leaves the writing out (2026-12-27: any line of a note can be a bullet).
+export function onlyPoints(scrap) {
+  const lines = String(scrap?.text ?? '').split('\n').filter((l) => l.trim());
+  const points = pointsOf(scrap?.text).length;
+  const title = !scrap?.title && lines.length > 0 && !pointsOf(lines[0]).length ? 1 : 0;
+  return points > 0 && points === lines.length - title;
+}
+
 // The small grey line at the foot, or '' when there is nothing to say.
 // phase: the phase a page is now, kept here (handoff 20): "Page · now a newsletter".
 export function footOf(scrap, now = Date.now(), phase = '') {
@@ -50,7 +59,7 @@ export function footOf(scrap, now = Date.now(), phase = '') {
   }
   if (scrap.kind === 'points') {
     const points = pointsOf(scrap.text).length;
-    if (points) return `${points} ${points === 1 ? 'point' : 'points'}${more(points)}`;
+    if (points) return `${points} ${points === 1 ? 'point' : 'points'}${onlyPoints(scrap) ? more(points) : ''}`;
   }
   if (scrap.kind === 'page') { // "Page", its updates, where it came from or how long it is (Starky, 2026-12-06/07)
     if (phase) return `Page · now ${phase}`;
@@ -86,7 +95,7 @@ function bodyOf(scrap, query) {
 
 export function contentsOf(scrap, query = '') {
   if (scrap.kind === 'list' && itemsOf(scrap.text).length) return checklistOf(scrap, query);
-  if (scrap.kind === 'points' && pointsOf(scrap.text).length) return pointsList(scrap, query);
+  if (scrap.kind === 'points' && onlyPoints(scrap)) return pointsList(scrap, query);
   return bodyOf(scrap, query);
 }
 

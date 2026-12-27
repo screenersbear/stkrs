@@ -7,7 +7,7 @@ import { dotSvg, INK, ringSvg } from './dots.mjs';
 
 // Each: what it is, what to do, and the dot drawn beside it (cut: as in ui/logic/dots.mjs, or 'hair' for a plain ring).
 export const HOW = Object.freeze([
-  { name: 'Jot', cut: 'full', words: 'Tap the green bar and it opens into a big green box: the title first, Return for the body, Checklist or Page at the top, then Save. STKRS puts it on a shelf by its words. With Checklist on, each line becomes something to tick. The X keeps what you wrote for next time.' },
+  { name: 'Jot', cut: 'full', words: 'Tap the green bar and it opens into a big green box: the title first, Return for the body, Checklist or Page at the top, then Save. STKRS puts it on a shelf by its words. With Checklist on, each line becomes something to tick. The small ring with two dots makes the line you are on a bullet, here and in an open note. The X keeps what you wrote for next time.' },
   { name: 'Title and shelf', cut: 'ring', words: 'Open a note to change its title at the top, or to give it one. Tap the shelf name above it to put the note on another shelf. STKRS learns from it: a word in two notes you moved to the same shelf counts for that shelf from then on.' },
   { name: 'Search', cut: 'hair', words: 'The magnifying glass finds notes by any of their words, everywhere: on the wall, inside projects and in the archive. Each one says where it is. Press the glass again to close the search.' },
   { name: 'The dot', cut: 'ring', words: 'Open a note and tap the small dot at its top to change what kind it is: a line, points, a checklist or a page. The words stay, and Undo puts it back. A page with updates in its log stays a page.' },

@@ -86,8 +86,8 @@ describe('one scrap', () => {
     expect(all).toContain('<summary>1 done</summary>');
   });
   it('the words: a box for a line, the items and a box for a list, a page to read or write', () => {
-    expect(wordsHtml(mk(1, { text: 'a <b>' }))).toContain('<textarea class="words" id="words"');
-    expect(wordsHtml(mk(1, { text: 'a <b>' }))).toContain('a &lt;b&gt;</textarea>');
+    expect(wordsHtml(mk(1, { text: 'a <b>' }))).toContain('<page-words class="words page-words" id="words"');
+    expect(wordsHtml(mk(1, { text: 'a <b>' }))).toContain('a &lt;b&gt;</div></page-words>');
     expect(wordsHtml(mk(1, { text: 'a' }))).not.toContain('scrap-title');
     const list = wordsHtml(mk(1, { kind: 'list', text: 'Kit\n- [ ] tape' }));
     expect(list).toContain('<h2 class="scrap-title">Kit</h2>');
@@ -274,5 +274,21 @@ describe('toolsHtml', () => {
   });
   it('an empty name falls back to nothing odd: still a toolbar', () => {
     expect(toolsHtml('')).toContain('role="toolbar"');
+  });
+});
+
+// Starky, 2026-12-27: "bullet point should be there for regular notes".
+describe('Bullet on a regular note', () => {
+  it('a note and points have Bullet alone; a page all five; a checklist none', () => {
+    const tools = (kind) => (wordsHtml(mk(1, { kind, text: 'Kit\n- fog' })).match(/data-tool="[a-z]+"/g) ?? []);
+    expect(tools('note')).toEqual(['data-tool="bullet"']);
+    expect(tools('points')).toEqual(['data-tool="bullet"']);
+    expect(tools('page')).toHaveLength(5);
+    expect(wordsHtml(mk(1, { kind: 'list', text: 'Kit\n- [ ] fog' }))).not.toContain('data-tool');
+  });
+  it('a note shows a bullet as it looks, with every line it has', () => {
+    const html = wordsHtml(mk(1, { text: 'Kit\n- fog\n## Log' }));
+    expect(html).toContain('data-kind="bullet" data-mark="- ">fog</div>');
+    expect(html).toContain('>Log</div>');
   });
 });

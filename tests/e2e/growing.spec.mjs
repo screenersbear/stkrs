@@ -6,6 +6,8 @@ const card = (page, words) => page.locator('#view-wall .card', { hasText: words 
 const open = async (page, words) => { await card(page, words).locator('.card-open').click(); await page.locator('.sheet .acts').first().waitFor(); };
 const kind = async (page, to) => { await page.locator('.sheet [data-act="kind"]').click(); await page.locator(`.sheet [data-kind="${to}"]`).click(); };
 const pick = async (page, what) => { await page.locator('.sheet [data-act="phase"]').click(); await page.locator(`.sheet [data-became="${what}"]`).click(); };
+// The open note's words, as they are kept (written as they look since 2026-12-27: ui/components/page-words.js).
+const valueOf = (page) => page.locator('.sheet #words').evaluate((el) => el.value);
 const mac = (info) => test.skip(info.project.name !== 'desktop-chrome', 'the Mac look');
 
 for (const where of ['/', '/?phone']) {
@@ -20,10 +22,10 @@ for (const where of ['/', '/?phone']) {
     await expect(page.locator('.sheet .item-words[data-line]')).toHaveCount(3);
     await expect(page.locator('.sheet .item-words').first()).toHaveValue('fog machine');
     await page.locator('#toast .toast-act', { hasText: 'Undo' }).click();
-    await expect(page.locator('.sheet #words')).toHaveValue('fog machine\ngels\nclamps');
+    await expect.poll(() => valueOf(page)).toBe('fog machine\ngels\nclamps');
     await kind(page, 'list');
     await kind(page, 'note');
-    await expect(page.locator('.sheet #words')).toHaveValue('fog machine\ngels\nclamps');
+    await expect.poll(() => valueOf(page)).toBe('fog machine\ngels\nclamps');
     expect(problems).toEqual([]);
   });
 
@@ -64,7 +66,7 @@ test('words taken to a new note link back to where they were', async ({ page }) 
   await page.goto('/');
   await jotTitled(page, 'Made-up call', 'send the deck on Friday');
   await open(page, 'Made-up call');
-  await page.locator('#words').evaluate((el) => { el.focus(); el.setSelectionRange(0, 13); el.dispatchEvent(new Event('select', { bubbles: true })); });
+  await page.locator('#words').evaluate((el) => { el.focus(); const text = el.querySelector('.ln').firstChild; getSelection().setBaseAndExtent(text, 0, text, 13); });
   await page.locator('.take-plus').click();
   await page.locator('.ask [data-ask-pick="note"]').click();
   await page.locator('#toast .toast-act', { hasText: 'Open' }).click();

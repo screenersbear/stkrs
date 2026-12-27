@@ -55,6 +55,19 @@ export function keepRings(value, caret) {
   return { value: ringed(text, true), caret: before.length };
 }
 
+// A NOTE'S BULLETS IN THE GREEN BOX (Starky, 2026-12-27). The box is plain text, so a bullet shows as "• milk" while he
+// types and is kept as "- milk", like every other bullet in his files. Only a checklist's rings and these are pictures.
+export const bulletsKept = (text) => String(text ?? '').replace(/^([^\S\n]*)•(?:[^\S\n]+|$)/gm, '$1- ').replace(/^[^\S\n]*- $/gm, '');
+
+// The box's words when the switch over them changes: a note shows its bullets as dots, a page as the marks its tools
+// write, a checklist drops them (its rings are the marks).
+export function bulletsFor(text, kind) {
+  const words = String(text ?? '');
+  if (kind === 'list') return words.replace(/^[^\S\n]*•[^\S\n]*/gm, '');
+  if (kind === 'note') return words.replace(/^([^\S\n]*)-[^\S\n]+(?!\[[ xX]\])/gm, '$1• ');
+  return bulletsKept(words);
+}
+
 // THE PHONE'S COMPOSER (handoff 15, Starky, 2026-12-13: "I dont like giving the title last"). The green bar opens into
 // one box: a title line first, then the body. These turn what is in it into what is kept, and keep a draft.
 

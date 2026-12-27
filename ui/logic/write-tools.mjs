@@ -2,6 +2,7 @@
 // Bold, Italic. Each one only types ordinary markdown into the words, so the file stays plain and reads the same in
 // any notes app. The line tools turn the lines the cursor touches on or off; Bold and Italic wrap what is chosen (or
 // put the marks round the cursor, ready to type in). Pure: value, start and end in, the same out.
+// A regular note and points have Bullet alone (Starky, 2026-12-27: "bullet point should be there for regular notes").
 
 export const TOOLS = Object.freeze([
   { id: 'heading', name: 'Heading' },
@@ -10,6 +11,7 @@ export const TOOLS = Object.freeze([
   { id: 'bold', name: 'Bold' },
   { id: 'italic', name: 'Italic' },
 ]);
+export const NOTE_TOOLS = Object.freeze(TOOLS.filter((t) => t.id === 'bullet'));
 
 // The keys for the line tools, as in Apple Notes (2026-12-24): Command (Control on the PC), Shift and H, 7 or L. '' for
 // any other key.
@@ -20,10 +22,10 @@ export function toolKey({ code = '', metaKey = false, ctrlKey = false, shiftKey 
 
 const LINE = {
   heading: { mark: '## ', has: /^#{1,3}\s+/ },
-  bullet: { mark: '- ', has: /^[-*]\s+(?!\[[ xX]\])/ },
+  bullet: { mark: '- ', has: /^[-*•]\s+(?!\[[ xX]\])/ },
   checkbox: { mark: '- [ ] ', has: /^[-*]\s+\[[ xX]\]\s?/ },
 };
-const ANY_MARK = /^(#{1,3}\s+|[-*]\s+\[[ xX]\]\s?|[-*]\s+)/;
+const ANY_MARK = /^(#{1,3}\s+|[-*]\s+\[[ xX]\]\s?|[-*•]\s+)/;
 const WRAP = { bold: '**', italic: '*' };
 
 // The lines from start to end: on when any of them lacks the mark, off when all have it. Another line mark is swapped.

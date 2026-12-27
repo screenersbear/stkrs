@@ -75,3 +75,15 @@ describe('toolKey', () => {
     expect(toolKey()).toBe('');
   });
 });
+
+describe('Bullet on a regular note (Starky, 2026-12-27)', () => {
+  it('is the one tool a note has', async () => {
+    const { NOTE_TOOLS } = await import('../../ui/logic/write-tools.mjs');
+    expect(NOTE_TOOLS).toEqual([{ id: 'bullet', name: 'Bullet' }]);
+  });
+  it('knows a pasted dot as a bullet: off, or swapped for a heading', () => {
+    expect(applyTool('bullet', '• fog', 5, 5).value).toBe('fog');
+    expect(applyTool('bullet', '• fog\ngels', 0, 10).value).toBe('- fog\n- gels');
+    expect(applyTool('heading', '• fog', 5, 5).value).toBe('## fog');
+  });
+});

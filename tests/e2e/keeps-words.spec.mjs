@@ -31,7 +31,7 @@ test('an open note he is not typing in shows the newer version', async ({ page }
   const words = page.locator('.sheet #words');
   await words.evaluate((e) => e.blur());
   await changedElsewhere(page, 'Made-up: left open', 'Made-up: left open, newer');
-  await expect(words).toHaveValue('Made-up: left open, newer');
+  await expect.poll(() => words.evaluate((el) => el.value)).toBe('Made-up: left open, newer');
 });
 
 test('words whose save fails come back to the jot box, and stay a draft', async ({ page }) => {
