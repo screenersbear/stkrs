@@ -45,6 +45,9 @@ for (const where of ['/', '/?phone']) {
     await showStages(page, mac);
     await expect(col(page).locator('.sc-pick.here')).toContainText('Stage 2 · you are here');
     await expect(col(page).locator('.sc-pick.here small')).toContainText('1 note · since ');
+    // No black line round it (Starky, 2026-12-28): its fill sets it apart, white on the phone and cream on the Mac's paper.
+    await expect(col(page).locator('.sc-pick.here')).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await expect(col(page).locator('.sc-pick.here')).toHaveCSS('background-color', mac ? 'rgb(243, 242, 235)' : 'rgb(255, 255, 255)');
     await expect(col(page).locator('.sc-name')).toHaveText(['The look']);
     await goTo(page, 'All stages');
     await expect(col(page).locator('.sc-name')).toHaveText(['Review', 'Shoot it', 'The look', 'What and why']);

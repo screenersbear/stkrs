@@ -49,10 +49,11 @@ html.mac .project-head.under .st-name { text-align: left; }
 .folder.archived { opacity: .6; }
 
 /* THE STAGES PANEL (items 10 and 29): the project's right column on the Mac, the Stages tab on the phone. On top the
-   switch, a row per stage; the one he is on is a white row with the ink edge. Under it the log of that stage. */
+   switch, a row per stage; the one he is on is a white row with no line round it
+   (Starky, 2026-12-28). Under it the log of that stage. */
 .sc-switch { list-style: none; margin: 8px 0 0; padding: 0; }
 .sc-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 10px; border: 1px solid transparent; border-radius: 10px; }
-.sc-pick.here { background: var(--white); border-color: var(--ink); }
+.sc-pick.here { background: var(--white); }
 .sc-pick:not(.here) { padding: 0; }
 .sc-go { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; padding: 7px 10px; border-radius: 10px; color: var(--ink); text-align: left; }
 .sc-go > .b-second { flex: none; min-height: 36px; white-space: nowrap; padding: 0 12px; font-size: calc(13.5px + var(--plus) / 2); }
@@ -92,6 +93,7 @@ html.mac .sc-words small, html.mac .sc-meta { font-size: calc(12px + var(--plus)
 @media (min-width: 901px) {
   /* The whole panel scrolls (many stages make the switch tall); its heading holds still. */
   html.mac #plog .stage-col { overflow-y: auto; overscroll-behavior: contain; padding-top: 0; padding-bottom: 28px; }
+  html.mac #plog .sc-pick.here { background: var(--band); } /* cream: this panel is paper, where white barely shows */
   html.mac #plog .stage-col > .sh { position: sticky; top: 0; z-index: 2; padding: 14px 0 6px; background: var(--paper); }
 }
 
