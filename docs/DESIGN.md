@@ -275,9 +275,9 @@ behind the cards, a big dot cropped at each card's corner.
    rule at its left, on its Wall and its Notebook) and the phone's third tab, Stages. On top the switch (Starky,
    2026-12-22: "it should have a way of switching between stages and then each stage has its own log"): a row per stage,
    its dot, "STAGE 2", its name (700) and "2 STICKERS · SINCE 21 DEC" or "EMPTY" in small mono; the one he is on is a
-   white row with the ink edge, "YOU ARE HERE", Rename and Delete; every other row goes there, with Go to. Then All
-   stages (everything in one run, newest stage first; what he adds still lands in the stage he is on) and a ring plus
-   "New stage", which goes at the end, empty. Under it the chartreuse "Add a project update" bar and that stage's log:
+   filled row with no line (white on the phone, cream on the Mac; Starky, 2026-12-28), "YOU ARE HERE", Rename
+   and Delete; every other row goes there, with Go to. Then All stages (everything in one run, newest stage
+   first; what he adds still lands in the stage he is on) and a ring plus "New stage", which goes at the end, empty. Under it the chartreuse "Add a project update" bar and that stage's log:
    one row per thing, newest first: notes and pages (their kind dot in the shelf color, the line, "PAGE · 12 DEC") and
    page updates (a thin ring, the words, "12 DEC · 12:19") open them; **the small mono always sits under the words,
    never beside them** (Starky, 2026-12-22: "we shouldnt make space so much that you cant read things"); the project's

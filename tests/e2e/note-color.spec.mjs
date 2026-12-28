@@ -20,6 +20,7 @@ for (const where of ['/', '/?phone']) {
     await expect(sheet.locator('> .acts.more-row')).toBeVisible();
     await expect(sheet.locator('> .acts .act').last().locator('.sh')).toHaveText('Close');
     const box = () => sheet.locator('> .acts').evaluate((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; });
+    await sheet.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished))); // opened all the way, or a busy computer measures it still growing
     const opened = await box();
     await sheet.locator('.more-row [data-act="more"]').click(); // its X
     await expect(sheet.locator('.more-row')).toHaveCount(0);
